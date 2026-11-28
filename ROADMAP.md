@@ -16,13 +16,12 @@ checks, review corrections and installed adopter-bridge evidence
 are recorded in the [0.14.0 candidate receipt](docs/evidence/2026-11-28-0.14.0-release.md).
 Live repository rules have a separate approval and evidence path.
 
-GZ Lite 0.14.0 pins gz-skills v0.14.0. Published gz-skills v0.15.0 unblocks
-the **0.14.1 patch** to update that pin and reconcile the three renamed skills
-in adopter guidance and migration. The companion release retires its bundled
-Python tools and retains the OpenCode 2.x adapter and test. See the
-[handoff](docs/handoffs/2026-11-28-gzlite-0.14.0-resume-handoff.md#resume-at-task-13)
-for the exact release revision, completed evidence and first remaining step.
-The separate gzglite 0.1.0 tier follows.
+The published **0.14.1 patch** selects gz-skills v0.15.0 and reconciles the
+three renamed skills in adopter guidance and migration. The companion release
+retires its bundled Python tools and retains the OpenCode 2.x adapter and test.
+See the [post-release handoff](docs/handoffs/2026-11-28-gzlite-0.14.1-post-release-handoff.md)
+for the exact release revision, verification and next steps. The separate
+gzglite 0.1.0 tier follows.
 
 The skill prefix is `gzl-` (and `gzgl-` for the Go tier), which supersedes the approved
 `gzt-` design below; `update-gz-template` becomes `gzl-update`. The rename is tracked in
@@ -36,7 +35,7 @@ after 0.15.0, provisionally **0.16.0**.
 
 ### Go tier package (gzglite)
 
-Tracked in [#21](https://github.com/tvproductions/gz-starter/issues/21).
+Tracked in [#21](https://github.com/tvproductions/gzlite/issues/21).
 
 ## Selected 0.13.0 minor scope — versioned native marketplace name, November 27, 2026
 
@@ -699,13 +698,13 @@ written 1.0.0 PRD and finite release scope; this feature alone does not establis
 The maintainer directed completion of the previously selected lite records,
 storage split and associated workflow decisions. Resume the
 [November 14 design](docs/handoffs/2026-11-14-opinionated-cli-design-discussion.md#six-separate-management-artifacts).
-Published baseline is **0.12.1** at
-`a1c3550eac441b0a7beaddc66fb00c58ce0f1e6a`. The existing **0.13.0** pending
-target covers the skill rename. Plan the first records delivery as a separate
-compatible minor, now **0.15.0**: the November 27, 2026 gzlite decision moved it
-from the provisional 0.14.0 so that 0.14.0 is only the rename and tool move.
-Recheck the actual published baseline before selecting its active version and
-reconciling package, bundle, lock, runtime and changelog mirrors.
+Published baseline is **0.14.1** at
+`a1992c659d15ee5b5c7f97ec0cb5989a216c5c58`. The first records delivery is a
+separate compatible minor, provisionally **0.15.0**, under the November 27
+gzlite design. Obtain explicit approval of the exact proposed
+[ADR-0005 edition 3](docs/superpowers/specs/ADR-0005-003-own-lite-management-records-in-the-starter.md)
+before dependent implementation. Recheck the published baseline before
+reconciling the version mirrors for a release.
 
 | Deliverable | Decision and completion evidence | Current status |
 | --- | --- | --- |
