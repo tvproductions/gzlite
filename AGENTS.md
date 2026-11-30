@@ -4,13 +4,12 @@ Use `gzlite` as the canonical command. Start release continuation at the
 [gzlite handoff](docs/handoffs/2026-11-28-gzglite-design-continuation.md).
 Existing adopters start at [the migration guide](docs/migrating-from-gz-starter.md).
 
-Read `README.md` and `docs/architecture.md` before making changes. To continue
-starter development, start at the current resume point and remaining gates in
-`docs/handoffs/2026-11-18-discipline-evaluation-handoff.md` and recheck live
-state. To adopt the starter in another project, follow `docs/adoption-workflow.md`
-and preserve that project's instructions.
+Read `README.md` and `docs/architecture.md` before making changes. Follow the
+current handoff and check live state before resuming development. To adopt GZ
+Lite in another project, follow `docs/adoption-workflow.md` and preserve that
+project's instructions.
 
-Accept **GZ Starter**, **starter** and **starter template** for `gz-starter`.
+Accept **GZ Lite**, **GZ Starter**, **starter** and **starter template** for `gzlite`.
 Resolve an adopted template by its recorded source, version and exact SHA.
 Use canonical repository, package, command and skill identifiers in provenance
 and executable instructions.
@@ -115,7 +114,7 @@ revisions and enablement separately. Codex 0.166.0 `plugin add` enables
 user-wide. Do not use it for project installation, updates or reinstalls.
 For OpenCode 2.2.0 project commands, use the
 [scoped launcher](docs/adoption.md#opencode)
-`uv run --locked gz-starter run-opencode --project <root> -- <args>`.
+`uv run --locked gzlite run-opencode --project <root> -- <args>`.
 
 Read [ownership](docs/structure.md) before changing catalogs, adoption tooling
 or skills. The starter owns the catalog, helper, marketplace adapters, guidance

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Align the publisher's Codex, Claude Code, and OpenCode development bindings
+  with the published 0.14.1 catalog. Use the GZ Lite names in the publisher's
+  setup instructions.
+
 ## 0.14.1 — November 28, 2026
 
 - Select gz-skills v0.15.0 at `fa8bc11d05d57eb98484cbdae81033ea825db956` in

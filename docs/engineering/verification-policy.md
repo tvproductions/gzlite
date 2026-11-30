@@ -159,7 +159,7 @@ installed-artifact gates from the repository root:
 ```bash
 uv sync --locked --all-groups --extra verification
 uv run --locked pre-commit run --all-files
-uv run --locked gz-starter validate
+uv run --locked gzlite validate
 uv build --no-sources
 uv run --locked python tools/verify_distribution.py
 ```

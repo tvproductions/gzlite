@@ -1,20 +1,20 @@
 # Development skills for this checkout; this is not template self-adoption.
 # Use the published, immutable catalog commit so discovery also works from nested directories.
-[marketplaces.gz-starter-0-13-0]
+[marketplaces.gzlite-0-14-1]
 source_type = "git"
 source = "https://github.com/tvproductions/gzlite.git"
-ref = "98acc5aeec3f3b6ad61171a647dbc0ab7a44b7c6"
+ref = "a1992c659d15ee5b5c7f97ec0cb5989a216c5c58"
 
-[plugins."superpowers@gz-starter-0-13-0"]
+[plugins."superpowers@gzlite-0-14-1"]
 enabled = true
 
-[plugins."gz-skills@gz-starter-0-13-0"]
+[plugins."gz-skills@gzlite-0-14-1"]
 enabled = true
 
 [plugins."gz-skills@gz-skills"]
 enabled = false
 
-[plugins."superpowers-backplane@gz-starter-0-13-0"]
+[plugins."superpowers-backplane@gzlite-0-14-1"]
 enabled = false
 
 [plugins."superpowers@superpowers-dev"]

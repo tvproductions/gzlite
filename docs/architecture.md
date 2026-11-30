@@ -2,7 +2,7 @@
 
 ## Outer loop, inner loop and supplemental disciplines
 
-**GZ Starter is the outer loop, Superpowers (SP) is the inner loop, and gz-skills
+**GZ Lite is the outer loop, Superpowers (SP) is the inner loop, and gz-skills
 is supplemental.** Apply this composition within the project's existing authority:
 
 - **Starter — outer loop:** frame the objective, authorized scope, project
@@ -31,7 +31,7 @@ Use existing Backplane records where applicable; introduce no new ledger. Releas
 in [the combination receipt](evidence/2026-11-15-adr-combination.md); configuration
 alone does not establish native/model behavior.
 
-The starter owns one narrow `update-gz-template` skill, introduced in 0.6 as the canonical entry for adopter template updates. Generic
+GZ Lite owns one adopter update skill, `gzl-update`. Generic
 engineering and dependency-update skills remain upstream-owned. It owns opinionated
 project policy, deterministic adoption tooling, configuration and provenance;
 upstream plugins and adopting projects own their skills. See the
@@ -82,7 +82,7 @@ extensions and reviewed overrides and separates shared baseline maintenance from
 adopter updates. The helper preserves those files; it supplies no application
 settings loader or automatic dependency merge.
 
-`bundle.json` is desired composition. `.gz-starter/bundle.lock.json` in an
+`bundle.json` is desired composition. `.gzlite/bundle.lock.json` in an
 adopter records selected sources. Neither is a runtime readiness receipt. Actual
 loaded skills, native scope, trust, and conformance require a fresh host session.
 
@@ -108,8 +108,9 @@ starter changes must not carry real operational records, credentials, machine
 paths, or sensitive source data. Examples and tests use invented fixtures only.
 
 The starter writes an instructions fragment with direct workflow references.
-Configure seeds only the owned update skill: `.claude/skills/update-gz-template/SKILL.md`
-for Claude and `.agents/skills/update-gz-template/SKILL.md` for Codex/OpenCode.
+Configure seeds only the owned update skill. It writes
+`.claude/skills/gzl-update/SKILL.md` for Claude or
+`.agents/skills/gzl-update/SKILL.md` for Codex and OpenCode.
 Legacy starter
 copies still require reviewed reconciliation. Upstream skill trees are never copied. The
 read-only `backport` assessment supports an agent-led source mapping and verified

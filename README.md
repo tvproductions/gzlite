@@ -53,11 +53,10 @@ The broader Ruff/ty proposal remains deferred.
 A reusable, project-scoped starting point for **Superpowers + Superpowers Backplane + gz-skills**,
 with room for each application's own operational skills and supporting code. Built for work and personal projects under `tvproductions`.
 
-Use **GZ Starter**, **starter** or **starter template** in conversation to refer to
-`gz-starter`. Adopter agents accept these short names; for example,
-"update the starter" requests a template migration and "check the starter
-template" requests a review. Recorded sources and executable identifiers retain
-their canonical names. See [template updates](docs/updating.md).
+Use **GZ Lite** for `gzlite`. In conversation, **GZ Starter**, **starter** and
+**starter template** also refer to GZ Lite. "Update the starter" requests a
+template migration. "Check the starter template" requests a review. Use
+canonical names in commands and source records. See [template updates](docs/updating.md).
 
 > **MANDATORY FOR EVERY ADOPTER: dependency maintenance means completed migration.**
 > Maintenance requests and a bare `gzs-update-dependencies` invocation MUST migrate
@@ -206,7 +205,7 @@ independent upstream updates or both, and their own update timing.
 ## Agent: start here
 
 The template has its own version, independent of its plugins and adopter apps.
-`bundle.json` owns `template_version`; `gz-starter version` reports it, and new
+`bundle.json` owns `template_version`. `gzlite version` reports it, and new
 adoption records both version and full commit SHA. See
 [versioning and release policy](docs/versioning.md) and [changelog](CHANGELOG.md).
 Start with the [adoption workflow](docs/adoption-workflow.md) to select the
@@ -223,7 +222,7 @@ user requested before changing files:
 | Adopt into an existing project | [Brownfield first adoption](docs/adoption-0.5.md#brownfield-first-adoption-into-a-working-product) |
 | Update an existing adoption | [Template update and rollback](docs/updating.md#canonical-sequence) |
 | Backport a preferred structure | [Structure mapping guide](docs/backport.md); make useful changes incrementally |
-| Start a new project | [Use this template](https://github.com/tvproductions/gz-starter/generate), then adapt the copied starter material to the product |
+| Start a new project | [Use this template](https://github.com/tvproductions/gzlite/generate), then adapt the copied starter material to the product |
 | Use an already adopted project | Starter outer loop; SP inner development loop; gz-skills supplemental; project-owned skills for domain operations |
 
 **Starter is the outer loop, SP is the inner loop, and gz-skills is supplemental.**
@@ -235,7 +234,7 @@ Project operations use project-owned skills. See the
 [composition and ownership model](docs/architecture.md#outer-loop-inner-loop-and-supplemental-disciplines).
 
 For starter development or a fresh-chat continuation, read
-[the current continuation handoff](docs/handoffs/2026-11-18-discipline-evaluation-handoff.md).
+[the current continuation handoff](docs/handoffs/2026-11-28-gzglite-design-continuation.md).
 This checkout enables native SP and gz-skills development workflows and exposes
 its own update skill for adopter work. See
 [native development skills](docs/structure.md#native-development-skills) for
@@ -267,19 +266,17 @@ an installed older patch is not a freshness check. See the
 [baseline rule](docs/engineering/python.md#latest-stable-within-the-selected-family).
 
 ```bash
-git clone --branch v0.12.0 https://github.com/tvproductions/gz-starter.git
-cd gz-starter
-uv run --locked gz-starter validate
+git clone --branch v0.14.1 https://github.com/tvproductions/gzlite.git
+cd gzlite
+uv run --locked gzlite validate
 ```
 
-This example uses [v0.12.0](https://github.com/tvproductions/gz-starter/releases/tag/v0.12.0),
-the first release with the adopter verifier. Follow the
-[release selection and verification steps](docs/adoption-0.5.md#obtain-and-verify-the-released-starter)
+This example uses [v0.14.1](https://github.com/tvproductions/gzlite/releases/tag/v0.14.1).
+Follow the [release verification steps](docs/adoption-0.5.md#obtain-and-verify-the-released-starter)
 before applying changes to a project.
 
-The v0.12.0 example writes under `.skills-first/`. From 0.12.1, configure writes
-under `.gz-starter/`. Use tools from the reviewed new release for the
-[state relocation procedure](docs/updating.md#relocate-legacy-starter-state).
+GZ Lite writes adopter state under `.gzlite/`. For `.skills-first/` or
+`.gz-starter/` state, follow the [adopter migration guide](docs/migrating-from-gz-starter.md).
 
 1. Choose [greenfield](docs/adoption-0.5.md#greenfield-start-a-new-python-product),
    [brownfield first adoption](docs/adoption-0.5.md#brownfield-first-adoption-into-a-working-product),
@@ -290,13 +287,13 @@ under `.gz-starter/`. Use tools from the reviewed new release for the
 3. Follow [native installation and discovery](docs/adoption.md#repository-owned-installation-and-brownfield-repair)
    and record an explicit lite/heavy selection. Use `localize` for inherited
    activation repair. Native installation and activation are project-scoped.
-4. For single-project CPython 3.14, [wire `gz-starter verify` into the unittest hook](docs/adoption-workflow.md#configure-the-adopter-verifier).
+4. For single-project CPython 3.14, [wire `gzlite verify` into the unittest hook](docs/adoption-workflow.md#configure-the-adopter-verifier).
    Exercise the project gates and record [adoption and release acceptance](docs/adoption-0.5.md#acceptance-and-release-record-required-not-inferred).
 
 See the [command reference](docs/adoption-workflow.md#skills-and-executable-tools)
 for the division between skills, the CLI, and project-owned reviews.
 
-You can also [use this repository as a GitHub template](https://github.com/tvproductions/gz-starter/generate),
+You can also [use this repository as a GitHub template](https://github.com/tvproductions/gzlite/generate),
 then configure your new checkout from a separate, reviewed starter checkout.
 A generated repository inherits the starter files; simplify it for your product
 rather than turning this scaffolding into runtime dependencies. Running the copied
@@ -306,7 +303,7 @@ the default refuses to mistake an adopting repo commit for a starter revision.
 ## Backporting an existing project
 
 ```bash
-uv run --locked gz-starter backport --project /path/to/your-project
+uv run --locked gzlite backport --project /path/to/your-project
 ```
 
 This read-only assessment suggests responsibilities to map onto existing material.
@@ -370,9 +367,9 @@ See [architecture](docs/architecture.md), [adoption](docs/adoption.md), and
 ## Checks
 
 ```bash
-uv sync --locked --all-groups
+uv sync --locked --all-groups --extra verification
 uv run --locked pre-commit run --all-files
-uv run --locked gz-starter validate
+uv run --locked gzlite validate
 uv build --no-sources
 uv run --locked python tools/verify_distribution.py
 ```
@@ -397,7 +394,7 @@ The starter packages its helper under `src/gzlite/`, uses uv_build,
 and pins Ruff, ty and pre-commit in its dev group. The approved four routine hooks
 run the same locked commands locally and in CI. Install them in a development
 checkout with `uv run --locked pre-commit install`. The old `uv run starter.py`
-launcher remains available; prefer `uv run --locked gz-starter`.
+launcher remains available. Use `uv run --locked gzlite` in current commands.
 Regenerate wheel resources with `uv run --locked python tools/package_resources.py`
 after changing the bundle, either catalog, instructions template, update skill
 or architectural-decision policy; tests

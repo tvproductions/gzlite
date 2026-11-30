@@ -8,9 +8,9 @@ metadata and clean installed-artifact proof. It ships in the source distribution
 not as a starter runtime dependency. Tests remain in the root tests directory.
 Portable workflows stay upstream-owned; this adds no generic local skill.
 
-Version 0.6 authors and distributes **one narrow template-update skill**,
-`update-gz-template`, as the canonical adopter entry. This is the user-directed
-exception to the former zero-skills rule. Published 0.5.0 remains skill-free.
+GZ Lite distributes **one adopter update skill**, `gzl-update`. Version 0.6
+introduced its predecessor `update-gz-template` under the exception to the
+former zero-skills rule. Published 0.5.0 remains skill-free.
 Generic engineering, dependency maintenance and project operations remain
 upstream- or project-owned. The starter selects and binds
 the SP + SP-BP + gz-skills stack through versioned configuration, project
@@ -54,7 +54,7 @@ each adopter must establish its own enforcement and artifact verification.
 
 The approved source is `templates/skills/gzl-update/SKILL.md`, with a
 checked wheel-resource copy. Configure writes host configuration, provenance,
-instructions and `.agents/skills/update-gz-template/SKILL.md`. It never overwrites
+instructions and `.agents/skills/gzl-update/SKILL.md`. It never overwrites
 a differing update skill; reconcile local edits explicitly. Native managers
 install upstream skills separately. Existing app skills
 and instructions are preserved, and no lite/heavy profile is inferred. Explicit
@@ -87,15 +87,15 @@ ordinary documentation, not another skill or a qualification receipt.
 
 This starter dogfoods the upstream development workflows through its checked-in
 `.codex/config.toml`, `.claude/settings.json` and `opencode.json`. It enables
-`superpowers@skills-first-starter` and
-`gz-skills@skills-first-starter` only in this trusted project, disables the
+`superpowers@gzlite-0-14-1` and
+`gz-skills@gzlite-0-14-1` in this trusted project, disables the
 alternative `gz-skills@gz-skills` and inherited `superpowers@superpowers-dev`
 sources here to avoid duplicates, and keeps
 Backplane disabled. User defaults and unrelated projects retain their settings.
 
-The development configuration uses the published 0.13.0 catalog at
-`98acc5aeec3f3b6ad61171a647dbc0ab7a44b7c6`, selecting SP 7.0.2 and gz-skills
-0.14.0, with Backplane 0.3.0 disabled. Codex/Claude marketplace bindings and
+The development configuration uses the published 0.14.1 catalog at
+`a1992c659d15ee5b5c7f97ec0cb5989a216c5c58`, selecting SP 7.0.2 and gz-skills
+0.15.0, with Backplane 0.3.0 disabled. Codex/Claude marketplace bindings and
 OpenCode source configuration select the same component combination.
 Fresh-session loading remains separate evidence.
 The [November 19 evaluation](evidence/2026-11-19-instruction-discipline-evaluation.md)
@@ -114,7 +114,7 @@ the pinned Git source works from both locations without machine-specific paths.
 another editable copy. Git must materialize that symlink as a directory link;
 discovery on hosts that check it out as a plain file is unverified. Use this
 skill with an explicitly identified adopter project. It does not update this
-starter's own source. No `.gz-starter/bundle.lock.json`, self-adoption record,
+publisher's own source. No `.gzlite/bundle.lock.json`, self-adoption record,
 or inferred lite/heavy selection is needed for development discovery.
 
 In a trusted checkout, inspect native state:
@@ -122,6 +122,14 @@ In a trusted checkout, inspect native state:
 ```bash
 codex plugin marketplace list --json
 codex plugin list --json
+```
+
+If Codex reports that the configured Git marketplace has no manifest, refresh
+that project's pinned snapshot and list the marketplaces again.
+
+```bash
+codex plugin marketplace upgrade gzlite-0-14-1 --json
+codex plugin marketplace list --json
 ```
 
 Native runtime resolution can materialize the configured plugins in its shared
@@ -132,7 +140,7 @@ discovery as pending instead of installing globally or at user scope.
 
 Start a fresh project session, then use the native skill selector or name the
 skill in your request, for example `Use $gz-skills:gzs-quality-gate` or
-`Use $update-gz-template to review the adopter at /path/to/project; apply no updates`.
+`Use $gzl-update to review the adopter at /path/to/project without applying updates`.
 Codex CLI/IDE supports `/skills` and `$`; ChatGPT's skill selector uses `@`.
 Restart the client if the list remains stale. See
 [official skill discovery and invocation](https://learn.chatgpt.com/docs/build-skills).
