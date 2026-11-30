@@ -46,7 +46,7 @@ class ManagedPath:
     the lock's ``adr_policy.mode`` is ``local``.
 
     Content source, by path:
-    ``AGENTS.skills-first.md`` is ``fragment_template`` (placeholders rendered when
+    The adopter fragment path is ``fragment_template`` (placeholders rendered when
     ``adr_placeholders``); ``.../skills/<update_skill>/SKILL.md`` is
     ``update_skill_template``; ``.agents/skills/<front_door_skill>/SKILL.md`` is
     ``front_door_skill_template``; ``if-absent:AGENTS.md`` is ``agents_md_template``;

@@ -119,6 +119,22 @@ class FingerprintTests(unittest.TestCase):
 class EveryReleaseTests(MigrateCase):
     """Each tagged release, each host it supported, as its configure wrote it."""
 
+    def test_legacy_fragment_rename_preserves_project_instructions(self):
+        render_adopter(self.root, tagged("0.13.0"), "codex")
+        instructions = self.root / "AGENTS.md"
+        content = instructions.read_bytes() + b"\r\nProject-owned rule.\r\n"
+        instructions.write_bytes(content)
+        self.apply()
+        self.assertFalse((self.root / "AGENTS.skills-first.md").exists())
+        self.assertTrue((self.root / "AGENTS-gzlite.MD").is_file())
+        self.assertEqual(
+            instructions.read_bytes(),
+            content.replace(
+                b"[AGENTS.skills-first.md](AGENTS.skills-first.md)",
+                b"[AGENTS-gzlite.MD](AGENTS-gzlite.MD)",
+            ),
+        )
+
     def check_migrated(self, root: Path, release, host: str) -> None:
         legacy_files = {
             name: data
@@ -408,7 +424,10 @@ class DriftTests(MigrateCase):
         self.assertEqual(
             (self.root / ".gzlite/migrated/AGENTS.skills-first.md").read_bytes(), edited
         )
-        self.assertNotIn(b"Local rule added by hand.", fragment.read_bytes())
+        self.assertFalse(fragment.exists())
+        self.assertNotIn(
+            b"Local rule added by hand.", (self.root / "AGENTS-gzlite.MD").read_bytes()
+        )
         self.assertEqual(cli.status(self.root)["pending_files"], [])
 
     def test_crlf_only_differences_are_not_edits(self):

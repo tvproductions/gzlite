@@ -5,6 +5,8 @@ import stat
 from pathlib import Path
 
 STATE_DIRECTORY = ".gzlite"
+ADOPTER_FRAGMENT = "AGENTS-gzlite.MD"
+LEGACY_FRAGMENT = "AGENTS.skills-first.md"
 BUNDLE_LOCK = f"{STATE_DIRECTORY}/bundle.lock.json"
 LOCAL_ADR_POLICY = f"{STATE_DIRECTORY}/architectural-decisions.md"
 STATE_SETTINGS = f"{STATE_DIRECTORY}/settings.toml"

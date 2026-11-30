@@ -34,9 +34,11 @@ WorkflowLoader.add_implicit_resolver(
 
 WORKFLOW_PATH = ".github/workflows/verify-python.yml"
 HOOK_PATH = ".pre-commit-config.yaml"
+VERIFY_ENTRY = "uv run --locked gzlite verify --project ."
+LEGACY_VERIFY_ENTRY = "uv run --locked gz-starter verify --project ."
 HOOK_FIELDS = {
     "id": "unittest",
-    "entry": "uv run --locked gz-starter verify --project .",
+    "entry": VERIFY_ENTRY,
     "language": "system",
     "pass_filenames": False,
     "always_run": True,
@@ -66,6 +68,8 @@ def read_yaml(data: bytes, path: str) -> dict[str, Any]:
 
 def _hook_is_eligible(hook: dict[str, Any], config: dict[str, Any]) -> bool:
     fields = {key: value for key, value in hook.items() if key != "name"}
+    if fields.get("entry") == LEGACY_VERIFY_ENTRY:
+        fields["entry"] = VERIFY_ENTRY
     defaults = config.get("default_install_hook_types", ["pre-commit"])
     return (
         fields == HOOK_FIELDS
@@ -111,7 +115,7 @@ def hook_has_inline_tooling(repos: list[dict[str, Any]]) -> bool:
 
 
 def _routine_entry(entry: object) -> bool:
-    if entry == HOOK_FIELDS["entry"]:
+    if entry in (VERIFY_ENTRY, LEGACY_VERIFY_ENTRY):
         return True
     if not isinstance(entry, str):
         return False
@@ -142,7 +146,10 @@ def _normalized_recipe(value: dict[str, Any]) -> dict[str, Any]:
                 raise ValueError("expected workflow step mapping")
             _remove_display_name(step)
             if isinstance(step.get("run"), str):
-                step["run"] = step["run"].removesuffix("\n")
+                step["run"] = "\n".join(
+                    VERIFY_ENTRY if line == LEGACY_VERIFY_ENTRY else line
+                    for line in step["run"].removesuffix("\n").split("\n")
+                )
     return recipe
 
 

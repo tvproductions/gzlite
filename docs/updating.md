@@ -1,11 +1,10 @@
 # Canonical template updates
 
-For gzlite 0.14.0, use the [adopter bridge](migrating-from-gz-starter.md)
-from legacy GZ Starter state. For later gzlite releases, use the
-project-scoped `gzl-update` skill and review the `gzlite freshen` preview
-before applying its fingerprint. The runbook below describes older releases.
+Use the [adopter bridge](migrating-from-gz-starter.md) for legacy GZ Starter
+state. From an existing GZ Lite adoption, use the project-scoped `gzl-update`
+skill or review a `gzlite freshen` preview before applying its fingerprint.
+The sections below preserve procedures for historical starter releases.
 
-This is the maintained entry for adopters checking or migrating the starter.
 Version 0.6.0 adds the single template-owned `update-gz-template` skill to make
 this method discoverable inside an adopting project. Version 0.5.0 and earlier
 do not contain it; use the bootstrap below or follow the

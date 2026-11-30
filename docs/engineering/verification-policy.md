@@ -46,7 +46,7 @@ routine details within approved decisions do not need another ADR.
 ## Bootstrap and implementation verification for adopters
 
 For an ordinary single-project CPython 3.14 adopter, use the installed
-`gz-starter verify` command through the existing unittest hook category. The
+`gzlite verify` command through the existing unittest hook category. The
 [bootstrap adoption procedure](../adoption-workflow.md#configure-the-adopter-verifier)
 owns the immutable development pin and migration. Keep the separate Ruff
 check/format and ty hooks. In `.pre-commit-config.yaml`, use this local hook:
@@ -56,14 +56,14 @@ check/format and ty hooks. In `.pre-commit-config.yaml`, use this local hook:
   hooks:
     - id: unittest
       name: unittest and bootstrap verification
-      entry: uv run --locked gz-starter verify --project .
+      entry: uv run --locked gzlite verify --project .
       language: system
       pass_filenames: false
       always_run: true
       stages: [pre-commit]
 ```
 
-Run `uv run --locked gz-starter verify --project .` to inspect the direct
+Run `uv run --locked gzlite verify --project .` to inspect the direct
 result and `uv run --locked pre-commit run --all-files` to exercise the gate.
 Exit `0` establishes either verified bootstrap artifacts with product tests
 explicitly N/A or a required suite with at least one successful adopter test.
@@ -79,7 +79,7 @@ transition. Review assertions for relevance and preserve coverage commands,
 source scope, thresholds and cadence. Source- and test-bearing links, unknown
 reparse points and ambiguous or unreadable inputs block verification.
 
-Use `[tool.gz-starter.verify]` in the root pyproject for an existing valid
+Use `[tool.gzlite.verify]` in the root pyproject for an existing valid
 unittest layout. Defaults are `start = "tests"`, `pattern = "test*.py"` and
 unittest's implicit top level. `top_level = "."` selects a project root when
 the test directory is an importable package. Keep paths inside the checkout.

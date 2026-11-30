@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Write `AGENTS-gzlite.MD` for adopters and reconcile both legacy and current
+  adoptions with a reviewed fingerprint. Update the generated link, save
+  edited fragments, and refuse conflicting destination files.
+- Use `gzlite` in active adopter instructions and the verification recipe.
+  Continue to read equivalent legacy verifier hooks, workflows and settings.
 - Align the publisher's Codex, Claude Code, and OpenCode development bindings
   with the published 0.14.1 catalog. Use the GZ Lite names in the publisher's
   setup instructions.

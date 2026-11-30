@@ -24,19 +24,18 @@ upgrades. Pre-0.3 skill copies also require the [legacy migration](migration-0.3
 
 ## Establish the project boundary
 
-Use a separate reviewed checkout of `tvproductions/gz-starter`. Record
+Use a separate reviewed checkout of `tvproductions/gzlite`. Record
 its full published commit SHA and review `bundle.json`. The configure helper
-uses that checkout's HEAD unless `--starter-ref <full-SHA>` is supplied. Supplying
-a SHA records your selection; the helper does not prove it is published. Verify
-it before applying:
+uses that checkout's HEAD unless `--starter-ref <full-SHA>` is supplied.
+Review the commit before applying. The helper requires a matching release tag:
 
 ```bash
 git rev-parse HEAD
-gh api repos/tvproductions/gz-starter/commits/FULL_STARTER_SHA --jq .sha
+gh api repos/tvproductions/gzlite/commits/FULL_STARTER_SHA --jq .sha
 ```
 
 Also read the checkout's declared template version with
-`uv run --locked gz-starter version`. For a published release, resolve its
+`uv run --locked gzlite version`. For a published release, resolve its
 `vMAJOR.MINOR.PATCH` tag to the same full SHA and review its changelog. The label
 alone does not prove publication. New locks record version and SHA separately;
 older unversioned locks require reviewed reconciliation. See
@@ -64,26 +63,26 @@ From the reviewed target checkout, preview one selection, review its files, then
 apply within the authorized adoption scope (replace the root/SHA placeholders):
 
 ```bash
-uv run --locked gz-starter configure --project /path/to/project --starter-ref FULL_STARTER_SHA --adr-policy link
-uv run --locked gz-starter configure --project /path/to/project --starter-ref FULL_STARTER_SHA --adr-policy link --apply
+uv run --locked gzlite configure --project /path/to/project --starter-ref FULL_STARTER_SHA --adr-policy link
+uv run --locked gzlite configure --project /path/to/project --starter-ref FULL_STARTER_SHA --adr-policy link --apply
 ```
 
 For a repository-local working policy with its canonical source link retained:
 
 ```bash
-uv run --locked gz-starter configure --project /path/to/project --starter-ref FULL_STARTER_SHA --adr-policy local
-uv run --locked gz-starter configure --project /path/to/project --starter-ref FULL_STARTER_SHA --adr-policy local --apply
+uv run --locked gzlite configure --project /path/to/project --starter-ref FULL_STARTER_SHA --adr-policy local
+uv run --locked gzlite configure --project /path/to/project --starter-ref FULL_STARTER_SHA --adr-policy local --apply
 ```
 
 Add `--host claude` or `--host opencode` for that host; policy access does not
 select a lane or change activation. A new project defaults to link mode if the
 flag is omitted. On repeated configure/status, omission preserves the lock's
-recorded selection. Local mode writes `.gz-starter/architectural-decisions.md`
+recorded selection. Local mode writes `.gzlite/architectural-decisions.md`
 from the exact packaged policy bytes, usable without GitHub or a starter checkout.
 It does not install the portable workflow or make an unreadable approval record
 available. Generated instructions identify the working source and immutable URL.
 
-The existing `.gz-starter/bundle.lock.json` records policy mode, source path,
+The existing `.gzlite/bundle.lock.json` records policy mode, source path,
 original SHA-256 and conditional local path under `adr_policy`, alongside existing
 starter repository/version/full SHA. This additive schema-1 provenance is not
 architectural approval. `status` is read-only and still reports runtime readiness
@@ -137,8 +136,8 @@ registries are storage; project activation must remain local.
 From a reviewed starter checkout, select the adopter's host on configure:
 
 ```bash
-uv run --locked gz-starter configure --project /path/to/project --host codex --starter-ref FULL_STARTER_SHA
-uv run --locked gz-starter configure --project /path/to/project --host codex --starter-ref FULL_STARTER_SHA --apply
+uv run --locked gzlite configure --project /path/to/project --host codex --starter-ref FULL_STARTER_SHA
+uv run --locked gzlite configure --project /path/to/project --host codex --starter-ref FULL_STARTER_SHA --apply
 ```
 
 Use `claude` or `opencode` for that host. The managed lock records non-Codex host
@@ -150,8 +149,8 @@ records. It does not install plugins or certify discovery.
 For brownfield activation repair, use the separate project-only command:
 
 ```bash
-uv run --locked gz-starter localize --project /path/to/project --host codex --starter-ref FULL_STARTER_SHA
-uv run --locked gz-starter localize --project /path/to/project --host codex --starter-ref FULL_STARTER_SHA --apply
+uv run --locked gzlite localize --project /path/to/project --host codex --starter-ref FULL_STARTER_SHA
+uv run --locked gzlite localize --project /path/to/project --host codex --starter-ref FULL_STARTER_SHA --apply
 ```
 
 Repeat for each client the project uses. `localize` reads user plugin identities
@@ -181,9 +180,9 @@ that storage location does not authorize user-wide installation or activation.
 After configure preview/apply, `.codex/config.toml` registers the shared Git
 marketplace at your reviewed starter SHA and enables SP and gz-skills for that
 project. SP-BP remains pinned and
-explicitly disabled. Configure writes `AGENTS.skills-first.md` for direct workflow
-routing and maintenance obligations. Version 0.6 additionally seeds the
-project update skill; it does not install upstream skill copies. Verify the
+explicitly disabled. Configure writes `AGENTS-gzlite.MD` for direct workflow
+routing and maintenance obligations. Configure also seeds the project update
+skill `gzl-update`. Verify the
 upstream plugins in a fresh session after native installation.
 Commit this project configuration after review;
 installation caches remain native-harness state.
@@ -196,7 +195,7 @@ codex plugin marketplace list --json
 codex plugin list --json
 ```
 
-The 0.14.0 marketplace is named `gzlite-0-14-0`. If the configured project
+Use the catalog name for the selected release, such as `gzlite-0-15-0`. If the configured project
 marketplace is absent, inspect project-config loading and trust; do not work
 around it by silently changing global configuration. If the same components
 already appear under another marketplace or through a checkout, reconcile the
@@ -273,8 +272,9 @@ scope for installation:
 
 ```bash
 claude plugin marketplace add /path/to/reviewed-starter --scope project
-claude plugin install superpowers@gzlite-0-14-0 --scope project
-claude plugin install gz-skills@gzlite-0-14-0 --scope project
+# Substitute the selected release catalog for GZLITE_CATALOG.
+claude plugin install superpowers@GZLITE_CATALOG --scope project
+claude plugin install gz-skills@GZLITE_CATALOG --scope project
 ```
 
 These exact scope options were checked with Claude Code 2.1.316 CLI help.
@@ -314,9 +314,9 @@ plugin with the same ID: native resolution retains the earlier source and marks
 the project copy as a duplicate. Agents MUST use the starter's scoped launcher:
 
 ```bash
-uv run --locked gz-starter run-opencode --project /path/to/project
-uv run --locked gz-starter run-opencode --project /path/to/project -- plugin list
-uv run --locked gz-starter run-opencode --project /path/to/project -- api skill.list
+uv run --locked gzlite run-opencode --project /path/to/project
+uv run --locked gzlite run-opencode --project /path/to/project -- plugin list
+uv run --locked gzlite run-opencode --project /path/to/project -- api skill.list
 ```
 
 Run these from the reviewed starter environment. The launcher performs substantive
@@ -336,8 +336,8 @@ packages install in the background. An immediate one-shot list may be empty
 before loading completes. Inspect the native state after startup:
 
 ```bash
-uv run --locked gz-starter run-opencode --project /path/to/project -- plugin list
-uv run --locked gz-starter run-opencode --project /path/to/project -- api skill.list
+uv run --locked gzlite run-opencode --project /path/to/project -- plugin list
+uv run --locked gzlite run-opencode --project /path/to/project -- api skill.list
 ```
 
 Require SP and gz-skills to be active, verify their source targets and entry
@@ -439,12 +439,12 @@ If the requested scope is already current and verified, state that no upgrade
 was needed. The binding preserves independent upstream skill ownership and
 unrelated consumers.
 
-1. Read `.gz-starter/bundle.lock.json`, project configuration and native manager
+1. Read `.gzlite/bundle.lock.json`, project configuration and native manager
    inventory. Record the adopted starter SHA, component SHAs, selected versions
    and actual loaded sources. A generated template also carries copied files;
    inventory project changes before comparing them with newer starter material.
 2. Check official upstream sources independently:
-   [starter](https://github.com/tvproductions/gz-starter),
+   [starter](https://github.com/tvproductions/gzlite),
    [SP releases](https://github.com/obra/superpowers/releases),
    [SP-BP releases](https://github.com/tvproductions/superpowers-backplane/releases)
    and [gz-skills releases](https://github.com/tvproductions/gz-skills/releases).

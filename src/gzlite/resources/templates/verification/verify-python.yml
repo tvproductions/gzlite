@@ -43,7 +43,7 @@ jobs:
           uv --version
           uv python install --no-bin --no-registry "$PYTHON_VERSION"
           uv sync --locked
-          uv run --locked gz-starter verify --project .
+          uv run --locked gzlite verify --project .
           uv run --locked pre-commit run --all-files
   windows:
     runs-on: windows-2025
@@ -81,5 +81,5 @@ jobs:
           uv --version
           uv python install --no-bin --no-registry "$env:PYTHON_VERSION"
           uv sync --locked
-          uv run --locked gz-starter verify --project .
+          uv run --locked gzlite verify --project .
           uv run --locked pre-commit run --all-files

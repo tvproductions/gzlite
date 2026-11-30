@@ -4,31 +4,33 @@ Choose the procedure that matches the project:
 
 | Starting point | Procedure |
 | --- | --- |
-| New Python product | [Greenfield](adoption-0.5.md#greenfield-start-a-new-python-product) |
-| Working product with no starter adoption record | [Brownfield first adoption](adoption-0.5.md#brownfield-first-adoption-into-a-working-product) |
-| Existing adopter moving to a different starter revision | [Template update](updating.md#canonical-sequence) and [brownfield upgrade](adoption-0.5.md#brownfield-upgrade-an-earlier-starter-adoption) |
+| New Python product | [Greenfield setup](../README.md#quick-start-an-existing-or-empty-project) |
+| Working product with no starter adoption record | [Apply project configuration](#apply-project-configuration) |
+| Existing adopter moving to a different starter revision | [Adopter migration and updates](migrating-from-gz-starter.md) |
 | Existing setup with inherited plugin activation to repair | [Preview, apply, and verify `localize`](adoption.md#repository-owned-installation-and-brownfield-repair) |
 | Existing project evaluating structure only | [Read-only backport assessment](backport.md) |
 
 ## Skills and executable tools
 
 Skills route requests, apply project policy, and review evidence. The
-`gz-starter` CLI handles repeatable inspection, configuration, and verification.
-Use `uv run --locked gz-starter <command> --help` in the reviewed starter
+`gzlite` CLI handles repeatable inspection, configuration, and verification.
+Use `uv run --locked gzlite <command> --help` in the reviewed starter
 checkout. Run `verify` from the adopter's locked environment.
 
 | Tool | What it establishes |
 | --- | --- |
 | `backport --project <root>` | Top-level inventory for a migration review. |
 | `configure --project <root> --host <host> --starter-ref <sha>` | Managed-file preview. `--apply` writes the reviewed configuration. |
+| `migrate --project <root> --starter-ref <sha>` | Preview migration from a recognized legacy starter lock. |
+| `freshen --project <root> --starter-ref <sha>` | Preview reconciliation of an existing GZ Lite adopter. |
 | `status --project <root>` | Managed-file state against the matching starter release. |
 | `localize --project <root> --host <host> --starter-ref <sha>` | Project activation repair preview. `--apply` writes local overrides. |
 | `run-opencode --project <root> -- <args>` | A scoped OpenCode session or native discovery command. |
 | `verify --project .` | Artifact and required unittest results for a supported adopter checkout. |
 | `version` and `validate` | The checkout's declared template version and bundle/catalog consistency. Git and GitHub establish release identity. |
 
-The starter owns one skill, `update-gz-template`. It guides release selection,
-three-way reconciliation, and rollback while using Git, `gh`, and the helper
+The starter owns one skill, `gzl-update`. It guides release selection,
+reviewed migration and reconciliation while using Git, `gh`, and the helper
 for executable steps. Upstream `gzs-project-setup` uses its settings helper to
 record the chosen profile. `gzs-quality-gate` runs project-defined checks, and
 `gzs-update-dependencies` uses the owning package and plugin tools. The adopter
@@ -139,10 +141,10 @@ upstream skill tree or install the same skill through two discovery contracts.
 
 ## Apply project configuration
 
-Inspect both state directories before configuring an existing project. Follow
-the [legacy state procedure](updating.md#relocate-legacy-starter-state) when
-recognized artifacts are present under `.skills-first/`. The helper writes
-current state under `.gz-starter/` starting with 0.12.1.
+Inspect existing lock records before configuring a project. Use the
+[adopter bridge](migrating-from-gz-starter.md) for `.skills-first/` or
+`.gz-starter/` state and `gzlite freshen` for an existing `.gzlite/` adoption.
+Use `configure` for a project adopting GZ Lite for the first time.
 
 From the separate, reviewed starter checkout, substitute the absolute project
 path and the full release commit SHA you verified. Use `codex`, `claude`, or
@@ -152,7 +154,7 @@ path and the full release commit SHA you verified. Use `codex`, `claude`, or
 project_root=/absolute/path/to/product
 starter_ref=FULL_STARTER_SHA
 starter_host=codex
-uv run --locked gz-starter configure --project "$project_root" --host "$starter_host" --starter-ref "$starter_ref"
+uv run --locked gzlite configure --project "$project_root" --host "$starter_host" --starter-ref "$starter_ref"
 ```
 
 Review the preview and the [ADR policy access options](adoption.md#architectural-decision-policy-access).
@@ -160,8 +162,8 @@ Supply the same `--adr-policy link` or `--adr-policy local` option on preview
 and apply when selecting an explicit mode. After the preview is reviewed:
 
 ```sh
-uv run --locked gz-starter configure --project "$project_root" --host "$starter_host" --starter-ref "$starter_ref" --apply
-uv run --locked gz-starter status --project "$project_root"
+uv run --locked gzlite configure --project "$project_root" --host "$starter_host" --starter-ref "$starter_ref" --apply
+uv run --locked gzlite status --project "$project_root"
 ```
 
 A conflict requires reconciliation of the specific source or file; do not remove
@@ -199,8 +201,8 @@ not prove a published release or cross-harness readiness.
 ## Configure the adopter verifier
 
 Apply this procedure in both lanes for a single-project CPython 3.14 checkout
-using gzlite 0.14.0 or later. Earlier GZ Starter releases from 0.12.0 deliver
-the verifier through the separate `gz-starter` distribution.
+using gzlite 0.15.0 or later. For 0.14.x, keep the `gz-starter verify` hook
+and the corresponding workflow and settings until you update GZ Lite.
 Keep workspaces and XPPython3 on their existing project-owned verification
 paths. Treat native discovery, runtime-design approval, configuration and
 product acceptance as separate results.
@@ -225,7 +227,7 @@ uv sync --locked
 
 Set up the [supported unittest hook](engineering/verification-policy.md#bootstrap-and-implementation-verification-for-adopters)
 before running either gate. Reuse the existing unittest hook category and
-configure discovery through `[tool.gz-starter.verify]` if the project uses a
+configure discovery through `[tool.gzlite.verify]` if the project uses a
 supported non-default layout. Preserve the other three routine checks and
 existing coverage. Then run:
 

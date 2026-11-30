@@ -41,7 +41,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = Path("src/gzlite/resources/release_history.json")
 SCHEMA_VERSION = 1
 LAST_STARTER_TAG = "v0.13.0"
-LAST_HISTORY_TAG = "v0.14.0"
+LAST_HISTORY_TAG = "v0.14.1"
 TAG = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\Z")
 PACKAGE = "src/skills_first_starter"
 FRAGMENT_SOURCE = "templates/AGENTS.skills-first.md"
@@ -431,8 +431,11 @@ def snapshot(repo: Path, commit: str) -> dict:
         raise BuildError(f"{commit} configure does not write the Codex configuration")
     absent = conditional_candidates(configuration, env)
     local = adr_local_copies(cli, env)
-    if FRAGMENT_SOURCE not in here_sources(cli, env) or "AGENTS.skills-first.md" not in keys:
-        raise BuildError(f"{commit} does not write the fragment from {FRAGMENT_SOURCE}")
+    fragment_source = (
+        f"templates/{env['ADOPTER_FRAGMENT']}" if "ADOPTER_FRAGMENT" in env else FRAGMENT_SOURCE
+    )
+    if fragment_source not in here_sources(cli, env) or Path(fragment_source).name not in keys:
+        raise BuildError(f"{commit} does not write the fragment from {fragment_source}")
 
     update_skill = env.get("UPDATE_SKILL")
     update_template = None
@@ -462,7 +465,7 @@ def snapshot(repo: Path, commit: str) -> dict:
     locks = [entry for entry in managed[sorted(hosts)[0]] if entry.endswith("/bundle.lock.json")]
     state_directory = only(locks, "bundle lock path").rpartition("/")[0]
 
-    fragment = as_read_text(tree.source(FRAGMENT_SOURCE))
+    fragment = as_read_text(tree.source(fragment_source))
     placeholders = all(text in strings(cli) for text in PLACEHOLDERS)
     if placeholders != all(text in fragment for text in PLACEHOLDERS):
         raise BuildError(f"{commit} fragment placeholders and configure rendering disagree")

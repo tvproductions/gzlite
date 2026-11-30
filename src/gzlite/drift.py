@@ -24,7 +24,7 @@ from gzlite.native import (
     uncovered_hosts,
     update_skill_path,
 )
-from gzlite.paths import MIGRATED_DIRECTORY, is_link
+from gzlite.paths import ADOPTER_FRAGMENT, LEGACY_FRAGMENT, MIGRATED_DIRECTORY, is_link
 
 # Why a file was saved (the "why" of each replaced item).
 EDITED = "edited"
@@ -38,9 +38,14 @@ RENAMED_SKILLS = {
     "gzs-pythonic-pattern-apply": "gzs-idiomatic-pattern-apply",
 }
 OLD_SKILL = re.compile(r"(?<![\w-])(?:" + "|".join(RENAMED_SKILLS) + r")(?![\w-])")
+LEGACY_POINTER = re.compile(
+    r"\A# Project agent instructions\r?\n\r?\n"
+    rf"Read \[{re.escape(LEGACY_FRAGMENT)}\]\({re.escape(LEGACY_FRAGMENT)}\)"
+    r" for this project's development stack\.(?=\r?\n|\Z)",
+)
 
 
-def renamed_skill_findings(reader: legacy.Reader) -> list[str]:
+def project_reference_findings(reader: legacy.Reader) -> list[str]:
     """Report stale references in project Markdown and fingerprint the inspected bytes."""
     root = reader.root
     docs = root / "docs"
@@ -65,7 +70,7 @@ def renamed_skill_findings(reader: legacy.Reader) -> list[str]:
             unreadable(path, error)
             return False
 
-    paths = [root / "AGENTS.md", root / "CLAUDE.md"]
+    paths = [root / "AGENTS.md", root / "CLAUDE.md", root / "README.md"]
     if unlinked(docs) and docs.is_dir(follow_symlinks=False):
         for folder, directories, files in docs.walk(on_error=walk_error):
             directories[:] = [name for name in directories if unlinked(folder / name)]
@@ -79,7 +84,10 @@ def renamed_skill_findings(reader: legacy.Reader) -> list[str]:
         except (OSError, ValueError, cli.AdoptionError) as error:
             unreadable(path, error)
             continue
-        for old in sorted(set(OLD_SKILL.findall((data or b"").decode("utf-8", errors="replace")))):
+        text = (data or b"").decode("utf-8", errors="replace")
+        if name != "AGENTS.md" and LEGACY_FRAGMENT in text:
+            findings.append(f"{name}: review links from {LEGACY_FRAGMENT} to {ADOPTER_FRAGMENT}")
+        for old in sorted(set(OLD_SKILL.findall(text))):
             findings.append(
                 f"{name}: update `{old}` to `{RENAMED_SKILLS[old]}` in project guidance"
             )
@@ -95,6 +103,7 @@ class Plan:
     to_version: str
     to_revision: str
     writes: dict[str, str] = field(default_factory=dict)
+    deletes: list[str] = field(default_factory=list)
     before: dict[str, bytes | None] = field(default_factory=dict)
     reasons: dict[str, str] = field(default_factory=dict)
     carried: list[str] = field(default_factory=list)
@@ -139,6 +148,7 @@ def apply_plan(plan: Plan, fingerprint: str | None, *, failed: str, done: str, *
             plan.writes,
             plan.before,
             saved={item["path"]: item["saved_to"] for item in plan.replaced},
+            confirm=(ADOPTER_FRAGMENT,) if LEGACY_FRAGMENT in plan.deletes else (),
             **changes,
         )
     except cli.RollbackIncomplete:
@@ -193,6 +203,7 @@ class DriftBuilder[P: Plan]:
         self.placement: tuple[str, ...] = ()
         self.saved: dict[str, str] = {}
         self.saved_from: dict[str, str] = {}
+        self.delete_bytes: dict[str, bytes] = {}
         self.host_candidates: dict[str, dict[str, str]] = {}
         self.targets: dict[str, str] = {}
         self.replaceable: set[str] = set()
@@ -237,6 +248,61 @@ class DriftBuilder[P: Plan]:
         self.plan.reasons[name] = reason
         if replaceable:
             self.replaceable.add(name)
+
+    def retire(
+        self, name: str, expected: str | None, reason: str, record: bool = False
+    ) -> str | None:
+        """Stage removal and preserve locally edited files or requested records."""
+        data = self.reader.read(name)
+        if data is None:
+            return None
+        text = legacy.decode(name, data)
+        edited = expected is None or legacy.normalized(text) != legacy.normalized(expected)
+        saved = (
+            self.save(name, text, "removed", EDITED if edited else RECORD)
+            if edited or record
+            else None
+        )
+        self.delete_bytes[name] = data
+        self.plan.deletes.append(name)
+        self.plan.reasons[name] = reason
+        return saved if edited else None
+
+    def fragment_targets(
+        self, candidates: dict[str, str], *, recorded_legacy: bool, old_template: str | None
+    ) -> None:
+        """Reconcile the fragment and only the pointer the starter itself generated."""
+        fragment = candidates[ADOPTER_FRAGMENT]
+        reason = f"gzlite {self.plan.to_version} writes {ADOPTER_FRAGMENT}"
+        if recorded_legacy:
+            self.reader.read(ADOPTER_FRAGMENT)
+            self.retire(LEGACY_FRAGMENT, old_template, f"renamed to {ADOPTER_FRAGMENT}")
+            self.target(ADOPTER_FRAGMENT, fragment, reason)
+        else:
+            self.owned(ADOPTER_FRAGMENT, fragment, reason)
+            if self.reader.read(LEGACY_FRAGMENT) is not None:
+                self.plan.findings.append(f"{LEGACY_FRAGMENT}: review the remaining project file")
+
+        name = "AGENTS.md"
+        existing = self.reader.text(name)
+        if existing is None:
+            payload = candidates.get(name)
+            if payload is not None:
+                self.target(name, payload, f"add the pointer to {ADOPTER_FRAGMENT}")
+            return
+        updated = (
+            LEGACY_POINTER.sub(
+                lambda match: match[0].replace(LEGACY_FRAGMENT, ADOPTER_FRAGMENT), existing
+            )
+            if recorded_legacy
+            else existing
+        )
+        if updated != existing:
+            self.target(name, updated, f"update the generated pointer to {ADOPTER_FRAGMENT}", True)
+        if LEGACY_FRAGMENT in updated or ADOPTER_FRAGMENT not in updated:
+            self.plan.findings.append(
+                f"{name}: review the project-owned instructions and link to {ADOPTER_FRAGMENT}"
+            )
 
     def claude_local_check(self) -> None:
         """The check configure runs on Claude local settings, which it never writes."""

@@ -55,7 +55,7 @@ def verify_archives(wheel: Path, sdist: Path) -> None:
             "bundle.json",
             ".agents/plugins/marketplace.json",
             ".claude-plugin/marketplace.json",
-            "templates/AGENTS.skills-first.md",
+            "templates/AGENTS-gzlite.MD",
             skill,
             "docs/engineering/architectural-decisions.md",
         ):
@@ -309,6 +309,9 @@ def verify_release_commands(
         ),
         encoding="utf-8",
     )
+    legacy_fragment = legacy / "AGENTS.skills-first.md"
+    local_fragment = b"# Prior instructions\r\n\r\nKeep this local amendment.\r\n"
+    legacy_fragment.write_bytes(local_fragment)
     before = old_state.read_bytes()
     ref = ("--starter-ref", pin)
     migration = json.loads(
@@ -341,8 +344,11 @@ def verify_release_commands(
             env=env,
         ).stdout
     )
-    if applied["status"] != "migrated" or old_state.exists():
+    if applied["status"] != "migrated" or old_state.exists() or legacy_fragment.exists():
         raise ValueError("Installed helper did not apply the reviewed legacy migration")
+    if (legacy / ".gzlite/migrated" / legacy_fragment.name).read_bytes() != local_fragment:
+        raise ValueError("Installed migrate did not preserve the edited fragment")
+    assert_installed_fragment(legacy)
 
     refresh = json.loads(
         run(
@@ -355,8 +361,55 @@ def verify_release_commands(
             env=env,
         ).stdout
     )
-    if refresh["status"] != "current" or refresh["writes"]:
+    if refresh["status"] != "current" or refresh["writes"] or refresh["deletes"]:
         raise ValueError("Installed freshen did not recognize a current adopter")
+
+
+def assert_installed_fragment(project: Path) -> None:
+    """Check the exact new path and the active link through the built package."""
+    if not (project / "AGENTS-gzlite.MD").is_file():
+        raise ValueError("Installed helper did not write AGENTS-gzlite.MD")
+    if "(AGENTS-gzlite.MD)" not in (project / "AGENTS.md").read_text(encoding="utf-8"):
+        raise ValueError("Installed helper did not link the new adopter guidance")
+
+
+def verify_existing_gzlite_adopter(
+    command: Path, directory: Path, pin: str, env: dict[str, str], lock: dict
+) -> None:
+    """Freshen an invented 0.14.1 adopter and verify pointer and backup handling."""
+    from gzlite.history import load_history
+
+    old = next(release for release in load_history().releases if release.version == "0.14.1")
+    project = directory / "existing-gzlite"
+    state = project / ".gzlite"
+    state.mkdir(parents=True)
+    lock["starter"] = {"repository": ORIGIN, "version": old.version, "revision": old.revision}
+    (state / "bundle.lock.json").write_text(json.dumps(lock), encoding="utf-8")
+    legacy_fragment = project / "AGENTS.skills-first.md"
+    edited = b"# Modified fragment\n\nLocal guidance.\n"
+    legacy_fragment.write_bytes(edited)
+    authored = "\n## Project rules\n\nKeep this rule.\n"
+    (project / "AGENTS.md").write_text(old.agents_md_template + authored, encoding="utf-8")
+    args = (str(command), "freshen", "--project", str(project), "--starter-ref", pin)
+    preview = json.loads(run(*args, cwd=directory, env=env).stdout)
+    if not legacy_fragment.exists() or (project / "AGENTS-gzlite.MD").exists():
+        raise ValueError("Installed freshen preview wrote project files")
+    applied = json.loads(
+        run(
+            *args, "--apply", "--fingerprint", preview["fingerprint"], cwd=directory, env=env
+        ).stdout
+    )
+    if applied["status"] != "freshened" or legacy_fragment.exists():
+        raise ValueError("Installed freshen did not retire the previous fragment")
+    assert_installed_fragment(project)
+    if not (project / "AGENTS.md").read_text(encoding="utf-8").endswith(authored):
+        raise ValueError("Installed freshen changed project-owned instructions")
+    saved = state / f"migrated/freshen-{old.revision[:12]}" / legacy_fragment.name
+    if saved.read_bytes() != edited:
+        raise ValueError("Installed freshen did not preserve the local fragment")
+    repeat = json.loads(run(*args, cwd=directory, env=env).stdout)
+    if repeat["status"] != "current" or repeat["writes"] or repeat["deletes"]:
+        raise ValueError("Installed freshen repeated an already completed change")
 
 
 def verify_fixture(sdist: Path) -> None:
@@ -538,12 +591,12 @@ def write_verification_fixture(project: Path, wheel: Path) -> dict[Path, bytes]:
             'requires-python = ">=3.14,<3.15"\n\n'
             '[tool.uv]\npackage = false\nrequired-version = ">=0.13.5"\n'
             'python-preference = "only-managed"\n\n'
-            '[tool.gz-starter.verify]\ntop_level = "."\n'
+            '[tool.gzlite.verify]\ntop_level = "."\n'
         ),
         ".pre-commit-config.yaml": (
             "repos:\n  - repo: local\n    hooks:\n"
             "      - id: unittest\n        name: unittest and bootstrap verification\n"
-            "        entry: uv run --locked gz-starter verify --project .\n"
+            "        entry: uv run --locked gzlite verify --project .\n"
             "        language: system\n        pass_filenames: false\n"
             "        always_run: true\n        stages: [pre-commit]\n"
         ),
@@ -611,7 +664,7 @@ def verify_installed_verification(
         path = project / name
         preserved[path] = path.read_bytes()
     prefix = ("uv", "run", "--locked")
-    configure = (*prefix, "gz-starter", "configure", "--project", ".", "--starter-ref", pin)
+    configure = (*prefix, "gzlite", "configure", "--project", ".", "--starter-ref", pin)
     run(*configure, cwd=project, env=env)
     if any(path.read_bytes() != expected for path, expected in preserved.items()):
         raise ValueError("Installed preview changed adopter files")
@@ -634,7 +687,7 @@ def verify_installed_verification(
 def verify_installed_hook(project: Path, env: dict[str, str]) -> None:
     """Exercise the unchanged adopter hook and preserve an existing coverage failure."""
     prefix = ("uv", "run", "--locked")
-    check = (*prefix, "gz-starter", "verify", "--project", ".")
+    check = (*prefix, "gzlite", "verify", "--project", ".")
     gate = (*prefix, "pre-commit", "run", "--all-files")
     bootstrap = run(*check, cwd=project, env=env)
     if "not applicable: pre-implementation" not in bootstrap.stdout:
@@ -777,6 +830,14 @@ def main() -> None:
         if list(target.iterdir()):
             raise ValueError("Installed preview wrote project files")
         run(*args, "--apply", cwd=directory, env=release_env)
+        assert_installed_fragment(target)
+        verify_existing_gzlite_adopter(
+            command,
+            directory,
+            pin,
+            release_env,
+            json.loads((target / ".gzlite/bundle.lock.json").read_bytes()),
+        )
         if (target / ".agents/skills/gzl-update/SKILL.md").read_bytes() != (
             ROOT / "templates/skills/gzl-update/SKILL.md"
         ).read_bytes():

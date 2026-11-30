@@ -312,7 +312,7 @@ It does not move code or read operational record contents. Use
 changes in small verified steps. Preserve current backlog practice while SP-BP
 is deferred.
 
-The [adopter instructions](templates/AGENTS.skills-first.md) provide direct
+The [adopter instructions](templates/AGENTS-gzlite.MD) provide direct
 workflow routing and maintenance obligations. gz-skills supplies `gzs-router`
 for its own catalog, including the released Pythonic pattern review/apply pair.
 Profile setup remains a separate explicit adopter choice. Existing adopters

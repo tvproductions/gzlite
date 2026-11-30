@@ -36,6 +36,12 @@ class AdoptionTests(unittest.TestCase):
         self.assertEqual(result["status"], "preview")
         self.assertIn(".codex/config.toml", result["writes"])
 
+    def test_new_adopter_uses_gzlite_fragment(self):
+        self.configure(True)
+        self.assertTrue((self.root / "AGENTS-gzlite.MD").is_file())
+        self.assertFalse((self.root / "AGENTS.skills-first.md").exists())
+        self.assertIn("(AGENTS-gzlite.MD)", (self.root / "AGENTS.md").read_text())
+
     def test_wheel_resources_match_authoritative_checkout(self):
         result = subprocess.run(
             [
@@ -87,7 +93,7 @@ class AdoptionTests(unittest.TestCase):
         self.configure(True)
         self.assertEqual((self.root / "AGENTS.md").read_text(), "Existing project authority.\n")
         self.assertTrue(config.read_text().startswith('model = "example"\n# Keep this comment.\n'))
-        self.assertIn("AGENTS.skills-first.md", starter.configure(self.root, REF)["present"])
+        self.assertIn("AGENTS-gzlite.MD", starter.configure(self.root, REF)["present"])
 
     def test_preserves_extended_project_dependencies_and_settings(self):
         dependencies = ",\n".join(f'  "fixture-adapter-{n}>=1,<3"' for n in range(60))
@@ -211,7 +217,7 @@ class AdoptionTests(unittest.TestCase):
             self.configure(True)
         self.assertEqual(config.read_bytes(), original)
         self.assertEqual(lock.read_bytes(), concurrent)
-        self.assertFalse((self.root / "AGENTS.skills-first.md").exists())
+        self.assertFalse((self.root / "AGENTS-gzlite.MD").exists())
 
     def test_legacy_state_appearing_during_apply_rolls_back_new_outputs(self):
         legacy = self.root / ".skills-first/bundle.lock.json"
@@ -313,7 +319,7 @@ class AdoptionTests(unittest.TestCase):
             {
                 ".codex/config.toml",
                 ".gzlite/bundle.lock.json",
-                "AGENTS.skills-first.md",
+                "AGENTS-gzlite.MD",
                 "AGENTS.md",
                 starter.UPDATE_SKILL_DESTINATION,
             },
@@ -376,7 +382,7 @@ class AdoptionTests(unittest.TestCase):
 
     def test_modified_project_guidance_is_preserved(self):
         self.configure(True)
-        guidance = self.root / "AGENTS.skills-first.md"
+        guidance = self.root / "AGENTS-gzlite.MD"
         guidance.write_text("Project-specific routing")
         with self.assertRaises(starter.AdoptionError):
             self.configure(True)

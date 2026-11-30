@@ -1,4 +1,4 @@
-# Skills-first development stack
+# GZ Lite development stack
 
 Read the project's `AGENTS.md` and linked authorities first. Preserve its
 domain rules, decisions, verification commands and app architecture. These
@@ -11,16 +11,17 @@ from configuration.
 `.gzlite/bundle.lock.json`.** Read the named `docs/` sections in that
 reviewed starter checkout, or use a project-owned reconciliation with recorded
 provenance. If the governing source is unavailable, report the gap and leave
-dependent decisions unresolved. Recognize **GZ Lite**, **starter** and
-**starter template** as shorthand for `gz-starter`. Preserve canonical IDs in
+dependent decisions unresolved. Recognize **GZ Lite**, **GZ Starter**, **starter** and
+**starter template** as references to `gzlite`. Preserve canonical IDs in
 commands and provenance. Route “update the starter” or “check the starter
 template” through `gzl-update` or `docs/updating.md` in the corresponding
 update or review mode. Clarify only if the reference is ambiguous.
 
 Both lanes MUST store starter state in `.gzlite/`. Before first adoption
 or an upgrade, inspect `.gz-starter/` and `.skills-first/` for legacy state. Follow
-`docs/updating.md#relocate-legacy-starter-state` to review, back up, relocate,
-and verify recognized artifacts. Preserve recorded provenance, local edits,
+`docs/migrating-from-gz-starter.md` to preview and apply a fingerprinted
+`gzlite migrate` for recognized legacy state. Use `gzlite freshen` to update
+an existing GZ Lite adoption. Preserve recorded provenance, local edits,
 and unrelated content. Resolve linked or dual state before retrying.
 
 **Dependency maintenance MUST complete migration to the latest stable versions
@@ -99,7 +100,7 @@ activation repair. Use `configure --host` for full adoption. Verify installed
 revisions and enablement separately, including the outside-project control.
 Codex CLI 0.166.0 `plugin add` enables user-wide. Do not use it for project
 installation, updates or reinstalls. For OpenCode 2.2.0 project
-commands, use the reviewed starter's `uv run --locked gz-starter run-opencode
+commands, use the reviewed starter's `uv run --locked gzlite run-opencode
 --project <root> -- <native arguments>`. Read `docs/adoption.md#opencode` for its
 scope and actual discovery checks.
 

@@ -8,7 +8,7 @@ RESOURCE_PATHS = (
     "bundle.json",
     ".agents/plugins/marketplace.json",
     ".claude-plugin/marketplace.json",
-    "templates/AGENTS.skills-first.md",
+    "templates/AGENTS-gzlite.MD",
     "templates/skills/gzl-update/SKILL.md",
     "docs/engineering/architectural-decisions.md",
 )

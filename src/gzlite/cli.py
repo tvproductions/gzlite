@@ -36,6 +36,7 @@ from gzlite.native_json import document as project_document
 from gzlite.native_launch import launch as launch_opencode
 from gzlite.native_scope import claude_scope, codex_scope, opencode_scope
 from gzlite.paths import (
+    ADOPTER_FRAGMENT,
     BUNDLE_LOCK,
     LOCAL_ADR_POLICY,
     STAGING_DIRECTORY,
@@ -144,6 +145,12 @@ def validate_bundle() -> None:
 def check_path(root: Path, relative: str) -> Path:
     """Resolve a managed destination while refusing linked files and parents."""
     path = space_free(root / relative)
+    if relative == ADOPTER_FRAGMENT:
+        for entry in root.iterdir():
+            if entry.name.casefold() == relative.casefold() and entry.name != relative:
+                raise AdoptionError(
+                    f"{entry.name}: use the exact spelling {relative} before retrying"
+                )
     for item in (path, *path.parents):
         if item == root:
             break
@@ -378,7 +385,7 @@ def lock_extras(lock: object) -> dict:
 
 def render_fragment(ref: str, working_policy: str) -> str:
     """This release's instructions fragment with its ADR policy placeholders filled."""
-    fragment = space_free(HERE / "templates/AGENTS.skills-first.md").read_text(encoding="utf-8")
+    fragment = space_free(HERE / f"templates/{ADOPTER_FRAGMENT}").read_text(encoding="utf-8")
     return fragment.replace("{{ADR_POLICY_WORKING_SOURCE}}", working_policy).replace(
         "{{ADR_POLICY_CANONICAL_URL}}", _adr_policy_url(ref)
     )
@@ -426,12 +433,14 @@ def _configuration_candidates(
     candidates = {
         config_path: config,
         BUNDLE_LOCK: json.dumps(lock, indent=2) + "\n",
-        "AGENTS.skills-first.md": fragment,
+        ADOPTER_FRAGMENT: fragment,
         update_skill_path(host): space_free(HERE / UPDATE_SKILL_SOURCE).read_text(encoding="utf-8"),
     }
     if not paths["AGENTS.md"].exists():
         candidates["AGENTS.md"] = (
-            "# Project agent instructions\n\nRead [AGENTS.skills-first.md](AGENTS.skills-first.md) for this project's development stack.\nAdd project-owned rules, verification commands, and operational skill routing here.\n"
+            "# Project agent instructions\n\n"
+            f"Read [{ADOPTER_FRAGMENT}]({ADOPTER_FRAGMENT}) for this project's development stack.\n"
+            "Add project-owned rules, verification commands, and operational skill routing here.\n"
         )
     return candidates, lock
 
@@ -538,6 +547,7 @@ def _apply_writes(
     directories: Collection[str] = (),
     allow_legacy: bool = False,
     saved: Mapping[str, str] | None = None,
+    confirm: Collection[str] = (),
 ) -> list[str]:
     """Recheck each destination and roll completed writes back on failure.
 
@@ -545,6 +555,7 @@ def _apply_writes(
     ``STAGING_DIRECTORY`` if it still holds its ``before`` bytes, then each of
     ``directories`` is removed in the given order (each must be empty by then).
     The state folder must be valid at the end, with no legacy state left.
+    Saved copies and each ``confirm`` destination must contain their planned bytes.
     Staged files are removed last; any that cannot be are returned.
 
     ``saved`` maps a deleted or replaced file to the copy of it this same call
@@ -581,6 +592,11 @@ def _apply_writes(
             if directory.is_symlink():
                 raise AdoptionError(f"refusing symlinked directory: {name}")
             os.rmdir(directory)
+        for name in (*saved.values(), *confirm):
+            path = check_path(root, name)
+            expected = writes[name].encode() if name in writes else before[name]
+            if not path.is_file() or path.read_bytes() != expected:
+                raise AdoptionError(f"{name} changed during apply; retry after review")
         # This call's own staged originals are still there until cleanup below.
         validate_state_directory(root, allow_staging=True)
     except BaseException as error:
@@ -741,7 +757,7 @@ def _configure(
             configuration_path(root, host),
             BUNDLE_LOCK,
             ".gz-skills/settings.json",
-            "AGENTS.skills-first.md",
+            ADOPTER_FRAGMENT,
             "AGENTS.md",
             update_skill_path(host),
         )

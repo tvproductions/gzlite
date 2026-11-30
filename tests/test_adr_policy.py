@@ -84,7 +84,7 @@ class ADRPolicyTests(unittest.TestCase):
                     },
                 )
                 self.assertFalse((root / LOCAL).exists())
-                self.assertIn(URL, (root / "AGENTS.skills-first.md").read_text(encoding="utf-8"))
+                self.assertIn(URL, (root / "AGENTS-gzlite.MD").read_text(encoding="utf-8"))
                 self.assertFalse((root / ".gz-skills/settings.json").exists())
                 backplane = next(
                     p for p in self.lock(root)["components"] if p["name"] == "superpowers-backplane"
@@ -103,7 +103,7 @@ class ADRPolicyTests(unittest.TestCase):
                 self.assertEqual(code, 0, errors)
                 self.assertEqual((root / LOCAL).read_bytes(), (starter.HERE / POLICY).read_bytes())
                 self.assertEqual(self.lock(root)["adr_policy"]["local_path"], LOCAL)
-                fragment = (root / "AGENTS.skills-first.md").read_text(encoding="utf-8")
+                fragment = (root / "AGENTS-gzlite.MD").read_text(encoding="utf-8")
                 self.assertIn(LOCAL, fragment)
                 self.assertIn(URL, fragment)
                 self.assertNotIn("{{ADR_POLICY_", fragment)
@@ -177,7 +177,7 @@ class ADRPolicyTests(unittest.TestCase):
         self.assertIn("changed during preview", errors)
         self.assertEqual(config.read_bytes(), original)
         self.assertEqual(target.read_bytes(), concurrent)
-        self.assertFalse((self.root / "AGENTS.skills-first.md").exists())
+        self.assertFalse((self.root / "AGENTS-gzlite.MD").exists())
 
     def test_adr_policy_failure_rolls_back_outputs(self):
         target = self.root / LOCAL

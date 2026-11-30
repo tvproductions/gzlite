@@ -38,15 +38,22 @@ from gzlite.drift import (
     DriftBuilder,
     Plan,
     apply_plan,
-    renamed_skill_findings,
+    project_reference_findings,
     require_fingerprint,
 )
 from gzlite.fingerprint import fingerprint as compute_fingerprint
 from gzlite.history import Release, load_history
-from gzlite.migrate import FRAGMENT, PROFILE
+from gzlite.migrate import PROFILE
 from gzlite.native import update_skill_path, update_skill_placement
 from gzlite.native_identity import STARTER_SOURCES, marketplace_name
-from gzlite.paths import BUNDLE_LOCK, MIGRATED_DIRECTORY, STATE_DIRECTORY, validate_state_directory
+from gzlite.paths import (
+    ADOPTER_FRAGMENT,
+    BUNDLE_LOCK,
+    LEGACY_FRAGMENT,
+    MIGRATED_DIRECTORY,
+    STATE_DIRECTORY,
+    validate_state_directory,
+)
 
 # The source cited by findings that are not doctrine (carried keys, host notes).
 SPEC = "docs/superpowers/specs/2026-11-27-gzlite-rename-and-tool-split-design.md"
@@ -139,6 +146,7 @@ class FreshenPlan(Plan):
                 [name, hashlib.sha256(payload.encode()).hexdigest()]
                 for name, payload in self.writes.items()
             ],
+            "deletes": self.deletes,
             "replaced": self.replaced,
             "findings": self.all_findings(),
         }
@@ -151,6 +159,10 @@ class FreshenPlan(Plan):
             "to_version": self.to_version,
             "hosts": self.hosts,
             "writes": self.changes(),
+            "deletes": [
+                {"path": name, "action": "delete", "reason": self.reasons[name]}
+                for name in self.deletes
+            ],
             "replaced": self.replaced,
             "findings": self.all_findings(),
             "next": self.next,
@@ -179,12 +191,19 @@ class _Builder(DriftBuilder[FreshenPlan]):
             recorded_version=lock.version,
             recorded_marketplace=marketplace_name(lock.version),
         )
-        self.proofs: dict[str, list[str]] = {FRAGMENT: [recorded_fragment]}
+        self.proofs: dict[str, list[str]] = {ADOPTER_FRAGMENT: [recorded_fragment]}
+        self.recorded_legacy = lock.version.startswith("0.14.")
+        self.old_fragment = None
         if release is not None:
             # The recorded revision's own snapshot, rendered with that revision.
-            self.proofs[FRAGMENT].append(
-                legacy.release_fragment(release, lock.revision, lock.adr_mode)
+            self.recorded_legacy = any(
+                entry.path == LEGACY_FRAGMENT for entry in release.managed_entries(release.hosts[0])
             )
+            fragment = legacy.release_fragment(release, lock.revision, lock.adr_mode)
+            if self.recorded_legacy:
+                self.old_fragment = fragment
+            else:
+                self.proofs[ADOPTER_FRAGMENT].append(fragment)
             for name in (update_skill_path("codex"), update_skill_path("claude")):
                 template = legacy.skill_template(release, name)
                 if template is not None:
@@ -234,14 +253,10 @@ class _Builder(DriftBuilder[FreshenPlan]):
             replaceable=True,
         )
         self.plan.carried += [f"lock key {key}" for key in self.lock.extras]
-        self.owned(FRAGMENT, candidates[FRAGMENT], f"gzlite {to} fragment at {ref}")
+        self.fragment_targets(
+            candidates, recorded_legacy=self.recorded_legacy, old_template=self.old_fragment
+        )
         self.update_skills()
-        if "AGENTS.md" in candidates:
-            self.target(
-                "AGENTS.md",
-                candidates["AGENTS.md"],
-                "AGENTS.md is missing; configure writes the default pointer to the fragment",
-            )
         for name, text in copies.items():
             self.owned(name, text, f"gzlite {to} local ADR policy copy")
 
@@ -254,9 +269,10 @@ class _Builder(DriftBuilder[FreshenPlan]):
         plan.writes, plan.before, _ = cli._plan_writes(
             paths, candidates, self.replaceable, observed=observed
         )
+        plan.before.update(self.delete_bytes)
         plan.inputs = dict(self.reader.inputs)
         to = plan.to_version
-        if not plan.writes:
+        if not (plan.writes or plan.deletes):
             plan.status = "current"
             plan.next.append(
                 f"Nothing to freshen: every managed file and pin matches gzlite {to} at "
@@ -277,7 +293,7 @@ class _Builder(DriftBuilder[FreshenPlan]):
                 "Work the doctrine findings with Superpowers; each cites its source, and "
                 "freshen never fixes them."
             )
-        if plan.writes:
+        if plan.writes or plan.deletes:
             plan.fingerprint = compute_fingerprint(plan.inputs, plan.fingerprinted())
 
 
@@ -339,7 +355,7 @@ def plan_freshen(project: Path, ref: str) -> FreshenPlan:
     plan.carried = [item for item in plan.carried if item not in listed]
     builder.managed_targets(candidates, copies)
     plan.doctrine = _doctrine(root, ref)
-    plan.findings.extend(renamed_skill_findings(reader))
+    plan.findings.extend(project_reference_findings(reader))
     builder.finish()
     return plan
 
@@ -350,4 +366,4 @@ def freshen(project: Path, *, apply: bool, fingerprint: str | None, ref: str) ->
     plan = plan_freshen(project, ref)
     if not apply or plan.status == "current":
         return plan.result()
-    return apply_plan(plan, fingerprint, failed="freshen", done="freshened")
+    return apply_plan(plan, fingerprint, failed="freshen", done="freshened", deletes=plan.deletes)

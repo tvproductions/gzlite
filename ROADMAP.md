@@ -1,5 +1,17 @@
 # Roadmap
 
+## Selected 0.15.0 adopter migration scope — November 30, 2026
+
+Published **0.14.1** at `a1992c659d15ee5b5c7f97ec0cb5989a216c5c58` advances to
+**0.15.0 / minor**. The maintainer approved
+[adopter migration completion](docs/superpowers/specs/2026-11-30-adopter-migration-completion-design.md)
+as the first 0.15.0 deliverable under
+[#19](https://github.com/tvproductions/gzlite/issues/19).
+Configure a new adopter, migrate a recognized legacy lock, and freshen an
+existing GZ Lite adopter through the wheel. Verify the new instruction path,
+preserved edits, collision handling and a write-free repeat. Lite management
+records remain separate design work.
+
 ## Selected 0.14.0 minor scope — gzlite rename and tool move, November 27, 2026
 
 The maintainer approved the [design](docs/superpowers/specs/2026-11-27-gzlite-rename-and-tool-split-design.md)

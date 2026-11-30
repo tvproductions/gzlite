@@ -27,11 +27,10 @@ from gzlite import migrate_hosts as hosts_config
 from gzlite import migrate_legacy as legacy
 from gzlite.drift import (
     EDITED,
-    RECORD,
     DriftBuilder,
     Plan,
     apply_plan,
-    renamed_skill_findings,
+    project_reference_findings,
     require_fingerprint,
 )
 from gzlite.fingerprint import fingerprint as compute_fingerprint
@@ -39,7 +38,6 @@ from gzlite.history import Release, load_history
 from gzlite.native import update_skill_placement
 from gzlite.paths import BUNDLE_LOCK, MIGRATED_DIRECTORY, refuse_staging
 
-FRAGMENT = "AGENTS.skills-first.md"
 PROFILE = ".gz-skills/settings.json"
 PYPROJECT = "pyproject.toml"
 
@@ -51,7 +49,6 @@ class MigrationPlan(Plan):
     from_version: str | None = None
     from_revision: str | None = None
     snapshot: str | None = None
-    deletes: list[str] = field(default_factory=list)
     directories: list[str] = field(default_factory=list)
 
     def changes(self) -> list[dict[str, str]]:
@@ -107,7 +104,6 @@ class _Builder(DriftBuilder[MigrationPlan]):
         )
         self.release = release
         self.working = ""  # the active ADR policy: local copy path or canonical URL
-        self.delete_bytes: dict[str, bytes] = {}
 
     # Findings about the recorded identity -------------------------------------------
 
@@ -144,30 +140,6 @@ class _Builder(DriftBuilder[MigrationPlan]):
             )
 
     # Retiring ------------------------------------------------------------------
-
-    def retire(
-        self, name: str, expected: str | None, reason: str, record: bool = False
-    ) -> str | None:
-        """Delete a file the old release owned, saving it when it differs from ``expected``.
-
-        ``expected`` is None when the recorded commit wrote no such file. With
-        ``record`` an unchanged file is saved too, as a ``record``. Returns
-        the saved copy's path when the file counts as edited.
-        """
-        data = self.reader.read(name)
-        if data is None:
-            return None
-        text = legacy.decode(name, data)
-        edited = expected is None or legacy.normalized(text) != legacy.normalized(expected)
-        saved = (
-            self.save(name, text, "removed", EDITED if edited else RECORD)
-            if edited or record
-            else None
-        )
-        self.delete_bytes[name] = data
-        self.plan.deletes.append(name)
-        self.plan.reasons[name] = reason
-        return saved if edited else None
 
     def retire_tree(self, folder: str, expected: dict[str, str | None], reason: str) -> None:
         files, directories = legacy.tree(self.root, folder)
@@ -240,22 +212,12 @@ class _Builder(DriftBuilder[MigrationPlan]):
             "component pins and the carried lock keys in .gzlite/",
         )
         self.plan.carried += [f"lock key {key}" for key in lock.extras]
-        fragment = candidates[FRAGMENT]
-        current = self.reader.text(FRAGMENT)
-        expected = legacy.release_fragment(release, lock.revision, lock.adr_mode)
-        if current is not None and legacy.normalized(current) not in (
-            legacy.normalized(expected),
-            legacy.normalized(fragment),
-        ):
-            self.save(FRAGMENT, current)
-        self.target(FRAGMENT, fragment, f"gzlite {to} fragment", replaceable=True)
+        self.fragment_targets(
+            candidates,
+            recorded_legacy=True,
+            old_template=legacy.release_fragment(release, lock.revision, lock.adr_mode),
+        )
         self.update_skills()
-        if "AGENTS.md" in candidates:
-            self.target(
-                "AGENTS.md",
-                candidates["AGENTS.md"],
-                "AGENTS.md is missing; configure writes the default pointer to the fragment",
-            )
         for name, payload in copies.items():
             self.target(name, payload, f"gzlite {to} keeps the local ADR policy copy in .gzlite/")
 
@@ -387,7 +349,7 @@ def plan_migration(project: Path, ref: str) -> MigrationPlan:
     candidates = builder.host_targets(configs, policy, working)
     builder.managed_targets(candidates, copies)
     builder.pyproject()
-    plan.findings.extend(renamed_skill_findings(reader))
+    plan.findings.extend(project_reference_findings(reader))
     builder.finish()
     return plan
 

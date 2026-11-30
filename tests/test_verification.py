@@ -85,6 +85,12 @@ class VerificationProject(unittest.TestCase):
 
 
 class VerificationCliTests(VerificationProject):
+    def test_gzlite_hook_and_workflow_pass(self):
+        self.write(".pre-commit-config.yaml", HOOK.replace("gz-starter verify", "gzlite verify"))
+        self.write(WORKFLOW_PATH, WORKFLOW.replace("gz-starter verify", "gzlite verify"))
+        result = self.verify()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_canonical_bootstrap_validates_state_and_legacy_cannot_pass(self):
         self.write(".gzlite/bundle.lock.json", "{}")
         state = self.write(".gzlite/settings.toml", "invalid TOML")

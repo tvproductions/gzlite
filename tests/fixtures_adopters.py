@@ -170,7 +170,7 @@ def managed_files(
                 files[path] = release.adr_policy_template
         elif path == f"{release.state_directory}/bundle.lock.json":
             files[path] = lock(release, host, ref, mode=mode, components=components)
-        elif path == "AGENTS.skills-first.md":
+        elif path in {"AGENTS.skills-first.md", "AGENTS-gzlite.MD"}:
             files[path] = fragment(release, ref, mode)
         elif path == "AGENTS.md":
             files[path] = release.agents_md_template

@@ -80,7 +80,7 @@
       }
     },
     "managed_path": {
-      "description": "A repository-relative POSIX path, optionally prefixed by a marker and a colon. Markers: none = whole file, always written. 'if-absent:' written only when the file did not exist, then project-owned. 'merged:' host configuration into which configure merged its marketplace and plugin entries while preserving other content; no template. 'merged-if-exists:' used instead of the host's 'merged:' path when this file already existed (OpenCode opencode.jsonc); no template. 'adr-local:' written only when the lock's adr_policy.mode is 'local'. Content source by path: 'AGENTS.skills-first.md' uses fragment_template (placeholders rendered when adr_placeholders); '<surface>/skills/<update_skill>/SKILL.md' uses update_skill_template; '.agents/skills/<front_door_skill>/SKILL.md' uses front_door_skill_template; 'if-absent:AGENTS.md' uses agents_md_template; 'adr-local:<state>/architectural-decisions.md' uses adr_policy_template byte for byte. '<state>/bundle.lock.json' has no template: it is generated JSON (indent 2, final newline) with top-level keys lock_keys, where starter is {repository: origin, version, revision} and components are the bundle pins.",
+      "description": "A repository-relative POSIX path, optionally prefixed by a marker and a colon. Markers: none = whole file, always written. 'if-absent:' written only when the file did not exist, then project-owned. 'merged:' host configuration into which configure merged its marketplace and plugin entries while preserving other content; no template. 'merged-if-exists:' used instead of the host's 'merged:' path when this file already existed (OpenCode opencode.jsonc); no template. 'adr-local:' written only when the lock's adr_policy.mode is 'local'. Content source by path: 'AGENTS-gzlite.MD' or the previous 'AGENTS.skills-first.md' uses fragment_template (placeholders rendered when adr_placeholders); '<surface>/skills/<update_skill>/SKILL.md' uses update_skill_template; '.agents/skills/<front_door_skill>/SKILL.md' uses front_door_skill_template; 'if-absent:AGENTS.md' uses agents_md_template; 'adr-local:<state>/architectural-decisions.md' uses adr_policy_template byte for byte. '<state>/bundle.lock.json' has no template: it is generated JSON (indent 2, final newline) with top-level keys lock_keys, where starter is {repository: origin, version, revision} and components are the bundle pins.",
       "type": "string",
       "pattern": "^(?:(?:if-absent|merged|merged-if-exists|adr-local):)?[^:]+$"
     },
@@ -124,7 +124,7 @@
           "type": "string"
         },
         "fragment_template": {
-          "description": "AGENTS.skills-first.md as read by configure (UTF-8, LF).",
+          "description": "The adopter fragment as read by configure (UTF-8, LF).",
           "type": "string"
         },
         "update_skill": {

@@ -186,7 +186,8 @@ class FreshenTests(FreshenCase):
         result = self.apply()
         self.assertEqual(result["from_version"], "0.14.0")
         self.assertFalse(any(item["why"] == "edited" for item in result["replaced"]))
-        guidance = fragment.read_text(encoding="utf-8")
+        self.assertFalse(fragment.exists())
+        guidance = (self.root / "AGENTS-gzlite.MD").read_text(encoding="utf-8")
         self.assertNotIn("gzs-cross-platform-python", guidance)
         for new in (
             "gzs-cross-platform",
@@ -201,7 +202,7 @@ class FreshenTests(FreshenCase):
         planned = self.preview()
         self.assertEqual(planned["status"], "preview")
         written = self.written(planned)
-        for name in (".codex/config.toml", ".gzlite/bundle.lock.json", "AGENTS.skills-first.md"):
+        for name in (".codex/config.toml", ".gzlite/bundle.lock.json", "AGENTS-gzlite.MD"):
             self.assertIn(name, written)
         # The update skill has no ref in it: unchanged, so not written.
         self.assertNotIn(".agents/skills/gzl-update/SKILL.md", written)
@@ -237,7 +238,7 @@ class FreshenTests(FreshenCase):
         config = tomllib.loads((self.root / ".codex/config.toml").read_text())
         self.assertEqual(set(config["marketplaces"]), {cli.marketplace()})
         self.assertEqual(config["marketplaces"][cli.marketplace()]["ref"], REF)
-        for name in ("AGENTS.skills-first.md", ".gzlite/bundle.lock.json"):
+        for name in ("AGENTS-gzlite.MD", ".gzlite/bundle.lock.json"):
             self.assertEqual((self.root / name).read_bytes(), self.expected(name), name)
         # Retiring and re-adding the tables may leave a blank line; the content matches.
         self.assertEqual(config, tomllib.loads(self.expected(".codex/config.toml").decode()))
@@ -286,10 +287,10 @@ class FreshenTests(FreshenCase):
 
     def test_crlf_fragment_at_an_older_revision_is_not_an_edit(self):
         self.configure("codex")
-        fragment = self.root / "AGENTS.skills-first.md"
+        fragment = self.root / "AGENTS-gzlite.MD"
         fragment.write_bytes(fragment.read_bytes().replace(b"\n", b"\r\n"))
         planned = self.preview()
-        self.assertIn("AGENTS.skills-first.md", self.written(planned))
+        self.assertIn("AGENTS-gzlite.MD", self.written(planned))
         self.assertEqual([i for i in planned["replaced"] if i["why"] == "edited"], [])
 
     def test_older_release_retires_its_catalog(self):
@@ -377,32 +378,87 @@ class FreshenTests(FreshenCase):
 
 
 class DriftTests(FreshenCase):
+    def test_freshen_refuses_a_case_variant_of_the_destination(self):
+        render_adopter(self.root, tagged("0.14.1"), "codex")
+        variant = self.root / "AGENTS-gzlite.md"
+        variant.write_bytes(self.expected("AGENTS-gzlite.MD"))
+        error = self.refused()
+        self.assertIn("use the exact spelling AGENTS-gzlite.MD", error)
+
+    def test_current_adopter_keeps_project_owned_legacy_named_file(self):
+        self.current()
+        old = self.root / "AGENTS.skills-first.md"
+        old.write_bytes(b"Project-owned note.\n")
+        report = self.preview()
+        self.assertEqual(report["status"], "current")
+        self.assertEqual(report["deletes"], [])
+        self.assertTrue(any(old.name in finding["finding"] for finding in report["findings"]))
+        self.assertEqual(old.read_bytes(), b"Project-owned note.\n")
+
+    def test_freshen_reports_unmanaged_links_and_preserves_fenced_pointer(self):
+        release = tagged("0.14.1")
+        render_adopter(self.root, release, "codex")
+        instructions = b"# Local rules\n\n```md\n" + release.agents_md_template.encode() + b"```\n"
+        (self.root / "AGENTS.md").write_bytes(instructions)
+        readme = b"See [previous guidance](AGENTS.skills-first.md).\n"
+        (self.root / "README.md").write_bytes(readme)
+        report = self.apply()
+        self.assertTrue(any("README.md" in entry["finding"] for entry in report["findings"]))
+        self.assertEqual((self.root / "AGENTS.md").read_bytes(), instructions)
+        self.assertEqual((self.root / "README.md").read_bytes(), readme)
+
+    def test_freshen_renames_edited_legacy_fragment_and_preserves_copy(self):
+        release = tagged("0.14.0")
+        render_adopter(self.root, release, "codex")
+        old = self.root / "AGENTS.skills-first.md"
+        edited = old.read_bytes() + b"\nLocal amendment.\r\n"
+        old.write_bytes(edited)
+        preview = self.preview()
+        self.assertTrue(old.exists())
+        self.assertEqual(preview["deletes"][0]["path"], old.name)
+        self.apply()
+        self.assertFalse(old.exists())
+        self.assertTrue((self.root / "AGENTS-gzlite.MD").is_file())
+        self.assertEqual(
+            (self.root / f"{SAVED}{release.revision[:12]}/{old.name}").read_bytes(), edited
+        )
+        self.assertEqual(self.preview()["status"], "current")
+
+    def test_freshen_refuses_a_different_fragment_destination(self):
+        render_adopter(self.root, tagged("0.14.0"), "codex")
+        (self.root / "AGENTS-gzlite.MD").write_text("Existing file.\n")
+        before = self.tree()
+        code, _, error = self.run_cli()
+        self.assertEqual(code, 2, error)
+        self.assertIn("AGENTS-gzlite.MD", error)
+        self.assertEqual(self.tree(), before)
+
     def test_edited_fragment_is_replaced_and_saved(self):
         self.current("codex")
-        fragment = self.root / "AGENTS.skills-first.md"
+        fragment = self.root / "AGENTS-gzlite.MD"
         edited = fragment.read_bytes() + b"\nLocal rule added by hand.\n"
         fragment.write_bytes(edited)
         planned = self.preview()
-        saved = f"{SAVED}{REF[:12]}/AGENTS.skills-first.md"
+        saved = f"{SAVED}{REF[:12]}/AGENTS-gzlite.MD"
         self.assertEqual(
             planned["replaced"],
-            [{"path": "AGENTS.skills-first.md", "saved_to": saved, "why": "edited"}],
+            [{"path": "AGENTS-gzlite.MD", "saved_to": saved, "why": "edited"}],
         )
         self.assertTrue([n for n in planned["next"] if n.startswith("Review each file saved")])
         self.apply()
         self.assertEqual((self.root / saved).read_bytes(), edited)
-        self.assertEqual(fragment.read_bytes(), self.expected("AGENTS.skills-first.md"))
+        self.assertEqual(fragment.read_bytes(), self.expected("AGENTS-gzlite.MD"))
         self.assert_current()
 
     def test_edited_fragment_at_an_older_revision_is_saved_under_that_revision(self):
         self.configure("codex")
-        fragment = self.root / "AGENTS.skills-first.md"
+        fragment = self.root / "AGENTS-gzlite.MD"
         fragment.write_bytes(fragment.read_bytes() + b"Local rule.\n")
         planned = self.preview()
         self.assertIn(
             {
-                "path": "AGENTS.skills-first.md",
-                "saved_to": f"{SAVED}{OLD[:12]}/AGENTS.skills-first.md",
+                "path": "AGENTS-gzlite.MD",
+                "saved_to": f"{SAVED}{OLD[:12]}/AGENTS-gzlite.MD",
                 "why": "edited",
             },
             planned["replaced"],
@@ -424,9 +480,9 @@ class DriftTests(FreshenCase):
 
     def test_different_existing_saved_copy_is_refused(self):
         self.current("codex")
-        fragment = self.root / "AGENTS.skills-first.md"
+        fragment = self.root / "AGENTS-gzlite.MD"
         fragment.write_bytes(fragment.read_bytes() + b"Local rule.\n")
-        saved = self.root / f"{SAVED}{REF[:12]}/AGENTS.skills-first.md"
+        saved = self.root / f"{SAVED}{REF[:12]}/AGENTS-gzlite.MD"
         saved.parent.mkdir(parents=True)
         saved.write_text("an earlier copy\n")
         self.assertIn("already holds a different saved copy", self.refused())
@@ -438,12 +494,12 @@ class DriftTests(FreshenCase):
         render_adopter(self.root, release, "codex")
         shutil.move(self.root / ".gz-starter", self.root / ".gzlite")
         planned = self.preview()
-        self.assertIn("AGENTS.skills-first.md", self.written(planned))
+        self.assertIn("AGENTS-gzlite.MD", self.written(planned))
         self.assertEqual([i for i in planned["replaced"] if i["why"] == "edited"], [])
         self.apply()
         self.assertEqual(
-            (self.root / "AGENTS.skills-first.md").read_bytes(),
-            self.expected("AGENTS.skills-first.md"),
+            (self.root / "AGENTS-gzlite.MD").read_bytes(),
+            self.expected("AGENTS-gzlite.MD"),
         )
 
 
@@ -537,15 +593,60 @@ class FingerprintTests(FreshenCase):
 
     def test_changed_input_invalidates_the_fingerprint(self):
         planned = self.preview()
-        fragment = self.root / "AGENTS.skills-first.md"
+        fragment = self.root / "AGENTS-gzlite.MD"
         fragment.write_bytes(fragment.read_bytes().replace(b"\n", b"\r\n"))
         self.refused("--apply", "--fingerprint", planned["fingerprint"])
 
 
 class ApplyFailureTests(FreshenCase):
+    def test_lost_matching_backup_preserves_edited_legacy_fragment(self):
+        release = tagged("0.14.1")
+        render_adopter(self.root, release, "codex")
+        old = self.root / "AGENTS.skills-first.md"
+        edited = old.read_bytes() + b"Keep this amendment.\n"
+        old.write_bytes(edited)
+        backup = self.root / f"{SAVED}{release.revision[:12]}" / old.name
+        backup.parent.mkdir(parents=True)
+        backup.write_bytes(edited)
+        planned = self.preview()
+        self.assertNotIn(backup.relative_to(self.root).as_posix(), self.written(planned))
+        write = cli._write_candidate
+
+        def lose_backup(path, payload, current):
+            backup.unlink(missing_ok=True)
+            return write(path, payload, current)
+
+        with mock.patch.object(cli, "_write_candidate", side_effect=lose_backup):
+            code, _, error = self.run_cli("--apply", "--fingerprint", planned["fingerprint"])
+        self.assertEqual(code, 2, error)
+        self.assertIn("rolled back", error)
+        self.assertEqual(old.read_bytes(), edited)
+
+    def test_lost_matching_destination_rolls_back_legacy_fragment_removal(self):
+        release = tagged("0.14.1")
+        render_adopter(self.root, release, "codex")
+        old = self.root / "AGENTS.skills-first.md"
+        original = old.read_bytes()
+        destination = self.root / "AGENTS-gzlite.MD"
+        destination.write_bytes(self.expected(destination.name))
+        planned = self.preview()
+        self.assertNotIn(destination.name, self.written(planned))
+        write = cli._write_candidate
+
+        def lose_destination(path, payload, current):
+            destination.unlink(missing_ok=True)
+            return write(path, payload, current)
+
+        with mock.patch.object(cli, "_write_candidate", side_effect=lose_destination):
+            code, _, error = self.run_cli("--apply", "--fingerprint", planned["fingerprint"])
+        self.assertEqual(code, 2, error)
+        self.assertIn("rolled back", error)
+        self.assertEqual(old.read_bytes(), original)
+        self.assertEqual(self.lock()["starter"]["revision"], release.revision)
+
     def test_failure_during_apply_rolls_everything_back(self):
         self.configure("codex")
-        fragment = self.root / "AGENTS.skills-first.md"
+        fragment = self.root / "AGENTS-gzlite.MD"
         fragment.write_bytes(fragment.read_bytes() + b"Local rule.\n")
         planned = self.preview()
         before = self.tree()
@@ -571,7 +672,7 @@ class ApplyFailureTests(FreshenCase):
             set(kept),
             {
                 f"{SAVED}{OLD[:12]}/.gzlite/bundle.lock.json",
-                f"{SAVED}{OLD[:12]}/AGENTS.skills-first.md",
+                f"{SAVED}{OLD[:12]}/AGENTS-gzlite.MD",
             },
         )
         self.assertFalse((self.root / cli.STAGING_DIRECTORY).exists())

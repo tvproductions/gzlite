@@ -43,7 +43,7 @@ each adopter must establish its own enforcement and artifact verification.
 | `bundle.json` and native marketplace catalogs | Independent upstream identities, immutable component pins and default activation |
 | `src/gzlite/` | Installed helper package, CLI and generated wheel resources |
 | `starter.py` | Compatibility launcher for the installed helper |
-| `templates/AGENTS.skills-first.md` | Adopter instructions: workflow routing, baseline policy and maintenance obligations |
+| `templates/AGENTS-gzlite.MD` | Adopter instructions: workflow routing, baseline policy and maintenance obligations |
 | `docs/adoption-workflow.md` and `docs/adoption.md` | Adoption procedure and host verification |
 | `docs/baseline-policy.md` | Adopter allowed ranges, selection rules and documented constraint reasons |
 | `docs/gz-skills-python.md` | Verified upstream Python workflow coverage and project-policy precedence |
@@ -81,7 +81,7 @@ missing capability stays visible rather than becoming another starter skill.
 The wheel has six authoritative resource inputs: bundle, two catalogs,
 instructions fragment, owned update skill and architectural-decision policy.
 Configure supports `--adr-policy link|local`; local mode writes the policy under
-`.gz-starter/` with provenance in the existing bundle lock. Preserve local
+`.gzlite/` with provenance in the existing bundle lock. Preserve local
 edits through the canonical update/reconciliation route. A copied policy is
 ordinary documentation, not another skill or a qualification receipt.
 

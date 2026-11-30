@@ -99,8 +99,14 @@ def verify_project(project: Path) -> int:
         package = project_table(metadata, "project")
         tools = project_table(metadata, "tool")
         uv = project_table(tools, "uv")
+        current = project_table(tools, "gzlite")
+        legacy = project_table(tools, "gz-starter")
+        if "verify" in current and "verify" in legacy:
+            raise ValueError(
+                "pyproject.toml: declare only one of tool.gzlite.verify or tool.gz-starter.verify"
+            )
         selection = discovery_selection(
-            root, project_table(project_table(tools, "gz-starter"), "verify")
+            root, project_table(current if "verify" in current else legacy, "verify")
         )
         if "workspace" in uv:
             raise ValueError("uv workspace is outside single-project verification support")
