@@ -249,7 +249,8 @@ required jobs and their existing coverage cadence.
 1. Record current starter, verifier and app versions and exact sources, lane,
    pending paths, and existing hook, CI and coverage commands. Review current
    vs. target changes and identify the rollback commit and tracked configuration
-   to restore. Preview `configure` against the reviewed starter separately.
+   to restore. Preview `migrate` or `freshen` using the
+   [adopter guide](migrating-from-gz-starter.md).
 2. Apply the reviewed dev-pin and uv lock change. Replace only the old
    unconditional unittest hook with the supported entry. Retain other hooks,
    product dependencies, coverage scope/thresholds, managed Python pin and

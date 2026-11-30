@@ -242,11 +242,10 @@ setup, invocation and the boundary against self-adoption.
 
 ## Quick start: an existing or empty project
 
-Use the **gzlite** repository, distribution and command. 0.14.1 publishes
-the `gzlite-0-14-1` marketplace and the `gzl-update` skill. The
-`gz-starter` and `skills-first-starter` commands remain bridge aliases.
-Use the [adopter bridge](docs/migrating-from-gz-starter.md) for existing
-GZ Starter projects.
+Use the **gzlite** repository, distribution and command. Select a
+[published release](https://github.com/tvproductions/gzlite/releases).
+Use 0.15.0 or later for `AGENTS-gzlite.MD`. The `gz-starter` and
+`skills-first-starter` commands remain bridge aliases.
 
 The configuration helper requires uv >=0.13.5, Python 3.14, and Git. Use `gh`
 to verify published release metadata. Follow the native instructions for your
@@ -266,23 +265,23 @@ an installed older patch is not a freshness check. See the
 [baseline rule](docs/engineering/python.md#latest-stable-within-the-selected-family).
 
 ```bash
-git clone --branch v0.14.1 https://github.com/tvproductions/gzlite.git
+git clone --branch RELEASE_TAG https://github.com/tvproductions/gzlite.git
 cd gzlite
 uv run --locked gzlite validate
 ```
 
-This example uses [v0.14.1](https://github.com/tvproductions/gzlite/releases/tag/v0.14.1).
-Follow the [release verification steps](docs/adoption-0.5.md#obtain-and-verify-the-released-starter)
-before applying changes to a project.
+Replace `RELEASE_TAG` with the selected tag. Follow the
+[release verification steps](docs/migrating-from-gz-starter.md#verify-the-release-and-preview-the-move)
+and use the full verified SHA when configuring a project.
 
 GZ Lite writes adopter state under `.gzlite/`. For `.skills-first/` or
 `.gz-starter/` state, follow the [adopter migration guide](docs/migrating-from-gz-starter.md).
 
-1. Choose [greenfield](docs/adoption-0.5.md#greenfield-start-a-new-python-product),
-   [brownfield first adoption](docs/adoption-0.5.md#brownfield-first-adoption-into-a-working-product),
-   or [upgrade an existing adopter](docs/updating.md#canonical-sequence).
+1. For a new or unadopted Python project, start with the
+   [adoption requirements](docs/adoption-workflow.md#shared-requirements).
+   For an existing adopter, use the [migration and update guide](docs/migrating-from-gz-starter.md).
 2. For first adoption, [preview, apply, and check the managed files](docs/adoption-workflow.md#apply-project-configuration)
-   for Codex, Claude Code, or OpenCode. Review and link the generated fragment
+   for Codex, Claude Code, or OpenCode. Review and link the generated `AGENTS-gzlite.MD`
    from an existing `AGENTS.md`.
 3. Follow [native installation and discovery](docs/adoption.md#repository-owned-installation-and-brownfield-repair)
    and record an explicit lite/heavy selection. Use `localize` for inherited

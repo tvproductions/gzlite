@@ -25,8 +25,9 @@ gh release view RELEASE_TAG --repo tvproductions/gzlite --json tagName,targetCom
 git ls-remote --tags https://github.com/tvproductions/gzlite.git "refs/tags/RELEASE_TAG*"
 ```
 
-Substitute the selected tag for `RELEASE_TAG`. Use the peeled commit shown on the `refs/tags/RELEASE_TAG^{}` line. Confirm it equals
-the full release target. Replace `FULL_RELEASE_SHA` in the following commands.
+Substitute the selected tag for `RELEASE_TAG`. Confirm the peeled commit on the
+`refs/tags/RELEASE_TAG^{}` line equals the full release target. Replace
+`FULL_RELEASE_SHA` in the following commands.
 uv runs the named release using managed Python 3.14. Keep the same release SHA
 throughout the operation.
 
@@ -72,8 +73,7 @@ entries. Run `uv lock`, inspect the diff, then run the locked verifier.
 The preview can report older untagged GZ Starter revisions supported by the
 embedded migration history. The new target must be tagged. Verify native
 skill discovery in a fresh session for every host used by the project.
-The project-scoped update skill is now `gzl-update`.
-
+The project-scoped update skill is `gzl-update`.
 
 For the verifier, prefer `uv run --locked gzlite verify --project .` in the
 unittest hook and the shipped verification workflow. Use `[tool.gzlite.verify]`
