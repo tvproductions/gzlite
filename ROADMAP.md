@@ -705,6 +705,30 @@ checks remain in force before reporting automation exists. Prepare a newly
 written 1.0.0 PRD and finite release scope; this feature alone does not establish
 1.0.0 readiness or authorize publication.
 
+#### Design-stage adopter acceptance case
+
+Exercise the read-only adopter report before the team opens implementation
+planning. Use an invented design-stage project for automated tests. Give it a
+draft design, a design-question map, and an existing adopter lock. Report the
+required, present, missing, and inapplicable records for that stage in the
+project's existing authority.
+
+- For the first `0.1.0`, locate the selected release scope and verify that it
+  names a release outcome, resolves requirement IDs, records exclusions, and
+  gives measurable acceptance criteria. Use the design and question map as
+  inputs to that record. For a major, including `1.0.0`, also
+  check for a newly written PRD that governs that major.
+- Show the status of the project's design approval and distinguish applicable
+  approved ADRs from new or materially changed decisions. For each applicable
+  new decision, check the reference to the exact ADR edition and its separate
+  approval evidence. Report which work depends on unresolved approval. The ADR
+  approval deadline remains before dependent implementation.
+- Run negative cases for a missing release scope, an unresolved requirement
+  reference, and approval pointing to a different edition. Run a positive case
+  with the required records and references resolved. Report the observed
+  evidence and leave product scope, requirements and design judgment to the
+  Operator.
+
 ### Lite management records and follow-through
 
 The maintainer directed completion of the previously selected lite records,
@@ -727,6 +751,9 @@ reconciling the version mirrors for a release.
 Close each deliverable against released behavior and actual adopter evidence.
 Carry unfinished obligations and their next gates in the current handoff.
 Backplane retains ownership of its native lifecycle and independent releases.
+Use the [design-stage adopter acceptance case](#design-stage-adopter-acceptance-case)
+to check that lite records supply the required scope, requirement references
+and approval references before implementation planning.
 
 ## Parallel maintenance: dependency scans and update candidates
 
