@@ -192,7 +192,7 @@ class _Builder(DriftBuilder[FreshenPlan]):
             recorded_marketplace=marketplace_name(lock.version),
         )
         self.proofs: dict[str, list[str]] = {ADOPTER_FRAGMENT: [recorded_fragment]}
-        self.recorded_legacy = lock.version.startswith("0.14.")
+        self.recorded_legacy = False
         self.old_fragment = None
         if release is not None:
             # The recorded revision's own snapshot, rendered with that revision.
