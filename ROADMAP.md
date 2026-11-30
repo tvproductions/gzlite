@@ -5,12 +5,13 @@
 Published **0.14.1** at `a1992c659d15ee5b5c7f97ec0cb5989a216c5c58` advances to
 **0.15.0 / minor**. The maintainer approved
 [adopter migration completion](docs/superpowers/specs/2026-11-30-adopter-migration-completion-design.md)
-as the first 0.15.0 deliverable under
+as the 0.15.0 deliverable under
 [#19](https://github.com/tvproductions/gzlite/issues/19).
 Configure a new adopter, migrate a recognized legacy lock, and freshen an
 existing GZ Lite adopter through the wheel. Verify the new instruction path,
-preserved edits, collision handling and a write-free repeat. Lite management
-records remain separate design work.
+preserved edits, collision handling and a write-free repeat. Defer the proposed
+planning note in the generated adopter instructions and the lite management
+records to separate work. The existing planning requirements still apply.
 
 ## Selected 0.14.0 minor scope — gzlite rename and tool move, November 27, 2026
 
@@ -41,9 +42,9 @@ The skill prefix is `gzl-` (and `gzgl-` for the Go tier), which supersedes the a
 in [#20](https://github.com/tvproductions/gz-starter/issues/20) and decided in
 [ADR-0008](docs/decisions/ADR-0008-003-tools-move-to-tier-packages.md).
 
-Moved scope: the ADR-0005 lite records move from provisional 0.14.0 to **0.15.0**. The
-strict-hexagonal checker and takeover path (ADR-0006 follow-up) get their own release
-after 0.15.0, provisionally **0.16.0**.
+The ADR-0005 lite records and the strict-hexagonal checker and takeover path
+(ADR-0006 follow-up) remain separate work after the adopter migration. The
+strict-hexagonal follow-up retains its provisional **0.16.0** target.
 
 ### Go tier package (gzglite)
 
@@ -736,8 +737,8 @@ storage split and associated workflow decisions. Resume the
 [November 14 design](docs/handoffs/2026-11-14-opinionated-cli-design-discussion.md#six-separate-management-artifacts).
 Published baseline is **0.14.1** at
 `a1992c659d15ee5b5c7f97ec0cb5989a216c5c58`. The first records delivery is a
-separate compatible minor, provisionally **0.15.0**, under the November 27
-gzlite design. Obtain explicit approval of the exact proposed
+separate compatible minor after the 0.15.0 adopter migration. Select its
+version after the scope is approved. Obtain explicit approval of the exact proposed
 [ADR-0005 edition 3](docs/superpowers/specs/ADR-0005-003-own-lite-management-records-in-the-starter.md)
 before dependent implementation. Recheck the published baseline before
 reconciling the version mirrors for a release.

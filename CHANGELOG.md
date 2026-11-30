@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.15.0 — November 30, 2026
 
 - Write `AGENTS-gzlite.MD` for adopters and reconcile both legacy and current
   adoptions with a reviewed fingerprint. Update the generated link, save
@@ -10,6 +10,14 @@
 - Align the publisher's Codex, Claude Code, and OpenCode development bindings
   with the published 0.14.1 catalog. Use the GZ Lite names in the publisher's
   setup instructions.
+- Select gz-skills v0.15.1 and Backplane v0.4.0 in the 0.15.0 catalogs.
+  Backplane remains disabled. Refresh ty, Coverage.py, cyclonedx-python-lib,
+  and python-discovery in both locked publisher baselines.
+- Use `gzlite migrate` for recognized legacy locks and `gzlite freshen` for
+  existing GZ Lite locks. Review the planned fragment rename and link update
+  in each project's [adoption preview](docs/migrating-from-gz-starter.md).
+- See the [release preparation receipt](docs/evidence/2026-11-30-0.15.0-preparation.md)
+  for verification and remaining limits.
 
 ## 0.14.1 — November 28, 2026
 

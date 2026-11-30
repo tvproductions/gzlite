@@ -493,8 +493,8 @@ class AdoptionTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(starter.main(["validate"]), 0)
         gz_skills = next(p for p in starter.bundle()["components"] if p["name"] == "gz-skills")
-        self.assertEqual(gz_skills["release"], "v0.15.0")
-        self.assertEqual(gz_skills["revision"], "fa8bc11d05d57eb98484cbdae81033ea825db956")
+        self.assertEqual(gz_skills["release"], "v0.15.1")
+        self.assertEqual(gz_skills["revision"], "217ae5eca2817b21c7668093929c9848b5ec60d8")
 
     def test_source_revision_recognizes_legacy_and_canonical_starter_origins(self):
         origins = (

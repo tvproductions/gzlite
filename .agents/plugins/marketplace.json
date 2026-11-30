@@ -1,5 +1,5 @@
 {
-  "name": "gzlite-0-14-1",
+  "name": "gzlite-0-15-0",
   "interface": {
     "displayName": "GZ Lite development stack"
   },
@@ -22,7 +22,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/tvproductions/superpowers-backplane.git",
-        "ref": "39fbe3065c16ac119c4c10a3c2428fda39d57e61"
+        "ref": "0963ecd460cce3219bbb7100bab9c068025871b6"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -35,7 +35,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/tvproductions/gz-skills.git",
-        "ref": "fa8bc11d05d57eb98484cbdae81033ea825db956"
+        "ref": "217ae5eca2817b21c7668093929c9848b5ec60d8"
       },
       "policy": {
         "installation": "AVAILABLE",

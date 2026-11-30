@@ -325,12 +325,12 @@ those exact full commit SHAs, not moving branches.
 | Component | Initial baseline | Owns |
 |---|---|---|
 | [Superpowers](https://github.com/obra/superpowers) | v7.0.2 | Feature design, plans, implementation, review |
-| [Superpowers Backplane](https://github.com/tvproductions/superpowers-backplane) | v0.3.0; disabled by default | GitHub-backed backlog and handoff continuity |
-| [gz-skills](https://github.com/tvproductions/gz-skills) | v0.15.0 | Portable engineering disciplines |
+| [Superpowers Backplane](https://github.com/tvproductions/superpowers-backplane) | v0.4.0; disabled by default | GitHub-backed backlog and handoff continuity |
+| [gz-skills](https://github.com/tvproductions/gz-skills) | v0.15.1 | Portable engineering disciplines |
 | Your app | Project-owned | Operational workflows, domain rules, code, evidence |
 
 Published templates retain the pins in their tagged `bundle.json`. The table
-shows this checkout's selection for 0.14.1. Deferred Backplane
+shows this checkout's selection for 0.15.0. Deferred Backplane
 does not constrain active SP/gz-skills updates, and its
 released status does not establish adoption or host readiness. This selection
 is not a blanket compatibility or ADR-feature certification. Native installed

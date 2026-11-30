@@ -10,20 +10,21 @@ at `a1992c659d15ee5b5c7f97ec0cb5989a216c5c58`. The selected next minor is
 under [issue #19](https://github.com/tvproductions/gzlite/issues/19). Follow
 the [session-start freshness check](../engineering/verification-policy.md#session-start-freshness-is-a-check).
 
-The next decision is whether to include a short explanation of the existing
-planning requirements near the top of the generated adopter instructions in
-0.15.0. The proposed text would tell agents to locate the selected release
-scope, check requirement references and surface missing approvals before
-implementation planning. The maintainer has yet to select that addition.
-Resolve the older provisional 0.15.0 label for lite records in the roadmap
-when the maintainer settles the release scope. Keep the accepted migration
-scope and any later work explicit.
+The 0.15.0 scope is the approved adopter migration. Defer the proposed
+planning note for the generated adopter instructions. The existing planning
+requirements still apply. The roadmap carries lite records separately, with
+its release target to be decided after scope approval.
 
 Release preparation and publication have separate authority. Follow the
 [release procedure](../versioning.md#preparing-and-publishing-a-release)
 when authorized. Keep the published version in development mirrors. Set the
 new version and date the changelog together in the authorized release commit
 that will receive the annotated tag.
+
+The [0.15.0 preparation receipt](../evidence/2026-11-30-0.15.0-preparation.md)
+records the preflight and subsequent authorized publisher tooling maintenance.
+Use the exact candidate CI and release record to verify publication. Preview
+each adopter project separately after publication.
 
 ## Work carried by this checkpoint
 

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "gzlite",
-  "template_version": "0.14.1",
+  "template_version": "0.15.0",
   "components": [
     {
       "name": "superpowers",
@@ -14,16 +14,16 @@
     {
       "name": "superpowers-backplane",
       "repository": "https://github.com/tvproductions/superpowers-backplane",
-      "release": "v0.3.0",
-      "revision": "39fbe3065c16ac119c4c10a3c2428fda39d57e61",
+      "release": "v0.4.0",
+      "revision": "0963ecd460cce3219bbb7100bab9c068025871b6",
       "status": "released; deferred, adoption and host acceptance incomplete",
       "enabled_by_default": false
     },
     {
       "name": "gz-skills",
       "repository": "https://github.com/tvproductions/gz-skills",
-      "release": "v0.15.0",
-      "revision": "fa8bc11d05d57eb98484cbdae81033ea825db956",
+      "release": "v0.15.1",
+      "revision": "217ae5eca2817b21c7668093929c9848b5ec60d8",
       "status": "released",
       "enabled_by_default": true
     }
