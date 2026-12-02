@@ -3,11 +3,12 @@
 import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 from gzlite.native import configuration_path
 from gzlite.native_json import document
-from gzlite.paths import space_free
+from gzlite.paths import HERE, space_free
 
 
 def _merge(base: dict, override: dict) -> dict:
@@ -38,6 +39,14 @@ def launch(project: Path, arguments: list[str]) -> int:
     skills = list(effective.get("skills", []))
     for surface in (".claude/skills", ".agents/skills", ".opencode/skills"):
         source = space_free(root / surface)
+        if source.is_dir() and str(source) not in skills:
+            skills.append(str(source))
+    source = HERE / "plugins/gzlite/skills"
+    try:
+        source = space_free(source)
+    except ValueError as error:
+        print(f"OpenCode will skip the packaged gzl-update skill: {error}", file=sys.stderr)
+    else:
         if source.is_dir() and str(source) not in skills:
             skills.append(str(source))
     if skills:

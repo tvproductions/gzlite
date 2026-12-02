@@ -4,6 +4,15 @@ import os
 import stat
 from pathlib import Path
 
+_SOURCE = Path(__file__).resolve()
+_CHECKOUT = _SOURCE.parents[2]
+# Editable installs use the checkout. Wheels carry checked resource copies.
+HERE = (
+    _CHECKOUT
+    if _SOURCE.parent.parent.name == "src" and (_CHECKOUT / "bundle.json").is_file()
+    else _SOURCE.parent / "resources"
+)
+
 STATE_DIRECTORY = ".gzlite"
 ADOPTER_FRAGMENT = "AGENTS-gzlite.MD"
 LEGACY_FRAGMENT = "AGENTS.skills-first.md"

@@ -1,11 +1,14 @@
 """Verify the OpenCode duplicate-ID workaround keeps configuration project-owned."""
 
+import contextlib
+import io
 import json
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
+from gzlite import cli, native_launch
 from gzlite.native_launch import launch
 
 
@@ -38,10 +41,31 @@ class NativeLaunchTests(unittest.TestCase):
             self.assertEqual(effective["model"], "fixture")
             self.assertEqual(effective["permissions"][0]["effect"], "deny")
             self.assertIn(str(project / ".agents/skills"), effective["skills"])
+            self.assertIn(str(cli.HERE / "plugins/gzlite/skills"), effective["skills"])
             self.assertEqual(env["OPENCODE_CONFIG_PROJECT_DISABLE"], "true")
             self.assertEqual(env["OPENCODE_CONFIG_DIR"], str(project / ".opencode"))
             self.assertIn("--standalone", run.call_args.args[0])
             self.assertEqual((user / "opencode.json").read_text(), original)
+
+    def test_spaced_resource_path_is_reported_and_launch_continues(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            (root / "opencode.json").write_text('{"plugins": []}')
+            resources = root / "installed resources"
+            (resources / "plugins/gzlite/skills").mkdir(parents=True)
+            errors = io.StringIO()
+            with (
+                mock.patch.object(native_launch, "HERE", resources),
+                mock.patch.dict("os.environ", {"OPENCODE_CONFIG_DIR": str(root / "unused")}),
+                mock.patch("gzlite.native_launch.subprocess.run") as run,
+                contextlib.redirect_stderr(errors),
+            ):
+                run.return_value.returncode = 0
+                self.assertEqual(launch(root, ["api", "skill.list"]), 0)
+            effective = json.loads(run.call_args.kwargs["env"]["OPENCODE_CONFIG_CONTENT"])
+            self.assertEqual(effective.get("skills", []), [])
+            self.assertIn("gzl-update", errors.getvalue())
+            self.assertIn("spaces", errors.getvalue())
 
     def test_global_mutations_and_shared_server_attachment_are_refused(self):
         with tempfile.TemporaryDirectory() as directory:

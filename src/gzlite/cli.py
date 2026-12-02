@@ -37,6 +37,7 @@ from gzlite.native_scope import claude_scope, codex_scope, opencode_scope
 from gzlite.paths import (
     ADOPTER_FRAGMENT,
     BUNDLE_LOCK,
+    HERE,
     LOCAL_ADR_POLICY,
     STAGING_DIRECTORY,
     is_link,
@@ -54,14 +55,6 @@ from gzlite.project_settings import inspect as settings_inspect
 from gzlite.project_settings import select as settings_select
 from gzlite.releases import SHA, tagged_release
 
-_SOURCE = Path(__file__).resolve()
-_CHECKOUT = _SOURCE.parents[2]
-# Editable installs use authoritative checkout files. Wheels carry checked copies.
-HERE = (
-    _CHECKOUT
-    if _SOURCE.parent.parent.name == "src" and (_CHECKOUT / "bundle.json").is_file()
-    else _SOURCE.parent / "resources"
-)
 ORIGIN = "https://github.com/tvproductions/gzlite.git"
 ADR_POLICY_SOURCE = "docs/engineering/architectural-decisions.md"
 ADR_POLICY_DESTINATION = LOCAL_ADR_POLICY
