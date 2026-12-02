@@ -45,6 +45,10 @@ HOOK_FIELDS = {
     "stages": ["pre-commit"],
 }
 _VERSION = re.compile(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)")
+_WORKFLOW_RECIPES = {
+    frozenset(("macos", "windows")): "verify-python.yml",
+    frozenset(("macos", "linux")): "verify-python-posix.yml",
+}
 
 
 def read_yaml(data: bytes, path: str) -> dict[str, Any]:
@@ -154,15 +158,19 @@ def _normalized_recipe(value: dict[str, Any]) -> dict[str, Any]:
 
 
 def validate_workflow(data: bytes, python_pin: str, uv_floor: str) -> None:
-    """Accept the reviewed workflow shape and version/digest parameters."""
+    """Accept either reviewed recipe with the supported version and digest parameters."""
     parsed = read_yaml(data, WORKFLOW_PATH)
-    reference = files("gzlite").joinpath("resources/templates/verification/verify-python.yml")
+    jobs = parsed.get("jobs")
+    recipe = _WORKFLOW_RECIPES.get(frozenset(jobs)) if isinstance(jobs, dict) else None
+    if recipe is None:
+        raise ValueError(f"{WORKFLOW_PATH}: use the macOS/Windows or macOS/Linux job set")
+    reference = files("gzlite").joinpath("resources/templates/verification", recipe)
     expected = read_yaml(reference.read_bytes(), WORKFLOW_PATH)
     try:
         version = parsed["env"]["UV_VERSION"]
         _check_workflow_versions(parsed["env"]["PYTHON_VERSION"], python_pin, version, uv_floor)
         expected["env"].update(PYTHON_VERSION=python_pin, UV_VERSION=version)
-        for platform in ("macos", "windows"):
+        for platform in expected["jobs"]:
             digest = parsed["jobs"][platform]["steps"][1]["env"]["UV_SHA256"]
             if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", digest):
                 raise ValueError("expected a SHA-256 digest")

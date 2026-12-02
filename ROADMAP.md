@@ -1,5 +1,23 @@
 # Roadmap
 
+## Selected 0.18.0 scope — POSIX adopter CI
+
+Published baseline **0.17.0** at `1c8844eb8c7f092ffaf3a70dee0a565ed3051810`.
+Pending target **0.18.0** adds a compatible runner combination for ordinary
+single-project Python 3.14 adopters in both lanes. The Framewright migration
+report identified the gap. [ADR-0010 edition 1](docs/decisions/ADR-0010-001-support-a-posix-adopter-ci-recipe.md)
+governs the recipe, diagnostic and migration guidance.
+
+Acceptance requires both packaged recipes to pass the installed verifier,
+changed recipes that bypass a gate to fail, and `freshen` to preserve adopter
+workflows. For the POSIX recipe, capture success and a visible gate failure on
+hosted macOS and Linux for the exact event SHA. Framewright's workflow rollout,
+arbitrary runner sets, other Python project shapes and unrelated roadmap work
+have separate scope.
+
+See the [implementation plan](docs/superpowers/plans/2026-12-02-posix-adopter-ci.md)
+for progress and evidence.
+
 ## Selected 0.16.0 plugin delivery scope — December 1, 2026
 
 Published **0.15.0** at `417808a4f89d9b89f8610160b7a50780187bb126` (tag

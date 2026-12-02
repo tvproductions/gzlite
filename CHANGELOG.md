@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.18.0 — December 2, 2026
+
+- Add a reviewed macOS/Linux CI recipe for single-project Python 3.14
+  adopters in both lanes. The existing macOS/Windows recipe remains the default.
+- Clarify the `gzlite freshen` finding for a missing canonical workflow and
+  document how adopters can verify a project-owned workflow during migration.
+- Include the published 0.17.0 snapshot in the adopter migration history.
+- See the [release preflight](docs/evidence/2026-12-02-0.18.0-preparation.md)
+  for the verified runner pair, dependency evidence, and remaining limits.
+
 ## 0.17.0 — December 2, 2026
 
 - Strengthen the existing ty gate on the standard and standalone X-Plane

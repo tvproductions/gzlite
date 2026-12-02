@@ -85,13 +85,14 @@ def _pyproject(root: Path) -> str | None:
 
 
 def _verification_workflow(root: Path, ref: str) -> list[str]:
-    """A Python project runs gzlite verify in CI through the shell-only workflow."""
+    """Report absence of the canonical recipe independently of hosted CI."""
     if _pyproject(root) is None or (root / WORKFLOW).is_file():
         return []
     return [
-        f"pyproject.toml makes this a Python project, but {WORKFLOW} is missing; add "
-        "gzlite's shell-only verification workflow "
-        "(gzlite/resources/templates/verification/verify-python.yml)"
+        f"The canonical GZ Lite CI recipe at {WORKFLOW} is missing. For supported "
+        "single-project CPython 3.14 adopters, see docs/adoption-workflow.md for the "
+        "macOS/Windows and macOS/Linux recipes. Hosted results need separate evidence "
+        "from the project's actual workflow runs."
     ]
 
 

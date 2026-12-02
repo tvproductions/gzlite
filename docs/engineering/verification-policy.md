@@ -87,12 +87,12 @@ Discovered local test modules must account for the inventoried candidates.
 A package `load_tests` aggregator may return cases from its own inventoried
 children. Check owning gates before migrating a more dynamic layout.
 
-For hosted CI, use the [shell-only adopter workflow](../../src/gzlite/resources/templates/verification/verify-python.yml)
+For hosted CI, use one of the [supported shell-only recipes](../adoption-workflow.md#configure-the-adopter-verifier)
 at `.github/workflows/verify-python.yml`. Match the selected Python pin and
-review the uv version and platform archive digests. It authenticates before
-the fetch and checks the exact event commit on macOS and Windows. It runs the
-direct verifier and the full pre-commit gate. The direct call checks hook
-eligibility independently because pre-commit can exit successfully when a
+review the uv version and platform archive digests. The macOS/Windows and
+macOS/Linux recipes authenticate before fetching and check the exact event
+commit. Each runs the direct verifier and the full pre-commit gate. The direct
+call checks hook eligibility independently because pre-commit can exit successfully when a
 hook is absent or disabled. Preserve additional existing checks in CI and
 observe the required jobs for the actual event SHA. CI is optional during
 local bootstrap. An actual workflow run supplies the hosted result.

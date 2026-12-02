@@ -34,6 +34,9 @@ python-preference = "only-managed"
 WORKFLOW_PATH = ".github/workflows/verify-python.yml"
 DESIGN = ROOT / "docs/superpowers/specs/2026-11-21-bootstrap-verification-design-edition-3.md"
 WORKFLOW = DESIGN.read_text(encoding="utf-8").split("```yaml\n")[2].split("```", 1)[0]
+POSIX_WORKFLOW = (
+    ROOT / "src/gzlite/resources/templates/verification/verify-python-posix.yml"
+).read_text(encoding="utf-8")
 
 
 def run(root: Path, *command: str) -> subprocess.CompletedProcess[str]:
@@ -90,6 +93,34 @@ class VerificationCliTests(VerificationProject):
         self.write(WORKFLOW_PATH, WORKFLOW.replace("gz-starter verify", "gzlite verify"))
         result = self.verify()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_posix_workflow_keeps_bootstrap_and_runs_product_tests(self):
+        self.write(WORKFLOW_PATH, POSIX_WORKFLOW)
+        bootstrap = self.verify()
+        self.assertEqual(bootstrap.returncode, 0, bootstrap.stdout + bootstrap.stderr)
+        self.assertIn("not applicable: pre-implementation", bootstrap.stdout)
+        self.write(
+            "tests/test_totals.py",
+            "import unittest\n\nclass TotalsTest(unittest.TestCase):\n"
+            "    def test_sum(self):\n        self.assertEqual(sum([2, 3]), 5)\n",
+        )
+        result = self.verify()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Ran 1 test", result.stdout + result.stderr)
+
+    def test_posix_workflow_rejects_runner_and_gate_changes(self):
+        for original, replacement in (
+            ("ubuntu-24.04", "ubuntu-latest"),
+            ("  linux:", "  windows:"),
+            ('= "$GITHUB_SHA"', '= "$(git rev-parse HEAD)"'),
+            ("UV_SHA256: '", "UV_SHA256: 'invalid-"),
+            ("    runs-on: ubuntu-24.04", "    if: false\n    runs-on: ubuntu-24.04"),
+            ("          uv run --locked gzlite verify --project .\n", ""),
+        ):
+            with self.subTest(original=original, replacement=replacement):
+                self.assertIn(original, POSIX_WORKFLOW)
+                self.write(WORKFLOW_PATH, POSIX_WORKFLOW.replace(original, replacement))
+                self.assert_blocked(WORKFLOW_PATH)
 
     def test_canonical_bootstrap_validates_state_and_legacy_cannot_pass(self):
         self.write(".gzlite/bundle.lock.json", "{}")

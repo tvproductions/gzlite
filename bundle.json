@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "gzlite",
-  "template_version": "0.17.0",
+  "template_version": "0.18.0",
   "starter_plugins": [
     {"name": "gzlite", "source": "./plugins/gzlite", "enabled_by_default": true}
   ],

@@ -568,6 +568,20 @@ class DriftTests(FreshenCase):
 
 
 class DoctrineTests(FreshenCase):
+    def test_project_owned_ci_is_preserved_and_distinct_from_canonical_recipe(self):
+        self.current("codex")
+        (self.root / "pyproject.toml").write_text('[project]\nname = "fixture"\n')
+        workflow = self.root / ".github/workflows/project-python.yml"
+        workflow.parent.mkdir(parents=True)
+        workflow.write_text(
+            "jobs: {checks: {steps: [{run: uv run --locked pre-commit run --all-files}]}}\n"
+        )
+        planned = self.assert_current()
+        finding = next(f["finding"] for f in planned["findings"] if WORKFLOW in f["finding"])
+        self.assertIn("canonical GZ Lite CI recipe", finding)
+        self.assertIn("macOS/Linux", finding)
+        self.assertIn("Hosted results need separate evidence", finding)
+
     def test_python_project_without_verification_workflow_gets_a_finding(self):
         self.current("codex")
         (self.root / "pyproject.toml").write_text('[project]\nname = "fixture"\n')

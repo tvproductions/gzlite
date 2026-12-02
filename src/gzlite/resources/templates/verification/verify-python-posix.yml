@@ -1,0 +1,81 @@
+name: Verify Python project on macOS and Linux
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  GIT_TERMINAL_PROMPT: '0'
+  SKIP: ''
+  UV_VERSION: '0.13.12'
+  PYTHON_VERSION: '3.14.10'
+jobs:
+  macos:
+    runs-on: macos-15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout event commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Provision uv
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UV_SHA256: 'd905e1a64548255c3ed1235fc933e5f7d0d5b7351d2b458c715d47577fe1412c'
+        run: |
+          uv_dir=$(mktemp -d "$RUNNER_TEMP/gz-uv.XXXXXX")
+          uv_archive="$uv_dir/uv-aarch64-apple-darwin.tar.gz"
+          gh release download "$UV_VERSION" --repo astral-sh/uv --pattern uv-aarch64-apple-darwin.tar.gz --output "$uv_archive"
+          printf '%s  %s\n' "$UV_SHA256" "$uv_archive" | shasum -a 256 -c -
+          tar -xzf "$uv_archive" -C "$uv_dir"
+          test -x "$uv_dir/uv-aarch64-apple-darwin/uv"
+          printf '%s\n' "$uv_dir/uv-aarch64-apple-darwin" >> "$GITHUB_PATH"
+      - name: Run project gate
+        run: |
+          uv --version
+          uv python install --no-bin --no-registry "$PYTHON_VERSION"
+          uv sync --locked
+          uv run --locked gzlite verify --project .
+          uv run --locked pre-commit run --all-files
+  linux:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout event commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Provision uv
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UV_SHA256: '0bc2e0afabc7791518b20545e54bc5dec8c401b4063ce4b5060133a73210f8ee'
+        run: |
+          uv_dir=$(mktemp -d "$RUNNER_TEMP/gz-uv.XXXXXX")
+          uv_archive="$uv_dir/uv-x86_64-unknown-linux-gnu.tar.gz"
+          gh release download "$UV_VERSION" --repo astral-sh/uv --pattern uv-x86_64-unknown-linux-gnu.tar.gz --output "$uv_archive"
+          printf '%s  %s\n' "$UV_SHA256" "$uv_archive" | sha256sum -c -
+          tar -xzf "$uv_archive" -C "$uv_dir"
+          test -x "$uv_dir/uv-x86_64-unknown-linux-gnu/uv"
+          printf '%s\n' "$uv_dir/uv-x86_64-unknown-linux-gnu" >> "$GITHUB_PATH"
+      - name: Run project gate
+        run: |
+          uv --version
+          uv python install --no-bin --no-registry "$PYTHON_VERSION"
+          uv sync --locked
+          uv run --locked gzlite verify --project .
+          uv run --locked pre-commit run --all-files

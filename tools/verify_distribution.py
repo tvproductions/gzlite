@@ -18,7 +18,9 @@ from gzlite.cli import ORIGIN, marketplace
 from gzlite.gitenv import clean_git_env
 
 ROOT = Path(__file__).resolve().parents[1]
-WORKFLOW = "gzlite/resources/templates/verification/verify-python.yml"
+WORKFLOW_DIRECTORY = "gzlite/resources/templates/verification"
+WORKFLOW = f"{WORKFLOW_DIRECTORY}/verify-python.yml"
+POSIX_WORKFLOW = f"{WORKFLOW_DIRECTORY}/verify-python-posix.yml"
 UPDATE_SKILL = "plugins/gzlite/skills/gzl-update/SKILL.md"
 PLUGIN_FILES = (
     UPDATE_SKILL,
@@ -47,8 +49,9 @@ def verify_archives(wheel: Path, sdist: Path) -> None:
     """Allow only the owned update skill and verify every packaged resource."""
     with zipfile.ZipFile(wheel) as archive:
         names = archive.namelist()
-        if WORKFLOW not in names:
-            raise ValueError("Wheel is missing the supported adopter workflow")
+        for recipe in (WORKFLOW, POSIX_WORKFLOW):
+            if recipe not in names or archive.read(recipe) != (ROOT / "src" / recipe).read_bytes():
+                raise ValueError(f"Wheel is missing or differs from the adopter recipe: {recipe}")
         verify_extra_metadata(archive)
         allowed = f"gzlite/resources/{UPDATE_SKILL}"
         if {name for name in names if name.endswith("/SKILL.md")} != {allowed}:
@@ -701,6 +704,16 @@ def verify_installed_verification(
     run("git", "init", cwd=project, env=env)
     run("git", "add", ".", cwd=project, env=env)
     run("uv", "sync", "--locked", cwd=project, env=env)
+    workflow = project / ".github/workflows/verify-python.yml"
+    with zipfile.ZipFile(wheel) as archive:
+        posix = archive.read(POSIX_WORKFLOW)
+    check = (*prefix, "gzlite", "verify", "--project", ".")
+    workflow.write_bytes(posix)
+    if "not applicable: pre-implementation" not in run(*check, cwd=project, env=env).stdout:
+        raise ValueError("Installed verifier did not accept the POSIX bootstrap recipe")
+    workflow.write_bytes(posix.replace(b"ubuntu-24.04", b"ubuntu-latest"))
+    assert_verification_fault(project, check, "workflow differs", env)
+    workflow.write_bytes(preserved[workflow])
     verify_installed_hook(project, env)
     if any(path.read_bytes() != expected for path, expected in preserved.items()):
         raise ValueError("Installed verification changed existing adopter files")
