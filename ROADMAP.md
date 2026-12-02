@@ -22,12 +22,12 @@ instead of copying it into adopters.
   the copied skill through a reviewed fingerprint. A plain `opencode` launch no
   longer sees the skill. Version mirrors stay at 0.15.0 until the authorized
   release commit.
-- **Evidence:** Code and installed-artifact checks pass. Codex resolves the
-  relative source from the Git marketplace, and OpenCode discovers the skill
-  from the installed wheel. [Native discovery evidence](docs/evidence/2026-12-01-0.16.0-plugin-discovery.md)
-- **Remaining:** Claude Code and Codex project installation and fresh-session
-  discovery. Publisher bindings need a reachable catalog with the new release
-  identity. Creating the tracking issue requires separate authority.
+- **Evidence:** Code and installed-artifact checks pass. Fresh Claude Code and
+  Codex CLI processes discover the project-installed skill. Codex resolves the
+  relative Git marketplace source, and OpenCode discovers the skill from the
+  installed wheel. [Native discovery evidence](docs/evidence/2026-12-01-0.16.0-plugin-discovery.md)
+- **Remaining:** Publisher bindings need a reachable catalog with the new
+  release identity. Creating the tracking issue requires separate authority.
 - **Publication:** unpublished.
 
 ## Selected 0.15.0 adopter migration scope — November 30, 2026
