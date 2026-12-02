@@ -112,22 +112,7 @@ def validate_bundle() -> None:
     data = bundle()
     if data.get("schema_version") != 1:
         raise AdoptionError("unsupported bundle schema")
-    parts = data.get("components", [])
-    if not isinstance(parts, list) or any(
-        not isinstance(part, dict)
-        or any(not isinstance(part.get(key), str) for key in ("name", "repository", "revision"))
-        for part in parts
-    ):
-        raise AdoptionError("invalid bundle component declarations")
-    if {p["name"] for p in parts} != {"superpowers", "superpowers-backplane", "gz-skills"} or len(
-        parts
-    ) != 3:
-        raise AdoptionError("bundle must contain exactly the three independently owned components")
-    expected = {p["name"]: (p["repository"] + ".git", p["revision"]) for p in parts}
-    if any(not SHA.fullmatch(p["revision"]) for p in parts):
-        raise AdoptionError("every component needs an immutable full commit SHA")
-    if any(type(p.get("enabled_by_default")) is not bool for p in parts):
-        raise AdoptionError("every component needs an explicit boolean default activation")
+    expected = _component_pins(data.get("components", []))
     plugins = data.get("starter_plugins")
     plugin_source = "./plugins/gzlite"
     if (
@@ -155,7 +140,27 @@ def validate_bundle() -> None:
             )
 
 
+def _component_pins(parts: object) -> dict[str, tuple[str, str]]:
+    """Validate the independently owned components and return their catalog pins."""
+    if not isinstance(parts, list) or any(
+        not isinstance(part, dict)
+        or any(not isinstance(part.get(key), str) for key in ("name", "repository", "revision"))
+        for part in parts
+    ):
+        raise AdoptionError("invalid bundle component declarations")
+    if {p["name"] for p in parts} != {"superpowers", "superpowers-backplane", "gz-skills"} or len(
+        parts
+    ) != 3:
+        raise AdoptionError("bundle must contain exactly the three independently owned components")
+    if any(not SHA.fullmatch(p["revision"]) for p in parts):
+        raise AdoptionError("every component needs an immutable full commit SHA")
+    if any(type(p.get("enabled_by_default")) is not bool for p in parts):
+        raise AdoptionError("every component needs an explicit boolean default activation")
+    return {p["name"]: (p["repository"] + ".git", p["revision"]) for p in parts}
+
+
 def _bundle_document(relative: str) -> dict:
+    """Read a bundle resource as an object and report its source on failure."""
     label = "plugin manifest" if relative.endswith("/plugin.json") else Path(relative).stem
     try:
         data = json.loads(space_free(HERE / relative).read_text(encoding="utf-8"))
@@ -167,6 +172,7 @@ def _bundle_document(relative: str) -> dict:
 
 
 def _validate_marketplace(relative: str, catalog: str, expected: dict) -> None:
+    """Require one entry for each expected plugin with its declared source."""
     data = _bundle_document(relative)
     entries = data.get("plugins")
     if (
@@ -896,12 +902,8 @@ def _scoped_config(existing: str, host: str, ref: str, parts: list[dict], catalo
     return opencode_scope(existing, parts)
 
 
-def localize(project: Path, ref: str, *, host: str, apply: bool = False) -> dict:
-    """Repair only project activation, preserving global installs and adoption records."""
-    validate_bundle()
-    if host not in HOST_PATHS or not SHA.fullmatch(ref):
-        raise AdoptionError("select a supported host and a full reviewed starter SHA")
-    root = _adoption_root(project)
+def _localize_selection(root: Path, ref: str, host: str) -> tuple[str, list[dict]]:
+    """Resolve the project activation from the verified, recorded release."""
     parts = bundle()["components"]
     version = template_version()
     validate_state_directory(root)
@@ -928,7 +930,16 @@ def localize(project: Path, ref: str, *, host: str, apply: bool = False) -> dict
         if plugins:
             _check_discovery(root, only_update_skills=True)
             parts = parts + plugins
-    catalog = marketplace_name(version)
+    return marketplace_name(version), parts
+
+
+def localize(project: Path, ref: str, *, host: str, apply: bool = False) -> dict:
+    """Repair only project activation, preserving global installs and adoption records."""
+    validate_bundle()
+    if host not in HOST_PATHS or not SHA.fullmatch(ref):
+        raise AdoptionError("select a supported host and a full reviewed starter SHA")
+    root = _adoption_root(project)
+    catalog, parts = _localize_selection(root, ref, host)
     names = [configuration_path(root, host)]
     if host == "claude" and (root / ".claude/settings.local.json").exists():
         names.append(".claude/settings.local.json")

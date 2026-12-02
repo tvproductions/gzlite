@@ -22,21 +22,8 @@ def _merge(base: dict, override: dict) -> dict:
     return result
 
 
-def launch(project: Path, arguments: list[str]) -> int:
-    """Isolate config for a private server without editing user settings or installs."""
-    root = space_free(project).resolve(strict=True)
-    path = root / configuration_path(root, "opencode")
-    settings, _ = document(path.read_text(encoding="utf-8"))
-    config_root = Path(os.environ.get("OPENCODE_CONFIG_DIR", str(Path.home() / ".config/opencode")))
-    inherited = {}
-    for name in ("opencode.json", "opencode.jsonc"):
-        user_file = space_free(config_root / name)
-        if user_file.exists():
-            inherited = _merge(inherited, document(user_file.read_text(encoding="utf-8"))[0])
-    inherited.pop("plugins", None)
-    inherited.pop("plugin", None)
-    effective = _merge(inherited, settings)
-    skills = list(effective.get("skills", []))
+def _skill_paths(root: Path, skills: list[str]) -> list[str]:
+    """Collect project and packaged skills while rejecting a distinct update-skill copy."""
     surfaces = (".claude/skills", ".agents/skills", ".opencode/skills")
     project_skills = [space_free(root / surface) for surface in surfaces]
     for directory in project_skills:
@@ -59,6 +46,24 @@ def launch(project: Path, arguments: list[str]) -> int:
                         )
             if str(source) not in skills:
                 skills.append(str(source))
+    return skills
+
+
+def launch(project: Path, arguments: list[str]) -> int:
+    """Isolate config for a private server without editing user settings or installs."""
+    root = space_free(project).resolve(strict=True)
+    path = root / configuration_path(root, "opencode")
+    settings, _ = document(path.read_text(encoding="utf-8"))
+    config_root = Path(os.environ.get("OPENCODE_CONFIG_DIR", str(Path.home() / ".config/opencode")))
+    inherited = {}
+    for name in ("opencode.json", "opencode.jsonc"):
+        user_file = space_free(config_root / name)
+        if user_file.exists():
+            inherited = _merge(inherited, document(user_file.read_text(encoding="utf-8"))[0])
+    inherited.pop("plugins", None)
+    inherited.pop("plugin", None)
+    effective = _merge(inherited, settings)
+    skills = _skill_paths(root, list(effective.get("skills", [])))
     if skills:
         effective["skills"] = skills
     if "--server" in arguments or any(arg.startswith("--server=") for arg in arguments):
