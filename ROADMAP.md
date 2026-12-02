@@ -26,9 +26,11 @@ instead of copying it into adopters.
   Codex CLI processes discover the project-installed skill. Codex resolves the
   relative Git marketplace source, and OpenCode discovers the skill from the
   installed wheel. [Native discovery evidence](docs/evidence/2026-12-01-0.16.0-plugin-discovery.md)
-- **Remaining:** Publisher bindings need a reachable catalog with the new
-  release identity. Creating the tracking issue requires separate authority.
-- **Publication:** unpublished.
+- **Publisher binding:** Codex and Claude select the released catalog.
+  OpenCode selects the same upstream pins. The publisher development links
+  have been retired. Creating a tracking issue requires separate authority.
+- **Publication:** [GZ Lite 0.16.0](https://github.com/tvproductions/gzlite/releases/tag/v0.16.0)
+  at `887d5363f44fbb33043138f9a5c347e6b5829705`.
 
 ## Selected 0.15.0 adopter migration scope — November 30, 2026
 

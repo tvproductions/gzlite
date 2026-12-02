@@ -1,16 +1,17 @@
 {
   "enabledPlugins": {
-    "superpowers@gzlite-0-14-1": true,
-    "gz-skills@gzlite-0-14-1": true,
+    "gzlite@gzlite-0-16-0": true,
+    "superpowers@gzlite-0-16-0": true,
+    "gz-skills@gzlite-0-16-0": true,
     "gz-skills@gz-skills": false,
-    "superpowers-backplane@gzlite-0-14-1": false
+    "superpowers-backplane@gzlite-0-16-0": false
   },
   "extraKnownMarketplaces": {
-    "gzlite-0-14-1": {
+    "gzlite-0-16-0": {
       "source": {
         "source": "git",
         "url": "https://github.com/tvproductions/gzlite.git",
-        "ref": "a1992c659d15ee5b5c7f97ec0cb5989a216c5c58"
+        "ref": "887d5363f44fbb33043138f9a5c347e6b5829705"
       },
       "autoUpdate": false
     }

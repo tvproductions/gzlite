@@ -89,15 +89,15 @@ ordinary documentation, not another skill or a qualification receipt.
 
 This starter dogfoods the upstream development workflows through its checked-in
 `.codex/config.toml`, `.claude/settings.json` and `opencode.json`. It enables
-`superpowers@gzlite-0-14-1` and
-`gz-skills@gzlite-0-14-1` in this trusted project, disables the
-alternative `gz-skills@gz-skills` and inherited `superpowers@superpowers-dev`
-sources here to avoid duplicates, and keeps
-Backplane disabled. User defaults and unrelated projects retain their settings.
+`gzlite@gzlite-0-16-0`, `superpowers@gzlite-0-16-0`, and
+`gz-skills@gzlite-0-16-0` in the trusted Codex and Claude project settings.
+The project settings suppress alternate sources, including the inherited
+`gz-skills@superpowers-backplane` activation in Codex, and keep Backplane
+disabled. User defaults and unrelated projects retain their settings.
 
-The development configuration uses the published 0.14.1 catalog at
-`a1992c659d15ee5b5c7f97ec0cb5989a216c5c58`, selecting SP 7.0.2 and gz-skills
-0.15.0, with Backplane 0.3.0 disabled. Codex/Claude marketplace bindings and
+The development configuration uses the published 0.16.0 catalog at
+`887d5363f44fbb33043138f9a5c347e6b5829705`, selecting SP 7.0.2 and gz-skills
+0.15.1, with Backplane 0.4.0 disabled. Codex/Claude marketplace bindings and
 OpenCode source configuration select the same component combination.
 Fresh-session loading remains separate evidence.
 The [November 19 evaluation](evidence/2026-11-19-instruction-discipline-evaluation.md)
@@ -112,13 +112,10 @@ A relative local marketplace
 source of `.` failed when launching the CLI from `src/` on the verified host;
 the pinned Git source works from both locations without machine-specific paths.
 
-`.agents/skills/gzl-update` is a relative symlink to
-`plugins/gzlite/skills/gzl-update`, exposing the canonical source without
-another editable copy. Git must materialize that symlink as a directory link;
-discovery on hosts that check it out as a plain file is unverified. Use this
-skill with an explicitly identified adopter project. It does not update this
-publisher's own source. No `.gzlite/bundle.lock.json`, self-adoption record,
-or inferred lite/heavy selection is needed for development discovery.
+The `gzlite` plugin exposes the canonical update skill on Codex and Claude.
+Use the scoped launcher for OpenCode. Invoke the skill with an explicitly
+identified adopter project. The publisher uses these development bindings
+without a self-adoption record.
 
 In a trusted checkout, inspect native state:
 
@@ -131,7 +128,7 @@ If Codex reports that the configured Git marketplace has no manifest, refresh
 that project's pinned snapshot and list the marketplaces again.
 
 ```bash
-codex plugin marketplace upgrade gzlite-0-14-1 --json
+codex plugin marketplace upgrade gzlite-0-16-0 --json
 codex plugin marketplace list --json
 ```
 
@@ -142,8 +139,7 @@ commands that change user defaults. If project-scoped resolution fails, report
 discovery as pending instead of installing globally or at user scope.
 
 Start a fresh project session, then use the native skill selector or name the
-skill in your request. The publisher link exposes `$gzl-update`. For adopters
-using the 0.16.0 plugin, look for `gzlite:gzl-update` in the native selector.
+skill in your request. Look for `gzlite:gzl-update` in the native selector.
 Codex CLI/IDE supports `/skills` and `$`; ChatGPT's skill selector uses `@`.
 Restart the client if the list remains stale. See
 [official skill discovery and invocation](https://learn.chatgpt.com/docs/build-skills).
