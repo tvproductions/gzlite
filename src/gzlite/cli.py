@@ -65,7 +65,7 @@ HERE = (
 )
 ORIGIN = "https://github.com/tvproductions/gzlite.git"
 UPDATE_SKILL = "gzl-update"
-UPDATE_SKILL_SOURCE = f"templates/skills/{UPDATE_SKILL}/SKILL.md"
+UPDATE_SKILL_SOURCE = f"plugins/gzlite/skills/{UPDATE_SKILL}/SKILL.md"
 UPDATE_SKILL_DESTINATION = f".agents/skills/{UPDATE_SKILL}/SKILL.md"
 ADR_POLICY_SOURCE = "docs/engineering/architectural-decisions.md"
 ADR_POLICY_DESTINATION = LOCAL_ADR_POLICY

@@ -462,8 +462,8 @@ class AdoptionTests(unittest.TestCase):
                 if Path(name).name == "SKILL.md" and (MODULE.parent / name).exists()
             },
             {
-                starter.UPDATE_SKILL_SOURCE,
-                f"src/gzlite/resources/{starter.UPDATE_SKILL_SOURCE}",
+                "plugins/gzlite/skills/gzl-update/SKILL.md",
+                "src/gzlite/resources/plugins/gzlite/skills/gzl-update/SKILL.md",
             },
         )
 

@@ -27,7 +27,7 @@ python-preference = "only-managed"
 [tool.uv.build-backend]
 module-name = "gzlite"
 source-include = [
-    "bundle.json", "templates/**", ".agents/plugins/marketplace.json",
+    "bundle.json", "templates/**", "plugins/**", ".agents/plugins/marketplace.json",
     ".claude-plugin/marketplace.json", "starter.py", "tests/**", "tools/**",
     "docs/**", "AGENTS.md", "ROADMAP.md", "CHANGELOG.md", ".python-version",
     "uv.lock", ".pre-commit-config.yaml", ".github/workflows/**",

@@ -242,9 +242,9 @@ class VerificationCliTests(VerificationProject):
         self.assert_blocked("tools/invalid name.py", "spaces are unsupported")
 
     def test_regular_file_skill_aliases_are_limited_to_exact_targets(self):
-        self.write("templates/skills/gzl-update/SKILL.md", "# Update\n")
+        self.write("plugins/gzlite/skills/gzl-update/SKILL.md", "# Update\n")
         for alias in (".agents", ".claude"):
-            self.write(f"{alias}/skills/gzl-update", "../../templates/skills/gzl-update")
+            self.write(f"{alias}/skills/gzl-update", "../../plugins/gzlite/skills/gzl-update")
         result = self.verify()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.write(".agents/skills/gzl-update", "../../other")

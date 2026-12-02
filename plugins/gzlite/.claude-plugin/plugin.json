@@ -1,0 +1,8 @@
+{
+  "name": "gzlite",
+  "version": "0.15.0",
+  "description": "Review and update a project's adopted GZ Lite template.",
+  "author": {"name": "tvproductions", "url": "https://github.com/tvproductions"},
+  "homepage": "https://github.com/tvproductions/gzlite",
+  "repository": "https://github.com/tvproductions/gzlite"
+}

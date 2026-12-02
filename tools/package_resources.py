@@ -9,7 +9,9 @@ RESOURCE_PATHS = (
     ".agents/plugins/marketplace.json",
     ".claude-plugin/marketplace.json",
     "templates/AGENTS-gzlite.MD",
-    "templates/skills/gzl-update/SKILL.md",
+    "plugins/gzlite/.claude-plugin/plugin.json",
+    "plugins/gzlite/.codex-plugin/plugin.json",
+    "plugins/gzlite/skills/gzl-update/SKILL.md",
     "docs/engineering/architectural-decisions.md",
 )
 
