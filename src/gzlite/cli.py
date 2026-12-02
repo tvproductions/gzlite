@@ -116,7 +116,8 @@ def validate_bundle() -> None:
     plugins = data.get("starter_plugins")
     plugin_source = "./plugins/gzlite"
     if (
-        plugins != [{"name": "gzlite", "source": plugin_source, "enabled_by_default": True}]
+        not isinstance(plugins, list)
+        or plugins != [{"name": "gzlite", "source": plugin_source, "enabled_by_default": True}]
         or plugins[0]["enabled_by_default"] is not True
     ):
         raise AdoptionError("invalid bundle starter plugin declaration")

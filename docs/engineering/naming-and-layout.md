@@ -204,12 +204,11 @@ Canonical: [uv module derivation](https://docs.astral.sh/uv/concepts/build-backe
 
 ## 10. Reviewed Ruff and ty selection
 
-Keep the existing routine Ruff E4/E7/E9/F/I/UP/B/SIM/RUF selection, ty, and the
-four hook categories. Do not activate the broader November 14 Ruff/ty patch,
-its 14-finding remediation or a majority-rule quota as part of this release.
-That [unapplied patch](../superpowers/specs/2026-11-14-naming-layout-tool-settings.patch)
-and its [dated proposal evidence](../evidence/2026-11-14-naming-layout-proposal.md)
-are historical candidates, not current effective configuration.
+Keep the routine Ruff E4/E7/E9/F/I/UP/B/SIM/RUF selection and the four hook
+categories. Apply the [reviewed ty enforcement](python.md#ty-enforcement) in
+both Python adopter lanes. The separate
+[November 14 rule proposal](../evidence/2026-11-14-naming-layout-proposal.md)
+remains deferred.
 
 At authorized tool updates, review actual changed rules/severities and their
 consumer behavior. Keep exact tool selections between updates. Rule counts

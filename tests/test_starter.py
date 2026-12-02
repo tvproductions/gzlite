@@ -511,6 +511,19 @@ class AdoptionTests(unittest.TestCase):
         ):
             starter.validate_bundle()
 
+    def test_validate_rejects_invalid_starter_plugin_declarations(self):
+        plugin = {"name": "gzlite", "source": "./plugins/gzlite", "enabled_by_default": 1}
+        for value in (None, {}, [], [plugin]):
+            with self.subTest(value=value):
+                data = starter.bundle()
+                data["starter_plugins"] = value
+                (self.root / "bundle.json").write_text(json.dumps(data), encoding="utf-8")
+                with (
+                    mock.patch.object(starter, "HERE", self.root),
+                    self.assertRaisesRegex(starter.AdoptionError, "invalid bundle starter plugin"),
+                ):
+                    starter.validate_bundle()
+
     def test_validate_rejects_missing_or_malformed_starter_plugin(self):
         market = ".claude-plugin/marketplace.json"
         manifest = "plugins/gzlite/.claude-plugin/plugin.json"

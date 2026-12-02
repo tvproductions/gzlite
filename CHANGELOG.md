@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Strengthen the existing ty gate on the standard and standalone X-Plane
+  baselines with strict equality, blocking warnings, explicit cast and branch
+  checks, and rule-specific suppression guidance for both adopter lanes.
+- Run the full configured ty scope from the pre-commit hook, including when
+  Python tool configuration changes without any Python file edits.
+
 ## 0.16.0 — December 1, 2026
 
 - Deliver `gzl-update` through the `gzlite` marketplace plugin on Claude Code

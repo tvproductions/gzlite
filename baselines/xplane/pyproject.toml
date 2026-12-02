@@ -45,3 +45,15 @@ max-complexity = 20
 
 [tool.ty.environment]
 python-version = "3.12"
+
+[tool.ty.analysis]
+respect-type-ignore-comments = false
+strict-equality-semantics = true
+
+[tool.ty.rules]
+disjoint-cast = "error"
+redundant-condition = "error"
+unused-ignore-comment = "error"
+
+[tool.ty.terminal]
+error-on-warning = true

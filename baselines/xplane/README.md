@@ -15,7 +15,7 @@ their own build-system declaration and installed-artifact verification. Do not
 copy the root helper's Python 3.14 package into a host-bound environment.
 
 The executable requirement is minimum-only uv `>=0.13.5`, without an upper bound.
-CI selects uv 0.13.9; supported local and hosted versions need not match it.
+CI selects uv 0.13.12; supported local and hosted versions need not match it.
 Older uv may need the exact managed Python already provisioned or reviewed
 official download metadata. The tested CI uv embeds metadata for Python 3.12.16;
 the earlier external manifest override is removed. Keep exact managed-runtime
@@ -31,6 +31,8 @@ uv run --locked python ../../tools/verify_xplane_baseline.py
 
 The verifier runs isolated positive and negative Ruff, ty and unittest probes,
 checks the actual interpreter, and launches the selected development tools.
+The [ty enforcement](../../docs/engineering/python.md#ty-enforcement) includes
+blocking warnings and checks that a generic `type: ignore` cannot hide an error.
 CI repeats these bounded standalone checks on Linux. This does not qualify
 the deeper analyzers or complete the adopter minimum: the same outstanding
 deeper-tool selections/qualification in the Python policy still apply. Complexipy

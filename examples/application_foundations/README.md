@@ -10,8 +10,12 @@ starts at 0.1.0. Run all development commands from the starter root.
 ```bash
 uv sync --locked --all-groups
 uv run --locked example-foundations --config-root /tmp/example-project
+uv run --locked ty check
 uv run --locked python -m unittest discover -s tests -p 'test_application_foundations.py' -v
 ```
+
+The root [ty enforcement](../../docs/engineering/python.md#ty-enforcement)
+checks this example together with the publisher package, tests, and tools.
 
 The config root must exist and be space-free; create a task-owned directory
 first. Copy settings.example.json to settings.json there when desired. An absent

@@ -124,6 +124,37 @@ exception needs evidence and a revisit condition. Report required tools that
 are not installed/enforced; do not silently substitute another toolchain or
 interpret an upstream profile as permission to change project policy.
 
+### ty enforcement
+
+In both adopter lanes, put the verified ty settings in the project's root
+`pyproject.toml`. Match the ty target to the supported Python family and
+verify local commands, hooks, and CI with the same locked project environment.
+Run the full configured scope in the ty hook without passing staged filenames.
+Trigger it when Python sources, stubs, or Python tool configuration change.
+Configure editor diagnostics to use the same project environment and settings.
+
+```toml
+[tool.ty.analysis]
+respect-type-ignore-comments = false
+strict-equality-semantics = true
+
+[tool.ty.rules]
+disjoint-cast = "error"
+redundant-condition = "error"
+unused-ignore-comment = "error"
+
+[tool.ty.terminal]
+error-on-warning = true
+```
+
+Run `uv run --locked ty check` and verify the hook and CI results. Validate
+external data before constructing typed records and keep explicit return types
+on public functions and validators. If a diagnostic needs an exception, use a
+rule-specific `# ty: ignore[rule]` with an adjacent reason. Resolve findings or
+record an evidenced compatibility exception with an owner and revisit condition
+before claiming adopter acceptance. For XPPython3, verify the standalone 3.12
+tooling and the actual embedded runtime separately.
+
 ## Version-aware design
 
 Observe the [code currency requirement](../baseline-policy.md#code-must-follow-its-python-version)
