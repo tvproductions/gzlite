@@ -312,7 +312,7 @@ class AdoptionTests(unittest.TestCase):
         self.assertEqual(p.read_text(), original)
         self.assertFalse((self.root / ".gzlite").exists())
 
-    def test_adoption_seeds_only_the_canonical_template_update_skill(self):
+    def test_adoption_uses_the_plugin_without_copying_a_skill(self):
         result = self.configure(True)
         self.assertEqual(
             set(result["writes"]),
@@ -321,18 +321,13 @@ class AdoptionTests(unittest.TestCase):
                 ".gzlite/bundle.lock.json",
                 "AGENTS-gzlite.MD",
                 "AGENTS.md",
-                starter.UPDATE_SKILL_DESTINATION,
             },
         )
-        skill = self.root / starter.UPDATE_SKILL_DESTINATION
-        self.assertEqual(list(self.root.rglob("SKILL.md")), [skill])
-        self.assertEqual(
-            skill.read_bytes(), (MODULE.parent / starter.UPDATE_SKILL_SOURCE).read_bytes()
-        )
+        self.assertEqual(list(self.root.rglob("SKILL.md")), [])
         self.assertEqual(starter.status(self.root)["status"], "configured")
 
     def test_modified_update_skill_blocks_all_writes_and_is_preserved(self):
-        skill = self.root / starter.UPDATE_SKILL_DESTINATION
+        skill = self.root / ".agents/skills/gzl-update/SKILL.md"
         skill.parent.mkdir(parents=True)
         original = b"Project-edited update guidance.\n"
         skill.write_bytes(original)
@@ -342,12 +337,11 @@ class AdoptionTests(unittest.TestCase):
             self.assertEqual(skill.read_bytes(), original)
             self.assertEqual([p for p in self.root.rglob("*") if p.is_file()], [skill])
 
-    def test_update_skill_symlink_cannot_write_outside_project(self):
+    def test_fragment_symlink_cannot_write_outside_project(self):
         with tempfile.TemporaryDirectory() as directory:
             external = Path(directory).resolve()
-            target = self.root / starter.UPDATE_SKILL_DESTINATION
-            target.parent.mkdir(parents=True)
-            target.symlink_to(external / "SKILL.md")
+            target = self.root / "AGENTS-gzlite.MD"
+            target.symlink_to(external / "AGENTS-gzlite.MD")
             with self.assertRaises(starter.AdoptionError):
                 self.configure(True)
             self.assertEqual(list(external.iterdir()), [])
@@ -357,25 +351,34 @@ class AdoptionTests(unittest.TestCase):
         for surface in (".codex/skills", ".claude/skills", ".github/skills"):
             with self.subTest(surface=surface), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory).resolve()
-                skill = root / surface / starter.UPDATE_SKILL / "SKILL.md"
+                skill = root / surface / "gzl-update/SKILL.md"
                 skill.parent.mkdir(parents=True)
                 skill.write_text("Existing alternative installation.\n")
                 with self.assertRaises(starter.AdoptionError):
                     starter.configure(root, REF, apply=True)
                 self.assertEqual([p for p in root.rglob("*") if p.is_file()], [skill])
 
-    def test_update_skill_write_failure_rolls_back_prior_managed_outputs(self):
-        target = self.root / starter.UPDATE_SKILL_DESTINATION
+    def test_legacy_update_skill_in_an_unconfigured_host_blocks_new_adoption(self):
+        skill = self.root / ".claude/skills/update-gz-template/SKILL.md"
+        skill.parent.mkdir(parents=True)
+        skill.write_text("# Old Claude update skill\n")
+        with self.assertRaisesRegex(starter.AdoptionError, "update-gz-template.*freshen.*migrate"):
+            self.configure(True)
+        self.assertEqual(list(self.root.rglob("SKILL.md")), [skill])
+        self.assertFalse((self.root / ".gzlite").exists())
+
+    def test_fragment_write_failure_rolls_back_prior_managed_outputs(self):
+        target = self.root / "AGENTS-gzlite.MD"
         open_path = Path.open
 
-        def fail_skill(path, *args, **kwargs):
+        def fail_fragment(path, *args, **kwargs):
             if path == target and args == ("xb",):
-                raise OSError("fixture skill failure")
+                raise OSError("fixture fragment failure")
             return open_path(path, *args, **kwargs)
 
         with (
-            mock.patch.object(Path, "open", autospec=True, side_effect=fail_skill),
-            self.assertRaisesRegex(OSError, "fixture skill failure"),
+            mock.patch.object(Path, "open", autospec=True, side_effect=fail_fragment),
+            self.assertRaisesRegex(OSError, "fixture fragment failure"),
         ):
             self.configure(True)
         self.assertEqual([p for p in self.root.rglob("*") if p.is_file()], [])
@@ -393,14 +396,11 @@ class AdoptionTests(unittest.TestCase):
         skill.parent.mkdir(parents=True)
         original = b"Project-owned operational instructions.\n"
         skill.write_bytes(original)
-        expected = {skill}
         for apply in (False, True, True):
             with self.subTest(apply=apply):
                 self.configure(apply)
-                if apply:
-                    expected.add(self.root / starter.UPDATE_SKILL_DESTINATION)
                 self.assertEqual(skill.read_bytes(), original)
-                self.assertEqual(set(self.root.rglob("SKILL.md")), expected)
+                self.assertEqual(set(self.root.rglob("SKILL.md")), {skill})
 
     def test_backport_assessment_preserves_records_and_does_not_follow_links(self):
         (self.root / "records").mkdir()

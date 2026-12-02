@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import hashlib
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 from gzlite import cli
@@ -35,7 +35,7 @@ from gzlite.drift import (
 )
 from gzlite.fingerprint import fingerprint as compute_fingerprint
 from gzlite.history import Release, load_history
-from gzlite.native import update_skill_placement
+from gzlite.native import UPDATE_SKILL_NAMES
 from gzlite.paths import BUNDLE_LOCK, MIGRATED_DIRECTORY, refuse_staging
 
 PROFILE = ".gz-skills/settings.json"
@@ -49,7 +49,6 @@ class MigrationPlan(Plan):
     from_version: str | None = None
     from_revision: str | None = None
     snapshot: str | None = None
-    directories: list[str] = field(default_factory=list)
 
     def changes(self) -> list[dict[str, str]]:
         listed = [{"path": n, "action": "write", "reason": self.reasons[n]} for n in self.writes]
@@ -80,6 +79,7 @@ class MigrationPlan(Plan):
             "from_revision": self.from_revision,
             "to_version": self.to_version,
             "writes": self.changes(),
+            "directories": self.directories,
             "carried": self.carried,
             "replaced": self.replaced,
             "findings": self.findings,
@@ -156,7 +156,11 @@ class _Builder(DriftBuilder[MigrationPlan]):
             for entry in self.release.managed_entries(host):
                 template = legacy.skill_template(self.release, entry.path)
                 folder = Path(entry.path).parent.as_posix()
-                if template is not None and os.path.lexists(self.root / folder):
+                if (
+                    template is not None
+                    and Path(folder).name not in UPDATE_SKILL_NAMES
+                    and os.path.lexists(self.root / folder)
+                ):
                     if legacy.is_link(self.root / folder):
                         raise cli.AdoptionError(f"{folder} is a link; {legacy.UNCHANGED}")
                     trees.setdefault(folder, {})[entry.path] = template
@@ -167,11 +171,7 @@ class _Builder(DriftBuilder[MigrationPlan]):
         to = self.plan.to_version
         for folder, expected in trees:
             name = Path(folder).name
-            why = (
-                f"gzlite {to} renames {name} to {cli.UPDATE_SKILL}"
-                if name == self.release.update_skill
-                else f"{name} is no longer a starter skill"
-            )
+            why = f"{name} is no longer a starter skill"
             self.retire_tree(folder, expected, why)
         # Every legacy file, the lock included, is saved before it is removed, so a
         # failed rollback can never leave the adoption without any record. Files
@@ -217,7 +217,6 @@ class _Builder(DriftBuilder[MigrationPlan]):
             recorded_legacy=True,
             old_template=legacy.release_fragment(release, lock.revision, lock.adr_mode),
         )
-        self.update_skills()
         for name, payload in copies.items():
             self.target(name, payload, f"gzlite {to} keeps the local ADR policy copy in .gzlite/")
 
@@ -263,8 +262,8 @@ class _Builder(DriftBuilder[MigrationPlan]):
             )
         plan.next += [
             "Run gzlite freshen --project . next and work its findings.",
-            "Start a fresh agent session and confirm gzl-update and the bundle plugins are "
-            "discovered; runtime readiness is unverified.",
+            "Follow the native installation steps in docs/adoption.md and verify discovery in "
+            "a fresh session. On OpenCode, use gzlite run-opencode.",
         ]
         plan.fingerprint = compute_fingerprint(plan.inputs, plan.fingerprinted())
 
@@ -348,9 +347,8 @@ def plan_migration(project: Path, ref: str) -> MigrationPlan:
         builder.claude_local_check()
     policy, copies, working = cli._policy_candidates(root, ref, lock.adr_mode)
     builder.working = working
-    retired = builder.retire_old_state(state, hosts)
-    builder.placement = update_skill_placement(hosts, lock.host)
-    cli._check_discovery(root, lock.host, skip=frozenset(retired), allowed=builder.placement)
+    retired = builder.retire_update_skills(history) + builder.retire_old_state(state, hosts)
+    cli._check_discovery(root, skip=frozenset(retired))
     candidates = builder.host_targets(configs, policy, working)
     builder.managed_targets(candidates, copies)
     builder.pyproject()

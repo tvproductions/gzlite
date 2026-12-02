@@ -25,11 +25,10 @@ from gzlite import vendor as vendor_commands
 from gzlite.gitenv import clean_git_env
 from gzlite.native import (
     HOST_PATHS,
+    SKILL_SURFACES,
+    UPDATE_SKILL_NAMES,
     configuration_path,
     project_json,
-    skill_surface,
-    update_skill_path,
-    update_skill_placement,
 )
 from gzlite.native_identity import STARTER_SOURCES, marketplace_name, retire_codex
 from gzlite.native_json import document as project_document
@@ -64,9 +63,6 @@ HERE = (
     else _SOURCE.parent / "resources"
 )
 ORIGIN = "https://github.com/tvproductions/gzlite.git"
-UPDATE_SKILL = "gzl-update"
-UPDATE_SKILL_SOURCE = f"plugins/gzlite/skills/{UPDATE_SKILL}/SKILL.md"
-UPDATE_SKILL_DESTINATION = f".agents/skills/{UPDATE_SKILL}/SKILL.md"
 ADR_POLICY_SOURCE = "docs/engineering/architectural-decisions.md"
 ADR_POLICY_DESTINATION = LOCAL_ADR_POLICY
 # Top-level lock keys configure writes; any other key is project-owned and carried.
@@ -298,16 +294,14 @@ def _adoption_root(project: Path) -> Path:
     return root
 
 
-def _check_discovery_entry(
-    surface: str, child: Path, allowed: Collection[str] = (".agents/skills",)
-) -> None:
-    """Preserve legacy and shared skill copies for explicit reconciliation.
-
-    ``allowed`` lists the surfaces that may hold the update skill: one per
-    configured host, chosen so no host discovers two copies.
-    """
-    if child.name == UPDATE_SKILL and surface not in allowed:
-        raise AdoptionError(f"duplicate template update skill at {surface}; reconcile first")
+def _check_discovery_entry(surface: str, child: Path) -> None:
+    """Preserve legacy and shared skill copies for explicit reconciliation."""
+    if child.name in UPDATE_SKILL_NAMES:
+        raise AdoptionError(
+            f"duplicate template update skill at {surface}/{child.name}; the gzlite plugin "
+            "provides gzl-update. Use gzlite freshen or gzlite migrate for a managed copy; "
+            "reconcile other copies by hand before continuing"
+        )
     if child.name in ("skills-first-start", "adopt-skills-stack", "python-engineering"):
         raise AdoptionError(
             f"legacy starter skill at {surface}/{child.name}; "
@@ -360,24 +354,13 @@ def configured_hosts(root: Path, recorded: str) -> list[str]:
 
 def _check_discovery(
     root: Path,
-    host: str = "codex",
     skip: Collection[str] = frozenset(),
-    allowed: Collection[str] | None = None,
 ) -> None:
     """Inspect all supported discovery surfaces without mutating their contents.
 
     ``skip`` names skill directories (``<surface>/<name>``) the caller removes.
-    ``allowed`` defaults to the update-skill placement for the configured hosts.
     """
-    if allowed is None:
-        allowed = update_skill_placement(configured_hosts(root, host), host)
-    for surface in (
-        ".agents/skills",
-        ".codex/skills",
-        ".claude/skills",
-        ".github/skills",
-        ".opencode/skills",
-    ):
+    for surface in SKILL_SURFACES:
         folder = space_free(root / surface)
         if folder.is_symlink():
             raise AdoptionError(f"inspect existing discovery link {surface} before adoption")
@@ -385,7 +368,7 @@ def _check_discovery(
             for child in folder.iterdir():
                 space_free(child)
                 if f"{surface}/{child.name}" not in skip:
-                    _check_discovery_entry(surface, child, allowed)
+                    _check_discovery_entry(surface, child)
 
 
 def _policy_candidates(
@@ -487,7 +470,6 @@ def _configuration_candidates(
         config_path: config,
         BUNDLE_LOCK: json.dumps(lock, indent=2) + "\n",
         ADOPTER_FRAGMENT: fragment,
-        update_skill_path(host): space_free(HERE / UPDATE_SKILL_SOURCE).read_text(encoding="utf-8"),
     }
     if not paths["AGENTS.md"].exists():
         candidates["AGENTS.md"] = (
@@ -790,7 +772,7 @@ def _configure(
     adr_policy: str | None,
 ) -> dict:
     policy, copies, working_policy = _policy_candidates(root, ref, adr_policy)
-    _check_discovery(root, host)
+    _check_discovery(root)
     if host == "claude":
         local = check_path(root, ".claude/settings.local.json")
         if local.exists():
@@ -812,7 +794,6 @@ def _configure(
             ".gz-skills/settings.json",
             ADOPTER_FRAGMENT,
             "AGENTS.md",
-            update_skill_path(host),
         )
     }
     profile_check(paths[".gz-skills/settings.json"])
@@ -841,7 +822,7 @@ def _configure(
             "Review the project instructions fragment; link it from existing AGENTS.md if needed.",
             "Profile selection belongs to canonical gz-skills setup; no profile is inferred or created.",
             "Follow docs/adoption.md for native installation and a fresh-session discovery check.",
-            "Use the project gzl-update skill for released template updates; verify discovery separately.",
+            "Verify gzl-update through the gzlite plugin on Claude or Codex, or through gzlite run-opencode.",
             "Review ADR policy/source provenance; configuration does not qualify the portable workflow.",
         ],
     }
@@ -880,7 +861,6 @@ def status(project: Path) -> dict:
 def _other_host_pending(root: Path, ref: str, recorded: str, hosts: list[str]) -> list[str]:
     """Files of the hosts besides the recorded one that differ from this release's."""
     policy, _, working = _policy_candidates(root, ref, None)
-    placement = update_skill_placement(hosts, recorded)
     pending = []
     for host in hosts:
         if host == recorded:
@@ -890,14 +870,9 @@ def _other_host_pending(root: Path, ref: str, recorded: str, hosts: list[str]) -
         candidates, _ = _configuration_candidates(
             paths, ref, host, policy=policy, working_policy=working
         )
-        expected = {name: candidates[name]}
-        skill = update_skill_path(host)
-        if skill_surface(host) in placement and skill_surface(host) != skill_surface(recorded):
-            expected[skill] = candidates[skill]
-        for item, payload in expected.items():
-            path = check_path(root, item)
-            if not path.exists() or not same_text(path.read_bytes(), payload):
-                pending.append(item)
+        path = paths[name]
+        if not path.exists() or not same_text(path.read_bytes(), candidates[name]):
+            pending.append(name)
     return pending
 
 

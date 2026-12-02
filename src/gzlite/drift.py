@@ -5,11 +5,12 @@ and follow one rule (spec 5.1): carry forward what gzlite understands, replace
 gzlite-owned files after saving each locally edited copy, and refuse what
 cannot be read safely. ``Plan`` holds what every plan records and
 ``DriftBuilder`` the steps both commands take: saving a copy, choosing a
-target, retargeting each configured host and placing ``gzl-update``.
+target, retargeting each configured host and retiring old update-skill copies.
 """
 
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -17,13 +18,8 @@ from pathlib import Path
 from gzlite import cli
 from gzlite import migrate_hosts as hosts_config
 from gzlite import migrate_legacy as legacy
-from gzlite.native import (
-    SKILL_SURFACES,
-    project_json,
-    skill_surface,
-    uncovered_hosts,
-    update_skill_path,
-)
+from gzlite.history import History
+from gzlite.native import COPIED_SKILL_SURFACES, UPDATE_SKILL_NAMES, project_json
 from gzlite.paths import ADOPTER_FRAGMENT, LEGACY_FRAGMENT, MIGRATED_DIRECTORY, is_link
 
 # Why a file was saved (the "why" of each replaced item).
@@ -104,6 +100,7 @@ class Plan:
     to_revision: str
     writes: dict[str, str] = field(default_factory=dict)
     deletes: list[str] = field(default_factory=list)
+    directories: list[str] = field(default_factory=list)
     before: dict[str, bytes | None] = field(default_factory=dict)
     reasons: dict[str, str] = field(default_factory=dict)
     carried: list[str] = field(default_factory=list)
@@ -200,11 +197,9 @@ class DriftBuilder[P: Plan]:
         self.saves_under = saves_under
         self.recorded_version = recorded_version
         self.recorded_marketplace = recorded_marketplace
-        self.placement: tuple[str, ...] = ()
         self.saved: dict[str, str] = {}
         self.saved_from: dict[str, str] = {}
         self.delete_bytes: dict[str, bytes] = {}
-        self.host_candidates: dict[str, dict[str, str]] = {}
         self.targets: dict[str, str] = {}
         self.replaceable: set[str] = set()
         self.parts = cli.bundle()["components"]
@@ -353,32 +348,44 @@ class DriftBuilder[P: Plan]:
                 self.plan.findings += config.guidance(saved, self.current)
             self.plan.carried.append(CARRIED_HOST.format(host=config.host, path=config.path))
             self.plan.carried += config.carried
-            self.host_candidates[config.host] = candidates
             self.target(config.path, payload, self.host_reason())
             if config.host == self.lock.host:
                 found = candidates
         return found
 
-    def update_skills(self) -> None:
-        """``gzl-update`` on each configured host's own surface, without duplicates."""
-        to, hosts = self.plan.to_version, list(self.host_candidates)
-        for surface in self.placement:
-            host = next(h for h in hosts if skill_surface(h) == surface)
-            skill = update_skill_path(host)
-            payload = self.host_candidates[host][skill]
-            self.owned(skill, payload, f"gzlite {to} update skill {cli.UPDATE_SKILL}")
-        for host in hosts:
-            if host in uncovered_hosts([host], self.placement):
-                self.plan.findings.append(
-                    f"{host} is configured but gets no {cli.UPDATE_SKILL}: a copy on its "
-                    f"surface {skill_surface(host)} would be discovered twice by another "
-                    f"configured host; it is installed at {', '.join(self.placement)} only"
-                )
-            elif skill_surface(host) not in self.placement:
-                self.plan.findings.append(
-                    f"{host} is expected to discover {cli.UPDATE_SKILL} at "
-                    f"{', '.join(s for s in self.placement if s in SKILL_SURFACES[host])} "
-                    "(gzlite run-opencode adds that surface to its skills setting, "
-                    "src/gzlite/native_launch.py:39); a plain opencode launch reading it is "
-                    "unverified"
-                )
+    def retire_update_skills(self, history: History) -> list[str]:
+        """Remove previously managed trees on either surface and save local edits."""
+        proofs = {
+            (snapshot["update_skill"], legacy.normalized(snapshot["update_skill_template"]))
+            for snapshot in history.snapshots.values()
+            if snapshot["update_skill"] and snapshot["update_skill_template"] is not None
+        }
+        retired = []
+        for surface in COPIED_SKILL_SURFACES:
+            for skill in UPDATE_SKILL_NAMES:
+                folder = f"{surface}/{skill}"
+                path = self.root / folder
+                if not os.path.lexists(path):
+                    continue
+                try:
+                    cli.check_path(self.root, f"{folder}/SKILL.md")
+                except cli.AdoptionError as error:
+                    raise cli.AdoptionError(
+                        f"{error}; reconcile {folder} before continuing"
+                    ) from error
+                if not path.is_dir():
+                    raise cli.AdoptionError(f"{folder} is not a directory; reconcile it by hand")
+                names, directories = legacy.tree(self.root, folder)
+                for name in names:
+                    text = self.reader.text(name)
+                    expected = (
+                        text
+                        if name == f"{folder}/SKILL.md"
+                        and text is not None
+                        and (skill, legacy.normalized(text)) in proofs
+                        else None
+                    )
+                    self.retire(name, expected, "gzl-update is now provided by the gzlite plugin")
+                self.plan.directories.extend(directories)
+                retired.append(folder)
+        return retired

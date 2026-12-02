@@ -44,7 +44,6 @@ from gzlite.drift import (
 from gzlite.fingerprint import fingerprint as compute_fingerprint
 from gzlite.history import Release, load_history
 from gzlite.migrate import PROFILE
-from gzlite.native import update_skill_path, update_skill_placement
 from gzlite.native_identity import STARTER_SOURCES, marketplace_name
 from gzlite.paths import (
     ADOPTER_FRAGMENT,
@@ -147,6 +146,7 @@ class FreshenPlan(Plan):
                 for name, payload in self.writes.items()
             ],
             "deletes": self.deletes,
+            "directories": self.directories,
             "replaced": self.replaced,
             "findings": self.all_findings(),
         }
@@ -163,6 +163,7 @@ class FreshenPlan(Plan):
                 {"path": name, "action": "delete", "reason": self.reasons[name]}
                 for name in self.deletes
             ],
+            "directories": self.directories,
             "replaced": self.replaced,
             "findings": self.all_findings(),
             "next": self.next,
@@ -204,10 +205,6 @@ class _Builder(DriftBuilder[FreshenPlan]):
                 self.old_fragment = fragment
             else:
                 self.proofs[ADOPTER_FRAGMENT].append(fragment)
-            for name in (update_skill_path("codex"), update_skill_path("claude")):
-                template = legacy.skill_template(release, name)
-                if template is not None:
-                    self.proofs[name] = [template]
             adr = legacy.adr_copy_template(release, STATE_DIRECTORY, lock.adr_mode)
             if adr is not None:
                 self.proofs[cli.ADR_POLICY_DESTINATION] = [adr]
@@ -256,7 +253,6 @@ class _Builder(DriftBuilder[FreshenPlan]):
         self.fragment_targets(
             candidates, recorded_legacy=self.recorded_legacy, old_template=self.old_fragment
         )
-        self.update_skills()
         for name, text in copies.items():
             self.owned(name, text, f"gzlite {to} local ADR policy copy")
 
@@ -272,7 +268,7 @@ class _Builder(DriftBuilder[FreshenPlan]):
         plan.before.update(self.delete_bytes)
         plan.inputs = dict(self.reader.inputs)
         to = plan.to_version
-        if not (plan.writes or plan.deletes):
+        if not (plan.writes or plan.deletes or plan.directories):
             plan.status = "current"
             plan.next.append(
                 f"Nothing to freshen: every managed file and pin matches gzlite {to} at "
@@ -285,8 +281,8 @@ class _Builder(DriftBuilder[FreshenPlan]):
                     "local edits into project-owned files, then delete the copies."
                 )
             plan.next.append(
-                "Start a fresh agent session and confirm gzl-update and the bundle plugins "
-                "are discovered; runtime readiness is unverified."
+                "Follow the native installation steps in docs/adoption.md and verify discovery "
+                "in a fresh session. On OpenCode, use gzlite run-opencode."
             )
         if plan.doctrine:
             plan.next.append(
@@ -349,8 +345,8 @@ def plan_freshen(project: Path, ref: str) -> FreshenPlan:
     plan.hosts = [config.host for config in configs]
     if "claude" in plan.hosts:
         builder.claude_local_check()
-    builder.placement = update_skill_placement(plan.hosts, lock.host)
-    cli._check_discovery(root, lock.host, allowed=builder.placement)
+    retired = builder.retire_update_skills(history)
+    cli._check_discovery(root, skip=retired)
     candidates = builder.host_targets(configs, policy, working)
     # Hosts are reported in ``hosts``; ``carried`` keeps only project-owned entries.
     listed = {CARRIED_HOST.format(host=c.host, path=c.path) for c in configs}
@@ -368,4 +364,11 @@ def freshen(project: Path, *, apply: bool, fingerprint: str | None, ref: str) ->
     plan = plan_freshen(project, ref)
     if not apply or plan.status == "current":
         return plan.result()
-    return apply_plan(plan, fingerprint, failed="freshen", done="freshened", deletes=plan.deletes)
+    return apply_plan(
+        plan,
+        fingerprint,
+        failed="freshen",
+        done="freshened",
+        deletes=plan.deletes,
+        directories=plan.directories,
+    )

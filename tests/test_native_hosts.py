@@ -25,19 +25,12 @@ class NativeHostTests(unittest.TestCase):
         inherited.start()
         self.addCleanup(inherited.stop)
 
-    def test_update_skill_is_gzl_update_for_every_host(self):
-        self.assertEqual(update_skill_path("claude"), ".claude/skills/gzl-update/SKILL.md")
+    def test_configure_writes_no_update_skill_copy_on_any_host(self):
         for host in HOST_PATHS:
             with self.subTest(host=host), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory).resolve()
                 starter.configure(root, REF, host=host, apply=True)
-                expected = update_skill_path(host)
-                if host != "claude":
-                    self.assertEqual(expected, ".agents/skills/gzl-update/SKILL.md")
-                self.assertTrue((root / expected).is_file())
-                self.assertFalse(
-                    [p for p in root.rglob("*") if "update-gz-template" in p.as_posix()]
-                )
+                self.assertEqual(list(root.rglob("SKILL.md")), [])
 
     def test_owned_discovery_surface_uses_portable_identifiers(self):
         for host in HOST_PATHS:
@@ -55,7 +48,7 @@ class NativeHostTests(unittest.TestCase):
                     preview = starter.configure(root, REF, host=host)
                     self.assertFalse(list(root.iterdir()))
                     self.assertIn(config, preview["writes"])
-                    self.assertIn(update_skill_path(host), preview["writes"])
+                    self.assertNotIn(update_skill_path(host), preview["writes"])
                     starter.configure(root, REF, host=host, apply=True)
                     self.assertEqual(starter.configure(root, REF, host=host)["writes"], [])
                     self.assertEqual(starter.status(root)["status"], "configured")
@@ -157,9 +150,9 @@ class NativeHostTests(unittest.TestCase):
         self.assertFalse((self.root / ".claude/settings.json").exists())
         self.assertFalse((self.root / ".gzlite").exists())
 
-    def test_host_switch_requires_reconciliation_before_writing_other_host_settings(self):
+    def test_host_switch_requires_adoption_lock_reconciliation(self):
         starter.configure(self.root, REF, host="claude", apply=True)
-        with self.assertRaises(starter.AdoptionError):
+        with self.assertRaisesRegex(starter.AdoptionError, "bundle.lock.json"):
             starter.configure(self.root, REF, host="opencode", apply=True)
         self.assertFalse((self.root / "opencode.json").exists())
 

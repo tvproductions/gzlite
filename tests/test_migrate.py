@@ -156,7 +156,7 @@ class EveryReleaseTests(MigrateCase):
         self.assertFalse([f for f in planned["findings"] if "never a tagged release" in f])
         written = [item["path"] for item in planned["writes"]]
         self.assertIn(".gzlite/bundle.lock.json", written)
-        self.assertIn(update_skill_path(host), written)
+        self.assertNotIn(update_skill_path(host), written)
         self.assertTrue(all(item["reason"] for item in planned["writes"]))
 
         result = self.apply(root)
@@ -176,11 +176,7 @@ class EveryReleaseTests(MigrateCase):
         self.assertEqual(self.saved_copies(root), legacy_files)
         self.assertFalse((root / cli.STAGING_DIRECTORY).exists())
         self.assertFalse((root / ".gz-skills").exists())
-        skill = root / update_skill_path(host)
-        self.assertEqual(
-            skill.read_bytes(),
-            (cli.HERE / cli.UPDATE_SKILL_SOURCE).read_text(encoding="utf-8").encode(),
-        )
+        self.assertFalse((root / update_skill_path(host)).exists())
         for old in (release.update_skill, release.front_door_skill):
             for surface in (".agents", ".claude"):
                 if old:
@@ -526,17 +522,13 @@ class DriftTests(MigrateCase):
         written = [item["path"] for item in planned["writes"]]
         self.assertIn(".codex/config.toml", written)
         self.assertIn(".claude/settings.json", written)
-        self.assertIn(".claude/skills/gzl-update/SKILL.md", written)
-        self.assertIn(".agents/skills/gzl-update/SKILL.md", written)
+        self.assertNotIn(".claude/skills/gzl-update/SKILL.md", written)
+        self.assertNotIn(".agents/skills/gzl-update/SKILL.md", written)
         self.assertEqual(self.edits(planned), [])
         self.assertTrue([c for c in planned["carried"] if "claude" in c])
         self.apply()
-        self.assertEqual(
-            sorted(p.name for p in (self.root / ".claude/skills").iterdir()), ["gzl-update"]
-        )
-        self.assertEqual(
-            sorted(p.name for p in (self.root / ".agents/skills").iterdir()), ["gzl-update"]
-        )
+        self.assertFalse(old_claude_skill.parent.exists())
+        self.assertEqual(list(self.root.glob(".agents/skills/*")), [])
         report = cli.status(self.root)
         self.assertEqual(report["hosts"], ["codex", "claude"])
         self.assertEqual(report["pending_files"], [])
@@ -557,38 +549,37 @@ class DriftTests(MigrateCase):
         self.assertNotIn("host", self.new_lock())
         self.assertEqual(cli.status(self.root)["pending_files"], [])
         # status checks the second host too, not only the recorded one.
-        (self.root / ".claude/skills/gzl-update/SKILL.md").write_text("drifted\n")
-        self.assertEqual(
-            cli.status(self.root)["pending_files"], [".claude/skills/gzl-update/SKILL.md"]
-        )
+        data["enabledPlugins"].pop(f"gzlite@{current}")
+        claude.write_text(json.dumps(data))
+        self.assertEqual(cli.status(self.root)["pending_files"], [".claude/settings.json"])
 
-    def test_claude_and_opencode_share_one_copy_when_claude_is_recorded(self):
+    def test_claude_and_opencode_use_their_own_plugin_delivery(self):
         release = tagged("0.13.0")
         render_adopter(self.root, release, "claude")
         (self.root / "opencode.json").write_text(host_config(release, "opencode", REF))
         planned = self.preview()
         written = [item["path"] for item in planned["writes"]]
-        self.assertIn(".claude/skills/gzl-update/SKILL.md", written)
+        self.assertNotIn(".claude/skills/gzl-update/SKILL.md", written)
         self.assertNotIn(".agents/skills/gzl-update/SKILL.md", written)
-        self.assertTrue(
-            [f for f in planned["findings"] if f.startswith("opencode is expected to discover")]
-        )
         self.apply()
         self.assertEqual(cli.status(self.root)["hosts"], ["claude", "opencode"])
         self.assertEqual(cli.status(self.root)["pending_files"], [])
 
-    def test_unavoidable_duplicate_leaves_one_host_without_and_says_so(self):
+    def test_unconfigured_claude_copy_is_retired_during_opencode_migration(self):
         release = tagged("0.13.0")
         render_adopter(self.root, release, "opencode")
-        claude = self.root / ".claude/settings.json"
-        claude.parent.mkdir()
-        claude.write_text(host_config(release, "claude", release.revision))
+        claude = self.root / ".claude/skills/update-gz-template/SKILL.md"
+        claude.parent.mkdir(parents=True)
+        self.assertIsNotNone(release.update_skill_template)
+        claude.write_text(release.update_skill_template)
         planned = self.preview()
-        written = [item["path"] for item in planned["writes"]]
-        self.assertIn(".agents/skills/gzl-update/SKILL.md", written)
-        self.assertNotIn(".claude/skills/gzl-update/SKILL.md", written)
-        self.assertTrue([f for f in planned["findings"] if f.startswith("claude is configured")])
+        self.assertIn(
+            claude.relative_to(self.root).as_posix(),
+            [item["path"] for item in planned["writes"] if item["action"] == "delete"],
+        )
         self.apply()
+        self.assertFalse(claude.parent.exists())
+        self.assertFalse((self.root / ".claude/settings.json").exists())
         self.assertEqual(cli.status(self.root)["pending_files"], [])
 
     def test_second_opencode_config_with_other_pins_is_migrated(self):

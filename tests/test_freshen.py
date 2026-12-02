@@ -204,7 +204,7 @@ class FreshenTests(FreshenCase):
         written = self.written(planned)
         for name in (".codex/config.toml", ".gzlite/bundle.lock.json", "AGENTS-gzlite.MD"):
             self.assertIn(name, written)
-        # The update skill has no ref in it: unchanged, so not written.
+        # Native plugins supply the update skill.
         self.assertNotIn(".agents/skills/gzl-update/SKILL.md", written)
         self.assertTrue(all(item["reason"] for item in planned["writes"]))
         # The fragment is what this release wrote at the recorded ref: not saved.
@@ -251,6 +251,29 @@ class FreshenTests(FreshenCase):
         self.apply()
         self.assert_current()
         self.assertEqual(cli.status(self.root)["pending_files"], [])
+
+    def test_unedited_claude_copy_from_015_is_retired_without_a_saved_copy(self):
+        self.configure("claude")
+        name = ".claude/skills/gzl-update/SKILL.md"
+        skill = self.root / name
+        skill.parent.mkdir(parents=True, exist_ok=True)
+        skill.write_bytes((cli.HERE / "plugins/gzlite/skills/gzl-update/SKILL.md").read_bytes())
+        planned = self.preview()
+        self.assertIn(name, [item["path"] for item in planned["deletes"]])
+        self.assertNotIn(name, [item["path"] for item in planned["replaced"]])
+        self.apply()
+        self.assertFalse(skill.parent.exists())
+        self.assert_current()
+
+    def test_freshen_refuses_a_symlinked_update_skill_tree(self):
+        self.current("codex")
+        path = self.root / ".claude/skills/gzl-update"
+        path.parent.mkdir(parents=True)
+        path.symlink_to(self.base, target_is_directory=True)
+        error = self.refused()
+        self.assertIn(".claude/skills/gzl-update", error)
+        self.assertIn("reconcile", error)
+        self.assertTrue(path.is_symlink())
 
     def test_current_adopter_on_every_host_is_current(self):
         for host in ("codex", "claude", "opencode"):
@@ -326,19 +349,27 @@ class FreshenTests(FreshenCase):
     def test_claude_and_codex_with_lock_host_codex_are_both_freshened(self):
         self.two_hosts(OLD)
         self.assertNotIn("host", self.lock())
-        # Both update skills need work: Claude's is gone, Codex's was edited.
-        shutil.rmtree(self.root / ".claude/skills")
+        old = (cli.HERE / "plugins/gzlite/skills/gzl-update/SKILL.md").read_text(encoding="utf-8")
         agents = self.root / ".agents/skills/gzl-update/SKILL.md"
-        agents.write_text(agents.read_text() + "Local step.\n")
+        claude_copy = self.root / ".claude/skills/gzl-update/SKILL.md"
+        for copy in (agents, claude_copy):
+            copy.parent.mkdir(parents=True)
+            copy.write_text(old)
+        agents.write_text(old + "Local step.\n")
         planned = self.preview()
         written = self.written(planned)
         for name in (
             ".codex/config.toml",
             ".claude/settings.json",
-            ".agents/skills/gzl-update/SKILL.md",
-            ".claude/skills/gzl-update/SKILL.md",
         ):
             self.assertIn(name, written)
+        self.assertEqual(
+            {item["path"] for item in planned["deletes"]},
+            {
+                agents.relative_to(self.root).as_posix(),
+                claude_copy.relative_to(self.root).as_posix(),
+            },
+        )
         self.apply()
         report = cli.status(self.root)
         self.assertEqual(report["hosts"], ["codex", "claude"])
@@ -346,9 +377,12 @@ class FreshenTests(FreshenCase):
         claude = json.loads((self.root / ".claude/settings.json").read_bytes())
         source = claude["extraKnownMarketplaces"][cli.marketplace()]["source"]
         self.assertEqual(source["ref"], REF)
-        skill = (cli.HERE / cli.UPDATE_SKILL_SOURCE).read_bytes()
-        for name in (".agents/skills/gzl-update/SKILL.md", ".claude/skills/gzl-update/SKILL.md"):
-            self.assertEqual((self.root / name).read_bytes(), skill, name)
+        plugin_id = f"gzlite@{cli.marketplace()}"
+        self.assertTrue(claude["enabledPlugins"][plugin_id])
+        codex = tomllib.loads((self.root / ".codex/config.toml").read_text())
+        self.assertTrue(codex["plugins"][plugin_id]["enabled"])
+        self.assertFalse(agents.parent.exists())
+        self.assertFalse(claude_copy.parent.exists())
         self.assert_current()
 
     def test_opencode_jsonc_is_edited_in_place(self):
@@ -415,7 +449,7 @@ class DriftTests(FreshenCase):
         old.write_bytes(edited)
         preview = self.preview()
         self.assertTrue(old.exists())
-        self.assertEqual(preview["deletes"][0]["path"], old.name)
+        self.assertIn(old.name, [item["path"] for item in preview["deletes"]])
         self.apply()
         self.assertFalse(old.exists())
         self.assertTrue((self.root / "AGENTS-gzlite.MD").is_file())
@@ -467,7 +501,8 @@ class DriftTests(FreshenCase):
     def test_edited_update_skill_is_saved(self):
         self.current("claude")
         skill = self.root / ".claude/skills/gzl-update/SKILL.md"
-        skill.write_text(skill.read_text() + "Local step.\n")
+        skill.parent.mkdir(parents=True)
+        skill.write_text("# Edited update skill\n\nLocal step.\n")
         planned = self.preview()
         saved = f"{SAVED}{REF[:12]}/.claude/skills/gzl-update/SKILL.md"
         self.assertIn(
@@ -476,7 +511,7 @@ class DriftTests(FreshenCase):
         )
         self.apply()
         self.assertTrue((self.root / saved).read_text().endswith("Local step.\n"))
-        self.assertFalse(skill.read_text().endswith("Local step.\n"))
+        self.assertFalse(skill.parent.exists())
 
     def test_different_existing_saved_copy_is_refused(self):
         self.current("codex")
