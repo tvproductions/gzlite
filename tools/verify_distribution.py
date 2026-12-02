@@ -13,11 +13,17 @@ import zipfile
 from email.parser import BytesParser
 from pathlib import Path
 
-from gzlite.cli import ORIGIN
+from gzlite.cli import ORIGIN, marketplace
 from gzlite.gitenv import clean_git_env
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = "gzlite/resources/templates/verification/verify-python.yml"
+UPDATE_SKILL = "plugins/gzlite/skills/gzl-update/SKILL.md"
+PLUGIN_FILES = (
+    UPDATE_SKILL,
+    "plugins/gzlite/.claude-plugin/plugin.json",
+    "plugins/gzlite/.codex-plugin/plugin.json",
+)
 
 
 def run(
@@ -43,8 +49,7 @@ def verify_archives(wheel: Path, sdist: Path) -> None:
         if WORKFLOW not in names:
             raise ValueError("Wheel is missing the supported adopter workflow")
         verify_extra_metadata(archive)
-        skill = "templates/skills/gzl-update/SKILL.md"
-        allowed = f"gzlite/resources/{skill}"
+        allowed = f"gzlite/resources/{UPDATE_SKILL}"
         if {name for name in names if name.endswith("/SKILL.md")} != {allowed}:
             raise ValueError("Wheel must contain exactly the template-owned update skill")
         if any(name.startswith(("tests/", "tools/")) for name in names):
@@ -56,7 +61,7 @@ def verify_archives(wheel: Path, sdist: Path) -> None:
             ".agents/plugins/marketplace.json",
             ".claude-plugin/marketplace.json",
             "templates/AGENTS-gzlite.MD",
-            skill,
+            *PLUGIN_FILES,
             "docs/engineering/architectural-decisions.md",
         ):
             content = archive.read(f"gzlite/resources/{relative}")
@@ -79,6 +84,7 @@ def verify_archives(wheel: Path, sdist: Path) -> None:
             "tools/engineering/cognitive_qualification.py",
             "tools/engineering/cognitive_check.py",
             "tools/engineering/fixtures/cognitive-v1.json",
+            *PLUGIN_FILES,
         ):
             if not any(name.endswith(f"/{relative}") for name in names):
                 raise ValueError(f"Source distribution is missing baseline input: {relative}")
@@ -135,9 +141,9 @@ def release_fixture(directory: Path, version: str) -> tuple[str, str, dict[str, 
 
 def verify_native_hosts(command: Path, directory: Path, pin: str, env: dict[str, str]) -> None:
     """Exercise new host configuration and repair from the installed artifact."""
-    for host, config, surface in (
-        ("claude", ".claude/settings.json", ".claude"),
-        ("opencode", "opencode.json", ".agents"),
+    for host, config in (
+        ("claude", ".claude/settings.json"),
+        ("opencode", "opencode.json"),
     ):
         target = directory / host
         target.mkdir()
@@ -154,10 +160,12 @@ def verify_native_hosts(command: Path, directory: Path, pin: str, env: dict[str,
         run(*args, "--apply", cwd=directory, env=env)
         if not (target / config).is_file():
             raise ValueError(f"Installed helper omitted {host} configuration")
-        if (target / surface / "skills/gzl-update/SKILL.md").read_bytes() != (
-            ROOT / "templates/skills/gzl-update/SKILL.md"
-        ).read_bytes():
-            raise ValueError(f"Installed helper omitted {host} update skill")
+        if list(target.rglob("SKILL.md")):
+            raise ValueError(f"Installed helper copied a skill for {host}")
+        if host == "claude":
+            settings = json.loads((target / config).read_bytes())
+            if settings["enabledPlugins"].get(f"gzlite@{marketplace()}") is not True:
+                raise ValueError("Installed helper omitted the Claude gzlite activation")
         if json.loads(run(*args, "--apply", cwd=directory, env=env).stdout)["writes"]:
             raise ValueError(f"Installed {host} configuration is not idempotent")
         lock = (target / ".gzlite/bundle.lock.json").read_bytes()
@@ -388,12 +396,21 @@ def verify_existing_gzlite_adopter(
     legacy_fragment = project / "AGENTS.skills-first.md"
     edited = b"# Modified fragment\n\nLocal guidance.\n"
     legacy_fragment.write_bytes(edited)
+    skill = project / ".agents/skills/gzl-update/SKILL.md"
+    skill.parent.mkdir(parents=True)
+    if old.update_skill_template is None:
+        raise ValueError("The historical fixture is missing its update skill template")
+    skill.write_text(old.update_skill_template, encoding="utf-8")
     authored = "\n## Project rules\n\nKeep this rule.\n"
     (project / "AGENTS.md").write_text(old.agents_md_template + authored, encoding="utf-8")
     args = (str(command), "freshen", "--project", str(project), "--starter-ref", pin)
     preview = json.loads(run(*args, cwd=directory, env=env).stdout)
     if not legacy_fragment.exists() or (project / "AGENTS-gzlite.MD").exists():
         raise ValueError("Installed freshen preview wrote project files")
+    if not skill.is_file() or not any(
+        item["path"] == skill.relative_to(project).as_posix() for item in preview["deletes"]
+    ):
+        raise ValueError("Installed freshen did not preview retirement of the existing skill")
     applied = json.loads(
         run(
             *args, "--apply", "--fingerprint", preview["fingerprint"], cwd=directory, env=env
@@ -401,6 +418,10 @@ def verify_existing_gzlite_adopter(
     )
     if applied["status"] != "freshened" or legacy_fragment.exists():
         raise ValueError("Installed freshen did not retire the previous fragment")
+    if skill.parent.exists() or any(
+        item["path"].endswith("/SKILL.md") for item in applied["replaced"]
+    ):
+        raise ValueError("Installed freshen did not retire the unedited skill copy cleanly")
     assert_installed_fragment(project)
     if not (project / "AGENTS.md").read_text(encoding="utf-8").endswith(authored):
         raise ValueError("Installed freshen changed project-owned instructions")
@@ -838,10 +859,11 @@ def main() -> None:
             release_env,
             json.loads((target / ".gzlite/bundle.lock.json").read_bytes()),
         )
-        if (target / ".agents/skills/gzl-update/SKILL.md").read_bytes() != (
-            ROOT / "templates/skills/gzl-update/SKILL.md"
-        ).read_bytes():
-            raise ValueError("Installed helper did not seed the canonical update skill")
+        if list(target.rglob("SKILL.md")):
+            raise ValueError("Installed helper copied a skill for Codex")
+        config = tomllib.loads((target / ".codex/config.toml").read_text(encoding="utf-8"))
+        if config["plugins"].get(f"gzlite@{marketplace()}") != {"enabled": True}:
+            raise ValueError("Installed helper omitted the Codex gzlite activation")
         repeated = json.loads(run(*args, "--apply", cwd=directory, env=release_env).stdout)
         if repeated["writes"]:
             raise ValueError("Installed repeated adoption was not a no-op")
