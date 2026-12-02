@@ -478,16 +478,67 @@ class AdoptionTests(unittest.TestCase):
         starter.validate_bundle()
         catalog = json.loads((MODULE.parent / ".agents/plugins/marketplace.json").read_text())
         self.assertEqual(
-            {p["name"]: p["source"]["ref"] for p in catalog["plugins"]},
+            {p["name"]: p["source"]["ref"] for p in catalog["plugins"] if p["name"] != "gzlite"},
             {p["name"]: p["revision"] for p in starter.bundle()["components"]},
         )
         claude = json.loads((MODULE.parent / ".claude-plugin/marketplace.json").read_text())
-        for plugin in claude["plugins"]:
+        components = [p for p in claude["plugins"] if p["name"] != "gzlite"]
+        for plugin in components:
             self.assertNotIn("ref", plugin["source"])
         self.assertEqual(
-            {p["name"]: p["source"]["sha"] for p in claude["plugins"]},
+            {p["name"]: p["source"]["sha"] for p in components},
             {p["name"]: p["revision"] for p in starter.bundle()["components"]},
         )
+
+    def test_marketplaces_publish_the_starter_plugin(self):
+        self.assertEqual(
+            starter.bundle().get("starter_plugins"),
+            [{"name": "gzlite", "source": "./plugins/gzlite", "enabled_by_default": True}],
+        )
+        for filename, source in (
+            (".agents/plugins/marketplace.json", {"source": "local", "path": "./plugins/gzlite"}),
+            (".claude-plugin/marketplace.json", "./plugins/gzlite"),
+        ):
+            data = json.loads((MODULE.parent / filename).read_text(encoding="utf-8"))
+            self.assertEqual(data["plugins"][0]["name"], "gzlite")
+            self.assertEqual(data["plugins"][0]["source"], source)
+
+    def test_validate_rejects_missing_or_malformed_starter_plugin(self):
+        market = ".claude-plugin/marketplace.json"
+        manifest = "plugins/gzlite/.claude-plugin/plugin.json"
+        for label in ("missing", "wrong path", "url", "manifest missing", "version", "unknown"):
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                for name in (
+                    "bundle.json",
+                    market,
+                    ".agents/plugins/marketplace.json",
+                    manifest,
+                    "plugins/gzlite/.codex-plugin/plugin.json",
+                ):
+                    dest = root / name
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    dest.write_bytes((MODULE.parent / name).read_bytes())
+                catalog = json.loads((root / market).read_bytes())
+                entry = {"name": "gzlite", "source": "./plugins/gzlite"}
+                other = [p for p in catalog["plugins"] if p["name"] != "gzlite"]
+                if label == "wrong path":
+                    entry["source"] = "./plugins/other"
+                if label == "url":
+                    entry["source"] = {"source": "url", "url": "https://example.invalid/plugin"}
+                if label == "manifest missing":
+                    (root / manifest).unlink()
+                if label == "version":
+                    (root / manifest).write_text('{"name":"gzlite","version":"1.0.0"}')
+                if label == "unknown":
+                    other.append({"name": "other", "source": "./plugins/other"})
+                catalog["plugins"] = other if label == "missing" else [entry, *other]
+                (root / market).write_text(json.dumps(catalog))
+                with (
+                    mock.patch.object(starter, "HERE", root),
+                    self.assertRaisesRegex(starter.AdoptionError, "marketplace|manifest"),
+                ):
+                    starter.validate_bundle()
 
     def test_validate_accepts_the_released_gz_skills_pin(self):
         with contextlib.redirect_stdout(io.StringIO()):

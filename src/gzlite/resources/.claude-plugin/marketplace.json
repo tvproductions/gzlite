@@ -6,6 +6,11 @@
   "description": "Pinned, separately owned SP + SP-BP + gz-skills components.",
   "plugins": [
     {
+      "name": "gzlite",
+      "source": "./plugins/gzlite",
+      "description": "Review and update a project's adopted GZ Lite template."
+    },
+    {
       "name": "superpowers",
       "source": {
         "source": "url",

@@ -82,6 +82,11 @@ def bundle() -> dict:
     return json.loads(space_free(HERE / "bundle.json").read_text(encoding="utf-8"))
 
 
+def starter_plugins() -> list[dict]:
+    """Read the starter's own plugin declarations, independent of upstream pins."""
+    return bundle()["starter_plugins"]
+
+
 def template_version() -> str:
     """Read the starter-owned version independently of adopter app metadata."""
     version = bundle().get("template_version")
@@ -112,12 +117,18 @@ def marketplace() -> str:
 
 
 def validate_bundle() -> None:
-    """Require matching immutable component pins in both native catalogs."""
-    template_version()
+    """Require matching plugin sources, manifest versions and upstream pins."""
+    version = template_version()
     data = bundle()
     if data.get("schema_version") != 1:
         raise AdoptionError("unsupported bundle schema")
     parts = data.get("components", [])
+    if not isinstance(parts, list) or any(
+        not isinstance(part, dict)
+        or any(not isinstance(part.get(key), str) for key in ("name", "repository", "revision"))
+        for part in parts
+    ):
+        raise AdoptionError("invalid bundle component declarations")
     if {p["name"] for p in parts} != {"superpowers", "superpowers-backplane", "gz-skills"} or len(
         parts
     ) != 3:
@@ -127,19 +138,59 @@ def validate_bundle() -> None:
         raise AdoptionError("every component needs an immutable full commit SHA")
     if any(type(p.get("enabled_by_default")) is not bool for p in parts):
         raise AdoptionError("every component needs an explicit boolean default activation")
-    codex = json.loads(
-        space_free(HERE / ".agents/plugins/marketplace.json").read_text(encoding="utf-8")
-    )
-    actual = {p["name"]: (p["source"]["url"], p["source"]["ref"]) for p in codex["plugins"]}
-    if actual != expected or codex["name"] != marketplace():
-        raise AdoptionError("Codex marketplace does not match bundle pins")
-    claude = json.loads(
-        space_free(HERE / ".claude-plugin/marketplace.json").read_text(encoding="utf-8")
-    )
-    # Claude Code reads "ref" as a branch or tag; a commit pin must use "sha".
-    actual = {p["name"]: (p["source"]["url"], p["source"].get("sha")) for p in claude["plugins"]}
-    if actual != expected or claude["name"] != marketplace():
-        raise AdoptionError("Claude marketplace does not match bundle pins")
+    plugins = data.get("starter_plugins")
+    plugin_source = "./plugins/gzlite"
+    if (
+        plugins != [{"name": "gzlite", "source": plugin_source, "enabled_by_default": True}]
+        or plugins[0]["enabled_by_default"] is not True
+    ):
+        raise AdoptionError("invalid bundle starter plugin declaration")
+    for host, catalog, pin, local in (
+        (
+            "codex",
+            ".agents/plugins/marketplace.json",
+            "ref",
+            {"source": "local", "path": plugin_source},
+        ),
+        ("claude", ".claude-plugin/marketplace.json", "sha", plugin_source),
+    ):
+        sources = {
+            name: {"source": "url", "url": url, pin: ref} for name, (url, ref) in expected.items()
+        }
+        _validate_marketplace(catalog, marketplace_name(version), {**sources, "gzlite": local})
+        manifest = _bundle_document(f"{plugin_source}/.{host}-plugin/plugin.json")
+        if manifest.get("name") != "gzlite" or manifest.get("version") != version:
+            raise AdoptionError(
+                f"{host} gzlite plugin manifest name or version does not match bundle"
+            )
+
+
+def _bundle_document(relative: str) -> dict:
+    try:
+        data = json.loads(space_free(HERE / relative).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise AdoptionError(
+            f"could not read marketplace or manifest {relative}: {error}"
+        ) from error
+    if not isinstance(data, dict):
+        raise AdoptionError(f"marketplace or manifest must be an object: {relative}")
+    return data
+
+
+def _validate_marketplace(relative: str, catalog: str, expected: dict) -> None:
+    data = _bundle_document(relative)
+    entries = data.get("plugins")
+    if (
+        data.get("name") != catalog
+        or not isinstance(entries, list)
+        or len(entries) != len(expected)
+        or any(
+            not isinstance(entry, dict) or not isinstance(entry.get("name"), str)
+            for entry in entries
+        )
+        or {entry["name"]: entry.get("source") for entry in entries} != expected
+    ):
+        raise AdoptionError(f"marketplace {relative} does not match bundle plugin sources and pins")
 
 
 def check_path(root: Path, relative: str) -> Path:
