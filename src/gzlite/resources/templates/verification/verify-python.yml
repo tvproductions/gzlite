@@ -8,7 +8,7 @@ permissions:
 env:
   GIT_TERMINAL_PROMPT: '0'
   SKIP: ''
-  UV_VERSION: '0.13.10'
+  UV_VERSION: '0.13.12'
   PYTHON_VERSION: '3.14.10'
 jobs:
   macos:
@@ -29,7 +29,7 @@ jobs:
       - name: Provision uv
         env:
           GH_TOKEN: ${{ github.token }}
-          UV_SHA256: 'e419bf07533bdbf48795fc793601c834dd79db57a8c49ce8e25cfe3a8639958d'
+          UV_SHA256: 'd905e1a64548255c3ed1235fc933e5f7d0d5b7351d2b458c715d47577fe1412c'
         run: |
           uv_dir=$(mktemp -d "$RUNNER_TEMP/gz-uv.XXXXXX")
           uv_archive="$uv_dir/uv-aarch64-apple-darwin.tar.gz"
@@ -64,7 +64,7 @@ jobs:
       - name: Provision uv
         env:
           GH_TOKEN: ${{ github.token }}
-          UV_SHA256: '297b3881fe1adfb922becc2c1613202abb41dc83ea5ff43d472aa087ca1f8683'
+          UV_SHA256: '12c4aa5774d2924cbc8b9b7a6b351951f9dfc5d7f11995742ed558434114bd1d'
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           $uvDir = Join-Path $env:RUNNER_TEMP ([Guid]::NewGuid().ToString())

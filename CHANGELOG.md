@@ -10,6 +10,9 @@
   packaged copies through the installed-artifact gate.
 - Document the Claude Code handoff from pinned marketplace to project-scoped
   installation and fresh-session discovery. [Claude Code procedure](docs/adoption.md#claude-code)
+- Refresh both publisher baselines to ty 1.0.0 and uv-build 0.13.12. Select
+  uv 0.13.12 in CI and the packaged verifier workflow and setup-uv v10.4.1
+  in publisher CI. [Release preflight](docs/evidence/2026-12-01-0.16.0-preparation.md)
 
 ## 0.15.0 — November 30, 2026
 

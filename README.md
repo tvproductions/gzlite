@@ -256,7 +256,7 @@ to verify published release metadata. Follow the native instructions for your
 selected host. The adopter verifier uses the optional `verification` extra.
 
 uv uses a minimum-only compatibility requirement; local and hosted versions
-need not match CI's selected 0.13.10. See the
+need not match CI's selected 0.13.12. See the
 [uv policy](docs/baseline-policy.md#uv-executable-compatibility).
 
 Baseline tools use their latest stable release across tool families, with exact

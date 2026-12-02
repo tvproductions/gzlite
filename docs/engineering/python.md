@@ -61,7 +61,7 @@ every invocation. A check-only request reports a stale pin without upgrading it.
 
 For the uv executable, the [minimum-only policy](../baseline-policy.md#uv-executable-compatibility)
 supersedes exact-runtime matching: this checkout accepts `>=0.13.5` without an
-upper bound. CI selects 0.13.9 as its reference. Use any supported uv without
+upper bound. CI selects 0.13.12 as its reference. Use any supported uv without
 switching it solely to match CI; record actual versions and let behavioral checks
 establish compatibility. This is an execution-compatibility rule, not permission
 to describe an old tool as latest. Keep exact Python, package/backend locks and

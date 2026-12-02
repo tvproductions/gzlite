@@ -192,7 +192,7 @@ installation scope or changes to unrelated projects.
 ## uv executable compatibility
 
 Use a minimum-only `required-version` for uv, with no upper bound. This checkout
-requires `>=0.13.5`; CI selects 0.13.9 as its exact reference. Do not require
+requires `>=0.13.5`; CI selects 0.13.12 as its exact reference. Do not require
 local tools or hosted updaters to match that reference. Adopters select an
 evidenced minimum for their own configuration/features, rather than copying the
 tested version as an exact compatibility constraint. Record actual uv provenance

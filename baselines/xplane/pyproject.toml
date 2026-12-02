@@ -15,9 +15,9 @@ python-preference = "only-managed"
 [dependency-groups]
 dev = [
     "ruff==0.17.6",
-    "ty==0.0.115",
+    "ty==1.0.0",
     "pre-commit==4.7.0",
-    "uv_build==0.13.10",
+    "uv_build==0.13.12",
 ]
 hygiene = [
     "bandit==1.9.4",
