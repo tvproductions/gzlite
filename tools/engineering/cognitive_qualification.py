@@ -10,7 +10,7 @@ import sys
 from collections.abc import Callable, Iterable
 from importlib.metadata import packages_distributions, version
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 
 CONTRACT = "gzkit-cognitive-v1"
 FIXTURES = Path(__file__).with_name("fixtures") / "cognitive-v1.json"
@@ -27,7 +27,7 @@ class Score(Protocol):
 type Engine = Callable[[str, str], Iterable[Score]]
 
 
-def observe(engine: Engine, case: dict) -> dict:
+def observe(engine: Engine, case: dict[str, Any]) -> dict[str, Any]:
     """Compare one independently specified result, keeping failures observable."""
     name = case["name"]
     result = {"case": name, "expected": case.get("scores", "SyntaxError")}
@@ -53,7 +53,7 @@ def observe(engine: Engine, case: dict) -> dict:
     return result
 
 
-def qualify(engine: Engine) -> dict:
+def qualify(engine: Engine) -> dict[str, Any]:
     """Run the complete holdout population without changing the candidate engine."""
     payload = FIXTURES.read_bytes()
     fixtures = json.loads(payload)
@@ -69,7 +69,7 @@ def qualify(engine: Engine) -> dict:
     }
 
 
-def load_engine(entrypoint: str) -> tuple[Engine, dict]:
+def load_engine(entrypoint: str) -> tuple[Engine, dict[str, Any]]:
     """Require installed, identifiable upstream code before a CLI can accept it."""
     module, attribute = entrypoint.split(":", 1)
     engine = getattr(importlib.import_module(module), attribute)

@@ -1,12 +1,20 @@
 # Changelog
 
-## Unreleased
+## 0.17.0 — December 2, 2026
 
 - Strengthen the existing ty gate on the standard and standalone X-Plane
   baselines with strict equality, blocking warnings, explicit cast and branch
   checks, and rule-specific suppression guidance for both adopter lanes.
 - Run the full configured ty scope from the pre-commit hook, including when
   Python tool configuration changes without any Python file edits.
+- Enforce strict generic narrowing, typed generic arguments and sound annotated
+  returns. Enable return inference across the configured Python scope.
+- Include the published 0.16.0 snapshot in the adopter migration history.
+- Existing adopters reconcile their own locked ty settings and verify the hook
+  and CI. The standalone Python 3.12 baseline passed. Embedded XPPython3 and
+  fresh native discovery remain unverified for this release.
+- See the [release preflight](docs/evidence/2026-12-02-0.17.0-preparation.md)
+  for freshness, checks, and remaining analyzer findings.
 
 ## 0.16.0 — December 1, 2026
 

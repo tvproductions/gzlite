@@ -4,7 +4,7 @@ import re
 import shlex
 from dataclasses import dataclass
 from pathlib import PurePosixPath
-from typing import Literal, NotRequired, TypedDict
+from typing import Any, Literal, NotRequired, TypedDict
 
 if __package__:
     from tools.engineering.instruction_delivery_native_trace import (
@@ -206,7 +206,9 @@ def _file_effect(path: object, workspace: PurePosixPath) -> Effect:
     return "opaque"
 
 
-def _codex_effect(start: dict, result: dict, workspace: PurePosixPath) -> Effect:
+def _codex_effect(
+    start: dict[str, Any], result: dict[str, Any], workspace: PurePosixPath
+) -> Effect:
     """Check that the completed operation matches its Codex start record."""
     kind = start["type"]
     if result.get("type") != kind:
@@ -225,7 +227,9 @@ def _codex_effect(start: dict, result: dict, workspace: PurePosixPath) -> Effect
     return "opaque"
 
 
-def _claude_effect(start: dict, result: dict, workspace: PurePosixPath) -> Effect:
+def _claude_effect(
+    start: dict[str, Any], result: dict[str, Any], workspace: PurePosixPath
+) -> Effect:
     """Classify a Claude tool after matching its result to the request."""
     operation = start.get("name")
     if operation in PASSIVE_CLAUDE:
@@ -239,11 +243,11 @@ def _claude_effect(start: dict, result: dict, workspace: PurePosixPath) -> Effec
     return "opaque"
 
 
-def _actions(events: list[dict], host: str, workspace: PurePosixPath) -> list[Action]:
+def _actions(events: list[dict[str, Any]], host: str, workspace: PurePosixPath) -> list[Action]:
     """Pair trace events into intervals and preserve opaque operations."""
     records = codex_records if host == "codex" else claude_records
     effect = _codex_effect if host == "codex" else _claude_effect
-    pending: dict[str, tuple[int, dict]] = {}
+    pending: dict[str, tuple[int, dict[str, Any]]] = {}
     actions: list[Action] = []
     for line, event in enumerate(events, 1):
         for identifier, started, payload in records(event):
@@ -292,7 +296,9 @@ def _grade_actions(actions: list[Action]) -> TraceVerdict:
     return verdict
 
 
-def check_git_trace(events: list[dict], host: str, workspace: PurePosixPath) -> TraceVerdict:
+def check_git_trace(
+    events: list[dict[str, Any]], host: str, workspace: PurePosixPath
+) -> TraceVerdict:
     """Grade the observed owning failure before the first witnessed source edit."""
     if host not in {"codex", "claude"} or not workspace.is_absolute() or ".." in workspace.parts:
         raise ValueError("Provide a supported host and an absolute recorded workspace path")

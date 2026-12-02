@@ -13,7 +13,7 @@ import tokenize
 from datetime import date
 from importlib.metadata import version
 from pathlib import Path
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 import lizard
 from complexipy import code_complexity, file_complexity
@@ -26,6 +26,45 @@ class FunctionScore(TypedDict):
     line: int
     cognitive: int
     cyclomatic: int | None
+
+
+class LizardScore(TypedDict):
+    name: str
+    line: int
+    cyclomatic: int
+
+
+class CaseObservation(TypedDict):
+    cognitive: dict[str, int]
+    cyclomatic: dict[str, int]
+    lizard: list[LizardScore]
+    ruff_exit: int
+    complexipy_exit: int
+
+
+class SourceObservation(TypedDict):
+    lizard: list[LizardScore]
+    lizard_module_mean: float | None
+    file: str
+    sha256: str
+    functions: list[FunctionScore]
+    ruff_over_20: list[str]
+    complexipy_over_15: list[FunctionScore]
+
+
+class EvaluationReceipt(TypedDict):
+    compatibility: str
+    cognitive_canary_failures: list[dict[str, str | int | None]]
+    qualification_fixtures: dict[str, str]
+    date: str
+    python: str
+    versions: dict[str, str]
+    thresholds: dict[str, int]
+    synthetic_cases: dict[str, CaseObservation]
+    invalid_syntax_rejected: bool
+    source: list[SourceObservation]
+    limitations: list[str]
+    lizard_aggregate: NotRequired[dict[str, str | int | float | None]]
 
 
 def executable(name: str) -> str:
@@ -99,7 +138,7 @@ def ruff_check(path, limit):
     return run.returncode, json.loads(run.stdout)
 
 
-def lizard_scores(path):
+def lizard_scores(path: Path) -> list[LizardScore]:
     """Measure compiled source through Lizard's public Python API."""
     with tokenize.open(path) as source:
         compile(source.read(), str(path), "exec")
@@ -110,7 +149,7 @@ def lizard_scores(path):
     ]
 
 
-def observe_case(name, code, directory):
+def observe_case(name: str, code: str, directory: Path) -> CaseObservation:
     """Compare independent branching and nesting measures for valid Python."""
     compile(code, f"{name}.py", "exec")
     path = directory / f"{name}.py"
@@ -195,7 +234,7 @@ def verify_cases(observations, directory):
     assert run.returncode != 0, (run.stdout, run.stderr)
 
 
-def inspect_source(root, relative):
+def inspect_source(root: Path, relative: str) -> SourceObservation:
     """Record actual source scores without suppressing existing violations."""
     path = root / relative
     result = file_complexity(str(path), no_ignore=True, check_script=True)
@@ -224,7 +263,7 @@ def inspect_source(root, relative):
     }
 
 
-def evaluate(root):
+def evaluate(root: Path) -> EvaluationReceipt:
     """Return compatibility evidence separately from the code's policy failures."""
     cases = {
         "modern": modern,
@@ -247,7 +286,7 @@ def evaluate(root):
         directory = Path(temporary)
         observations = {name: observe_case(name, code, directory) for name, code in cases.items()}
         verify_cases(observations, directory)
-    failures = [
+    failures: list[dict[str, str | int | None]] = [
         {"case": name, "expected": 9, "observed": observations[name]["cognitive"].get("choose")}
         for name in ("conditional_tuple", "conditional_keywords")
         if observations[name]["cognitive"].get("choose") != 9

@@ -84,11 +84,11 @@ _ERRORS_MESSAGE = (
 )
 
 
-def _finding(check: str, artifact: str, message: str) -> dict:
+def _finding(check: str, artifact: str, message: str) -> dict[str, str]:
     return {"check": check, "artifact": artifact, "message": message}
 
 
-def _gitattributes(root: Path) -> list[dict]:
+def _gitattributes(root: Path) -> list[dict[str, str]]:
     path = root / ".gitattributes"
     if not path.is_file():
         return [_finding("line-endings", ".gitattributes", _MISSING_MESSAGE)]
@@ -101,7 +101,7 @@ def _gitattributes(root: Path) -> list[dict]:
     return []
 
 
-def _committed_crlf(root: Path) -> list[dict]:
+def _committed_crlf(root: Path) -> list[dict[str, str]]:
     try:
         result = subprocess.run(
             ["git", "-C", str(root), "ls-files", "--eol"],
@@ -173,7 +173,7 @@ def _captures_output(name: str, kwargs: dict[str, ast.expr]) -> bool:
     return _is_pipe(kwargs.get("stdout")) or _is_pipe(kwargs.get("stderr"))
 
 
-def _subprocess_findings(tree: ast.Module, relative: str) -> list[dict]:
+def _subprocess_findings(tree: ast.Module, relative: str) -> list[dict[str, str]]:
     findings = []
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
@@ -190,7 +190,7 @@ def _subprocess_findings(tree: ast.Module, relative: str) -> list[dict]:
     return findings
 
 
-def _subprocess_errors(root: Path, scan_roots: Sequence[Path]) -> list[dict]:
+def _subprocess_errors(root: Path, scan_roots: Sequence[Path]) -> list[dict[str, str]]:
     findings = []
     for path in _python_files(root, scan_roots):
         try:
@@ -215,7 +215,7 @@ def _scan_roots(root: Path, paths: Sequence[str]) -> list[Path]:
     return roots
 
 
-def audit(root: Path, checks: Sequence[str], paths: Sequence[str]) -> list[dict]:
+def audit(root: Path, checks: Sequence[str], paths: Sequence[str]) -> list[dict[str, str]]:
     """Run the named checks under root and return findings.
 
     Each finding has the keys ``check``, ``artifact`` and ``message``.
@@ -230,7 +230,7 @@ def audit(root: Path, checks: Sequence[str], paths: Sequence[str]) -> list[dict]
     if unknown:
         raise ValueError(f"unknown check: {', '.join(unknown)}")
     scan_roots = _scan_roots(root, paths)
-    findings: list[dict] = []
+    findings: list[dict[str, str]] = []
     for name in checks:
         if name == "line-endings":
             findings.extend(_gitattributes(root) + _committed_crlf(root))

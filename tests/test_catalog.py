@@ -18,7 +18,7 @@ EXPLICIT = ("gzs-beta",)
 ADAPTER = 'const explicitOnly = new Set(["gzs-beta"]);\n'
 
 
-def marketplace(ref: str) -> dict:
+def marketplace(ref: str) -> dict[str, object]:
     return {"plugins": [{"name": "cat", "source": {"source": "url", "ref": ref}}]}
 
 
@@ -119,6 +119,11 @@ class CheckTests(CatalogTestCase):
     def test_pins_must_agree(self):
         self.write_json(".agents/plugins/marketplace.json", marketplace("v1.2.4"))
         self.assertEqual(self.checks(), [("pins", ".claude-plugin/marketplace.json")])
+
+    def test_malformed_plugin_list_is_reported(self):
+        relative = ".agents/plugins/marketplace.json"
+        self.write_json(relative, {"plugins": 42})
+        self.assertEqual(self.checks(), [("pins", relative)])
 
     def test_pin_may_use_sha_in_one_marketplace(self):
         sha = "a" * 40

@@ -48,11 +48,15 @@ python-version = "3.12"
 
 [tool.ty.analysis]
 respect-type-ignore-comments = false
+return-type-inference = "always"
 strict-equality-semantics = true
+strict-generic-narrowing = true
 
 [tool.ty.rules]
 disjoint-cast = "error"
+missing-type-argument = "error"
 redundant-condition = "error"
+unsound-return = "error"
 unused-ignore-comment = "error"
 
 [tool.ty.terminal]

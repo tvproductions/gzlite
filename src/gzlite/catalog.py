@@ -33,6 +33,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
+from typing import TypedDict, TypeIs, cast
 
 DATA_FILE = "catalog-check.json"
 FLOOR_SECTION = "## Discovery and fallback"
@@ -49,6 +50,23 @@ _POLICY_KEY = re.compile(
 )
 _KEY = "allow_implicit_invocation"
 REQUIRABLE = ("router", "opencode-adapter", "manifests")
+
+
+class SkillRecord(TypedDict):
+    """Public inventory fields derived from one authored skill directory."""
+
+    name: str
+    directory: str
+    path: str
+    description: str
+    declares_floor: bool
+    skill_sha256: str
+    tree_sha256: str
+
+
+def _string_list(value: object) -> TypeIs[list[str]]:
+    """Narrow an external catalog field after checking every element."""
+    return isinstance(value, list) and all(isinstance(item, str) for item in value)
 
 
 def _finding(check: str, artifact: str, message: str) -> dict[str, str]:
@@ -134,8 +152,8 @@ def _implicit_policy(path: Path) -> bool | None:
             raise ValueError(f"{_KEY} must be a direct child of a top-level policy block")
         if found is not None:
             raise ValueError(f"duplicate {_KEY}")
-        found = match["value"] == "true"
-    return found
+        found = match.group("value") == "true"
+    return None if found is None else bool(found)
 
 
 def _skill_dirs(root: Path) -> list[Path]:
@@ -145,10 +163,10 @@ def _skill_dirs(root: Path) -> list[Path]:
     return sorted(p for p in skills.iterdir() if (p / "SKILL.md").is_file())
 
 
-def inventory(root: Path) -> list[dict]:
+def inventory(root: Path) -> list[SkillRecord]:
     """List the authored skills below ``<root>/skills`` as plain records."""
     root = Path(root)
-    records = []
+    records: list[SkillRecord] = []
     for directory in _skill_dirs(root):
         skill_file = directory / "SKILL.md"
         text = _read(skill_file)
@@ -166,7 +184,9 @@ def inventory(root: Path) -> list[dict]:
     return records
 
 
-def _load_json(root: Path, relative: str, findings: list, check: str) -> dict | None:
+def _load_json(
+    root: Path, relative: str, findings: list[dict[str, str]], check: str
+) -> dict[str, object] | None:
     """Load a JSON object, or report and return None. A missing file returns None silently."""
     path = root / relative
     if not path.is_file():
@@ -179,10 +199,10 @@ def _load_json(root: Path, relative: str, findings: list, check: str) -> dict | 
     if not isinstance(data, dict):
         findings.append(_finding(check, relative, "Expected a JSON object."))
         return None
-    return data
+    return cast("dict[str, object]", data)
 
 
-def _catalog_data(root: Path, findings: list) -> tuple[set[str], set[str]]:
+def _catalog_data(root: Path, findings: list[dict[str, str]]) -> tuple[set[str], set[str]]:
     """Return ``(floor_pending, require)`` from the data file; empty when it is absent."""
     data = _load_json(root, DATA_FILE, findings, "catalog-data")
     if data is None:
@@ -191,8 +211,8 @@ def _catalog_data(root: Path, findings: list) -> tuple[set[str], set[str]]:
     require = data.get("require", [])
     if (
         data.get("schema_version") != 1
-        or not (isinstance(pending, list) and all(isinstance(n, str) for n in pending))
-        or not (isinstance(require, list) and all(isinstance(n, str) for n in require))
+        or not _string_list(pending)
+        or not _string_list(require)
         or not set(require) <= set(REQUIRABLE)
     ):
         findings.append(
@@ -207,7 +227,7 @@ def _catalog_data(root: Path, findings: list) -> tuple[set[str], set[str]]:
     return set(pending), set(require)
 
 
-def _check_names(records: list[dict], findings: list) -> None:
+def _check_names(records: list[SkillRecord], findings: list[dict[str, str]]) -> None:
     for record in records:
         if record["name"] != record["directory"]:
             findings.append(
@@ -220,7 +240,9 @@ def _check_names(records: list[dict], findings: list) -> None:
             )
 
 
-def _check_floor(records: list[dict], pending: set[str], findings: list) -> None:
+def _check_floor(
+    records: list[SkillRecord], pending: set[str], findings: list[dict[str, str]]
+) -> None:
     names = {record["directory"] for record in records}
     for name in sorted(pending - names):
         findings.append(
@@ -247,7 +269,7 @@ def _check_floor(records: list[dict], pending: set[str], findings: list) -> None
             )
 
 
-def _check_versions(root: Path, require: set[str], findings: list) -> None:
+def _check_versions(root: Path, require: set[str], findings: list[dict[str, str]]) -> None:
     versions: dict[str, object] = {}
     for relative in VERSION_FILES:
         if "manifests" in require and not (root / relative).is_file():
@@ -260,21 +282,29 @@ def _check_versions(root: Path, require: set[str], findings: list) -> None:
         findings.append(_finding("versions", ".", f"Plugin manifest versions differ: {detail}."))
 
 
-def _marketplace_refs(root: Path, relative: str, findings: list) -> dict[str, object] | None:
+def _marketplace_refs(
+    root: Path, relative: str, findings: list[dict[str, str]]
+) -> dict[str, object] | None:
     data = _load_json(root, relative, findings, "pins")
     if data is None:
         return None
     refs: dict[str, object] = {}
-    for entry in data.get("plugins") or []:
-        source = entry.get("source") if isinstance(entry, dict) else None
-        if not isinstance(source, dict) or not isinstance(entry.get("name"), str):
+    entries = data.get("plugins") or []
+    if not isinstance(entries, list):
+        findings.append(_finding("pins", relative, "Expected a list of plugins."))
+        return None
+    for raw_entry in entries:
+        entry = cast("dict[str, object]", raw_entry) if isinstance(raw_entry, dict) else {}
+        source, name = entry.get("source"), entry.get("name")
+        if not isinstance(source, dict) or not isinstance(name, str):
             findings.append(_finding("pins", relative, "Unrecognised plugin entry shape."))
             continue
-        refs[entry["name"]] = source.get("ref") or source.get("sha")
+        source_fields = cast("dict[str, object]", source)
+        refs[name] = source_fields.get("ref") or source_fields.get("sha")
     return refs
 
 
-def _check_pins(root: Path, findings: list) -> None:
+def _check_pins(root: Path, findings: list[dict[str, str]]) -> None:
     first = _marketplace_refs(root, MARKETPLACES[0], findings)
     second = _marketplace_refs(root, MARKETPLACES[1], findings)
     if first is None or second is None:
@@ -292,7 +322,9 @@ def _check_pins(root: Path, findings: list) -> None:
             )
 
 
-def _check_router(root: Path, records: list[dict], require: set[str], findings: list) -> None:
+def _check_router(
+    root: Path, records: list[SkillRecord], require: set[str], findings: list[dict[str, str]]
+) -> None:
     """Require every other skill in a table row of each ``*-router`` skill."""
     routers = [r for r in records if r["directory"].endswith("-router")]
     if "router" in require and not routers:
@@ -320,18 +352,20 @@ def _adapter_names(text: str) -> set[str] | None:
     match = _EXPLICIT_SET.search(text)
     if match is None:
         return None
-    literal, position, names = match[1].strip(), 0, set()
+    literal, position = match.group(1).strip(), 0
+    names: set[str] = set()
     while position < len(literal):
         item = _QUOTED.match(literal, position)
         if item is None:
             return None
-        names.add(item[1] if item[1] is not None else item[2])
+        name = item.group(1) if item.group(1) is not None else item.group(2)
+        names.add(name)
         position = item.end()
     return names
 
 
 def _check_explicit_only(
-    root: Path, records: list[dict], require: set[str], findings: list
+    root: Path, records: list[SkillRecord], require: set[str], findings: list[dict[str, str]]
 ) -> None:
     adapters = sorted(root.glob(ADAPTER_GLOB))
     if not adapters:
@@ -375,7 +409,7 @@ def _check_explicit_only(
             )
 
 
-def check(root: Path) -> list[dict]:
+def check(root: Path) -> list[dict[str, str]]:
     """Return the catalog's findings; an empty list means it is consistent.
 
     Raises ``ValueError`` when ``root`` has no ``skills/`` directory.
@@ -383,7 +417,7 @@ def check(root: Path) -> list[dict]:
     root = Path(root)
     if not (root / "skills").is_dir():
         raise ValueError(f"no skills/ directory under {root}")
-    findings: list[dict] = []
+    findings: list[dict[str, str]] = []
     records = inventory(root)
     _check_names(records, findings)
     pending, require = _catalog_data(root, findings)

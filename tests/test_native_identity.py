@@ -4,6 +4,7 @@ import tempfile
 import tomllib
 import unittest
 from pathlib import Path
+from typing import TypedDict
 
 from fixtures_adopters import assume_published_release
 
@@ -18,6 +19,16 @@ from gzlite.native_identity import (
 REF = "a" * 40
 OLD_REF = "b" * 40
 SOURCE = "https://github.com/tvproductions/gz-starter.git"
+
+
+class MarketplaceFixture(TypedDict):
+    source: dict[str, str]
+    autoUpdate: bool
+
+
+class ClaudeFixture(TypedDict):
+    extraKnownMarketplaces: dict[str, MarketplaceFixture]
+    enabledPlugins: dict[str, bool]
 
 
 class MarketplaceNameTests(unittest.TestCase):
@@ -189,7 +200,7 @@ class UpgradeTests(unittest.TestCase):
         self.assertIs(data["plugins"]["gz-skills@skills-first-starter"]["enabled"], False)
         self.assertIs(data["plugins"]["gz-skills@" + self.current]["enabled"], True)
 
-    def legacy_claude(self):
+    def legacy_claude(self) -> ClaudeFixture:
         return {
             "extraKnownMarketplaces": {
                 "skills-first-starter": {

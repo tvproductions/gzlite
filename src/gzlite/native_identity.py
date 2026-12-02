@@ -8,6 +8,8 @@ projects on one version share a slot safely and other versions never collide.
 
 import re
 import tomllib
+from collections.abc import Callable
+from typing import Any, cast
 
 LEGACY_MARKETPLACE = "skills-first-starter"
 LAST_UNVERSIONED = (0, 12, 1)
@@ -44,12 +46,13 @@ def _retired(name: str, current: str) -> bool:
 
 def _codex_entry_is_starter(table: object) -> bool:
     """Match exactly the marketplace table an earlier starter release wrote."""
+    if not isinstance(table, dict) or set(table) != {"source_type", "source", "ref"}:
+        return False
+    fields = cast("dict[str, object]", table)
     return (
-        isinstance(table, dict)
-        and set(table) == {"source_type", "source", "ref"}
-        and table["source_type"] == "git"
-        and table["source"] in STARTER_SOURCES
-        and isinstance(table["ref"], str)
+        fields["source_type"] == "git"
+        and fields["source"] in STARTER_SOURCES
+        and isinstance(fields["ref"], str)
     )
 
 
@@ -57,28 +60,32 @@ def _claude_entry_is_starter(entry: object) -> bool:
     """Match exactly the marketplace entry an earlier starter release wrote."""
     if not isinstance(entry, dict) or set(entry) != {"source", "autoUpdate"}:
         return False
-    source = entry["source"]
+    fields = cast("dict[str, object]", entry)
+    source = fields["source"]
+    if not isinstance(source, dict) or set(source) != {"source", "url", "ref"}:
+        return False
+    location = cast("dict[str, object]", source)
     return (
-        entry["autoUpdate"] is False
-        and isinstance(source, dict)
-        and set(source) == {"source", "url", "ref"}
-        and source["source"] == "git"
-        and source["url"] in STARTER_SOURCES
-        and isinstance(source["ref"], str)
+        fields["autoUpdate"] is False
+        and location["source"] == "git"
+        and location["url"] in STARTER_SOURCES
+        and isinstance(location["ref"], str)
     )
 
 
-def _owned_earlier(marketplaces: object, current: str, is_starter, strict: bool = True) -> set[str]:
+def _owned_earlier(
+    marketplaces: object, current: str, is_starter: Callable[[object], bool], strict: bool = True
+) -> set[str]:
     """Name earlier starter marketplaces declared here; refuse any that differ.
 
     With ``strict`` false every earlier starter name is owned whatever its
     content; ``migrate`` saves the original file before it retires them.
     """
-    owned = set()
+    owned: set[str] = set()
     if not isinstance(marketplaces, dict):
         return owned
     for name, entry in marketplaces.items():
-        if not _retired(name, current):
+        if not isinstance(name, str) or not _retired(name, current):
             continue
         if strict and not is_starter(entry):
             raise ValueError(
@@ -90,7 +97,7 @@ def _owned_earlier(marketplaces: object, current: str, is_starter, strict: bool 
 
 
 def _retirable_plugins(
-    plugins: object, owned: set[str], parts: list[dict], strict: bool = True
+    plugins: object, owned: set[str], parts: list[dict[str, Any]], strict: bool = True
 ) -> set[str]:
     """Select activations of the retired marketplaces; refuse non-default choices.
 
@@ -99,16 +106,18 @@ def _retirable_plugins(
     settings, and the activation check judges them.
     """
     defaults = {p["name"]: p["enabled_by_default"] for p in parts}
-    found = set()
+    found: set[str] = set()
     if not isinstance(plugins, dict):
         return found
     for identity, value in plugins.items():
+        if not isinstance(identity, str):
+            continue
         name, _, source = identity.partition("@")
         if name not in defaults or source not in owned:
             continue
         # Codex writes a table holding only "enabled"; Claude writes the bare boolean.
         if isinstance(value, dict) and set(value) == {"enabled"}:
-            value = value["enabled"]
+            value = next(iter(value.values()))
         if strict and value is not defaults[name]:
             raise ValueError(
                 f"{identity} differs from the starter default; reconcile it first; no files changed"
@@ -126,12 +135,16 @@ def _header(line: str) -> tuple[str, str] | None:
     except tomllib.TOMLDecodeError:
         return None
     group = next(iter(data), None)
-    if group is None or not isinstance(data[group], dict) or len(data[group]) != 1:
+    table = data.get(group) if group is not None else None
+    if group is None or not isinstance(table, dict) or len(table) != 1:
         return None
-    return group, next(iter(data[group]))
+    name = next(iter(table))
+    return (group, name) if isinstance(name, str) else None
 
 
-def retire_codex(text: str, current: str, parts: list[dict], *, strict: bool = True) -> str:
+def retire_codex(
+    text: str, current: str, parts: list[dict[str, Any]], *, strict: bool = True
+) -> str:
     """Remove earlier starter tables that hold only starter-written values.
 
     With ``strict`` false the earlier starter tables are removed even when
@@ -146,7 +159,8 @@ def retire_codex(text: str, current: str, parts: list[dict], *, strict: bool = T
     }
     if not doomed:
         return text
-    kept, skipping = [], False
+    kept: list[str] = []
+    skipping = False
     for line in text.splitlines(keepends=True):
         header = _header(line)
         if header is not None or line.lstrip().startswith("["):
@@ -164,7 +178,9 @@ def retire_codex(text: str, current: str, parts: list[dict], *, strict: bool = T
     return result
 
 
-def retire_claude(data: dict, current: str, parts: list[dict], *, strict: bool = True) -> None:
+def retire_claude(
+    data: dict[str, Any], current: str, parts: list[dict[str, Any]], *, strict: bool = True
+) -> None:
     """Drop earlier starter entries from Claude settings in place.
 
     ``strict`` has the same meaning as for ``retire_codex``.

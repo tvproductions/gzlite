@@ -82,7 +82,7 @@ class ReleaseIntegrityTests(unittest.TestCase):
 
     def check(
         self, *, published: bool = False, releases: dict[str, str] | None = None
-    ) -> list[dict]:
+    ) -> list[dict[str, str]]:
         from gzlite.release_check import check_release_integrity
 
         tags = {

@@ -17,6 +17,7 @@ import re
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from gzlite.cli import AdoptionError, check_path, lock_extras
 from gzlite.history import Release
@@ -177,14 +178,14 @@ class LegacyLock:
     revision: str
     host: str
     adr_mode: str
-    components: tuple[dict, ...]
-    extras: dict
+    components: tuple[dict[str, Any], ...]
+    extras: dict[str, Any]
     notes: tuple[str, ...]
 
 
-def _version(starter: dict, unreadable) -> tuple[str, list[str]]:
+def _version(starter: dict[str, Any], unreadable) -> tuple[str, list[str]]:
     """Read ``starter.version`` or the hand-written ``starter.release`` ("v0.6.0")."""
-    declared = {}
+    declared: dict[str, str] = {}
     for key in ("version", "release"):
         value = starter.get(key)
         if value is None:
@@ -192,7 +193,7 @@ def _version(starter: dict, unreadable) -> tuple[str, list[str]]:
         match = VERSION.fullmatch(value) if isinstance(value, str) else None
         if match is None:
             raise unreadable(f"starter.{key} is not a release version")
-        declared[key] = match[1]
+        declared[key] = match.group(1)
     if not declared:
         raise unreadable("the starter record names no version")
     if len(set(declared.values())) > 1:

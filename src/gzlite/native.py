@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from typing import Any
 
 from gzlite.native_identity import retire_claude
 from gzlite.native_json import document, replace_fields
@@ -35,7 +36,7 @@ UPDATE_SKILL_NAMES = ("gzl-update", "update-gz-template")
 SKILL_SURFACES = (*COPIED_SKILL_SURFACES, ".codex/skills", ".github/skills", ".opencode/skills")
 
 
-def _merge_object(data: dict, key: str, additions: dict) -> None:
+def _merge_object(data: dict[str, Any], key: str, additions: dict[str, Any]) -> None:
     """Add absent entries while refusing conflicting project decisions."""
     current = data.setdefault(key, {})
     if not isinstance(current, dict):
@@ -47,7 +48,7 @@ def _merge_object(data: dict, key: str, additions: dict) -> None:
 
 
 def _claude_settings(
-    data: dict, ref: str, parts: list[dict], marketplace: str, retire: bool
+    data: dict[str, Any], ref: str, parts: list[dict[str, Any]], marketplace: str, retire: bool
 ) -> None:
     """Reconcile Claude's project marketplace and activation maps."""
     if retire:
@@ -74,7 +75,7 @@ def _claude_settings(
             raise ValueError(f"duplicate plugin source {identity}; reconcile first")
 
 
-def _opencode_settings(data: dict, parts: list[dict]) -> None:
+def _opencode_settings(data: dict[str, Any], parts: list[dict[str, Any]]) -> None:
     """Preserve unrelated package selections and reconcile the pinned active pair."""
     if "plugin" in data:
         raise ValueError("OpenCode v1 plugin configuration needs explicit v2 reconciliation")
@@ -98,7 +99,7 @@ def project_json(
     existing: str,
     host: str,
     ref: str,
-    parts: list[dict],
+    parts: list[dict[str, Any]],
     marketplace: str,
     *,
     retire: bool = True,

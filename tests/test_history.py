@@ -58,6 +58,7 @@ TAGS = {
     "v0.14.0": "5cfbf9552cb6b4d1e63b582b90b3d4a9d92342b0",
     "v0.14.1": "a1992c659d15ee5b5c7f97ec0cb5989a216c5c58",
     "v0.15.0": "417808a4f89d9b89f8610160b7a50780187bb126",
+    "v0.16.0": "887d5363f44fbb33043138f9a5c347e6b5829705",
 }
 # windows-health's lock records 0.3.2 at this revision; 0.3.2 was never tagged.
 WINDOWS_HEALTH = "88928b2c6c663e37f739c80376dae42b5d8e5b4e"
@@ -179,15 +180,12 @@ class HistoryTests(unittest.TestCase):
     def test_managed_skills_follow_the_release(self):
         for release in self.history.releases:
             with self.subTest(tag=release.tag):
-                if version_key(release.tag) < (0, 6, 0):
+                version = version_key(release.tag)
+                if version < (0, 6, 0) or version >= (0, 16, 0):
                     self.assertIsNone(release.update_skill)
                     self.assertIsNone(release.update_skill_template)
                 else:
-                    skill = (
-                        "gzl-update"
-                        if version_key(release.tag) >= (0, 14, 0)
-                        else "update-gz-template"
-                    )
+                    skill = "gzl-update" if version >= (0, 14, 0) else "update-gz-template"
                     self.assertEqual(release.update_skill, skill)
                     template = release.update_skill_template or ""
                     self.assertTrue(template.startswith(f"---\nname: {skill}\n"))

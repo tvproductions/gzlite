@@ -18,6 +18,7 @@ import tempfile
 import uuid
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any, NotRequired, TypedDict
 
 from gzlite.gitenv import clean_git_env
 
@@ -124,11 +125,11 @@ def tree_sha256(skill_root: Path) -> str:
     return digest.hexdigest()
 
 
-def _catalog(source: Path) -> dict[str, dict]:
+def _catalog(source: Path) -> dict[str, dict[str, str]]:
     root = source.resolve() / "skills"
     if not root.is_dir():
         raise VendorError(f"no skills directory in {source}")
-    catalog: dict[str, dict] = {}
+    catalog: dict[str, dict[str, str]] = {}
     for skill_dir in sorted(root.iterdir()):
         skill_file = skill_dir / "SKILL.md"
         if not skill_dir.is_dir() or not skill_file.is_file():
@@ -152,7 +153,7 @@ def _catalog(source: Path) -> dict[str, dict]:
     return catalog
 
 
-def list_skills(source: Path) -> list[dict]:
+def list_skills(source: Path) -> list[dict[str, str]]:
     """List the skills a gz-skills checkout offers."""
     return list(_catalog(source).values())
 
@@ -257,7 +258,7 @@ def resolve_destination(
     return destination, lock.resolve() if lock else destination.parent / LOCK_FILENAME
 
 
-def _read_lock(lock_path: Path) -> dict:
+def _read_lock(lock_path: Path) -> dict[str, Any]:
     if not lock_path.exists():
         return {"schema_version": 1, "skills": []}
     try:
@@ -273,7 +274,7 @@ def _read_lock(lock_path: Path) -> dict:
     return document
 
 
-def _write_lock(lock_path: Path, document: dict) -> None:
+def _write_lock(lock_path: Path, document: dict[str, Any]) -> None:
     lock_path.parent.mkdir(parents=True, exist_ok=True)
     serialized = json.dumps(document, indent=2) + "\n"
     descriptor, temporary_name = tempfile.mkstemp(
@@ -301,7 +302,9 @@ def _resolved_installed_path(value: str, lock_path: Path) -> Path:
     return path.resolve() if path.is_absolute() else (lock_path.parent / path).resolve()
 
 
-def _entry_for(document: dict, name: str, installed_path: Path, lock_path: Path) -> dict | None:
+def _entry_for(
+    document: dict[str, Any], name: str, installed_path: Path, lock_path: Path
+) -> dict[str, Any] | None:
     for entry in document["skills"]:
         value = entry.get("installed_path")
         if (
@@ -313,7 +316,9 @@ def _entry_for(document: dict, name: str, installed_path: Path, lock_path: Path)
     return None
 
 
-def _install_directory(source: Path, destination: Path, lock: Path, document: dict) -> None:
+def _install_directory(
+    source: Path, destination: Path, lock: Path, document: dict[str, Any]
+) -> None:
     """Commit the lock before discarding the prior tree."""
     destination.parent.mkdir(parents=True, exist_ok=True)
     staging = destination.parent / f".{destination.name}.staging-{uuid.uuid4().hex}"
@@ -341,6 +346,13 @@ def _install_directory(source: Path, destination: Path, lock: Path, document: di
         shutil.rmtree(backup)
 
 
+class InstallReport(TypedDict):
+    """Installed skills and the lock that records them."""
+
+    installed: list[dict[str, str]]
+    lock: str
+
+
 def install(
     source: Path,
     names: Sequence[str],
@@ -348,7 +360,7 @@ def install(
     *,
     lock: Path | None = None,
     force: bool = False,
-) -> dict:
+) -> InstallReport:
     """Copy the named skills from ``source`` into ``target`` and record them in the lock."""
     lock_path = (lock or target.parent / LOCK_FILENAME).resolve()
     catalog = _catalog(source)
@@ -379,7 +391,7 @@ def install(
                     "reconcile or use --force"
                 )
 
-    installed: list[dict] = []
+    installed: list[dict[str, str]] = []
     for name in selected:
         skill = catalog[name]
         installed_path = (destination / name).resolve()
@@ -406,8 +418,44 @@ def install(
     return {"installed": installed, "lock": str(lock_path)}
 
 
-def _states(lock_path: Path, catalog: dict[str, dict] | None) -> list[dict]:
-    rows: list[dict] = []
+class SkillState(TypedDict):
+    """Observed state of a single locked skill installation."""
+
+    name: str
+    state: str
+    installed_version: str
+    installed_path: str
+    available_version: NotRequired[str | None]
+
+
+class StatusReport(TypedDict):
+    """Local installation report for one lock."""
+
+    lock: str
+    skills: list[SkillState]
+    current: bool
+
+
+class UpdateReport(TypedDict):
+    """Update outcome or blocking error for one lock."""
+
+    lock: str
+    blocked: bool
+    applied: NotRequired[bool]
+    skills: NotRequired[list[SkillState]]
+    error: NotRequired[str]
+
+
+class PropagateReport(TypedDict):
+    """Update results for the locks found under a collection root."""
+
+    root: str
+    locks: list[UpdateReport]
+    blocked: bool
+
+
+def _states(lock_path: Path, catalog: dict[str, dict[str, str]] | None) -> list[SkillState]:
+    rows: list[SkillState] = []
     for entry in _read_lock(lock_path)["skills"]:
         name = str(entry.get("name", ""))
         installed_path = _resolved_installed_path(str(entry.get("installed_path", "")), lock_path)
@@ -426,7 +474,7 @@ def _states(lock_path: Path, catalog: dict[str, dict] | None) -> list[dict]:
             state = "update-available"
         else:
             state = "current"
-        row = {
+        row: SkillState = {
             "name": name,
             "state": state,
             "installed_version": str(entry.get("version", "")),
@@ -438,7 +486,7 @@ def _states(lock_path: Path, catalog: dict[str, dict] | None) -> list[dict]:
     return rows
 
 
-def status(lock: Path) -> dict:
+def status(lock: Path) -> StatusReport:
     """Compare each locked installation with the hash recorded for it."""
     lock_path = lock.resolve()
     rows = _states(lock_path, None)
@@ -456,7 +504,7 @@ def update(
     source: Path | None = None,
     revision: str | None = None,
     repository: str | None = None,
-) -> dict:
+) -> UpdateReport:
     """Preview, or with ``apply`` perform, every safe update a lock represents.
 
     A tree is replaced only while it still matches the lock; a changed or
@@ -499,13 +547,13 @@ def propagate(
     source: Path | None = None,
     revision: str | None = None,
     repository: str | None = None,
-) -> dict:
+) -> PropagateReport:
     """Preview or apply updates for every consumer lock below ``root``."""
     lock_paths = find_locks(root)
     checkout = (
         resolve_source(revision, source=source, repository=repository) if lock_paths else None
     )
-    results: list[dict] = []
+    results: list[UpdateReport] = []
     for lock_path in lock_paths:
         try:
             results.append(update(lock_path, apply=apply, source=checkout))

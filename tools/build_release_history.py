@@ -1,6 +1,6 @@
 """Build the embedded starter release history from the starter's commits.
 
-Run from a full clone that has the tags ``v0.1.0`` to ``v0.15.0``:
+Run from a full clone that has the tags ``v0.1.0`` to ``v0.16.0``:
 
     uv run --locked python tools/build_release_history.py [--check]
 
@@ -33,6 +33,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 from gzlite.gitenv import clean_git_env
 from gzlite.release_check import released_versions
@@ -41,7 +42,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = Path("src/gzlite/resources/release_history.json")
 SCHEMA_VERSION = 1
 LAST_STARTER_TAG = "v0.13.0"
-LAST_HISTORY_TAG = "v0.15.0"
+LAST_HISTORY_TAG = "v0.16.0"
 TAG = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\Z")
 PACKAGE = "src/skills_first_starter"
 FRAGMENT_SOURCE = "templates/AGENTS.skills-first.md"
@@ -196,7 +197,7 @@ def assigned(tree: ast.Module, name: str, kind: type[ast.expr]) -> list[ast.expr
     ]
 
 
-def only(values: list, what: str):
+def only[T](values: list[T], what: str) -> T:
     if len(values) != 1:
         raise BuildError(f"expected exactly one {what}, found {len(values)}")
     return values[0]
@@ -363,6 +364,8 @@ def marketplace(tree: Tree, env: dict[str, str], version: str) -> str:
         for path in (".agents/plugins/marketplace.json", ".claude-plugin/marketplace.json")
     }
     name = only(sorted(names), "catalog name shared by both native catalogs")
+    if not isinstance(name, str):
+        raise BuildError(f"{tree.commit} catalog name must be a string")
     if "MARKETPLACE" in env and env["MARKETPLACE"] != name:
         raise BuildError(f"{tree.commit} MARKETPLACE constant differs from its catalogs")
     prefix = "gzlite-" if tree.package == "src/gzlite" else "gz-starter-"
@@ -405,7 +408,7 @@ def expand(
     return [key]
 
 
-def snapshot(repo: Path, commit: str) -> dict:
+def snapshot(repo: Path, commit: str) -> dict[str, Any]:
     """Derive what ``configure`` at commit ``commit`` wrote, from its code alone."""
     tree = Tree(repo, commit)
     packaged = f"{tree.package}/cli.py" in tree.files
@@ -506,7 +509,7 @@ def snapshot(repo: Path, commit: str) -> dict:
     }
 
 
-def snapshot_id(data: dict) -> str:
+def snapshot_id(data: dict[str, Any]) -> str:
     """Name a snapshot by its declared version and a hash of its canonical JSON."""
     canonical = json.dumps(data, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return f"{data['version']}-{hashlib.sha256(canonical).hexdigest()[:12]}"
@@ -532,7 +535,7 @@ def build(repo: Path) -> str:
     gzlite_tags = tags[len(starter_tags) :]
     nearest = revision_map(repo, starter_tags, LAST_STARTER_TAG)
     nearest.update({commit_of(repo, tag): tag for tag in gzlite_tags})
-    snapshots: dict[str, dict] = {}
+    snapshots: dict[str, dict[str, Any]] = {}
     revisions = {}
     for commit in sorted(nearest):
         data = snapshot(repo, commit)

@@ -3,15 +3,18 @@
 import json
 import re
 import tomllib
+from typing import Any
 
 from gzlite.native import project_json
 from gzlite.native_json import document, replace_fields
 
 
-def _plugin_states(parts: list[dict], sources: list[dict], marketplace: str) -> dict[str, bool]:
+def _plugin_states(
+    parts: list[dict[str, Any]], sources: list[dict[str, Any]], marketplace: str
+) -> dict[str, bool]:
     """Select the project source and suppress inherited duplicate identities."""
     names = {p["name"] for p in parts}
-    desired = {p["name"] + "@" + marketplace: p["enabled_by_default"] for p in parts}
+    desired = {f"{p['name']}@{marketplace}": p["enabled_by_default"] is True for p in parts}
     for plugins in sources:
         for identity in plugins:
             if identity.split("@", 1)[0] in names and identity not in desired:
@@ -27,7 +30,8 @@ def _table_identity(line: str) -> str | None:
         plugins = tomllib.loads(line).get("plugins", {})
     except tomllib.TOMLDecodeError:
         return None
-    return next(iter(plugins), None)
+    identity = next(iter(plugins), None)
+    return identity if isinstance(identity, str) else None
 
 
 def _set_plugin_state(text: str, identity: str, active: bool) -> str:
@@ -60,7 +64,11 @@ def _set_plugin_state(text: str, identity: str, active: bool) -> str:
 
 
 def codex_scope(
-    existing: str, inherited: dict, ref: str, parts: list[dict], marketplace: str
+    existing: str,
+    inherited: dict[str, Any],
+    ref: str,
+    parts: list[dict[str, Any]],
+    marketplace: str,
 ) -> str:
     """Install project overrides without changing inherited user settings."""
     data = tomllib.loads(existing)
@@ -82,7 +90,11 @@ def codex_scope(
 
 
 def claude_scope(
-    existing: str, inherited: dict, ref: str, parts: list[dict], marketplace: str
+    existing: str,
+    inherited: dict[str, Any],
+    ref: str,
+    parts: list[dict[str, Any]],
+    marketplace: str,
 ) -> str:
     """Make project settings authoritative over user-level duplicate sources."""
     data, _ = document(existing)
@@ -96,7 +108,7 @@ def claude_scope(
     return replace_fields(existing, data)
 
 
-def _managed_target(target: str, parts: list[dict]) -> bool:
+def _managed_target(target: str, parts: list[dict[str, Any]]) -> bool:
     """Recognize only the selected identities and their upstream package sources."""
     return any(
         target in (p["name"], "-" + p["name"])
@@ -106,7 +118,7 @@ def _managed_target(target: str, parts: list[dict]) -> bool:
     )
 
 
-def opencode_scope(existing: str, parts: list[dict]) -> str:
+def opencode_scope(existing: str, parts: list[dict[str, Any]]) -> str:
     """Override inherited plugin IDs before loading the project's pinned adapters."""
     data, _ = document(existing)
     if "plugin" in data:

@@ -50,6 +50,41 @@ def main() -> None:
         run(directory, "ty", "check", "sample.py", expected_exit=1, diagnostic="unused-awaitable")
         sample.write_text('count: int = "wrong"  # type: ignore\n', encoding="utf-8")
         run(directory, "ty", "check", "sample.py", expected_exit=1, diagnostic="invalid-assignment")
+        sample.write_text(
+            "def values(items: list) -> int:\n    return len(items)\n", encoding="utf-8"
+        )
+        run(
+            directory,
+            "ty",
+            "check",
+            "sample.py",
+            expected_exit=1,
+            diagnostic="missing-type-argument",
+        )
+        sample.write_text(
+            "from typing import Any\n\ndef value(raw: Any) -> int:\n    return raw\n",
+            encoding="utf-8",
+        )
+        run(directory, "ty", "check", "sample.py", expected_exit=1, diagnostic="unsound-return")
+        sample.write_text(
+            "def inspect(raw: object) -> int:\n"
+            "    if isinstance(raw, list):\n"
+            "        return sum(raw)\n"
+            "    return 0\n",
+            encoding="utf-8",
+        )
+        run(
+            directory,
+            "ty",
+            "check",
+            "sample.py",
+            expected_exit=1,
+            diagnostic="no-matching-overload",
+        )
+        sample.write_text(
+            'def value():\n    return "text"\n\ncount: int = value()\n', encoding="utf-8"
+        )
+        run(directory, "ty", "check", "sample.py", expected_exit=1, diagnostic="invalid-assignment")
         sample.write_text("print(undefined_name)\n", encoding="utf-8")
         run(directory, "ruff", "check", "sample.py", expected_exit=1, diagnostic="F821")
         test = directory / "test_probe.py"

@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from gzlite.gitenv import clean_git_env
 
@@ -26,7 +27,7 @@ class TaggedRelease:
     tag: str
     version: str
     revision: str
-    bundle: dict
+    bundle: dict[str, Any]
 
 
 def _git(cwd: Path, *args: str) -> str:

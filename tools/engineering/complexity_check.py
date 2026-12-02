@@ -171,7 +171,10 @@ def main():
             | {"violations": len(receipt["violations"])}
         )
     )
-    return {"passed": 0, "failed": 1, "error": 2}[receipt["status"]]
+    status = receipt["status"]
+    if not isinstance(status, str):
+        raise ValueError("Expected a text status in the complexity receipt")
+    return {"passed": 0, "failed": 1, "error": 2}[status]
 
 
 if __name__ == "__main__":

@@ -12,6 +12,7 @@ import tomllib
 import zipfile
 from email.parser import BytesParser
 from pathlib import Path
+from typing import Any
 
 from gzlite.cli import ORIGIN, marketplace
 from gzlite.gitenv import clean_git_env
@@ -382,7 +383,7 @@ def assert_installed_fragment(project: Path) -> None:
 
 
 def verify_existing_gzlite_adopter(
-    command: Path, directory: Path, pin: str, env: dict[str, str], lock: dict
+    command: Path, directory: Path, pin: str, env: dict[str, str], lock: dict[str, Any]
 ) -> None:
     """Freshen an invented 0.14.1 adopter and verify pointer and backup handling."""
     from gzlite.history import load_history

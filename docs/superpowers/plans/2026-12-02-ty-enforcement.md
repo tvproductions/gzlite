@@ -16,7 +16,7 @@
 - [x] Enable `respect-type-ignore-comments = false`, `error-on-warning = true`, and error severity for `disjoint-cast`, `redundant-condition`, and `unused-ignore-comment` in the root and standalone X-Plane `pyproject.toml` files.
 - [x] Cover malformed `starter_plugins` values at the bundle validation seam in `tests/test_starter.py`. Preserve the rejection of integer `1` as a boolean. Add an explicit list shape guard in `src/gzlite/cli.py` and enable `strict-equality-semantics = true` in both baselines. The locked ty gate and the standalone X-Plane verifier passed.
 - [x] Document how both adopter lanes apply the settings in their own locked environments. Update the worked example's instructions and verify it through the single root gate. Check that the hook runs when only `pyproject.toml` changes.
-- [ ] Reconcile the pending release target and mirrors after approval. Validate the bundle and both catalogs, run the four routine hooks, and check wheel resources and installed behavior on the selected candidate.
+- [x] Reconcile the approved 0.17.0 target across the bundle, package, lock, plugin manifests, catalogs, and generated resources. Include the published 0.16.0 revision in the history used by `freshen`.
 
 On December 2, the working-tree checks passed against the current 0.16.0
 mirrors. The four hooks ran 406 unittest cases with two skips. The checker
@@ -27,9 +27,20 @@ verification, fresh native discovery, and the embedded simulator remain unverifi
 
 ## Follow-up increments
 
-- [ ] In the worked application example and `src/gzlite` catalog, lockfile, and settings readers, run `uv run --locked ty check --error unsound-return --output-format concise`. The intake probe reported 29 diagnostics across the root. Validate external values at the boundary and add owning tests for malformed input and preserved valid behavior. Enable the rule globally after the entire configured root scope passes.
-- [ ] Run `uv run --locked ty check -c 'analysis.strict-generic-narrowing=true' --output-format concise`. The intake probe reported 34 diagnostics. Reuse the validated types from the prior increment and ensure both supported baselines pass before enabling the setting.
-- [ ] Run `uv run --locked ty check --error missing-type-argument --output-format concise`. The intake probe reported 151 diagnostics. Specify real element types, starting with product code and the worked example, then reconcile tests and tools. Enable the rule after the full root gate passes.
-- [ ] Run `uv run --locked ty check -c 'analysis.return-type-inference="always"' --output-format concise`. The intake probe passed for `src` and the worked example and reported 23 diagnostics with tests and tooling included. Try a source-scoped `[tool.ty.overrides.analysis]` first. Preserve explicit public return types. Expand coverage after reviewing inferred types in tests and tooling.
+- [x] Resolve the 29 initial `unsound-return` diagnostics. Validate external values before returning typed fields and annotate constructed results. Enable the rule across the configured root scope.
+- [x] Resolve the 34 initial strict generic narrowing diagnostics. Preserve opaque project-owned fields and require concrete shape and value checks before acting on fields the starter owns.
+- [x] Resolve the 151 initial `missing-type-argument` diagnostics. Record concrete element and record types where known. Dynamic configuration and recorder payloads retain their heterogeneous values at the parsing and serialization seams.
+- [x] Qualify `return-type-inference = "always"` for product source, tests, and tooling. Resolve the 23 initial diagnostics and keep explicit public return types.
+- [x] Prove the four new settings in the standalone Python 3.12 verifier with a diagnostic control for each.
+- [x] Record the final 0.17.0 checkout, resource, and installed-artifact verification.
+
+The December 2 candidate passed the four routine hooks with 409 unittest
+cases and two skips, the 43-case checker suite, resource and history parity,
+bundle validation, both publisher lock checks, wheel and source builds, and
+isolated installed verification. The 0.16.0 Claude fixture upgraded with its
+Python settings preserved and reported current on repeat. The standalone
+3.12.16 verifier passed all four new negative controls. The local release
+check reports `version-ahead` for the unpublished 0.17.0. Hosted CI, fresh
+native discovery, real adopters, and embedded XPPython3 remain unverified.
 
 For each follow-up, record effective configuration, findings and their resolution or a narrow evidenced exception. Run the owning regression tests, root gates and affected adopter or standalone controls before making a setting mandatory. Keep the XPPython3 runtime result separate from the standalone verifier.

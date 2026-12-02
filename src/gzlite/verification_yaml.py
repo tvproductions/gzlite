@@ -71,7 +71,7 @@ def _hook_is_eligible(hook: dict[str, Any], config: dict[str, Any]) -> bool:
     if fields.get("entry") == LEGACY_VERIFY_ENTRY:
         fields["entry"] = VERIFY_ENTRY
     defaults = config.get("default_install_hook_types", ["pre-commit"])
-    return (
+    return bool(
         fields == HOOK_FIELDS
         and all(type(fields[key]) is bool for key in ("always_run", "pass_filenames"))
         and isinstance(hook.get("name"), str)

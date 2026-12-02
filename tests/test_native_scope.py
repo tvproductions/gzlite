@@ -60,6 +60,19 @@ class NativeScopeTests(unittest.TestCase):
         self.assertTrue(data["fixture"]["keep"])
         self.assertIn("# Repair me", path.read_text())
 
+    def test_localize_refuses_invalid_recorded_activation_without_writes(self):
+        with mock.patch.object(starter, "_inherited_plugins", return_value={}):
+            starter.configure(self.root, REF, host="claude", apply=True)
+            lock = self.root / ".gzlite/bundle.lock.json"
+            recorded = json.loads(lock.read_bytes())
+            recorded["components"][0]["enabled_by_default"] = "yes"
+            lock.write_text(json.dumps(recorded), encoding="utf-8")
+            config = self.root / ".claude/settings.json"
+            before = (lock.read_bytes(), config.read_bytes())
+            with self.assertRaisesRegex(starter.AdoptionError, "boolean default activation"):
+                starter.localize(self.root, REF, host="claude", apply=True)
+            self.assertEqual((lock.read_bytes(), config.read_bytes()), before)
+
     def test_codex_missing_newline_and_multiline_values_do_not_corrupt_repair(self):
         plugin = f"gz-skills@{starter.marketplace()}"
         header = f'[plugins."{plugin}"]'

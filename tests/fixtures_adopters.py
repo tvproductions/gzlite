@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+from typing import Any
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -87,7 +88,7 @@ def lock(
     ref: str,
     *,
     mode: str = "link",
-    components: tuple[dict, ...] = FIXTURE_COMPONENTS,
+    components: tuple[dict[str, Any], ...] = FIXTURE_COMPONENTS,
 ) -> str:
     values: dict[str, object] = {
         "schema_version": 1,
@@ -112,19 +113,24 @@ def lock(
 
 
 def host_config(
-    release: Release, host: str, ref: str, components: tuple[dict, ...] = FIXTURE_COMPONENTS
+    release: Release,
+    host: str,
+    ref: str,
+    components: tuple[dict[str, Any], ...] = FIXTURE_COMPONENTS,
 ) -> str:
     """The host configuration configure wrote into a project that had none."""
     catalog = release.marketplace
+    native_parts = [(str(part["name"]), part["enabled_by_default"] is True) for part in components]
+    if tuple(map(int, release.version.split("."))) >= (0, 16, 0):
+        native_parts.append(("gzlite", True))
     if host == "codex":
         tables = [
             f"[marketplaces.{json.dumps(catalog)}]\n"
             f'source_type = "git"\nsource = "{release.origin}"\nref = "{ref}"'
         ]
         tables += [
-            f"[plugins.{json.dumps(part['name'] + '@' + catalog)}]\n"
-            f"enabled = {str(part['enabled_by_default']).lower()}"
-            for part in components
+            f"[plugins.{json.dumps(name + '@' + catalog)}]\nenabled = {str(enabled).lower()}"
+            for name, enabled in native_parts
         ]
         return "\n" + "\n\n".join(tables) + "\n"
     if host == "claude":
@@ -135,9 +141,7 @@ def host_config(
                     "autoUpdate": False,
                 }
             },
-            "enabledPlugins": {
-                part["name"] + "@" + catalog: part["enabled_by_default"] for part in components
-            },
+            "enabledPlugins": {name + "@" + catalog: enabled for name, enabled in native_parts},
         }
         return json.dumps(data, indent=2) + "\n"
     plugins = ["-" + part["name"] for part in components]
@@ -157,7 +161,7 @@ def managed_files(
     ref: str | None = None,
     *,
     mode: str = "link",
-    components: tuple[dict, ...] = FIXTURE_COMPONENTS,
+    components: tuple[dict[str, Any], ...] = FIXTURE_COMPONENTS,
 ) -> dict[str, str]:
     """Every file configure wrote at ``release`` for ``host``, by relative path."""
     ref = ref or release.revision
@@ -198,7 +202,7 @@ def render_adopter(
     ref: str | None = None,
     *,
     mode: str = "link",
-    components: tuple[dict, ...] = FIXTURE_COMPONENTS,
+    components: tuple[dict[str, Any], ...] = FIXTURE_COMPONENTS,
 ) -> dict[str, str]:
     """Write ``managed_files`` under ``root`` as bytes configure wrote (UTF-8, LF)."""
     files = managed_files(release, host, ref, mode=mode, components=components)

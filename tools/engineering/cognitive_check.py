@@ -9,6 +9,7 @@ import sys
 import tokenize
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
 from tools.engineering.cognitive_qualification import CONTRACT, Engine, load_engine, qualify
 from tools.engineering.complexity_check import source_files
@@ -34,7 +35,7 @@ def inventory(source: str, filename: str) -> list[tuple[str, int]]:
     return found
 
 
-def measure(path: Path, root: Path, engine: Engine) -> dict:
+def measure(path: Path, root: Path, engine: Engine) -> dict[str, Any]:
     """Require complete identity discovery and valid scores on unchanged source."""
     with tokenize.open(path) as handle:
         source = handle.read()
@@ -63,7 +64,7 @@ def measure(path: Path, root: Path, engine: Engine) -> dict:
     }
 
 
-def assess(root: Path, paths: list[str], engine: Engine) -> dict:
+def assess(root: Path, paths: list[str], engine: Engine) -> dict[str, Any]:
     """Keep qualification errors, source errors and ceiling violations distinct."""
     receipt = {
         "contract": CONTRACT,

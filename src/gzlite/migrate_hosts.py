@@ -15,6 +15,7 @@ import re
 import tomllib
 from collections import Counter
 from dataclasses import dataclass, field
+from typing import Any, cast
 
 from gzlite.cli import AdoptionError
 from gzlite.migrate_legacy import UNCHANGED, LegacyLock, Reader
@@ -85,17 +86,17 @@ def _inspect_retired_catalogs(
     if not isinstance(marketplaces, dict):
         return
     for name, entry in marketplaces.items():
-        if name == current or not is_starter_marketplace(name):
+        if not isinstance(name, str) or name == current or not is_starter_marketplace(name):
             continue
         if config.host == "codex":
             starter = _codex_entry_is_starter(entry)
             source = entry
         else:
             starter = _claude_entry_is_starter(entry)
-            source = entry["source"] if starter else None
+            source = cast("dict[str, object]", entry)["source"] if starter else None
         if not starter:
             config.repurposed[name] = json.dumps(entry, sort_keys=True)
-        elif source is not None and source["ref"] != revision:
+        elif source is not None and cast("dict[str, object]", source)["ref"] != revision:
             config.edits.append(f"marketplace {name} used a ref different from the recorded pin")
 
 
@@ -104,7 +105,7 @@ def _disable_outside(names: set[str], current: str, identity: str, enabled: obje
     return name in names and source != current and enabled is not False
 
 
-def _codex(config: HostConfig, parts: list[dict], current: str, revision: str) -> None:
+def _codex(config: HostConfig, parts: list[dict[str, Any]], current: str, revision: str) -> None:
     text = config.retired
     _inspect_retired_catalogs(config, tomllib.loads(text).get("marketplaces"), current, revision)
     try:
@@ -128,7 +129,7 @@ def _codex(config: HostConfig, parts: list[dict], current: str, revision: str) -
     ]
 
 
-def _claude(config: HostConfig, parts: list[dict], current: str, revision: str) -> None:
+def _claude(config: HostConfig, parts: list[dict[str, Any]], current: str, revision: str) -> None:
     text = config.retired
     data, _ = document(text)
     _inspect_retired_catalogs(config, data.get("extraKnownMarketplaces"), current, revision)
@@ -158,7 +159,7 @@ def _claude(config: HostConfig, parts: list[dict], current: str, revision: str) 
 
 def _opencode_written(lock: LegacyLock) -> list[str]:
     """The OpenCode plugin entries configure wrote for the lock's components."""
-    entries = ["-" + part["name"] for part in lock.components]
+    entries = [f"-{part['name']}" for part in lock.components]
     return entries + [
         f"git+{part['repository']}.git#{part['revision']}"
         for part in lock.components
@@ -166,7 +167,9 @@ def _opencode_written(lock: LegacyLock) -> list[str]:
     ]
 
 
-def _opencode(config: HostConfig, parts: list[dict], lock: LegacyLock, version: str) -> None:
+def _opencode(
+    config: HostConfig, parts: list[dict[str, Any]], lock: LegacyLock, version: str
+) -> None:
     text = config.retired
     data, _ = document(text)
     plugins = data.get("plugins", [])
@@ -206,10 +209,10 @@ def host_configs(
     reader: Reader,
     lock: LegacyLock,
     version: str,
-    parts: list[dict],
+    parts: list[dict[str, Any]],
     current: str,
     *,
-    native_parts: list[dict],
+    native_parts: list[dict[str, Any]],
 ) -> list[HostConfig]:
     """Every configured host, the lock's first: the lock records only the last one."""
     found = []

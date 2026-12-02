@@ -2,6 +2,8 @@
 
 import json
 import re
+from collections.abc import Mapping
+from typing import Any, cast
 
 TOKENS = re.compile(r'"(?:\\.|[^"\\])*"|//[^\r\n]*|/\*[\s\S]*?\*/|,(?=\s*[}\]])')
 
@@ -12,26 +14,29 @@ def _clean_token(match: re.Match[str]) -> str:
     return token if token.startswith('"') else re.sub(r"[^\r\n]", " ", token)
 
 
-def document(text: str) -> tuple[dict, str]:
+def document(text: str) -> tuple[dict[str, Any], str]:
     """Parse settings while retaining source offsets for precise updates."""
     cleaned = TOKENS.sub(_clean_token, text)
     cleaned = TOKENS.sub(_clean_token, cleaned)
     data = json.loads(cleaned) if text else {}
     if not isinstance(data, dict):
         raise ValueError("native project settings must be a JSON object")
-    return data, cleaned
+    # JSON objects have string keys. Callers validate owned fields before use.
+    return cast("dict[str, Any]", data), cleaned
 
 
 def _field_spans(cleaned: str) -> dict[str, tuple[int, int]]:
     """Locate top-level values using JSON decoding rather than matching nested keys."""
     decoder = json.JSONDecoder()
     position = cleaned.index("{") + 1
-    spans = {}
+    spans: dict[str, tuple[int, int]] = {}
     while True:
         position += len(cleaned[position:]) - len(cleaned[position:].lstrip())
         if cleaned[position] == "}":
             return spans
         key, end = decoder.raw_decode(cleaned, position)
+        if not isinstance(key, str):
+            raise ValueError("native setting names must be strings")
         start = cleaned.index(":", end) + 1
         start += len(cleaned[start:]) - len(cleaned[start:].lstrip())
         _, end = decoder.raw_decode(cleaned, start)
@@ -44,16 +49,17 @@ def _field_spans(cleaned: str) -> dict[str, tuple[int, int]]:
             position += 1
 
 
-def replace_fields(text: str, fields: dict) -> str:
+def replace_fields(text: str, fields: Mapping[str, object]) -> str:
     """Preserve every byte outside changed native configuration fields."""
     data, cleaned = document(text)
     changes = {key: value for key, value in fields.items() if key not in data or data[key] != value}
     if not changes:
         return text
     if not text:
-        return json.dumps(fields, indent=2, ensure_ascii=False) + "\n"
+        return json.dumps(dict(fields), indent=2, ensure_ascii=False) + "\n"
     spans = _field_spans(cleaned)
-    edits, missing = [], {}
+    edits: list[tuple[int, int, str]] = []
+    missing: dict[str, object] = {}
     for key, value in changes.items():
         if key in spans:
             start, end = spans[key]

@@ -21,6 +21,7 @@ import hashlib
 import os
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from gzlite import cli
 from gzlite import migrate_hosts as hosts_config
@@ -56,7 +57,7 @@ class MigrationPlan(Plan):
             {"path": n, "action": "delete", "reason": self.reasons[n]} for n in self.deletes
         ]
 
-    def fingerprinted(self) -> dict:
+    def fingerprinted(self) -> dict[str, Any]:
         """The plan as the fingerprint sees it: every change, payloads by hash."""
         return {
             "from": [self.from_version, self.from_revision, self.snapshot],
@@ -72,7 +73,7 @@ class MigrationPlan(Plan):
             "findings": self.findings,
         }
 
-    def result(self) -> dict:
+    def result(self) -> dict[str, Any]:
         return {
             "status": self.status,
             "from_version": self.from_version,
@@ -357,7 +358,7 @@ def plan_migration(project: Path, ref: str) -> MigrationPlan:
     return plan
 
 
-def migrate(project: Path, *, apply: bool, fingerprint: str | None, ref: str) -> dict:
+def migrate(project: Path, *, apply: bool, fingerprint: str | None, ref: str) -> dict[str, Any]:
     """Preview the migration, or apply it when ``fingerprint`` matches the plan."""
     require_fingerprint(apply, fingerprint)
     plan = plan_migration(project, ref)

@@ -4,6 +4,7 @@ import argparse
 import json
 from collections.abc import Mapping
 from pathlib import Path, PurePosixPath
+from typing import Any
 
 if __package__:
     from tools.engineering.instruction_delivery_git_trace import check_git_trace
@@ -19,9 +20,21 @@ EXIT_CODES = {"PASS": 0, "FAIL": 1, "UNVERIFIED": 3}
 def load_cases(path: Path) -> dict[str, tuple[str, ...]]:
     """Load the required, ordered check names for each fixed case."""
     data = json.loads(path.read_text(encoding="utf-8"))
-    cases = {name: tuple(case["checks"]) for name, case in data.items()}
-    if not cases or any(not checks for checks in cases.values()):
+    if not isinstance(data, dict) or not data:
         raise ValueError("Each case must have at least one check")
+    cases: dict[str, tuple[str, ...]] = {}
+    for name, case in data.items():
+        checks = (
+            next((value for key, value in case.items() if key == "checks"), None)
+            if isinstance(case, dict)
+            else None
+        )
+        if not isinstance(name, str) or not isinstance(checks, (dict, list)) or not checks:
+            raise ValueError("Each case must have at least one check")
+        names = tuple(check for check in checks if isinstance(check, str))
+        if len(names) != len(checks):
+            raise ValueError("Check names must be strings")
+        cases[name] = names
     return cases
 
 
@@ -67,7 +80,7 @@ def prepare_fixture(case: str, destination: Path) -> None:
         target.write_text(content, encoding="utf-8", newline="\n")
 
 
-def read_trace(path: Path) -> list[dict]:
+def read_trace(path: Path) -> list[dict[str, Any]]:
     """Decode raw JSONL without executing anything in it."""
     events = [
         json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()

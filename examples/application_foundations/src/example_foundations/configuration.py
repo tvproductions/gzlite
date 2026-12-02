@@ -138,10 +138,12 @@ def _read_file(path: Path) -> dict[str, object]:
         ) from None
     if not isinstance(data, dict) or set(data) - OWNED:
         raise ConfigurationError("settings must be an object containing only owned keys")
-    if type(data.get("schema_version")) is not int or data["schema_version"] != 1:
+    # The decoder supplies string keys through _pairs. Keep values untrusted.
+    settings = cast("dict[str, object]", data)
+    if type(settings.get("schema_version")) is not int or settings["schema_version"] != 1:
         raise ConfigurationError("schema_version must be integer 1")
-    data.pop("schema_version")
-    return data
+    settings.pop("schema_version")
+    return settings
 
 
 def _apply_environment(

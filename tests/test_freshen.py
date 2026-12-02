@@ -10,6 +10,7 @@ import tempfile
 import tomllib
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 from fixtures_adopters import FIXTURE_COMPONENTS, assume_published_release, render_adopter
@@ -52,7 +53,7 @@ class FreshenCase(unittest.TestCase):
         self,
         host: str = "codex",
         ref: str = OLD,
-        parts: tuple[dict, ...] = FIXTURE_COMPONENTS,
+        parts: tuple[dict[str, Any], ...] = FIXTURE_COMPONENTS,
         adr_policy: str | None = None,
     ) -> None:
         """Adopt as an older gzlite revision did: its own ref and component pins."""
@@ -83,12 +84,12 @@ class FreshenCase(unittest.TestCase):
             code = cli.main(argv)
         return code, out.getvalue(), err.getvalue()
 
-    def preview(self) -> dict:
+    def preview(self) -> dict[str, Any]:
         code, out, err = self.run_cli()
         self.assertEqual(code, 0, err)
         return json.loads(out)
 
-    def apply(self) -> dict:
+    def apply(self) -> dict[str, Any]:
         planned = self.preview()
         self.assertEqual(planned["status"], "preview")
         code, out, err = self.run_cli("--apply", "--fingerprint", planned["fingerprint"])
@@ -104,7 +105,7 @@ class FreshenCase(unittest.TestCase):
         self.assertEqual(self.tree(root), before)
         return err
 
-    def assert_current(self) -> dict:
+    def assert_current(self) -> dict[str, Any]:
         """Preview and ``--apply`` both report current and write nothing."""
         before = self.tree()
         planned = self.preview()
@@ -124,7 +125,7 @@ class FreshenCase(unittest.TestCase):
             path = self.root / name
             path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
 
-    def two_hosts(self, ref: str, parts: tuple[dict, ...] = FIXTURE_COMPONENTS) -> None:
+    def two_hosts(self, ref: str, parts: tuple[dict[str, Any], ...] = FIXTURE_COMPONENTS) -> None:
         """Codex recorded in the lock, Claude configured earlier with its own files."""
         self.configure("codex", ref=ref, parts=parts)
         claude = self.base / "claude"
@@ -133,15 +134,15 @@ class FreshenCase(unittest.TestCase):
             self.configure("claude", ref=ref, parts=parts)
         shutil.copytree(claude / ".claude", self.root / ".claude")
 
-    def lock(self) -> dict:
+    def lock(self) -> dict[str, Any]:
         return json.loads((self.root / ".gzlite/bundle.lock.json").read_bytes())
 
     @staticmethod
-    def written(planned: dict) -> list[str]:
+    def written(planned: dict[str, Any]) -> list[str]:
         return [item["path"] for item in planned["writes"]]
 
     @staticmethod
-    def texts(planned: dict) -> list[str]:
+    def texts(planned: dict[str, Any]) -> list[str]:
         return [item["finding"] for item in planned["findings"]]
 
     def expected(self, name: str, host: str = "codex", adr_policy: str | None = None) -> bytes:
@@ -262,6 +263,20 @@ class FreshenTests(FreshenCase):
         self.assertNotIn(name, [item["path"] for item in planned["replaced"]])
         self.apply()
         self.assertFalse(skill.parent.exists())
+        self.assert_current()
+
+    def test_freshen_from_016_preserves_adopter_python_settings(self):
+        release = tagged("0.16.0")
+        render_adopter(self.root, release, "claude")
+        project = self.root / "pyproject.toml"
+        original = b'[tool.ty.environment]\npython-version = "3.12"\n'
+        project.write_bytes(original)
+        self.assertEqual(self.preview()["from_version"], "0.16.0")
+        self.apply()
+        self.assertEqual(project.read_bytes(), original)
+        config = json.loads((self.root / ".claude/settings.json").read_bytes())
+        self.assertTrue(config["enabledPlugins"][f"gzlite@{cli.marketplace()}"])
+        self.assertNotIn(f"gzlite@{release.marketplace}", config["enabledPlugins"])
         self.assert_current()
 
     def test_freshen_refuses_a_symlinked_update_skill_tree(self):
@@ -746,7 +761,7 @@ class ApplyFailureTests(FreshenCase):
 
 
 class MigrateThenFreshenTests(FreshenCase):
-    def migrate(self, *args: str) -> dict:
+    def migrate(self, *args: str) -> dict[str, Any]:
         out, err = io.StringIO(), io.StringIO()
         argv = ["migrate", "--project", str(self.root), "--starter-ref", REF, *args]
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):

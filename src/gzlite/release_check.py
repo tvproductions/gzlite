@@ -66,10 +66,13 @@ def _version_at(root: Path, commit: str, file: str) -> str | None:
     if not content:
         return None
     if file == "bundle.json":
-        return json.loads(content).get("template_version")
-    if file in _PLUGIN_MANIFESTS:
-        return json.loads(content).get("version")
-    return tomllib.loads(content).get("project", {}).get("version")
+        record, key = json.loads(content), "template_version"
+    elif file in _PLUGIN_MANIFESTS:
+        record, key = json.loads(content), "version"
+    else:
+        record, key = tomllib.loads(content).get("project", {}), "version"
+    version = record.get(key) if isinstance(record, dict) else None
+    return version if isinstance(version, str) else None
 
 
 def _release_commit_findings(root: Path, version: str, revision: str) -> list[dict[str, str]]:
@@ -215,5 +218,5 @@ def published_targets(root: Path) -> dict[str, str]:
             # GitHub ignored this label because the annotated tag already existed.
             target = remote_tags[tag]
         if target == remote_tags[tag]:
-            results[tag] = target
+            results[tag] = remote_tags[tag]
     return results

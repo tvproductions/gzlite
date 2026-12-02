@@ -12,6 +12,7 @@ import tempfile
 import tomllib
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 from fixtures_adopters import (
@@ -67,12 +68,12 @@ class MigrateCase(unittest.TestCase):
             code = cli.main(argv)
         return code, out.getvalue(), err.getvalue()
 
-    def preview(self, root: Path | None = None) -> dict:
+    def preview(self, root: Path | None = None) -> dict[str, Any]:
         code, out, err = self.run_cli(root=root)
         self.assertEqual(code, 0, err)
         return json.loads(out)
 
-    def apply(self, root: Path | None = None) -> dict:
+    def apply(self, root: Path | None = None) -> dict[str, Any]:
         planned = self.preview(root)
         code, out, err = self.run_cli("--apply", "--fingerprint", planned["fingerprint"], root=root)
         self.assertEqual(code, 0, err)
@@ -88,7 +89,7 @@ class MigrateCase(unittest.TestCase):
         return err
 
     @staticmethod
-    def edits(planned: dict) -> list[dict]:
+    def edits(planned: dict[str, Any]) -> list[dict[str, Any]]:
         """Saved copies that hold local edits (not unchanged legacy records)."""
         return [i for i in planned["replaced"] if i["why"] == "edited"]
 
@@ -97,7 +98,7 @@ class MigrateCase(unittest.TestCase):
         folder = root / ".gzlite/migrated"
         return self.tree(folder) if folder.exists() else {}
 
-    def new_lock(self, root: Path | None = None) -> dict:
+    def new_lock(self, root: Path | None = None) -> dict[str, Any]:
         return json.loads(((root or self.root) / ".gzlite/bundle.lock.json").read_bytes())
 
     def edit_lock(self, release, change) -> None:
@@ -570,8 +571,9 @@ class DriftTests(MigrateCase):
         render_adopter(self.root, release, "opencode")
         claude = self.root / ".claude/skills/update-gz-template/SKILL.md"
         claude.parent.mkdir(parents=True)
-        self.assertIsNotNone(release.update_skill_template)
-        claude.write_text(release.update_skill_template)
+        template = release.update_skill_template
+        assert template is not None
+        claude.write_text(template)
         planned = self.preview()
         self.assertIn(
             claude.relative_to(self.root).as_posix(),

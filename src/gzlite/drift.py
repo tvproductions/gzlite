@@ -14,6 +14,7 @@ import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 from gzlite import cli
 from gzlite import migrate_hosts as hosts_config
@@ -110,7 +111,7 @@ class Plan:
     inputs: dict[str, bytes] = field(default_factory=dict)
     fingerprint: str | None = None
 
-    def result(self) -> dict:
+    def result(self) -> dict[str, Any]:
         """The command's JSON result."""
         raise NotImplementedError
 
@@ -126,7 +127,9 @@ def require_fingerprint(apply: bool, fingerprint: str | None) -> None:
         )
 
 
-def apply_plan(plan: Plan, fingerprint: str | None, *, failed: str, done: str, **changes) -> dict:
+def apply_plan(
+    plan: Plan, fingerprint: str | None, *, failed: str, done: str, **changes
+) -> dict[str, Any]:
     """Write a reviewed plan when ``fingerprint`` matches, then report ``status``.
 
     ``changes`` passes deletes and directories through to ``cli._apply_writes``.
@@ -318,7 +321,8 @@ class DriftBuilder[P: Plan]:
     def host_targets(
         self, configs: list[hosts_config.HostConfig], policy, working
     ) -> dict[str, str]:
-        to, ref, found = self.plan.to_version, self.plan.to_revision, {}
+        to, ref = self.plan.to_version, self.plan.to_revision
+        found: dict[str, str] = {}
         for config in configs:
             paths = {
                 config.path: cli.check_path(self.root, config.path),

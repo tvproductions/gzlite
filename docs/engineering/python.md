@@ -136,11 +136,15 @@ Configure editor diagnostics to use the same project environment and settings.
 ```toml
 [tool.ty.analysis]
 respect-type-ignore-comments = false
+return-type-inference = "always"
 strict-equality-semantics = true
+strict-generic-narrowing = true
 
 [tool.ty.rules]
 disjoint-cast = "error"
+missing-type-argument = "error"
 redundant-condition = "error"
+unsound-return = "error"
 unused-ignore-comment = "error"
 
 [tool.ty.terminal]
@@ -149,7 +153,8 @@ error-on-warning = true
 
 Run `uv run --locked ty check` and verify the hook and CI results. Validate
 external data before constructing typed records and keep explicit return types
-on public functions and validators. If a diagnostic needs an exception, use a
+on public functions and validators. Use inference for implementation details.
+If a diagnostic needs an exception, use a
 rule-specific `# ty: ignore[rule]` with an adjacent reason. Resolve findings or
 record an evidenced compatibility exception with an owner and revisit condition
 before claiming adopter acceptance. For XPPython3, verify the standalone 3.12

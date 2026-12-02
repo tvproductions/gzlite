@@ -661,20 +661,20 @@ active design work. The other items below retain their own recorded status.
 
 Published baseline **0.16.0** at `887d5363f44fbb33043138f9a5c347e6b5829705`.
 The first enforcement increment adds requirements for both Python adopter
-lanes and qualifies as minor work. **0.17.0** is the proposed target alongside
-the separately governed strict-hexagonal follow-up. The release-scope decision
-and version mirrors remain pending.
+lanes and qualifies as minor work. The maintainer approved **0.17.0** for
+this increment on December 2, 2026. The strict-hexagonal follow-up retains
+its separate scope and approval conditions.
 
 The first increment covers blocking warnings, strict equality, explicit cast
 and branch diagnostics, rule-specific suppressions and the full locked hook
-scope. Existing adopters reconcile their own root settings and verify their
-hook and CI. Release acceptance requires consistent version mirrors, the four
+scope. The rollout also enables `unsound-return`, strict generic narrowing,
+missing generic arguments and return inference across the configured scope.
+Existing adopters reconcile their own root settings and verify their hook and
+CI. Release acceptance requires consistent version mirrors, the four
 routine hooks, bundle and installed-artifact checks, and standalone X-Plane
 positive and negative controls. The embedded simulator and adopter rollouts
 require their own evidence.
 
-Later increments cover `unsound-return`, strict generic narrowing, missing
-generic arguments and return inference after the owning code is reconciled.
 The [implementation plan](docs/superpowers/plans/2026-12-02-ty-enforcement.md)
 records the diagnostics and acceptance steps for each increment.
 

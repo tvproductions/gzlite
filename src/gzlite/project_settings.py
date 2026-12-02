@@ -12,6 +12,7 @@ import json
 import os
 import tempfile
 from pathlib import Path
+from typing import TypeGuard, cast
 
 from gzlite.paths import space_free
 
@@ -25,19 +26,26 @@ class SettingsError(ValueError):
     """The settings are unsupported or the project cannot safely be changed."""
 
 
+def _is_settings(data: object) -> TypeGuard[dict[str, object]]:
+    """Recognize the exact settings keys and their supported values."""
+    if not isinstance(data, dict) or set(data) != {"schema_version", "profile"}:
+        return False
+    fields = cast("dict[str, object]", data)
+    version = fields["schema_version"]
+    return (
+        type(version) is int
+        and version == SCHEMA_VERSION
+        and fields["profile"] in (None, *PROFILES)
+    )
+
+
 def validate_settings(data: object) -> None:
     """Accept exactly ``{"schema_version": 1, "profile": null|"lite"|"heavy"}``.
 
     This is the single validator; every reader of the settings file uses it.
     ``bool`` is an ``int`` subclass, so the version check compares types.
     """
-    if (
-        not isinstance(data, dict)
-        or set(data) != {"schema_version", "profile"}
-        or type(data["schema_version"]) is not int
-        or data["schema_version"] != SCHEMA_VERSION
-        or data["profile"] not in (None, *PROFILES)
-    ):
+    if not _is_settings(data):
         raise SettingsError("unsupported settings; reconcile manually")
 
 
@@ -68,12 +76,8 @@ def _read(settings_path: Path) -> dict[str, object] | None:
         data = json.loads(settings_path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as error:
         raise SettingsError(f"cannot read valid JSON from {settings_path}: {error}") from error
-    try:
-        validate_settings(data)
-    except SettingsError as error:
-        raise SettingsError(
-            f"unsupported settings in {settings_path}; reconcile manually"
-        ) from error
+    if not _is_settings(data):
+        raise SettingsError(f"unsupported settings in {settings_path}; reconcile manually")
     return data
 
 

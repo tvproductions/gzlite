@@ -152,11 +152,11 @@ def _markdown_lines(text: str):
 
 def _markdown_anchors(lines: tuple[str, ...]) -> set[str]:
     seen: Counter[str] = Counter()
-    anchors = set()
+    anchors: set[str] = set()
     previous = ""
     for line in lines:
         heading = _ATX_HEADING.match(line)
-        text = heading[1] if heading else previous if _SETEXT_HEADING.fullmatch(line) else ""
+        text = heading.group(1) if heading else previous if _SETEXT_HEADING.fullmatch(line) else ""
         if text:
             label = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
             slug = re.sub(r"[^\w -]", "", label.casefold().strip()).replace(" ", "-")

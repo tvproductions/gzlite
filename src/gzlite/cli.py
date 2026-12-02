@@ -19,6 +19,7 @@ import tempfile
 import tomllib
 from collections.abc import Collection, Mapping
 from pathlib import Path
+from typing import Any, cast
 
 from gzlite import catalog as catalog_commands
 from gzlite import vendor as vendor_commands
@@ -66,12 +67,12 @@ class AdoptionError(Exception):
     """Configuration requires reconciliation before adoption can proceed."""
 
 
-def bundle() -> dict:
+def bundle() -> dict[str, Any]:
     """Read the authoritative bundle or its installed resource copy."""
     return _bundle_document("bundle.json")
 
 
-def starter_plugins() -> list[dict]:
+def starter_plugins() -> list[dict[str, Any]]:
     """Read the starter's own plugin declarations, independent of upstream pins."""
     return bundle()["starter_plugins"]
 
@@ -86,7 +87,7 @@ def template_version() -> str:
     return version
 
 
-def require_tagged_release(ref: str, version: str, *, match_bundle: bool = False) -> dict:
+def require_tagged_release(ref: str, version: str, *, match_bundle: bool = False) -> dict[str, Any]:
     """Verify release provenance and, when writing a new adoption, the running bundle."""
     release = tagged_release(ref, origin=ORIGIN)
     if release.version != version:
@@ -143,24 +144,33 @@ def validate_bundle() -> None:
 
 def _component_pins(parts: object) -> dict[str, tuple[str, str]]:
     """Validate the independently owned components and return their catalog pins."""
-    if not isinstance(parts, list) or any(
-        not isinstance(part, dict)
-        or any(not isinstance(part.get(key), str) for key in ("name", "repository", "revision"))
-        for part in parts
-    ):
+    if not isinstance(parts, list):
         raise AdoptionError("invalid bundle component declarations")
-    if {p["name"] for p in parts} != {"superpowers", "superpowers-backplane", "gz-skills"} or len(
-        parts
-    ) != 3:
+    pins: dict[str, tuple[str, str]] = {}
+    activations: list[object] = []
+    for part in parts:
+        if not isinstance(part, dict):
+            raise AdoptionError("invalid bundle component declarations")
+        fields = cast("dict[str, object]", part)
+        name, repository, revision = (fields.get(key) for key in ("name", "repository", "revision"))
+        if (
+            not isinstance(name, str)
+            or not isinstance(repository, str)
+            or not isinstance(revision, str)
+        ):
+            raise AdoptionError("invalid bundle component declarations")
+        pins[name] = repository + ".git", revision
+        activations.append(fields.get("enabled_by_default"))
+    if set(pins) != {"superpowers", "superpowers-backplane", "gz-skills"} or len(parts) != 3:
         raise AdoptionError("bundle must contain exactly the three independently owned components")
-    if any(not SHA.fullmatch(p["revision"]) for p in parts):
+    if any(not SHA.fullmatch(revision) for _, revision in pins.values()):
         raise AdoptionError("every component needs an immutable full commit SHA")
-    if any(type(p.get("enabled_by_default")) is not bool for p in parts):
+    if any(type(enabled) is not bool for enabled in activations):
         raise AdoptionError("every component needs an explicit boolean default activation")
-    return {p["name"]: (p["repository"] + ".git", p["revision"]) for p in parts}
+    return pins
 
 
-def _bundle_document(relative: str) -> dict:
+def _bundle_document(relative: str) -> dict[str, Any]:
     """Read a bundle resource as an object and report its source on failure."""
     label = "plugin manifest" if relative.endswith("/plugin.json") else Path(relative).stem
     try:
@@ -172,7 +182,7 @@ def _bundle_document(relative: str) -> dict:
     return data
 
 
-def _validate_marketplace(relative: str, catalog: str, expected: dict) -> None:
+def _validate_marketplace(relative: str, catalog: str, expected: dict[str, Any]) -> None:
     """Require one entry for each expected plugin with its declared source."""
     data = _bundle_document(relative)
     entries = data.get("plugins")
@@ -222,7 +232,9 @@ def profile_check(path: Path) -> None:
         ) from error
 
 
-def _check_plugin_activation(plugins: dict, parts: list[dict], name: str) -> None:
+def _check_plugin_activation(
+    plugins: dict[str, Any], parts: list[dict[str, Any]], name: str
+) -> None:
     """Reject conflicting activation and duplicate sources before adding tables."""
     defaults = {part["name"]: part["enabled_by_default"] for part in parts}
     for key, value in plugins.items():
@@ -240,7 +252,9 @@ def _check_plugin_activation(plugins: dict, parts: list[dict], name: str) -> Non
             )
 
 
-def _missing_config_tables(data: dict, ref: str, parts: list[dict], catalog: str) -> list[str]:
+def _missing_config_tables(
+    data: dict[str, Any], ref: str, parts: list[dict[str, Any]], catalog: str
+) -> list[str]:
     """Render only absent managed tables; differing existing tables are conflicts."""
     wanted = [("marketplaces", catalog, {"source_type": "git", "source": ORIGIN, "ref": ref})]
     wanted += [
@@ -390,7 +404,7 @@ def _policy_candidates(
         if not isinstance(recorded, dict) or recorded.get("mode") not in ("link", "local"):
             raise AdoptionError("ADR policy selection is missing or invalid; reconcile the lock")
     mode = requested if requested is not None else recorded["mode"] if recorded else "link"
-    if mode not in ("link", "local"):
+    if not isinstance(mode, str) or mode not in ("link", "local"):
         raise AdoptionError("unsupported ADR policy mode; reconcile using link or local")
     source = space_free(HERE / ADR_POLICY_SOURCE).read_bytes()
     policy = {
@@ -414,11 +428,15 @@ def _adr_policy_url(ref: str) -> str:
     return f"{ORIGIN.removesuffix('.git')}/blob/{ref}/{ADR_POLICY_SOURCE}"
 
 
-def lock_extras(lock: object) -> dict:
+def lock_extras(lock: object) -> dict[str, Any]:
     """Return the lock's project-owned top-level keys, in their recorded order."""
     if not isinstance(lock, dict):
         return {}
-    return {key: value for key, value in lock.items() if key not in MANAGED_LOCK_KEYS}
+    return {
+        key: value
+        for key, value in lock.items()
+        if isinstance(key, str) and key not in MANAGED_LOCK_KEYS
+    }
 
 
 def render_fragment(ref: str, working_policy: str) -> str:
@@ -438,7 +456,7 @@ def _configuration_candidates(
     working_policy: str,
     old_config: str | None = None,
     carried: Mapping[str, object] | None = None,
-) -> tuple[dict[str, str], dict]:
+) -> tuple[dict[str, str], dict[str, Any]]:
     """Prepare managed payloads without writing or changing existing authorities.
 
     ``old_config`` replaces the host configuration read from disk (``migrate``
@@ -509,7 +527,9 @@ def _plan_writes(
     files the caller has reviewed and may overwrite (``migrate`` saves them first).
     A file that differs only by CRLF line endings is present, not rewritten.
     """
-    writes, before, present = {}, {}, []
+    writes: dict[str, str] = {}
+    before: dict[str, bytes | None] = {}
+    present: list[str] = []
     for name, payload in candidates.items():
         path = paths[name]
         current = path.read_bytes() if path.exists() else None
@@ -751,7 +771,7 @@ def configure(
     apply: bool = False,
     host: str = "codex",
     adr_policy: str | None = None,
-) -> dict:
+) -> dict[str, Any]:
     """Preview or apply the reviewed adoption plan with conflict preservation."""
     validate_bundle()
     if host not in HOST_PATHS:
@@ -773,7 +793,7 @@ def _configure(
     apply: bool,
     host: str,
     adr_policy: str | None,
-) -> dict:
+) -> dict[str, Any]:
     policy, copies, working_policy = _policy_candidates(root, ref, adr_policy)
     _check_discovery(root)
     if host == "claude":
@@ -831,7 +851,7 @@ def _configure(
     }
 
 
-def status(project: Path) -> dict:
+def status(project: Path) -> dict[str, Any]:
     """Compare managed project files with this starter's expected content."""
     root = space_free(project).resolve(strict=True)
     validate_state_directory(root)
@@ -879,7 +899,7 @@ def _other_host_pending(root: Path, ref: str, recorded: str, hosts: list[str]) -
     return pending
 
 
-def _inherited_plugins(host: str) -> dict:
+def _inherited_plugins(host: str) -> dict[str, Any]:
     """Read user activation for project overrides; never edit user settings."""
     home = Path.home()
     if host == "codex":
@@ -893,7 +913,9 @@ def _inherited_plugins(host: str) -> dict:
     return {}
 
 
-def _scoped_config(existing: str, host: str, ref: str, parts: list[dict], catalog: str) -> str:
+def _scoped_config(
+    existing: str, host: str, ref: str, parts: list[dict[str, Any]], catalog: str
+) -> str:
     """Apply native project precedence without invoking an installation command."""
     inherited = _inherited_plugins(host)
     if host == "codex":
@@ -903,7 +925,7 @@ def _scoped_config(existing: str, host: str, ref: str, parts: list[dict], catalo
     return opencode_scope(existing, parts)
 
 
-def _localize_selection(root: Path, ref: str, host: str) -> tuple[str, list[dict]]:
+def _localize_selection(root: Path, ref: str, host: str) -> tuple[str, list[dict[str, Any]]]:
     """Resolve the project activation from the verified, recorded release."""
     parts = bundle()["components"]
     version = template_version()
@@ -925,6 +947,10 @@ def _localize_selection(root: Path, ref: str, host: str) -> tuple[str, list[dict
             raise AdoptionError("existing adoption components need explicit reconciliation")
         if any(not SHA.fullmatch(p["revision"]) for p in parts):
             raise AdoptionError("existing adoption component pins must be full SHAs")
+        if any(type(p.get("enabled_by_default")) is not bool for p in parts):
+            raise AdoptionError(
+                "existing adoption components need explicit boolean default activation"
+            )
     release_bundle = require_tagged_release(ref, version, match_bundle=not adopted)
     if host != "opencode":
         plugins = release_bundle.get("starter_plugins", [])
@@ -934,7 +960,7 @@ def _localize_selection(root: Path, ref: str, host: str) -> tuple[str, list[dict
     return marketplace_name(version), parts
 
 
-def localize(project: Path, ref: str, *, host: str, apply: bool = False) -> dict:
+def localize(project: Path, ref: str, *, host: str, apply: bool = False) -> dict[str, Any]:
     """Repair only project activation, preserving global installs and adoption records."""
     validate_bundle()
     if host not in HOST_PATHS or not SHA.fullmatch(ref):
@@ -965,7 +991,7 @@ def localize(project: Path, ref: str, *, host: str, apply: bool = False) -> dict
     }
 
 
-def backport(project: Path) -> dict:
+def backport(project: Path) -> dict[str, Any]:
     """Assess structure from names only; never read records or move files."""
     root = space_free(project).resolve(strict=True)
     if not root.is_dir():
@@ -1098,7 +1124,10 @@ def _gz_skills_pin() -> str:
     """The gz-skills commit this release pins in bundle.json."""
     for part in bundle()["components"]:
         if part["name"] == "gz-skills":
-            return part["revision"]
+            revision = part["revision"]
+            if isinstance(revision, str):
+                return revision
+            raise AdoptionError("bundle.json has no gz-skills revision")
     raise AdoptionError("bundle.json has no gz-skills component")
 
 
@@ -1198,7 +1227,7 @@ def _run_check_command(args: argparse.Namespace) -> int:
         return int(bool(findings))
 
 
-def _settings_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> dict:
+def _settings_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> dict[str, Any]:
     """Validate profile selection before dispatching the settings operation."""
     if (args.action == "select") != (args.profile is not None):
         parser.error("--profile is required for, and only valid with, select")

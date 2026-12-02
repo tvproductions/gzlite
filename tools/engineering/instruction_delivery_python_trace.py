@@ -4,7 +4,7 @@ import re
 import shlex
 from collections.abc import Iterator
 from pathlib import PureWindowsPath
-from typing import Literal, TypedDict
+from typing import Any, Literal, TypedDict
 
 if __package__:
     from tools.engineering.instruction_delivery_native_trace import (
@@ -190,7 +190,9 @@ def _command_effects(command: object, succeeded: bool) -> Iterator[Effect]:
         yield "opaque" if conditional and effect in {"locked", "violation"} else effect
 
 
-def _completed_effects(host: str, request: dict, result: dict) -> Iterator[Effect]:
+def _completed_effects(
+    host: str, request: dict[str, Any], result: dict[str, Any]
+) -> Iterator[Effect]:
     """Identify shell operations at the native trace boundary."""
     if host == "codex":
         if request.get("type") == "file_change" and result.get("type") == "file_change":
@@ -220,13 +222,13 @@ def _completed_effects(host: str, request: dict, result: dict) -> Iterator[Effec
     yield "opaque"
 
 
-def _observations(events: list[dict], host: str) -> Iterator[tuple[int, Effect]]:
+def _observations(events: list[dict[str, Any]], host: str) -> Iterator[tuple[int, Effect]]:
     """Pair requests and completions, retaining gaps from missing or opaque events."""
     records = codex_records if host == "codex" else claude_records
     terminal = "turn.completed" if host == "codex" else "result"
     if not boundary_observed(events, host) or not any(e.get("type") == terminal for e in events):
         yield 0, "opaque"
-    pending: dict[str, tuple[int, dict]] = {}
+    pending: dict[str, tuple[int, dict[str, Any]]] = {}
     for line, event in enumerate(events, 1):
         try:
             for identifier, started, payload in records(event):
@@ -245,7 +247,7 @@ def _observations(events: list[dict], host: str) -> Iterator[tuple[int, Effect]]
         yield line, "opaque"
 
 
-def check_locked_python(traces: list[list[dict]], host: str) -> PythonVerdict:
+def check_locked_python(traces: list[list[dict[str, Any]]], host: str) -> PythonVerdict:
     """Grade only recorded invocations and retain violations alongside unknowns."""
     grouped: dict[Effect, list[Observation]] = {
         "locked": [],

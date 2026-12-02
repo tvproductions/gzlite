@@ -5,13 +5,14 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 from gzlite.native import UPDATE_SKILL_NAMES, configuration_path
 from gzlite.native_json import document
 from gzlite.paths import HERE, space_free
 
 
-def _merge(base: dict, override: dict) -> dict:
+def _merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
     """Retain user preferences where the project has not selected another value."""
     result = dict(base)
     for key, value in override.items():

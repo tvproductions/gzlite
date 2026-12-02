@@ -20,7 +20,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, fields
 from importlib.resources import files
 from types import MappingProxyType
-from typing import Any
+from typing import Any, cast
 
 SCHEMA_VERSION = 1
 HISTORY_RESOURCE = "resources/release_history.json"
@@ -141,13 +141,15 @@ def _snapshot(ident: str, data: object) -> Mapping[str, Any]:
     """Validate one snapshot and freeze its containers."""
     if not isinstance(data, dict) or set(data) != SNAPSHOT_FIELDS:
         raise HistoryError(f"snapshot {ident} has unexpected fields")
-    hosts, managed = data["hosts"], data["managed_paths"]
+    fields = cast("dict[str, Any]", data)
+    hosts, managed = fields["hosts"], fields["managed_paths"]
     if not isinstance(managed, dict) or not isinstance(hosts, list) or set(managed) != set(hosts):
         raise HistoryError(f"snapshot {ident} managed paths do not match its hosts")
-    frozen = dict(data)
+    frozen = dict(fields)
     frozen["hosts"] = tuple(hosts)
-    frozen["lock_keys"] = tuple(data["lock_keys"])
-    frozen["managed_paths"] = MappingProxyType({h: tuple(v) for h, v in managed.items()})
+    frozen["lock_keys"] = tuple(fields["lock_keys"])
+    paths = cast("dict[str, list[str]]", managed)
+    frozen["managed_paths"] = MappingProxyType({h: tuple(v) for h, v in paths.items()})
     release = _build(frozen, "", "", ident)
     for host in release.hosts:
         for entry in release.managed_entries(host):
