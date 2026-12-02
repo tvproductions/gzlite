@@ -12,6 +12,11 @@ from gzlite import cli
 from gzlite.gitenv import clean_git_env
 from gzlite.native_identity import marketplace_name
 
+MANIFESTS = (
+    "plugins/gzlite/.claude-plugin/plugin.json",
+    "plugins/gzlite/.codex-plugin/plugin.json",
+)
+
 
 class ReleaseIntegrityTests(unittest.TestCase):
     def setUp(self):
@@ -45,6 +50,8 @@ class ReleaseIntegrityTests(unittest.TestCase):
         self.put("pyproject.toml", f'[project]\nversion = "{version}"\n')
         for path in (".agents/plugins/marketplace.json", ".claude-plugin/marketplace.json"):
             self.put(path, json.dumps({"name": marketplace_name(version)}))
+        for path in MANIFESTS:
+            self.put(path, json.dumps({"name": "gzlite", "version": version}))
 
     def changelog(self, *versions: str) -> None:
         self.put(
@@ -58,8 +65,13 @@ class ReleaseIntegrityTests(unittest.TestCase):
         self.git("commit", "--quiet", "-m", "fixture")
         return self.git("rev-parse", "HEAD")
 
-    def candidate(self, *, tagged: bool = True, lightweight: bool = False) -> str:
+    def candidate(
+        self, *, tagged: bool = True, lightweight: bool = False, include_manifests: bool = True
+    ) -> str:
         self.versions("0.14.0")
+        if not include_manifests:
+            for path in MANIFESTS:
+                (self.root / path).unlink()
         self.changelog("0.14.0", "0.13.0")
         revision = self.commit()
         if tagged:
@@ -112,6 +124,28 @@ class ReleaseIntegrityTests(unittest.TestCase):
         self.assertEqual(
             {item["artifact"] for item in self.check() if item["check"] == "version-mirror"},
             {"pyproject.toml", ".claude-plugin/marketplace.json"},
+        )
+
+    def test_working_manifest_versions_are_mirrors(self):
+        self.candidate()
+        self.put(MANIFESTS[0], '{"version": "0.13.0"}')
+        (self.root / MANIFESTS[1]).unlink()
+        self.assertEqual(
+            {item["artifact"] for item in self.check() if item["check"] == "version-mirror"},
+            set(MANIFESTS),
+        )
+
+    def test_only_tags_from_016_require_manifests(self):
+        self.candidate(include_manifests=False)
+        self.versions("0.16.0")
+        self.changelog("0.16.0", "0.14.0", "0.13.0")
+        self.put(MANIFESTS[0], '{"version": "0.14.0"}')
+        self.commit()
+        self.git("tag", "-a", "v0.16.0", "-m", "release")
+        self.versions("0.16.0")
+        self.assertEqual(
+            [(item["check"], item["artifact"]) for item in self.check()],
+            [("release-commit", "v0.16.0")],
         )
 
     def test_wrong_published_target(self):

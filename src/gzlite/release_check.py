@@ -20,7 +20,12 @@ _HEADING = re.compile(
     re.MULTILINE,
 )
 _RELEASE_COMMIT_FLOOR = (0, 14, 0)
+_PLUGIN_RELEASE_FLOOR = (0, 16, 0)
 _CATALOGS = (".agents/plugins/marketplace.json", ".claude-plugin/marketplace.json")
+_PLUGIN_MANIFESTS = (
+    "plugins/gzlite/.claude-plugin/plugin.json",
+    "plugins/gzlite/.codex-plugin/plugin.json",
+)
 _PUBLISHER = "tvproductions/gzlite"
 
 
@@ -62,12 +67,16 @@ def _version_at(root: Path, commit: str, file: str) -> str | None:
         return None
     if file == "bundle.json":
         return json.loads(content).get("template_version")
+    if file in _PLUGIN_MANIFESTS:
+        return json.loads(content).get("version")
     return tomllib.loads(content).get("project", {}).get("version")
 
 
 def _release_commit_findings(root: Path, version: str, revision: str) -> list[dict[str, str]]:
     previous = f"{revision}^"
     mirrors = ("bundle.json", "pyproject.toml")
+    if version_key(version) >= _PLUGIN_RELEASE_FLOOR:
+        mirrors += _PLUGIN_MANIFESTS
     current_log = released_versions(git(root, "show", f"{revision}:CHANGELOG.md", check=False))
     previous_log = released_versions(git(root, "show", f"{previous}:CHANGELOG.md", check=False))
     if (
@@ -80,7 +89,7 @@ def _release_commit_findings(root: Path, version: str, revision: str) -> list[di
             _finding(
                 "release-commit",
                 f"v{version}",
-                f"{revision} must first set both version mirrors and date the changelog entry",
+                f"{revision} must first set the release version mirrors and date the changelog entry",
             )
         ]
     return []
@@ -111,6 +120,14 @@ def check_release_integrity(
     for path in _CATALOGS:
         catalog = json.loads((root / path).read_text(encoding="utf-8"))
         mirrors[path] = catalog.get("name"), marketplace_name(current)
+    for path in _PLUGIN_MANIFESTS:
+        manifest = root / path
+        version = (
+            json.loads(manifest.read_text(encoding="utf-8")).get("version")
+            if manifest.is_file()
+            else None
+        )
+        mirrors[path] = version, current
     findings = [
         _finding("version-mirror", path, f"expected {expected!r}, found {actual!r}")
         for path, (actual, expected) in mirrors.items()
