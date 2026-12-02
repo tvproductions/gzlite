@@ -102,6 +102,29 @@ class NativeScopeTests(unittest.TestCase):
             self.assertIs(data["enabledPlugins"][f"gz-skills@{starter.marketplace()}"], True)
         self.assertIs(inherited["enabledPlugins"]["gz-skills@gz-skills"], True)
 
+    def test_scope_repair_enables_starter_plugin_only_when_it_is_in_the_pinned_catalog(self):
+        with mock.patch.object(starter, "_inherited_plugins", return_value={}):
+            starter.configure(self.root, REF, host="claude", apply=True)
+            project = self.root / ".claude/settings.json"
+            lock = self.root / ".gzlite/bundle.lock.json"
+            original_lock = lock.read_bytes()
+            plugin_id = f"gzlite@{starter.marketplace()}"
+            for has_plugin in (True, False):
+                with self.subTest(has_plugin=has_plugin):
+                    settings = json.loads(project.read_bytes())
+                    settings["enabledPlugins"].pop(plugin_id, None)
+                    project.write_text(json.dumps(settings))
+                    tagged_bundle = starter.bundle()
+                    if not has_plugin:
+                        tagged_bundle.pop("starter_plugins")
+                    with mock.patch.object(
+                        starter, "require_tagged_release", return_value=tagged_bundle
+                    ):
+                        starter.localize(self.root, REF, host="claude", apply=True)
+                    enabled = json.loads(project.read_bytes())["enabledPlugins"]
+                    self.assertEqual(plugin_id in enabled, has_plugin)
+                    self.assertEqual(lock.read_bytes(), original_lock)
+
     def test_scope_repair_preserves_adopted_component_versions_and_lock_bytes(self):
         starter.configure(self.root, REF, host="opencode", apply=True)
         path = self.root / ".gzlite/bundle.lock.json"

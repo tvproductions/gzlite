@@ -551,7 +551,7 @@ class DriftTests(MigrateCase):
             data["enabledPlugins"],
             {
                 p["name"] + "@" + current: p["enabled_by_default"]
-                for p in cli.bundle()["components"]
+                for p in [*cli.bundle()["components"], *cli.starter_plugins()]
             },
         )
         self.assertNotIn("host", self.new_lock())

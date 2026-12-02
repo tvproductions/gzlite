@@ -23,7 +23,11 @@ from gzlite.history import Release
 
 def assume_published_release(test: TestCase) -> None:
     """Use synthetic revisions in adoption behavior tests; release tests use Git."""
-    test.enterContext(patch.object(cli, "require_tagged_release"))
+    test.enterContext(
+        patch.object(
+            cli, "require_tagged_release", side_effect=lambda *args, **kwargs: cli.bundle()
+        )
+    )
 
 
 # Lock components as configure copied them from that commit's bundle.json. The

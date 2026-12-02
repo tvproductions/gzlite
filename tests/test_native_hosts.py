@@ -2,6 +2,7 @@
 
 import json
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path, PureWindowsPath
 from unittest import mock
@@ -71,7 +72,17 @@ class NativeHostTests(unittest.TestCase):
         self.assertEqual(source["ref"], REF)
         self.assertEqual(source["source"], "git")
         self.assertIs(settings["enabledPlugins"][f"gz-skills@{catalog}"], True)
+        self.assertIs(settings["enabledPlugins"].get(f"gzlite@{catalog}"), True)
         self.assertIs(settings["enabledPlugins"][f"superpowers-backplane@{catalog}"], False)
+
+    def test_codex_enables_starter_plugin_without_adding_it_to_the_lock_components(self):
+        starter.configure(self.root, REF, apply=True)
+        config = tomllib.loads((self.root / ".codex/config.toml").read_text())
+        self.assertEqual(
+            config["plugins"].get(f"gzlite@{starter.marketplace()}"), {"enabled": True}
+        )
+        lock = json.loads((self.root / ".gzlite/bundle.lock.json").read_bytes())
+        self.assertEqual(lock["components"], starter.bundle()["components"])
 
     def test_opencode_pins_both_upstream_adapters_and_omits_deferred_backplane(self):
         starter.configure(self.root, REF, host="opencode", apply=True)

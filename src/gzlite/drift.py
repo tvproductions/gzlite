@@ -208,6 +208,7 @@ class DriftBuilder[P: Plan]:
         self.targets: dict[str, str] = {}
         self.replaceable: set[str] = set()
         self.parts = cli.bundle()["components"]
+        self.native_parts = self.parts + cli.starter_plugins()
         self.current = cli.marketplace()
 
     def save(self, name: str, text: str, fate: str = "replaced", why: str = EDITED) -> str:
@@ -309,7 +310,7 @@ class DriftBuilder[P: Plan]:
         text = self.reader.text(".claude/settings.local.json")
         if text is not None:
             ref = self.plan.to_revision
-            project_json(text, "claude", ref, self.parts, self.current, retire=False)
+            project_json(text, "claude", ref, self.native_parts, self.current, retire=False)
 
     def host_reason(self) -> str:
         """Why each host's configuration is rewritten."""

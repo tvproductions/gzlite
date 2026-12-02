@@ -336,7 +336,12 @@ def plan_migration(project: Path, ref: str) -> MigrationPlan:
     cli.profile_check(cli.check_path(root, PROFILE))
     reader.read(PROFILE)
     configs = hosts_config.host_configs(
-        reader, lock, release.version, builder.parts, builder.current
+        reader,
+        lock,
+        release.version,
+        builder.parts,
+        builder.current,
+        native_parts=builder.native_parts,
     )
     hosts = [config.host for config in configs]
     if "claude" in hosts:

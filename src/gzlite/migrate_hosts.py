@@ -203,7 +203,13 @@ def _configured(host: str, text: str, lock: LegacyLock) -> bool:
 
 
 def host_configs(
-    reader: Reader, lock: LegacyLock, version: str, parts: list[dict], current: str
+    reader: Reader,
+    lock: LegacyLock,
+    version: str,
+    parts: list[dict],
+    current: str,
+    *,
+    native_parts: list[dict],
 ) -> list[HostConfig]:
     """Every configured host, the lock's first: the lock records only the last one."""
     found = []
@@ -214,9 +220,9 @@ def host_configs(
             continue
         config = HostConfig(host, path, original, original or "")
         if host == "codex":
-            _codex(config, parts, current, lock.revision)
+            _codex(config, native_parts, current, lock.revision)
         elif host == "claude":
-            _claude(config, parts, current, lock.revision)
+            _claude(config, native_parts, current, lock.revision)
         else:
             _opencode(config, parts, lock, version)
         found.append(config)

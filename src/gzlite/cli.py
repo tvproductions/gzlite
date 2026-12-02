@@ -97,7 +97,7 @@ def template_version() -> str:
     return version
 
 
-def require_tagged_release(ref: str, version: str, *, match_bundle: bool = False) -> None:
+def require_tagged_release(ref: str, version: str, *, match_bundle: bool = False) -> dict:
     """Verify release provenance and, when writing a new adoption, the running bundle."""
     release = tagged_release(ref, origin=ORIGIN)
     if release.version != version:
@@ -109,6 +109,7 @@ def require_tagged_release(ref: str, version: str, *, match_bundle: bool = False
             f"the running gzlite bundle differs from {release.tag} at {ref}; "
             "run gzlite from the published release you selected"
         )
+    return release.bundle
 
 
 def marketplace() -> str:
@@ -265,7 +266,7 @@ def _missing_config_tables(data: dict, ref: str, parts: list[dict], catalog: str
 
 def project_config(existing: str, ref: str) -> str:
     """Extend compatible Codex configuration without replacing project settings."""
-    parts = bundle()["components"]
+    parts = bundle()["components"] + starter_plugins()
     catalog = marketplace()
     try:
         existing = retire_codex(existing, catalog, parts)
@@ -475,12 +476,13 @@ def _configuration_candidates(
     if host != "codex":
         lock["host"] = host
     lock.update({key: value for key, value in (carried or {}).items() if key not in lock})
+    active = lock["components"] if host == "opencode" else lock["components"] + starter_plugins()
     config = (
         project_config(old_config, ref)
         if host == "codex"
-        else project_json(old_config, host, ref, bundle()["components"], marketplace())
+        else project_json(old_config, host, ref, active, marketplace())
     )
-    config = _scoped_config(config, host, ref, bundle()["components"], marketplace())
+    config = _scoped_config(config, host, ref, active, marketplace())
     candidates = {
         config_path: config,
         BUNDLE_LOCK: json.dumps(lock, indent=2) + "\n",
@@ -798,7 +800,7 @@ def _configure(
                 local.read_text(encoding="utf-8"),
                 host,
                 ref,
-                bundle()["components"],
+                bundle()["components"] + starter_plugins(),
                 marketplace(),
                 retire=False,
             )
@@ -949,7 +951,9 @@ def localize(project: Path, ref: str, *, host: str, apply: bool = False) -> dict
             raise AdoptionError("existing adoption components need explicit reconciliation")
         if any(not SHA.fullmatch(p["revision"]) for p in parts):
             raise AdoptionError("existing adoption component pins must be full SHAs")
-    require_tagged_release(ref, version, match_bundle=not adopted)
+    release_bundle = require_tagged_release(ref, version, match_bundle=not adopted)
+    if host != "opencode":
+        parts = parts + release_bundle.get("starter_plugins", [])
     catalog = marketplace_name(version)
     names = [configuration_path(root, host)]
     if host == "claude" and (root / ".claude/settings.local.json").exists():

@@ -343,7 +343,9 @@ def plan_freshen(project: Path, ref: str) -> FreshenPlan:
     cli.profile_check(cli.check_path(root, PROFILE))
     reader.read(PROFILE)
     kept = builder.current if lock.revision == ref else RETIRE_ALL
-    configs = hosts_config.host_configs(reader, lock, lock.version, builder.parts, kept)
+    configs = hosts_config.host_configs(
+        reader, lock, lock.version, builder.parts, kept, native_parts=builder.native_parts
+    )
     plan.hosts = [config.host for config in configs]
     if "claude" in plan.hosts:
         builder.claude_local_check()
