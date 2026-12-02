@@ -1,59 +1,78 @@
-# GZ Lite 0.16.0 post-release handoff
+# GZ Lite 0.18.0 post-release handoff
 
 ## Resume here
 
-The 0.16.0 release and publisher binding are complete. Start in the
-`gzlite` publisher checkout. Run `git fetch origin main --tags`, compare
-`HEAD` with `origin/main`, and check CI for that exact commit. Confirm
-`v0.16.0` still peels to `887d5363f44fbb33043138f9a5c347e6b5829705`.
-If the branch has advanced, review its changes before using this checkpoint.
+Start in the `gzlite` publisher checkout. Run `git fetch origin main --tags`,
+review any divergence, and inspect GitHub Actions for the exact live
+`origin/main` SHA. Confirm the annotated `v0.18.0` tag still peels to
+`37b34c6cc0944cf77cc6cc89d2fd3ab445c37766`. Check the GitHub release against
+that SHA with `uv run --locked gzlite release check --published`. Treat later
+main commits as separate verification checkpoints.
+[Release](https://github.com/tvproductions/gzlite/releases/tag/v0.18.0) ·
+[Git synchronization procedure](../engineering/verification-policy.md#starter-git-synchronization)
 
-For an authorized adopter rollout, start in the adopter checkout, read its
-instructions, and identify its recorded template before selecting a command.
-Use `migrate` for a recognized legacy lock, `freshen` for an existing GZ Lite
-lock, or `configure` for first adoption. For an upgrade, inspect the preview
-and stop at the fingerprint approval boundary before applying it. Verify
-managed status, exact project-scoped installations and discovery in a fresh
-session. [Migration and upgrade procedure](../migrating-from-gz-starter.md) ·
-[Native installation](../adoption.md#repository-owned-installation-and-brownfield-repair)
+## Published and verified
 
-## Verified checkpoint
+- Published **0.17.0 → 0.18.0** as a minor release under ADR-0010 edition 1.
+  Single-project CPython 3.14 adopters can use the new macOS/Linux verification
+  recipe or the default macOS/Windows recipe. `gzlite freshen` distinguishes
+  the absence of the canonical recipe from evidence of hosted checks.
+  The bundle, package, lock, both plugin manifests and both catalogs were
+  verified for the release.
+  [Approved decision](../decisions/ADR-0010-001-support-a-posix-adopter-ci-recipe.md) ·
+  [Release preflight](../evidence/2026-12-02-0.18.0-preparation.md)
+- All three publisher jobs passed at the tagged SHA. The published-release
+  guard returned zero findings. The downloaded GitHub source archive matched
+  all 367 files and symlinks in the Git archive. GitHub's immutable-release
+  setting was disabled at publication.
+  [Tagged publisher CI](https://github.com/tvproductions/gzlite/actions/runs/46862351283)
+- The private POSIX fixture passed on hosted macOS ARM64 and Ubuntu x64.
+  Both used the exact fixture event SHA, checked their uv archive, and
+  passed the project gate. The installed verifier preserved the reached
+  assertion in the negative control. The qualified recipe and executable
+  inputs match the published release.
+  [Hosted qualification record](../superpowers/plans/2026-12-02-posix-adopter-ci.md#hosted-qualification--december-2-2026)
+- On December 2, all 76 registry selections and the selected runtime, Action,
+  and component pins matched official stable sources. Both locked dependency
+  exports returned no known advisories. Reuse that evidence while the inputs
+  and review date remain applicable.
+  [Freshness and audit evidence](../evidence/2026-12-02-0.18.0-preparation.md#freshness-and-dependency-evidence)
 
-- Published 0.15.0 → 0.16.0 (minor) under ADR-0009. The GitHub release and
-  annotated tag identify `887d5363f44fbb33043138f9a5c347e6b5829705`.
-  The bundle, package, both catalog names and both plugin manifests mirror
-  0.16.0. [Release](https://github.com/tvproductions/gzlite/releases/tag/v0.16.0) ·
-  [Release evidence](../evidence/2026-12-02-0.16.0-release.md) ·
-  [Governing decision](../decisions/ADR-0009-001-ship-the-update-skill-as-a-plugin.md)
-- Before this handoff, clean local `main` and `origin/main` matched at
-  `377a34aaffe056f53c4e48287764ef1d25ba1c6d`. This follow-up pins the
-  publisher's Claude and Codex settings to the released catalog, retires both
-  development skill links, and aligns the OpenCode upstream pins.
-  [Binding CI](https://github.com/tvproductions/gzlite/actions/runs/46821601932)
-- The release gate passed with 405 unittest cases and two skips. Fresh
-  disposable Claude and Codex sessions found one `gzlite:gzl-update` inside
-  and zero outside. OpenCode 2.4.3 discovered the skill from the released wheel.
-  A disposable Claude adopter moved from the published 0.15.0 SHA to the
-  published 0.16.0 SHA, removed its untouched skill copy, enabled the plugin,
-  and reported `current` with zero writes or deletes on repeat.
-  [Release CI](https://github.com/tvproductions/gzlite/actions/runs/46820188953)
-- December 2's bounded check matched the selected uv, ty, setup-uv,
-  Superpowers, gz-skills and Backplane releases. The December 1 preflight
-  remains the dated source for both lock inventories and their audits.
-  [Publisher preflight](../evidence/2026-12-01-0.16.0-preparation.md)
+## Next authorized adopter work
 
-## Remaining scope
+Framewright is recorded at GZ Lite 0.17.0, source
+`1c8844eb8c7f092ffaf3a70dee0a565ed3051810`. Its project-owned macOS/Ubuntu
+Python checks and Ubuntu synthetic render passed on pushed main commit
+`ebc2de3a231e2fbf188a6f3759bb1a3d4aab3135`. Six unrelated edits stayed local
+at that checkpoint. Reinspect the live checkout before preparing an update.
+[Framewright CI](https://github.com/tvproductions/framewright/actions/runs/46859329268)
 
-- The real `gz-mindload` adopter was last observed on 0.15.0. Its 0.16.0
-  upgrade and fresh-session checks have their own approval and evidence.
+When the Framewright migration is authorized, read its project instructions
+and preview `gzlite freshen` from the exact published 0.18.0 source. Review the
+fingerprinted plan before applying it. Pin `gzlite[verification]` by full SHA
+in the dev lock and reconcile the canonical macOS/Linux workflow and unittest
+hook together. Preserve Framewright's coverage, FFmpeg-dependent checks and
+synthetic render job. Verify the locked local gate, the hosted jobs at the
+exact event SHA, and project-scoped discovery. Review lane selection and any
+other open adoption requirements before claiming full conformance.
+[Migration and upgrade procedure](../migrating-from-gz-starter.md) ·
+[Adopter verifier](../adoption-workflow.md#configure-the-adopter-verifier)
+
+## Other open scope
+
+- The publisher's native development configuration still selects the released
+  0.16.0 catalog. Its earlier qualification is historical. Fresh publisher
+  discovery did not expose the selected repository skills during 0.18.0 work.
+  Ordinary-profile and desktop discovery, the combined OpenCode stack and
+  embedded XPPython3 still need their own evidence. Backplane remains disabled.
+  Cognitive measurement is **DEFERRED / UNKNOWN**, with ceiling 15.
+  [Native development skills](../structure.md#native-development-skills) ·
+  [0.16.0 evidence](../evidence/2026-12-02-0.16.0-release.md)
+- The last recorded real `gz-mindload` observation was 0.15.0. Its rollout
+  and fresh-session checks have separate approval and evidence.
   [Prior adopter observations](2026-12-01-gzlite-0.16.0-plugin-delivery-handoff.md#evidence-from-gz-mindload)
-- Ordinary-profile and desktop discovery, model invocation, the combined
-  OpenCode stack, OpenCode 2.2.0, and embedded XPPython3 remain unverified.
-  Backplane stays disabled. Cognitive measurement is **DEFERRED / UNKNOWN**,
-  ceiling 15. Retained analyzer findings are in the preflight receipt.
-- The strict-hexagonal follow-up has a provisional 0.17.0 target. Lite records
-  await explicit approval of ADR-0005 edition 3. The Go tier has its own
-  scope and handoff. The 0.16.0 tracking issue still requires authorization.
+- Strict-hexagonal follow-up, lite records, and the Go tier retain separate
+  scope. Lite records await explicit approval of ADR-0005 edition 3.
   [Roadmap](../../ROADMAP.md#lite-management-records-and-follow-through) ·
   [Proposed ADR edition](../superpowers/specs/ADR-0005-003-own-lite-management-records-in-the-starter.md) ·
   [Go tier handoff](2026-11-28-gzglite-design-continuation.md)
