@@ -29,7 +29,9 @@ checkout. Run `verify` from the adopter's locked environment.
 | `verify --project .` | Artifact and required unittest results for a supported adopter checkout. |
 | `version` and `validate` | The checkout's declared template version and bundle/catalog consistency. Git and GitHub establish release identity. |
 
-The starter owns one skill, `gzl-update`. It guides release selection,
+The starter owns one skill, `gzl-update`. Starting with 0.16.0, the `gzlite`
+plugin delivers it on Claude and Codex. The scoped OpenCode launcher reads it
+from the installed package. It guides release selection,
 reviewed migration and reconciliation while using Git, `gh`, and the helper
 for executable steps. Upstream `gzs-project-setup` uses its settings helper to
 record the chosen profile. `gzs-quality-gate` runs project-defined checks, and
@@ -47,9 +49,8 @@ existing formats, environment names, paths, data and automation before a reviewe
 migration; preserve working settings and project authorities. Require actual
 consumer and installed-preservation evidence, recording unavailable host checks.
 
-For recurring template updates and pre-skill adopter bootstrap, use
-[canonical template updates](updating.md). Version 0.6 adds one native
-update skill; 0.5 and earlier adopters can bootstrap it from the published release.
+For recurring updates and projects where the update skill is unavailable, use
+the [canonical template update procedure](updating.md).
 
 The [adoption runbook](adoption-0.5.md) defines explicit lane selection and
 applicable adoption/release analysis for both lanes.
@@ -181,6 +182,10 @@ existing upstream versions. For a
 configuration-only request, stop after configuration and identify installation
 as pending. OpenCode v2 supports the active SP/gz-skills pair through its upstream
 adapters; Backplane's OpenCode lifecycle remains deferred.
+
+For Claude Code, confirm installed project plugins and fresh-session discovery
+after applying configuration. The [Claude Code procedure](adoption.md#claude-code)
+applies to first adoption and upgrades.
 Keep installation, version updates and enablement separate. An update request
 does not authorize widening activation. Codex CLI 0.166.0 `plugin add` enables
 the plugin user-wide even from a project-local marketplace; do not use it as

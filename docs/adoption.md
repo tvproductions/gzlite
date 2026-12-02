@@ -1,10 +1,9 @@
 # Adoption and native loading
 
-Adopters moving to gzlite 0.14.0 start with the
-[migration guide](migrating-from-gz-starter.md). Use the release's full SHA
-with `gzlite configure` for a first adoption or `gzlite migrate` for legacy
-state. The 0.14.0 state directory is `.gzlite/` and the update skill is
-`gzl-update`. Earlier examples on this page describe their named versions.
+Use the release's full SHA with `gzlite configure` for a first adoption,
+`gzlite migrate` for legacy state, or `gzlite freshen` for existing `.gzlite/`
+state. GZ Lite 0.16.0 delivers `gzl-update` through the starter plugin and
+through the scoped OpenCode launcher. See the [migration guide](migrating-from-gz-starter.md).
 
 Apply the [application configuration contract](project-configuration.md) and
 [foundations](engineering/application-foundations.md) in both lanes. Each adopter
@@ -14,10 +13,8 @@ supplied/resolved space-free paths before effects. Reconcile existing contracts
 through authorized migration or informed departure; helper configuration and the
 starter fixture do not prove the adopter's runtime behavior.
 
-Version 0.6 supplies one owned template-update skill; published 0.5.0
-supplies none. Use [canonical template updates](updating.md) for bootstrap and
-maintenance. Start with the
-[adoption workflow](adoption-workflow.md) and [structure contract](structure.md).
+For update-skill bootstrap and maintenance, see [canonical template updates](updating.md).
+Start with the [adoption workflow](adoption-workflow.md) and [structure contract](structure.md).
 Project instructions reference upstream and project-owned workflows directly.
 Use the [greenfield/brownfield runbook](adoption-0.5.md) for first adoption and
 upgrades. Pre-0.3 skill copies also require the [legacy migration](migration-0.3.md).
@@ -179,11 +176,10 @@ that storage location does not authorize user-wide installation or activation.
 
 After configure preview/apply, `.codex/config.toml` registers the shared Git
 marketplace at your reviewed starter SHA and enables SP and gz-skills for that
-project. SP-BP remains pinned and
-explicitly disabled. Configure writes `AGENTS-gzlite.MD` for direct workflow
-routing and maintenance obligations. Configure also seeds the project update
-skill `gzl-update`. Verify the
-upstream plugins in a fresh session after native installation.
+project. Starting with 0.16.0 it also enables the `gzlite` plugin for
+`gzl-update`. SP-BP remains pinned and explicitly disabled. Configure writes
+`AGENTS-gzlite.MD` for direct workflow routing and maintenance obligations.
+Verify the plugins in a fresh session after native installation.
 Commit this project configuration after review;
 installation caches remain native-harness state.
 
@@ -264,38 +260,41 @@ installation. An `UNKNOWN` is not a passing combined-stack claim.
 
 ## Claude Code
 
-The `.claude-plugin/marketplace.json` catalog references the same three immutable
-sources. From the adopting project, inspect the current manager and existing
-installations first. Register the reviewed marketplace through project-owned
-settings using the host's verified current syntax, then use Claude's project
-scope for installation:
+After applying the configuration or update preview, run the following commands
+from the adopter root. Trust the reviewed project in Claude Code so Claude can
+load the marketplace declared in `.claude/settings.json`. Confirm the versioned
+marketplace and full Git SHA, then inspect installed plugins and their scope.
 
 ```bash
-claude plugin marketplace add /path/to/reviewed-starter --scope project
-# Substitute the selected release catalog for GZLITE_CATALOG.
-claude plugin install superpowers@GZLITE_CATALOG --scope project
-claude plugin install gz-skills@GZLITE_CATALOG --scope project
+claude plugin marketplace list --json
+claude plugin list --available --json
 ```
 
-These exact scope options were checked with Claude Code 2.1.316 CLI help.
-Run them from the adopting project's root. Inspect project settings afterward;
-do not omit `--scope project`, whose default is user scope. End-to-end Claude
-installation and fresh-session discovery still require host verification.
+With project-scoped installation authorized, install each missing plugin from
+the confirmed marketplace. Replace `GZLITE_CATALOG` with the catalog name in
+the project settings, for example `gzlite-0-15-0` for release 0.15.0.
 
-The displayed catalog pins component source revisions. For repeatable adoption,
-register a reviewed marketplace checkout at a recorded full SHA in project-owned
-settings. Do not use an unscoped marketplace-add command that writes user/global
-settings. Check the manager's current syntax and actual scope before executing;
-if project registration is unsupported or unverified, report that gap instead
-of installing globally/at user scope. Restart and verify actual SP and gz-skills
-discovery. Backplane remains deferred.
-Marketplace syntax validation
-alone is not a completed installation or lifecycle proof.
+```bash
+claude plugin install superpowers@GZLITE_CATALOG --scope project
+claude plugin install gz-skills@GZLITE_CATALOG --scope project
+# For GZ Lite 0.16.0 and later
+claude plugin install gzlite@GZLITE_CATALOG --scope project
+```
 
-The 0.8.0 helper generates project settings with `--host claude`; it does not
-run the native installer. The scoped install and activation checks are recorded
-in the three-host receipt. Fresh desktop/model invocation and Backplane Claude
-lifecycle acceptance remain separate requirements.
+Claude Code's default installation scope is user. If the pinned marketplace
+is missing, resolve its project registration before installing. Report unsupported
+or unverified project registration as pending. Backplane remains deferred.
+
+Run `claude plugin list --json` again. Check the installed revisions and project
+scope even when the settings already say `true`. When the list shows an
+installation from another checkout, check its `projectPath` in Claude's
+`plugins/installed_plugins.json` before acting on it. Start a fresh Claude
+session at the adopter root and verify the project instructions and plugin
+skills load. If Claude uses `CLAUDE.md`, ensure it reaches the project's
+`AGENTS.md` and the linked `AGENTS-gzlite.MD`. Check `/gzl-update` for a
+copied skill on 0.15.0 or `/gzlite:gzl-update` for the plugin from 0.16.0.
+Record the observed scope, revisions and discovery. See the
+[three-host receipt](evidence/2026-10-31-three-host-repo-scope.md).
 
 ## OpenCode
 
@@ -323,6 +322,8 @@ Run these from the reviewed starter environment. The launcher performs substanti
 configuration reconciliation: it retains ordinary user preferences, excludes
 inherited plugin declarations, uses the repo's config directory and explicit
 project file, restores explicit project skill paths, and starts a private server.
+From GZ Lite 0.16.0 it adds `gzl-update` from the installed package. A plain
+`opencode` launch does not receive that path.
 It writes no user settings and persists no copied preferences/secrets. It blocks
 global plugin add/remove and attachment to a shared server. This is a native
 environment workaround, not a patched OpenCode distribution. System-managed

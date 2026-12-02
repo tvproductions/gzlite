@@ -63,7 +63,7 @@ centralized in the root `pyproject.toml`, including workspaces.
 - For analyzer changes, run the [checker CLI suite](docs/engineering/verification-policy.md#starter-checkout-gates)
   explicitly.
 - For bundle changes, validate the pins and both catalogs. After changing any of
-  the six resource sources, regenerate with
+  the eight resource sources, regenerate with
   `uv run --locked python tools/package_resources.py` and check the mirrors.
   See the [resource and catalog checks](docs/engineering/verification-policy.md#starter-checkout-gates).
 
@@ -88,8 +88,9 @@ target and require a finite first release. Missing required PRD, scope or
 version evidence blocks the applicable claim. Report baseline → target,
 governing work and verified mirrors. Keep `CHANGELOG.md` current.
 
-`bundle.json` owns the starter's `template_version` and `pyproject.toml`
-mirrors it. Record version and exact SHA in new adopter provenance. Keep
+`bundle.json` owns the starter's `template_version`. `pyproject.toml` and
+both starter plugin manifests mirror it. Record version and exact SHA in
+new adopter provenance. Keep
 template, adopter and component versions independent. Adopters may use
 `0.0.0` only for an unpublished bare scaffold. Set `0.1.0` when original
 implementation, tests, documentation or configuration is added. Preserve
@@ -118,7 +119,7 @@ For OpenCode 2.2.0 project commands, use the
 
 Read [ownership](docs/structure.md) before changing catalogs, adoption tooling
 or skills. The starter owns the catalog, helper, marketplace adapters, guidance
-and only the narrow `gzl-update` skill. Use its
+and the plugin for its narrow `gzl-update` skill. Use its
 [update contract](docs/updating.md) for adopters. This checkout publishes the
 template and never adopts it. Keep generic workflows and skills upstream,
 and operational skills and domain code project-owned. FDAU is a design precedent.

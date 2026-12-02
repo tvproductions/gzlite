@@ -6,6 +6,10 @@ bridge aliases. Existing adopters use the
 [migration guide](docs/migrating-from-gz-starter.md) to move to `.gzlite/` and
 the `gzl-update` skill.
 
+Starting with 0.16.0, GZ Lite supplies `gzl-update` through its own plugin on
+Claude Code and Codex, and through the scoped OpenCode launcher. Earlier
+managed copies retire through the reviewed adopter preview.
+
 Release **0.14.1** selects gz-skills v0.15.0 and updates the managed adopter
 fragment for three renamed skills. `gzlite migrate` and `gzlite freshen`
 report affected references in project-owned Markdown for manual review.
@@ -234,7 +238,7 @@ Project operations use project-owned skills. See the
 [composition and ownership model](docs/architecture.md#outer-loop-inner-loop-and-supplemental-disciplines).
 
 For starter development or a fresh-chat continuation, read
-[the current continuation handoff](docs/handoffs/2026-11-28-gzglite-design-continuation.md).
+[the current continuation handoff](docs/handoffs/2026-12-01-gzlite-0.16.0-plugin-delivery-handoff.md).
 This checkout enables native SP and gz-skills development workflows and exposes
 its own update skill for adopter work. See
 [native development skills](docs/structure.md#native-development-skills) for
@@ -395,9 +399,9 @@ run the same locked commands locally and in CI. Install them in a development
 checkout with `uv run --locked pre-commit install`. The old `uv run starter.py`
 launcher remains available. Use `uv run --locked gzlite` in current commands.
 Regenerate wheel resources with `uv run --locked python tools/package_resources.py`
-after changing the bundle, either catalog, instructions template, update skill
-or architectural-decision policy; tests
-check their agreement. Wheels require explicit published `--starter-ref` for
+after changing the bundle, either catalog, either plugin manifest, instructions
+template, update skill or architectural-decision policy. Tests check their
+agreement. Wheels require explicit published `--starter-ref` for
 configuration because an installed environment has no starter Git provenance.
 
 Cosmic Ray 8.7.0 now has a bounded Windows/Python 3.14.8 synthetic unittest

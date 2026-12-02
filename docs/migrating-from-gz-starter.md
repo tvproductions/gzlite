@@ -71,9 +71,17 @@ to the verified full release SHA. Keep existing markers and unrelated group
 entries. Run `uv lock`, inspect the diff, then run the locked verifier.
 
 The preview can report older untagged GZ Starter revisions supported by the
-embedded migration history. The new target must be tagged. Verify native
-skill discovery in a fresh session for every host used by the project.
-The project-scoped update skill is `gzl-update`.
+embedded migration history. The new target must be tagged. Follow the native
+installation procedure after applying the preview, then verify skill discovery
+in a fresh session for every host used by the project. Claude Code users must
+verify the pinned marketplace and project installation even when settings
+already enable the plugins. [Claude Code installation and discovery](adoption.md#claude-code)
+
+Starting with 0.16.0, the preview retires managed `gzl-update` and
+`update-gz-template` copies, saving edits under `.gzlite/migrated/`. Install
+the `gzlite` plugin at project scope on Claude Code and Codex using the
+applicable host procedure. On OpenCode, use `gzlite run-opencode` for discovery.
+Use this guide directly when the old skill is absent.
 
 For the verifier, prefer `uv run --locked gzlite verify --project .` in the
 unittest hook and the shipped verification workflow. Use `[tool.gzlite.verify]`

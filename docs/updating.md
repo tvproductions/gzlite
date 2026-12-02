@@ -1,8 +1,11 @@
 # Canonical template updates
 
 Use the [adopter bridge](migrating-from-gz-starter.md) for legacy GZ Starter
-state. From an existing GZ Lite adoption, use the project-scoped `gzl-update`
-skill or review a `gzlite freshen` preview before applying its fingerprint.
+state. From an existing GZ Lite adoption, invoke `gzl-update` or preview
+`gzlite freshen` and apply the approved fingerprint. Starting with 0.16.0,
+load the skill from the `gzlite` plugin on Claude and Codex or through
+`gzlite run-opencode`. If the skill is unavailable, follow the migration
+guide directly.
 The sections below preserve procedures for historical starter releases.
 
 Version 0.6.0 adds the single template-owned `update-gz-template` skill to make
@@ -76,7 +79,7 @@ updates as pending instead of changing scope.
 4. For an authorized update, follow the target's brownfield upgrade path:
    original managed content versus current local edits versus generated target
    candidates. Reconcile the lock, host tables, fragment, policy references and
-   native update skill together. Preserve local guidance, product dependencies,
+   earlier managed skill copies together. Preserve local guidance, product dependencies,
    lane, behavior and rollback. No force overwrite is provided.
    Include any `adr_policy` selection/provenance and repository-local working
    policy. In a new empty candidate directory, pass the selected
@@ -154,7 +157,7 @@ state blocks the helper and verifier.
    target, require configured status and no writes on a repeated configure.
    Restore the saved paths, contents, and references together for rollback.
 
-## New adopters and bootstrap for older adopters
+## Historical bootstrap for GZ Starter 0.8.0 and earlier
 
 Version 0.6's configure preview includes
 `.agents/skills/update-gz-template/SKILL.md`. Apply writes that one owned skill

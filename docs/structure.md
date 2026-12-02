@@ -52,11 +52,12 @@ each adopter must establish its own enforcement and artifact verification.
 | `tools/engineering/` | Explicit on-demand analysis utilities and their CLI tests |
 | `docs/versioning.md` and `CHANGELOG.md` | Template compatibility, release identity and adopter impact |
 
-The approved source is `templates/skills/gzl-update/SKILL.md`, with a
-checked wheel-resource copy. Configure writes host configuration, provenance,
-instructions and `.agents/skills/gzl-update/SKILL.md`. It never overwrites
-a differing update skill; reconcile local edits explicitly. Native managers
-install upstream skills separately. Existing app skills
+The approved source is `plugins/gzlite/skills/gzl-update/SKILL.md`, with a
+checked wheel-resource copy. From 0.16.0, configure writes host configuration,
+provenance and instructions, and declares the starter plugin for Codex and
+Claude. Native managers install plugins separately. The scoped OpenCode
+launcher reads the packaged skill. Migrate and freshen save edits when
+retiring earlier managed skill copies. Existing app skills
 and instructions are preserved, and no lite/heavy profile is inferred. Explicit
 selection is required before completed adoption. See the
 [greenfield/brownfield runbook](adoption-0.5.md); policy acceptance remains a
@@ -78,8 +79,9 @@ missing capability stays visible rather than becoming another starter skill.
 
 ## Native development skills
 
-The wheel has six authoritative resource inputs: bundle, two catalogs,
-instructions fragment, owned update skill and architectural-decision policy.
+The wheel has eight authoritative resource inputs. These are the bundle,
+two catalogs, two plugin manifests, instructions fragment, update skill and
+architectural-decision policy.
 Configure supports `--adr-policy link|local`; local mode writes the policy under
 `.gzlite/` with provenance in the existing bundle lock. Preserve local
 edits through the canonical update/reconciliation route. A copied policy is
@@ -102,15 +104,16 @@ The [November 19 evaluation](evidence/2026-11-19-instruction-discipline-evaluati
 records actual duplicate Superpowers discovery, project-only `localize` repair
 and fresh root/src/outside lookup controls on Codex CLI 0.170.0. Broader model
 behavior and existing desktop conversation refresh remain separate questions.
-The binding commit follows its catalog commit to avoid a self-referential SHA.
-Reconcile this development marketplace ref when reviewing future catalog changes;
-a local catalog edit alone does not update the pinned development source.
+Bind publisher development to the verified published catalog in a follow-up
+commit. The release gets its own marketplace name, so the new revision can
+coexist with older adopter caches. A local catalog edit alone does not update
+the pinned development source.
 A relative local marketplace
 source of `.` failed when launching the CLI from `src/` on the verified host;
 the pinned Git source works from both locations without machine-specific paths.
 
 `.agents/skills/gzl-update` is a relative symlink to
-`templates/skills/gzl-update`, exposing the one canonical source without
+`plugins/gzlite/skills/gzl-update`, exposing the canonical source without
 another editable copy. Git must materialize that symlink as a directory link;
 discovery on hosts that check it out as a plain file is unverified. Use this
 skill with an explicitly identified adopter project. It does not update this
@@ -139,8 +142,8 @@ commands that change user defaults. If project-scoped resolution fails, report
 discovery as pending instead of installing globally or at user scope.
 
 Start a fresh project session, then use the native skill selector or name the
-skill in your request, for example `Use $gz-skills:gzs-quality-gate` or
-`Use $gzl-update to review the adopter at /path/to/project without applying updates`.
+skill in your request. The publisher link exposes `$gzl-update`. For adopters
+using the 0.16.0 plugin, look for `gzlite:gzl-update` in the native selector.
 Codex CLI/IDE supports `/skills` and `$`; ChatGPT's skill selector uses `@`.
 Restart the client if the list remains stale. See
 [official skill discovery and invocation](https://learn.chatgpt.com/docs/build-skills).

@@ -14,8 +14,9 @@ provenance. If the governing source is unavailable, report the gap and leave
 dependent decisions unresolved. Recognize **GZ Lite**, **GZ Starter**, **starter** and
 **starter template** as references to `gzlite`. Preserve canonical IDs in
 commands and provenance. Route “update the starter” or “check the starter
-template” through `gzl-update` or `docs/updating.md` in the corresponding
-update or review mode. Clarify only if the reference is ambiguous.
+template” through `gzl-update` in the corresponding update or review mode.
+Find it in the `gzlite` plugin on Claude and Codex. Use `docs/updating.md`
+directly if the skill is unavailable. Clarify only if the reference is ambiguous.
 
 Both lanes MUST store starter state in `.gzlite/`. Before first adoption
 or an upgrade, inspect `.gz-starter/` and `.skills-first/` for legacy state. Follow
@@ -44,8 +45,8 @@ SP's `using-superpowers` for development within those boundaries, gz-skills
 skills for project operations. Confirm actual plugin discovery before invoking
 upstream workflows. Read
 `docs/architecture.md#outer-loop-inner-loop-and-supplemental-disciplines`.
-The starter owns only `gzl-update`, its helper, configuration, provenance
-and policy. Keep generic workflows and skills upstream.
+The starter owns the `gzl-update` plugin, its helper, configuration,
+provenance and policy. Keep generic workflows and skills upstream.
 
 Use direct `git` and `gh` commands. Use Python for substantive processing through
 `uv run --locked python`, honoring the exact managed pin and supported uv.
@@ -101,8 +102,8 @@ revisions and enablement separately, including the outside-project control.
 Codex CLI 0.166.0 `plugin add` enables user-wide. Do not use it for project
 installation, updates or reinstalls. For OpenCode 2.2.0 project
 commands, use the reviewed starter's `uv run --locked gzlite run-opencode
---project <root> -- <native arguments>`. Read `docs/adoption.md#opencode` for its
-scope and actual discovery checks.
+--project <root> -- <native arguments>` to make the packaged `gzl-update`
+available. Read `docs/adoption.md#opencode` for scope and discovery checks.
 
 ## Python baseline and configuration
 

@@ -5,6 +5,8 @@ description: Review or migrate a project's adopted GZ Lite template using the pi
 
 # Update GZ Lite
 
+On OpenCode, start the project session through `gzlite run-opencode`.
+
 Work from the adopter root and follow its instructions. Resolve the selected
 release at `tvproductions/gzlite`. Confirm that its annotated tag peels to the
 full SHA advertised by the release. Use the same SHA for the command package

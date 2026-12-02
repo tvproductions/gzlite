@@ -162,8 +162,8 @@ recorded exceptions and do not claim the cognitive defect is fixed; see the
 [release receipt](evidence/2026-10-26-0.7.1-release.md).
 The current version is recorded in
 `bundle.json` as `template_version`, independently of SP, SP-BP and gz-skills
-versions and the adopter's application version. `pyproject.toml` mirrors the
-version for this starter's helper project; the repository tests check agreement.
+versions and the adopter's application version. `pyproject.toml` and the two
+starter plugin manifests mirror the version. The repository checks agreement.
 An adopter may change its app metadata without changing the starter's identity.
 
 ```bash
@@ -528,7 +528,8 @@ repository or prove fresh-session skill discovery.
    clean committed release candidate. For bundle changes, validate both native
    catalogs. Native loading/readiness evidence remains separate.
 4. With publication authorized, date the changelog entry and set the version
-   mirrors, catalogs and lock together in one release commit. Run
+   mirrors, including both plugin manifests, along with the catalogs and lock
+   in one release commit. Run
    `gzlite release check` with the annotated tag on that exact verified commit.
    Publish the tag and GitHub release with the full commit SHA and remaining
    host and Backplane gaps. Run `gzlite release check --published` and verify

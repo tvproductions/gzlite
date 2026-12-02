@@ -31,7 +31,8 @@ Use existing Backplane records where applicable; introduce no new ledger. Releas
 in [the combination receipt](evidence/2026-11-15-adr-combination.md); configuration
 alone does not establish native/model behavior.
 
-GZ Lite owns one adopter update skill, `gzl-update`. Generic
+GZ Lite owns one adopter update skill, `gzl-update`, delivered by the
+`gzlite` plugin starting in 0.16.0. Generic
 engineering and dependency-update skills remain upstream-owned. It owns opinionated
 project policy, deterministic adoption tooling, configuration and provenance;
 upstream plugins and adopting projects own their skills. See the
@@ -47,7 +48,8 @@ lifecycle. Its own release records and session handoffs are ordinary project
 records, not a generic lifecycle supplied to adopters. Neither companion must
 install this template's bundle to consult its policy.
 
-One bundle catalog tracks three independently maintained plugins. SP and
+One bundle catalog tracks the starter plugin and three independently
+maintained plugins. SP and
 gz-skills are enabled by default; Backplane is an expected addition to the target
 stack, pinned but deferred pending readiness and explicit adoption. Its two
 native marketplace adapters refer to immutable upstream revisions; they do not
@@ -108,11 +110,10 @@ starter changes must not carry real operational records, credentials, machine
 paths, or sensitive source data. Examples and tests use invented fixtures only.
 
 The starter writes an instructions fragment with direct workflow references.
-Configure seeds only the owned update skill. It writes
-`.claude/skills/gzl-update/SKILL.md` for Claude or
-`.agents/skills/gzl-update/SKILL.md` for Codex and OpenCode.
-Legacy starter
-copies still require reviewed reconciliation. Upstream skill trees are never copied. The
+From 0.16.0, configure declares the starter plugin for Claude and Codex.
+The scoped OpenCode launcher exposes the same skill from the installed package.
+Migrate and freshen retire earlier managed skill copies through reviewed
+fingerprints and save local edits. The
 read-only `backport` assessment supports an agent-led source mapping and verified
 refactoring; it does not relocate app files or impose heavy-profile governance.
 

@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Deliver `gzl-update` through the `gzlite` marketplace plugin on Claude Code
+  and Codex and through `gzlite run-opencode` on OpenCode. New adoption
+  configures native delivery. Reviewed migrations retire earlier copies and
+  save edited files under `.gzlite/migrated/`.
+- Check both plugin manifest versions in the release guard and verify their
+  packaged copies through the installed-artifact gate.
+- Document the Claude Code handoff from pinned marketplace to project-scoped
+  installation and fresh-session discovery. [Claude Code procedure](docs/adoption.md#claude-code)
+
 ## 0.15.0 — November 30, 2026
 
 - Write `AGENTS-gzlite.MD` for adopters and reconcile both legacy and current
