@@ -199,7 +199,7 @@ sources before adding duplicates. The helper can catch repository-local copies
 and configuration conflicts, but cannot inventory another host's session.
 
 When the correct marketplace is loaded and duplicate discovery has been ruled
-out, let the native runtime resolve the pair selected by the project's
+out, let the native runtime resolve the enabled plugins selected by the project's
 `.codex/config.toml`, then inspect `codex plugin list --json`. This path has
 verified native discovery without an unscoped installation command; see the
 [development discovery receipt](evidence/2026-10-31-native-development-skills.md).
@@ -221,6 +221,7 @@ Start a fresh session. Confirm the actual discovered identities:
 
 - `superpowers:using-superpowers`
 - `gz-skills:gzs-router`
+- `gzlite:gzl-update` on GZ Lite 0.16.0 and later
 
 For version 0.6, also verify the project-scoped `update-gz-template`
 separately from upstream plugin discovery; published 0.5.0 has no such entry.

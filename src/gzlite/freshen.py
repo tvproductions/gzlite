@@ -289,7 +289,7 @@ class _Builder(DriftBuilder[FreshenPlan]):
                 "Work the doctrine findings with Superpowers; each cites its source, and "
                 "freshen never fixes them."
             )
-        if plan.writes or plan.deletes:
+        if plan.status != "current":
             plan.fingerprint = compute_fingerprint(plan.inputs, plan.fingerprinted())
 
 

@@ -67,6 +67,39 @@ class NativeLaunchTests(unittest.TestCase):
             self.assertIn("gzl-update", errors.getvalue())
             self.assertIn("spaces", errors.getvalue())
 
+    def test_earlier_project_copy_blocks_packaged_discovery(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            (root / "opencode.json").write_text('{"plugins": []}')
+            copy = root / ".agents/skills/gzl-update/SKILL.md"
+            copy.parent.mkdir(parents=True)
+            copy.write_text("# Earlier managed skill\n")
+            with (
+                mock.patch.dict("os.environ", {"OPENCODE_CONFIG_DIR": str(root / "unused")}),
+                mock.patch("gzlite.native_launch.subprocess.run") as run,
+                self.assertRaisesRegex(ValueError, "gzl-update.*freshen"),
+            ):
+                launch(root, ["api", "skill.list"])
+            run.assert_not_called()
+            self.assertEqual(copy.read_text(), "# Earlier managed skill\n")
+
+    def test_publisher_alias_to_same_plugin_skill_can_launch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            (root / "opencode.json").write_text('{"plugins": []}')
+            alias = root / ".agents/skills/gzl-update"
+            alias.parent.mkdir(parents=True)
+            alias.symlink_to(
+                cli.HERE / "plugins/gzlite/skills/gzl-update", target_is_directory=True
+            )
+            with (
+                mock.patch.dict("os.environ", {"OPENCODE_CONFIG_DIR": str(root / "unused")}),
+                mock.patch("gzlite.native_launch.subprocess.run") as run,
+            ):
+                run.return_value.returncode = 0
+                self.assertEqual(launch(root, ["api", "skill.list"]), 0)
+            run.assert_called_once()
+
     def test_global_mutations_and_shared_server_attachment_are_refused(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()

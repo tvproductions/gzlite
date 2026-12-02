@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from gzlite.native import configuration_path
+from gzlite.native import UPDATE_SKILL_NAMES, configuration_path
 from gzlite.native_json import document
 from gzlite.paths import HERE, space_free
 
@@ -37,18 +37,28 @@ def launch(project: Path, arguments: list[str]) -> int:
     inherited.pop("plugin", None)
     effective = _merge(inherited, settings)
     skills = list(effective.get("skills", []))
-    for surface in (".claude/skills", ".agents/skills", ".opencode/skills"):
-        source = space_free(root / surface)
-        if source.is_dir() and str(source) not in skills:
-            skills.append(str(source))
+    surfaces = (".claude/skills", ".agents/skills", ".opencode/skills")
+    project_skills = [space_free(root / surface) for surface in surfaces]
+    for directory in project_skills:
+        if directory.is_dir() and str(directory) not in skills:
+            skills.append(str(directory))
     source = HERE / "plugins/gzlite/skills"
     try:
         source = space_free(source)
     except ValueError as error:
         print(f"OpenCode will skip the packaged gzl-update skill: {error}", file=sys.stderr)
     else:
-        if source.is_dir() and str(source) not in skills:
-            skills.append(str(source))
+        if source.is_dir():
+            for directory in project_skills:
+                for name in UPDATE_SKILL_NAMES:
+                    copy = directory / name
+                    if os.path.lexists(copy) and copy.resolve() != (source / name).resolve():
+                        raise ValueError(
+                            f"existing update skill at {copy.relative_to(root).as_posix()}; "
+                            "use gzlite freshen or gzlite migrate to reconcile the copy"
+                        )
+            if str(source) not in skills:
+                skills.append(str(source))
     if skills:
         effective["skills"] = skills
     if "--server" in arguments or any(arg.startswith("--server=") for arg in arguments):

@@ -434,7 +434,11 @@ def snapshot(repo: Path, commit: str) -> dict:
     fragment_source = (
         f"templates/{env['ADOPTER_FRAGMENT']}" if "ADOPTER_FRAGMENT" in env else FRAGMENT_SOURCE
     )
-    if fragment_source not in here_sources(cli, env) or Path(fragment_source).name not in keys:
+    fragment_renderer = function(cli, "render_fragment") if gzlite else cli
+    if (
+        fragment_source not in here_sources(fragment_renderer, env)
+        or Path(fragment_source).name not in keys
+    ):
         raise BuildError(f"{commit} does not write the fragment from {fragment_source}")
 
     update_skill = env.get("UPDATE_SKILL")

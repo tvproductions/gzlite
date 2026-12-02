@@ -125,6 +125,27 @@ class NativeScopeTests(unittest.TestCase):
                     self.assertEqual(plugin_id in enabled, has_plugin)
                     self.assertEqual(lock.read_bytes(), original_lock)
 
+    def test_native_scope_repair_blocks_a_copy_only_for_catalogs_with_the_starter_plugin(self):
+        skill = self.root / ".claude/skills/gzl-update/SKILL.md"
+        skill.parent.mkdir(parents=True)
+        skill.write_text("# Earlier managed skill\n")
+        config = self.root / ".claude/settings.json"
+        with mock.patch.object(starter, "_inherited_plugins", return_value={}):
+            for apply in (False, True):
+                with (
+                    self.subTest(apply=apply),
+                    self.assertRaisesRegex(starter.AdoptionError, "gzl-update.*freshen"),
+                ):
+                    starter.localize(self.root, REF, host="claude", apply=apply)
+                self.assertFalse(config.exists())
+                self.assertEqual(skill.read_text(), "# Earlier managed skill\n")
+            historical = starter.bundle()
+            historical.pop("starter_plugins")
+            with mock.patch.object(starter, "require_tagged_release", return_value=historical):
+                starter.localize(self.root, REF, host="claude", apply=True)
+            self.assertNotIn(f"gzlite@{starter.marketplace()}", config.read_text())
+            self.assertEqual(skill.read_text(), "# Earlier managed skill\n")
+
     def test_scope_repair_preserves_adopted_component_versions_and_lock_bytes(self):
         starter.configure(self.root, REF, host="opencode", apply=True)
         path = self.root / ".gzlite/bundle.lock.json"

@@ -503,6 +503,14 @@ class AdoptionTests(unittest.TestCase):
             self.assertEqual(data["plugins"][0]["name"], "gzlite")
             self.assertEqual(data["plugins"][0]["source"], source)
 
+    def test_validate_blocks_a_non_object_bundle(self):
+        (self.root / "bundle.json").write_text("[]")
+        with (
+            mock.patch.object(starter, "HERE", self.root),
+            self.assertRaisesRegex(starter.AdoptionError, "bundle.*object"),
+        ):
+            starter.validate_bundle()
+
     def test_validate_rejects_missing_or_malformed_starter_plugin(self):
         market = ".claude-plugin/marketplace.json"
         manifest = "plugins/gzlite/.claude-plugin/plugin.json"

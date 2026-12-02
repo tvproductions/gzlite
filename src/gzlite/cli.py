@@ -68,7 +68,7 @@ class AdoptionError(Exception):
 
 def bundle() -> dict:
     """Read the authoritative bundle or its installed resource copy."""
-    return json.loads(space_free(HERE / "bundle.json").read_text(encoding="utf-8"))
+    return _bundle_document("bundle.json")
 
 
 def starter_plugins() -> list[dict]:
@@ -156,14 +156,13 @@ def validate_bundle() -> None:
 
 
 def _bundle_document(relative: str) -> dict:
+    label = "plugin manifest" if relative.endswith("/plugin.json") else Path(relative).stem
     try:
         data = json.loads(space_free(HERE / relative).read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
-        raise AdoptionError(
-            f"could not read marketplace or manifest {relative}: {error}"
-        ) from error
+        raise AdoptionError(f"could not read {label} {relative}: {error}") from error
     if not isinstance(data, dict):
-        raise AdoptionError(f"marketplace or manifest must be an object: {relative}")
+        raise AdoptionError(f"{label} must be an object: {relative}")
     return data
 
 
@@ -348,6 +347,8 @@ def configured_hosts(root: Path, recorded: str) -> list[str]:
 def _check_discovery(
     root: Path,
     skip: Collection[str] = frozenset(),
+    *,
+    only_update_skills: bool = False,
 ) -> None:
     """Inspect all supported discovery surfaces without mutating their contents.
 
@@ -359,6 +360,8 @@ def _check_discovery(
             raise AdoptionError(f"inspect existing discovery link {surface} before adoption")
         if folder.is_dir():
             for child in folder.iterdir():
+                if only_update_skills and child.name not in UPDATE_SKILL_NAMES:
+                    continue
                 space_free(child)
                 if f"{surface}/{child.name}" not in skip:
                     _check_discovery_entry(surface, child)
@@ -921,7 +924,10 @@ def localize(project: Path, ref: str, *, host: str, apply: bool = False) -> dict
             raise AdoptionError("existing adoption component pins must be full SHAs")
     release_bundle = require_tagged_release(ref, version, match_bundle=not adopted)
     if host != "opencode":
-        parts = parts + release_bundle.get("starter_plugins", [])
+        plugins = release_bundle.get("starter_plugins", [])
+        if plugins:
+            _check_discovery(root, only_update_skills=True)
+            parts = parts + plugins
     catalog = marketplace_name(version)
     names = [configuration_path(root, host)]
     if host == "claude" and (root / ".claude/settings.local.json").exists():

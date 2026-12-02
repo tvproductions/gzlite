@@ -45,7 +45,7 @@ SP's `using-superpowers` for development within those boundaries, gz-skills
 skills for project operations. Confirm actual plugin discovery before invoking
 upstream workflows. Read
 `docs/architecture.md#outer-loop-inner-loop-and-supplemental-disciplines`.
-The starter owns the `gzl-update` plugin, its helper, configuration,
+The starter owns the `gzlite` plugin that provides `gzl-update`, its helper, configuration,
 provenance and policy. Keep generic workflows and skills upstream.
 
 Use direct `git` and `gh` commands. Use Python for substantive processing through

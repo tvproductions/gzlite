@@ -378,6 +378,26 @@ class RevisionMapTests(unittest.TestCase):
         git(self.repo, "commit", "-q", "-m", name)
         return git(self.repo, "rev-parse", "HEAD")
 
+    def test_plugin_only_snapshot_records_no_managed_update_copy(self):
+        for name in (
+            "bundle.json",
+            ".agents/plugins/marketplace.json",
+            ".claude-plugin/marketplace.json",
+            "src/gzlite/cli.py",
+            "src/gzlite/native.py",
+            "src/gzlite/paths.py",
+            "templates/AGENTS-gzlite.MD",
+            "docs/engineering/architectural-decisions.md",
+        ):
+            path = self.repo / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes((ROOT / name).read_bytes())
+        snapshot = self.builder.snapshot(self.repo, self.commit("plugin-only"))
+        self.assertIsNone(snapshot["update_skill"])
+        self.assertIsNone(snapshot["update_skill_template"])
+        for paths in snapshot["managed_paths"].values():
+            self.assertFalse(any(path.endswith("/skills/gzl-update/SKILL.md") for path in paths))
+
     def test_history_build_names_dated_release_without_a_tag(self):
         (self.repo / "CHANGELOG.md").write_text(
             "# Changelog\n\n## 0.13.0 — 2026-11-27\n", encoding="utf-8"

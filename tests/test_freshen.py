@@ -274,6 +274,20 @@ class FreshenTests(FreshenCase):
         self.assertIn("reconcile", error)
         self.assertTrue(path.is_symlink())
 
+    def test_empty_skills_tree_is_a_reviewable_directory_only_change(self):
+        self.current("claude")
+        name = ".claude/skills/gzl-update"
+        folder = self.root / name
+        folder.mkdir(parents=True)
+        planned = self.preview()
+        self.assertEqual(planned["writes"], [])
+        self.assertEqual(planned["deletes"], [])
+        self.assertIn(name, planned["directories"])
+        self.assertRegex(planned["fingerprint"] or "", r"^[0-9a-f]{64}$")
+        self.apply()
+        self.assertFalse(folder.exists())
+        self.assert_current()
+
     def test_current_adopter_on_every_host_is_current(self):
         for host in ("codex", "claude", "opencode"):
             for mode in ("link", "local"):
