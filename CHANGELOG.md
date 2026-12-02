@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.16.0 — December 1, 2026
 
 - Deliver `gzl-update` through the `gzlite` marketplace plugin on Claude Code
   and Codex and through `gzlite run-opencode` on OpenCode. New adoption
