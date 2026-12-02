@@ -1,6 +1,6 @@
 """Build the embedded starter release history from the starter's commits.
 
-Run from a full clone that has the tags ``v0.1.0`` to ``v0.14.0``:
+Run from a full clone that has the tags ``v0.1.0`` to ``v0.15.0``:
 
     uv run --locked python tools/build_release_history.py [--check]
 
@@ -41,7 +41,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = Path("src/gzlite/resources/release_history.json")
 SCHEMA_VERSION = 1
 LAST_STARTER_TAG = "v0.13.0"
-LAST_HISTORY_TAG = "v0.14.1"
+LAST_HISTORY_TAG = "v0.15.0"
 TAG = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\Z")
 PACKAGE = "src/skills_first_starter"
 FRAGMENT_SOURCE = "templates/AGENTS.skills-first.md"
@@ -438,6 +438,10 @@ def snapshot(repo: Path, commit: str) -> dict:
         raise BuildError(f"{commit} does not write the fragment from {fragment_source}")
 
     update_skill = env.get("UPDATE_SKILL")
+    if not any(
+        key == UPDATE_SKILL_KEY or key.endswith(f"/skills/{update_skill}/SKILL.md") for key in keys
+    ):
+        update_skill = None
     update_template = None
     if update_skill is not None:
         update_template = as_read_text(tree.source(env["UPDATE_SKILL_SOURCE"]))

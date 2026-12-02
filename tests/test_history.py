@@ -57,6 +57,7 @@ TAGS = {
     "v0.13.0": "98acc5aeec3f3b6ad61171a647dbc0ab7a44b7c6",
     "v0.14.0": "5cfbf9552cb6b4d1e63b582b90b3d4a9d92342b0",
     "v0.14.1": "a1992c659d15ee5b5c7f97ec0cb5989a216c5c58",
+    "v0.15.0": "417808a4f89d9b89f8610160b7a50780187bb126",
 }
 # windows-health's lock records 0.3.2 at this revision; 0.3.2 was never tagged.
 WINDOWS_HEALTH = "88928b2c6c663e37f739c80376dae42b5d8e5b4e"
@@ -282,7 +283,22 @@ class HistoryTests(unittest.TestCase):
     def test_default_agents_file_is_recorded(self):
         for release in self.history.releases:
             with self.subTest(tag=release.tag):
-                self.assertIn("AGENTS.skills-first.md", release.agents_md_template)
+                fragment = (
+                    "AGENTS-gzlite.MD"
+                    if version_key(release.tag) >= (0, 15, 0)
+                    else "AGENTS.skills-first.md"
+                )
+                self.assertIn(fragment, release.agents_md_template)
+
+    def test_015_claude_snapshot_records_the_managed_copy_and_renamed_fragment(self):
+        release = self.by_tag.get("v0.15.0")
+        self.assertIsNotNone(release)
+        assert release is not None
+        self.assertIn("AGENTS-gzlite.MD", release.managed_paths["claude"])
+        self.assertIn(".claude/skills/gzl-update/SKILL.md", release.managed_paths["claude"])
+        self.assertEqual(
+            release.update_skill_template, self.by_tag["v0.14.1"].update_skill_template
+        )
 
     def test_committed_file_is_canonical(self):
         raw = files("gzlite").joinpath("resources/release_history.json").read_bytes()

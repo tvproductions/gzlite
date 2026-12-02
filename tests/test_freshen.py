@@ -253,11 +253,10 @@ class FreshenTests(FreshenCase):
         self.assertEqual(cli.status(self.root)["pending_files"], [])
 
     def test_unedited_claude_copy_from_015_is_retired_without_a_saved_copy(self):
-        self.configure("claude")
+        render_adopter(self.root, tagged("0.15.0"), "claude")
         name = ".claude/skills/gzl-update/SKILL.md"
         skill = self.root / name
-        skill.parent.mkdir(parents=True, exist_ok=True)
-        skill.write_bytes((cli.HERE / "plugins/gzlite/skills/gzl-update/SKILL.md").read_bytes())
+        self.assertTrue(skill.is_file())
         planned = self.preview()
         self.assertIn(name, [item["path"] for item in planned["deletes"]])
         self.assertNotIn(name, [item["path"] for item in planned["replaced"]])
@@ -349,7 +348,8 @@ class FreshenTests(FreshenCase):
     def test_claude_and_codex_with_lock_host_codex_are_both_freshened(self):
         self.two_hosts(OLD)
         self.assertNotIn("host", self.lock())
-        old = (cli.HERE / "plugins/gzlite/skills/gzl-update/SKILL.md").read_text(encoding="utf-8")
+        old = tagged("0.14.1").update_skill_template
+        assert old is not None
         agents = self.root / ".agents/skills/gzl-update/SKILL.md"
         claude_copy = self.root / ".claude/skills/gzl-update/SKILL.md"
         for copy in (agents, claude_copy):
