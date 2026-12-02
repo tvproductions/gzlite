@@ -1,5 +1,32 @@
 # Roadmap
 
+## Selected 0.16.0 plugin delivery scope — December 1, 2026
+
+Published **0.15.0** at `417808a4f89d9b89f8610160b7a50780187bb126` (tag
+`v0.15.0`) advances to **0.16.0 / minor**. On December 1, 2026 the maintainer
+selected this change as its own release. Governing work is
+[ADR-0009](docs/decisions/ADR-0009-001-ship-the-update-skill-as-a-plugin.md):
+ship `gzl-update` as the `gzlite` plugin in the release's own marketplace
+instead of copying it into adopters.
+
+- **Outcome and gate:** both catalogs list `gzlite` from `./plugins/gzlite`;
+  `configure` activates it and writes no skill copy; `migrate` and `freshen`
+  remove unedited copies, save edited ones under `.gzlite/migrated/` and refuse
+  duplicate discovery; `gzlite run-opencode` exposes the wheel's plugin skills;
+  plugin manifest versions join the release mirror check. Tests pass through the
+  public CLI and installed wheel, and fresh-session discovery is recorded
+  separately for Claude Code, Codex CLI and the OpenCode launcher.
+- **Excluded:** publishing gzlite to PyPI, an OpenCode JavaScript adapter, the
+  lite records, and the strict-hexagonal checker.
+- **Compatibility:** adopters gain a `gzlite@gzlite-0-16-0` activation and lose
+  the copied skill through a reviewed fingerprint. A plain `opencode` launch no
+  longer sees the skill. Version mirrors stay at 0.15.0 until the authorized
+  release commit.
+- **Unresolved:** no tracking issue exists yet; creating one needs separate
+  authority. Codex support for a relative plugin source is unverified (see the
+  ADR's fallback).
+- **Publication:** unpublished.
+
 ## Selected 0.15.0 adopter migration scope — November 30, 2026
 
 Published **0.14.1** at `a1992c659d15ee5b5c7f97ec0cb5989a216c5c58` advances to
@@ -44,7 +71,8 @@ in [#20](https://github.com/tvproductions/gz-starter/issues/20) and decided in
 
 The ADR-0005 lite records and the strict-hexagonal checker and takeover path
 (ADR-0006 follow-up) remain separate work after the adopter migration. The
-strict-hexagonal follow-up retains its provisional **0.16.0** target.
+strict-hexagonal follow-up moved from its provisional **0.16.0** target to
+**0.17.0** when 0.16.0 was selected for plugin delivery on December 1, 2026.
 
 ### Go tier package (gzglite)
 
