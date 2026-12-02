@@ -1,7 +1,7 @@
 # GZ Lite
 
 Use `gzlite` as the canonical command. Start release continuation at the
-[gzlite handoff](docs/handoffs/2026-12-01-gzlite-0.16.0-plugin-delivery-handoff.md).
+[gzlite handoff](docs/handoffs/2026-12-02-gzlite-post-release-handoff.md).
 Existing adopters start at [the migration guide](docs/migrating-from-gz-starter.md).
 
 Read `README.md` and `docs/architecture.md` before making changes. Follow the
