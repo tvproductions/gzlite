@@ -11,6 +11,28 @@ main commits as separate verification checkpoints.
 [Release](https://github.com/tvproductions/gzlite/releases/tag/v0.18.1) ·
 [Git synchronization procedure](../engineering/verification-policy.md#starter-git-synchronization)
 
+On December 2, 2026 CST, the publisher was clean before this handoff update.
+Local `main` and `origin/main` matched at
+`42e2930ad90d9cd94066850d3bd8544d698f2374`. All three CI jobs passed on that commit.
+The release preflight records the same-day freshness evidence for the shared
+runtime, action, component and dependency inputs.
+[Main checkpoint CI](https://github.com/tvproductions/gzlite/actions/runs/47035579500) ·
+[Freshness evidence](../evidence/2026-12-02-0.18.1-preparation.md#freshness-and-audit)
+
+The next release follow-up is fresh native discovery from `gzlite-0-18-1`.
+After confirming the release SHA, start with a read-only inventory of the
+configured marketplace and discovered skills for the selected host. The
+publisher currently selects `0.16.0`, so use a disposable adopter pinned to
+`0.18.1` for qualification once that scope is authorized. Follow the host
+procedure and record the exact catalog SHA, installed revisions, effective
+enablement, and selected skill sources in a fresh session. Check the project
+root and a nested directory, then verify the catalog's skills are absent in
+an outside control. If the expected sources are missing or duplicated, record
+the host and blocker. Obtain separate authorization for any publisher rebind,
+real-adopter rollout or change to native activation.
+[Host procedures](../adoption.md#updates-and-rollback) ·
+[Codex missing-snapshot recovery](../adoption.md#codex)
+
 ## Published and verified
 
 - Published **0.18.0 → 0.18.1** as a patch for adopter update verification.
@@ -79,6 +101,13 @@ local edits when resuming Framewright's adoption work.
 
 ## Other open scope
 
+- GitHub had three open issues on December 2. The Go tier awaits first-release
+  scope and platform decisions. The Pydantic Settings recipe is unscheduled.
+  Cognitive engine integration awaits an upstream candidate. Issues #19 and
+  #20 were closed as completed.
+  [Go tier #21](https://github.com/tvproductions/gzlite/issues/21) ·
+  [Pydantic Settings #15](https://github.com/tvproductions/gzlite/issues/15) ·
+  [Cognitive engine #1](https://github.com/tvproductions/gzlite/issues/1)
 - The publisher's native development configuration still selects the released
   0.16.0 catalog at `887d5363f44fbb33043138f9a5c347e6b5829705`. Fresh ordinary
   Codex CLI 0.173.0 `skills/list` calls with `forceReload` found the enabled
