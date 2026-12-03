@@ -87,19 +87,22 @@ Configure supports `--adr-policy link|local`; local mode writes the policy under
 edits through the canonical update/reconciliation route. A copied policy is
 ordinary documentation, not another skill or a qualification receipt.
 
-This starter dogfoods the upstream development workflows through its checked-in
-`.codex/config.toml`, `.claude/settings.json` and `opencode.json`. It enables
-`gzlite@gzlite-0-16-0`, `superpowers@gzlite-0-16-0`, and
-`gz-skills@gzlite-0-16-0` in the trusted Codex and Claude project settings.
+This starter uses the upstream development workflows through its checked-in
+`.codex/config.toml`, `.claude/settings.json` and `opencode.json`. The trusted
+Codex and Claude project settings enable gzlite, Superpowers and gz-skills.
 The project settings suppress alternate sources, including the inherited
 `gz-skills@superpowers-backplane` activation in Codex, and keep Backplane
 disabled. User defaults and unrelated projects retain their settings.
 
-The development configuration uses the published 0.16.0 catalog at
-`887d5363f44fbb33043138f9a5c347e6b5829705`, selecting SP 7.0.2 and gz-skills
-0.15.1, with Backplane 0.4.0 disabled. Codex/Claude marketplace bindings and
-OpenCode source configuration select the same component combination.
-Fresh-session loading remains separate evidence.
+Codex selects the published 0.18.2 catalog at
+`d0445f7a41153415d01c5f0b803117c3b1261546`. Claude selects the published
+0.16.0 catalog at `887d5363f44fbb33043138f9a5c347e6b5829705`. Both catalogs and
+the OpenCode configuration select SP 7.0.2 and gz-skills 0.15.1, with Backplane
+0.4.0 disabled. On December 3, 2026, fresh Codex CLI 0.173.0 skill listings
+returned 37 enabled skills from the pinned catalog at the checkout root and
+in `src/`. Each listed exactly one **GovZero Update GZ Lite** with identifier
+`gzlite:gzl-update` and no discovery errors. An outside control found zero
+skills from that catalog.
 The [November 19 evaluation](evidence/2026-11-19-instruction-discipline-evaluation.md)
 records actual duplicate Superpowers discovery, project-only `localize` repair
 and fresh root/src/outside lookup controls on Codex CLI 0.170.0. Broader model
@@ -128,7 +131,7 @@ If Codex reports that the configured Git marketplace has no manifest, refresh
 that project's pinned snapshot and list the marketplaces again.
 
 ```bash
-codex plugin marketplace upgrade gzlite-0-16-0 --json
+codex plugin marketplace upgrade gzlite-0-18-2 --json
 codex plugin marketplace list --json
 ```
 
@@ -138,8 +141,8 @@ download cache while registration and activation stay project-owned. Follow
 commands that change user defaults. If project-scoped resolution fails, report
 discovery as pending instead of installing globally or at user scope.
 
-Start a fresh project session, then use the native skill selector or name the
-skill in your request. Look for `gzlite:gzl-update` in the native selector.
+Start a fresh project session, then select **GovZero Update GZ Lite** in Codex
+or invoke `gzlite:gzl-update` by name.
 Codex CLI/IDE supports `/skills` and `$`; ChatGPT's skill selector uses `@`.
 Restart the client if the list remains stale. See
 [official skill discovery and invocation](https://learn.chatgpt.com/docs/build-skills).
