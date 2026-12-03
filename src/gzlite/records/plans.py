@@ -52,6 +52,7 @@ class InitPlan:
 
     @property
     def payload(self) -> bytes:
+        """Serialize the reviewed paths and observations in canonical path order."""
         return json_bytes(
             {
                 "format": PLAN_FORMAT,
@@ -75,10 +76,12 @@ class InitPlan:
 
     @property
     def digest(self) -> str:
+        """Identify the review plan by the hash of its serialized bytes."""
         return sha(self.payload)
 
     @property
     def archive(self) -> tuple[dict[str, Any], str] | None:
+        """Expose the retained changelog and digest for the transaction manifest."""
         if self.transfer is None or self.transfer["changelog"] is None:
             return None
         archive = self.transfer["changelog"]["archive"]
@@ -90,6 +93,7 @@ def _encode(raw: bytes) -> str:
 
 
 def _pack(raw: bytes | None) -> dict[str, object] | None:
+    """Bind a file's exact bytes and length or retain its original absence."""
     if raw is None:
         return None
     return {"bytes": _encode(raw), "length": len(raw), "sha256": sha(raw)}
@@ -103,6 +107,7 @@ def _decode(value: str) -> bytes:
 
 
 def _unpack(value: Any) -> bytes | None:
+    """Verify decoded bytes against their recorded length and digest."""
     if value is None:
         return None
     exact(value, {"bytes", "length", "sha256"}, "plan path")
@@ -112,6 +117,7 @@ def _unpack(value: Any) -> bytes | None:
 
 
 def _seed_bytes(directory: Path) -> dict[Path, bytes]:
+    """Read the six named sidecars from a caller-selected seed directory."""
     directory = safe_path(directory.absolute(), directory=True)
     require(
         {path.name for path in directory.iterdir()} == {path.name for path in SIDECARS.values()},
@@ -131,6 +137,7 @@ def _build(
     candidate: dict[Path, bytes],
     transfer: Transfer | None,
 ) -> InitPlan:
+    """Combine validated sidecars, pinned observations and the rendered candidate."""
     snapshot = parse_sidecars(candidate)
     require(namespace is None or namespace == snapshot.namespace, "namespace differs from sidecars")
     observations = {}
@@ -209,6 +216,7 @@ def build_plan(
 
 
 def _exclusive_path(path: Path, *, directory: bool = False) -> Path:
+    """Require a fresh output path with an existing safe parent."""
     path = safe_path(path.absolute(), directory=directory)
     require(path.parent.is_dir() and not path.exists(), f"preview destination must be new: {path}")
     return path
@@ -258,6 +266,7 @@ def write_preview(plan: InitPlan, output: Path, inspection: Path | None) -> str:
 def _read_plan(
     project: RecordsProject, path: Path, expected_sha256: str
 ) -> tuple[dict[str, Any], dict[Path, bytes | None], dict[Path, bytes]]:
+    """Read only the exact approved init plan for this checkout and profile."""
     raw = safe_path(path.absolute()).read_bytes()
     expected = expected_sha256.removeprefix("sha256:")
     require(

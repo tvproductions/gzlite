@@ -11,7 +11,6 @@ from gzlite.records.project import VIEWS
 from gzlite.records.schema import CATEGORIES, SEMVER, SHAPES, Snapshot
 
 OPEN = b"<!-- gzlite:records:"
-CLOSE = b"<!-- /gzlite:records:"
 
 
 def sha(raw: bytes) -> str:
@@ -19,26 +18,27 @@ def sha(raw: bytes) -> str:
 
 
 def escape(text: str) -> str:
+    """Escape Markdown punctuation and HTML for project-supplied plain text."""
     return re.sub(r"([\\`*_{}\[\]()#+\-.!|~])", r"\\\1", html.escape(text, quote=False))
 
 
+def _display_mapping(value: dict[str, Any]) -> str:
+    """Render record references and nested fields in their schema order."""
+    if set(value) == {"namespace", "id"}:
+        return escape(value["id"])
+    for shape in SHAPES.values():
+        fields = [column.split(":")[0] for column in shape.split()]
+        if set(fields) == set(value):
+            break
+    else:
+        fields = sorted(value)
+    return ", ".join(f"{key}: {_display(value[key])}" for key in fields if value[key] is not None)
+
+
 def _display(value: Any) -> str:
+    """Render scalar, nested and ordered-reference values without trusting markup."""
     if isinstance(value, dict):
-        if set(value) == {"namespace", "id"}:
-            return escape(value["id"])
-        fields = tuple(
-            next(
-                (
-                    keys
-                    for shape in SHAPES.values()
-                    if set(keys := [column.split(":")[0] for column in shape.split()]) == set(value)
-                ),
-                sorted(str(key) for key in value),
-            )
-        )
-        return ", ".join(
-            f"{key}: {_display(value[key])}" for key in fields if value[key] is not None
-        )
+        return _display_mapping(value)
     if isinstance(value, list):
         items: list[Any] = list(value)
         if value and all(
@@ -76,6 +76,7 @@ def _ordinary_body(snapshot: Snapshot, artifact: str) -> bytes:
 
 
 def _entries(rows: list[dict[str, Any]]) -> str:
+    """Render one entry per line in its declared source or release order."""
     return "\n".join(
         row["summary"] if row["origin"] is not None else f"- {escape(row['summary'])}"
         for row in sorted(rows, key=lambda item: item["position"])
@@ -121,11 +122,13 @@ def changelog_body(snapshot: Snapshot) -> bytes:
 
 
 def region(artifact: str, body: bytes) -> bytes:
+    """Wrap an LF body in its versioned markers and hash the body bytes."""
     header = f"<!-- gzlite:records:v1 {artifact} sha256={sha(body)} -->\n".encode()
     return header + body + f"<!-- /gzlite:records:v1 {artifact} -->\n".encode()
 
 
 def replace_view(artifact: str, raw: bytes | None, body: bytes) -> bytes:
+    """Replace an intact generated region while preserving surrounding bytes."""
     prepared = region(artifact, body)
     if raw is None:
         title = "Changelog" if artifact == "changelog" else artifact.capitalize()

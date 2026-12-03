@@ -5,6 +5,11 @@
 - Add the installed `gzlite records` workflow for six lite management
   documents and six JSON sidecars, with reviewed changelog migration,
   deterministic rendering and interrupted-write recovery.
+- Include the published 0.18.2 snapshot in the adopter migration history.
+- Lite adopters can follow the [records adoption procedure](docs/adoption-workflow.md#adopt-the-lite-management-records)
+  to inspect a candidate, verify preserved changelog history and record
+  authority transfer. See the [0.19.0 preflight](docs/evidence/2026-12-03-0.19.0-preparation.md)
+  for host and dependency evidence.
 
 ## 0.18.2 — December 3, 2026
 

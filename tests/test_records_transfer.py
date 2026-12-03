@@ -9,6 +9,25 @@ from gzlite.records.project import MANAGED, PROFILE, open_project
 
 
 class RecordPlansTests(unittest.TestCase):
+    def test_archive_redirect_refuses_downgrade_before_following_it(self):
+        from http.client import HTTPMessage
+        from io import BytesIO
+        from urllib.request import Request
+
+        from gzlite.records.transfer import ArchiveRedirects
+
+        handler = ArchiveRedirects()
+        request = Request("https://archive.example.invalid/old")
+        with self.assertRaisesRegex(ValueError, "invalid HTTPS archive source"):
+            handler.redirect_request(
+                request,
+                BytesIO(),
+                302,
+                "Found",
+                HTTPMessage(),
+                "http://archive.example.invalid/new",
+            )
+
     def test_plan_binds_original_bytes_and_does_not_write_live_records(self):
         with tempfile.TemporaryDirectory() as temporary:
             parent = Path(temporary).resolve()

@@ -36,6 +36,7 @@ def safe_path(path: Path, *, directory: bool = False) -> Path:
 
 
 def read_optional(path: Path) -> bytes | None:
+    """Read a safe destination while preserving absence as a distinct state."""
     safe_path(path)
     try:
         return path.read_bytes()
@@ -53,6 +54,7 @@ class RecordsProject:
     def git(
         self, *args: str, check: bool = True, data: bytes | None = None
     ) -> subprocess.CompletedProcess[bytes]:
+        """Run Git against this checkout without inherited repository overrides."""
         return subprocess.run(
             ["git", "-C", str(self.root), *args],
             env=clean_git_env(),
@@ -66,6 +68,7 @@ class RecordsProject:
         return {path: read_optional(self.root / path) for path in MANAGED}
 
     def profile(self) -> bytes:
+        """Read the exact setup bytes and require an explicit lite selection."""
         raw = read_optional(self.root / PROFILE)
         if raw is None:
             raise ValueError("PENDING profile selection")

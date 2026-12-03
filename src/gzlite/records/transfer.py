@@ -4,10 +4,11 @@ import json
 import re
 import subprocess
 from collections.abc import Iterator
+from http.client import HTTPMessage
 from pathlib import Path, PurePosixPath
-from typing import Any
+from typing import IO, Any
 from urllib.parse import urlsplit
-from urllib.request import urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from gzlite.fingerprint import canonical
 from gzlite.records.project import RecordsProject, read_optional
@@ -32,6 +33,35 @@ query($id:ID!, $cursor:String) {
 """
 
 
+class ArchiveRedirects(HTTPRedirectHandler):
+    """Control which archive redirects a reader can follow."""
+
+    def redirect_request(
+        self,
+        req: Request,
+        fp: IO[bytes],
+        code: int,
+        msg: str,
+        headers: HTTPMessage,
+        newurl: str,
+    ) -> Request | None:
+        """Reject a downgrade or embedded credentials before following a redirect."""
+        _https_archive_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _https_archive_url(locator: str) -> None:
+    """Accept only HTTPS archive URLs with a host and no credentials."""
+    url = urlsplit(locator)
+    require(
+        url.scheme == "https"
+        and bool(url.hostname)
+        and url.username is None
+        and url.password is None,
+        "invalid HTTPS archive source",
+    )
+
+
 def _gh(project: RecordsProject, *args: str) -> Any:
     result = subprocess.run(
         ["gh", "api", *args],
@@ -44,6 +74,7 @@ def _gh(project: RecordsProject, *args: str) -> Any:
 
 
 def _relations(project: RecordsProject, endpoint: str) -> list[dict[str, Any]]:
+    """Require complete paginated relationship identities before accepting them."""
     pages = _gh(project, "--paginate", "--slurp", endpoint)
     require(isinstance(pages, list), f"PENDING unavailable relationship: {endpoint}")
     records = []
@@ -61,6 +92,7 @@ def _relations(project: RecordsProject, endpoint: str) -> list[dict[str, Any]]:
 
 
 def _projects(project: RecordsProject, node_id: str) -> tuple[Any, list[dict[str, Any]]]:
+    """Read the parent and all accessible project memberships for an issue."""
     cursor = None
     seen: set[str] = set()
     projects = []
@@ -102,6 +134,7 @@ def _projects(project: RecordsProject, node_id: str) -> tuple[Any, list[dict[str
 
 
 def _observe_issue(project: RecordsProject, repository: str, number: str) -> bytes:
+    """Capture issue facts and relationships as one pinned observation."""
     endpoint = f"repos/{repository}/issues/{number}"
     result = _gh(project, endpoint)
     fields = (
@@ -201,12 +234,8 @@ def read_pinned_source(project: RecordsProject, source: SourceRef) -> bytes:
     elif issue:
         raw = _observe_issue(project, *issue.groups())
     elif locator.startswith("https://"):
-        url = urlsplit(locator)
-        require(
-            bool(url.hostname) and not url.username and not url.password, "invalid HTTPS source"
-        )
-        with urlopen(locator, timeout=30) as response:
-            require(response.geturl().startswith("https://"), "source redirected outside HTTPS")
+        _https_archive_url(locator)
+        with build_opener(ArchiveRedirects()).open(locator, timeout=30) as response:
             raw = response.read()
     else:
         raw = read_optional(project.root / _local_source(locator))
@@ -242,6 +271,7 @@ def observe_sources(project: RecordsProject, transfer: Transfer) -> SourceObserv
 
 
 def source_key(source: SourceRef) -> str:
+    """Key observations by the full source identity rather than an entry range."""
     return canonical([source["locator"], source["revision"]]).decode()
 
 
@@ -260,6 +290,7 @@ def _reference(ref: Any, snapshot: Snapshot, kind: str | None = None) -> dict[st
 
 
 def _pointer(value: Any, pointer: str) -> None:
+    """Resolve a mapped field against its candidate record without changing it."""
     require(
         isinstance(pointer, str)
         and pointer.startswith("/")
@@ -334,23 +365,29 @@ def validate_transfer(transfer: Any, snapshot: Snapshot) -> None:
             except (KeyError, IndexError, TypeError) as error:
                 raise ValueError(f"unresolved destination pointer: {field}") from error
             destinations.add(key)
-    changelog = transfer["changelog"]
-    if changelog is not None:
-        exact(
-            changelog,
-            {"source", "archive", "entries", "headings", "retained", "insert_at"},
-            "changelog transfer",
-        )
-        validate_source_ref(changelog["source"])
-        validate_source_ref(changelog["archive"])
-        for field in ("entries", "headings", "retained"):
-            require(isinstance(changelog[field], list), f"invalid {field} inventory")
-        for entry in changelog["entries"]:
-            exact(entry, {"entry", "destination", "release"}, "changelog entry mapping")
-            validate_source_ref(entry["entry"])
+    _validate_changelog_inventory(transfer["changelog"])
+
+
+def _validate_changelog_inventory(changelog: Any) -> None:
+    """Validate the transfer's changelog source and inventory shape."""
+    if changelog is None:
+        return
+    exact(
+        changelog,
+        {"source", "archive", "entries", "headings", "retained", "insert_at"},
+        "changelog transfer",
+    )
+    validate_source_ref(changelog["source"])
+    validate_source_ref(changelog["archive"])
+    for field in ("entries", "headings", "retained"):
+        require(isinstance(changelog[field], list), f"invalid {field} inventory")
+    for entry in changelog["entries"]:
+        exact(entry, {"entry", "destination", "release"}, "changelog entry mapping")
+        validate_source_ref(entry["entry"])
 
 
 def byte_range(value: Any, raw: bytes) -> tuple[int, int]:
+    """Resolve a half-open UTF-8 range bounded by complete source lines."""
     match = _RANGE.fullmatch(value) if isinstance(value, str) else None
     require(match is not None, "invalid archived byte range")
     assert match is not None
@@ -378,6 +415,7 @@ def _retained(
     snapshot: Snapshot,
     raw: bytes,
 ) -> dict[tuple[int, int], str]:
+    """Verify release context survives beside each retained narrative range."""
     retained: dict[tuple[int, int], str] = {}
     for row in rows:
         exact(row, {"range", "scope", "context"}, "retained narrative")
@@ -410,6 +448,7 @@ def _entry_ranges(
     raw: bytes,
     snapshot: Snapshot,
 ) -> list[tuple[int, int]]:
+    """Match each imported entry to a unique archive range and release."""
     ranges = []
     destinations: set[str] = set()
     for mapping in entries:

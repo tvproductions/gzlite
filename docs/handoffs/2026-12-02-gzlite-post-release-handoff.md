@@ -13,6 +13,13 @@ main commits as separate verification checkpoints.
 
 ## December 3 save point
 
+- Selected **0.18.2 → 0.19.0 / minor** for the lite records workflow.
+  Release preparation includes the published 0.18.2 migration snapshot,
+  refreshed dependency evidence and focused preflight corrections. Resume
+  with the release procedure and exact-candidate acceptance after
+  publication authorization.
+  [Selected scope](../../ROADMAP.md#selected-0190-scope--lite-management-records) ·
+  [Release preflight](../evidence/2026-12-03-0.19.0-preparation.md)
 - Published **0.18.1 → 0.18.2 / patch**. The new Codex picker label is
   **GovZero Update GZ Lite**, with identifier `gzlite:gzl-update`. The wheel
   carries the picker metadata and the published 0.18.1 migration snapshot.

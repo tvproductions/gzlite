@@ -69,6 +69,7 @@ def _preview(plan: plans.InitPlan) -> None:
 
 
 def _init(project: RecordsProject, args: argparse.Namespace) -> int:
+    """Preview an isolated candidate or apply the exact approved plan."""
     if args.apply is not None:
         require(
             bool(args.expect_sha256)
@@ -109,6 +110,7 @@ def _init(project: RecordsProject, args: argparse.Namespace) -> int:
 def _complete(
     project: RecordsProject, governing_ref: str | None
 ) -> tuple[dict[Path, bytes], dict[Path, bytes]]:
+    """Resolve the validated live snapshot and its regenerated Markdown candidate."""
     contents = project.read_files()
     missing = [path.as_posix() for path, raw in contents.items() if raw is None]
     require(not missing, f"PENDING incomplete records: {', '.join(missing)}")
@@ -146,6 +148,7 @@ def _check_or_render(project: RecordsProject, args: argparse.Namespace) -> int:
 
 
 def _recover(project: RecordsProject, args: argparse.Namespace) -> int:
+    """Expose the recovery digest separately from the apply action."""
     require(
         args.apply == bool(args.expect_sha256), "recover apply requires --apply and --expect-sha256"
     )

@@ -9,6 +9,7 @@ from gzlite.records.transfer import _sources, byte_range, read_pinned_source, so
 
 
 def _tree_blob(project: RecordsProject, commit: str, path: Path) -> tuple[bytes, bytes] | None:
+    """Read the exact file mode and blob identity at the given commit."""
     entry = project.git("ls-tree", "-z", commit, "--", path.as_posix()).stdout.rstrip(b"\0")
     if not entry:
         return None
@@ -53,6 +54,7 @@ def _historical(snapshot: Snapshot) -> dict[str, tuple[str, object]]:
 
 
 def _published_imports(snapshot: Snapshot) -> dict[str, tuple[object, ...]]:
+    """Capture fields that must survive unchanged after historical import."""
     return {
         row["id"]: (row["summary"], row["release"], row["origin"])
         for row in snapshot.groups["changelog"]
@@ -62,6 +64,7 @@ def _published_imports(snapshot: Snapshot) -> dict[str, tuple[object, ...]]:
 
 
 def _commit(project: RecordsProject, governing_ref: str | None) -> str:
+    """Resolve the adopter-selected history without guessing from detached HEAD."""
     if governing_ref is None:
         result = project.git("symbolic-ref", "-q", "refs/remotes/origin/HEAD", check=False)
         governing_ref = result.stdout.decode().strip()
@@ -76,6 +79,7 @@ def _commit(project: RecordsProject, governing_ref: str | None) -> str:
 
 
 def _introduced(project: RecordsProject, tip: str) -> str | None:
+    """Find the first governing commit with the releases sidecar."""
     releases = SIDECARS["releases"]
     commits = (
         project.git(
@@ -96,6 +100,7 @@ def _introduced(project: RecordsProject, tip: str) -> str | None:
 
 
 def _at_cutover(project: RecordsProject, revision: str) -> Snapshot:
+    """Read only ordinary files from the committed twelve-file layout."""
     require(
         all(_tree_blob(project, revision, path) is not None for path in MANAGED),
         "PENDING cutover snapshot lacks all twelve tracked paths",

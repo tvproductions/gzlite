@@ -1,5 +1,32 @@
 # Roadmap
 
+## Selected 0.19.0 scope — Lite management records
+
+The maintainer selected **0.18.2 → 0.19.0 / minor** and authorized release
+preparation on December 3, 2026. The published baseline is `v0.18.2`
+at `d0445f7a41153415d01c5f0b803117c3b1261546`.
+[ADR-0005 edition 3](docs/decisions/ADR-0005-003-own-lite-management-records-in-the-starter.md) ·
+[Approved feature design](docs/superpowers/specs/2026-11-22-lite-records-adoption-design.md) ·
+[Implementation plan and host evidence](docs/superpowers/plans/2026-12-03-lite-records-adoption.md#implementation-checkpoint)
+
+- **Included:** the installed `gzlite records init`, `check`, `render` and
+  `recover` commands for the six root Markdown files and six JSON sidecars
+  in `.gzlite/records/`. Brownfield adoption verifies a reviewed migration,
+  one record per published changelog entry, a durable archive and recovery
+  from interrupted writes. Include the published 0.18.2 migration snapshot.
+- **Acceptance:** verify the checkout and exact installed artifact, with
+  macOS ARM64 and Windows x64 greenfield, brownfield, provenance and
+  interruption cases, plus hosted Linux publisher CI. Verify existing
+  configure, migrate, freshen and verification behavior and retain actual
+  platform and deeper-analysis limits.
+- **Separate scope:** typed commit records, Issue Artifacts, lite-to-heavy
+  transfer, native Backplane activation and real-adopter rollout.
+- **Compatibility and publication:** existing records and release identities
+  are preserved through reviewed transfer. The preparatory checkout mirrors
+  published 0.18.2. Set 0.19.0 mirrors and date its changelog in the release
+  commit after publication authorization under the release procedure.
+  [Release preflight](docs/evidence/2026-12-03-0.19.0-preparation.md)
+
 ## Selected 0.18.2 scope — Codex skill picker label
 
 Target **0.18.1 → 0.18.2 / patch** for the adopter update skill delivered
@@ -841,13 +868,12 @@ maintainer approved [ADR-0005 edition 3](docs/decisions/ADR-0005-003-own-lite-ma
 The maintainer approved the reconciled design and authorized implementation
 on `main` on December 3. Local implementation and host acceptance are
 tracked in the [implementation plan](docs/superpowers/plans/2026-12-03-lite-records-adoption.md).
-The first delivery is a compatible minor after published **0.18.2** at
-`d0445f7a41153415d01c5f0b803117c3b1261546`. Select its version when the
-release scope is selected.
+The first delivery is the [selected 0.19.0 minor](#selected-0190-scope--lite-management-records)
+after published **0.18.2**.
 
 | Deliverable | Decision and completion evidence | Current status |
 | --- | --- | --- |
-| Six lite records | Deliver `REQUIREMENTS.md`, `BACKLOG.md`, `ROADMAP.md`, `WORK.md`, `RELEASES.md` and `CHANGELOG.md`. Six JSON sidecars in `.gzlite/records/` own structured facts. Markdown owns narrative and presents generated views. Brownfield adoption requires exactly one JSON record per published changelog entry. Verify the installed greenfield path, brownfield reconciliation, repeat rendering and interrupted-write recovery. | [ADR-0005 edition 3](docs/decisions/ADR-0005-003-own-lite-management-records-in-the-starter.md) and the [feature design](docs/superpowers/specs/2026-11-22-lite-records-adoption-design.md) are approved. macOS and Windows installed records checks and the hosted Linux gate passed. [Qualification evidence](docs/superpowers/plans/2026-12-03-lite-records-adoption.md#implementation-checkpoint) · Release selection remains open. |
+| Six lite records | Deliver `REQUIREMENTS.md`, `BACKLOG.md`, `ROADMAP.md`, `WORK.md`, `RELEASES.md` and `CHANGELOG.md`. Six JSON sidecars in `.gzlite/records/` own structured facts. Markdown owns narrative and presents generated views. Brownfield adoption requires exactly one JSON record per published changelog entry. Verify the installed greenfield path, brownfield reconciliation, repeat rendering and interrupted-write recovery. | [ADR-0005 edition 3](docs/decisions/ADR-0005-003-own-lite-management-records-in-the-starter.md) and the [feature design](docs/superpowers/specs/2026-11-22-lite-records-adoption-design.md) are approved. macOS and Windows installed records checks and the hosted Linux gate passed on the qualified inputs. [Qualification evidence](docs/superpowers/plans/2026-12-03-lite-records-adoption.md#implementation-checkpoint) · [0.19.0 scope](#selected-0190-scope--lite-management-records) |
 | Typed commit records | Carry the selected small typed JSON record on each governed new commit. Verify the actual resulting Git commit and its references, including merge, squash, revert and copied-metadata failure cases. Keep the four routine checks. | Outstanding. Finish the encoding, prospective adoption boundary and enforcement design after the record contract is stable. |
 | Lite-to-heavy transfer | Verify an explicit transfer into Backplane's native issue identities and relationships. Preserve criteria, history, evidence and unresolved work, then switch authority with verified arrival. Lite remains independently usable. | Outstanding. Complete the paired mapping and qualify its target with Backplane. |
 

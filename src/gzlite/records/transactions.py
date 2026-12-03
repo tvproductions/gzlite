@@ -32,6 +32,7 @@ class ChangeSet:
 
     @property
     def participants(self) -> tuple[Path, ...]:
+        """List changed files in the fixed managed path order."""
         return tuple(path for path in MANAGED if self.starting[path] != self.candidate[path])
 
 
@@ -43,6 +44,7 @@ class RecoveryReport:
 
 
 def from_init_plan(plan: InitPlan) -> ChangeSet:
+    """Carry reviewed plan bytes and archive identity into the journal input."""
     return ChangeSet(
         "init", plan.digest, plan.starting, plan.candidate, plan.profile_sha256, plan.archive
     )
@@ -51,6 +53,7 @@ def from_init_plan(plan: InitPlan) -> ChangeSet:
 def from_render(
     starting: Mapping[Path, bytes], candidate: Mapping[Path, bytes], profile_sha256: str
 ) -> ChangeSet:
+    """Bind a render to its exact sidecar and Markdown candidate."""
     digest = sha(json_bytes({key.as_posix(): sha(candidate[key]) for key in MANAGED}))
     return ChangeSet("render", digest, dict(starting), dict(candidate), profile_sha256)
 
@@ -104,6 +107,7 @@ def _remove_private_snapshot(path: Path) -> None:
 
 
 def _clean_private_snapshots(directory: Path) -> None:
+    """Clean interrupted preparation or finalized snapshots under the guard."""
     for path in directory.iterdir():
         if re.fullmatch(r"preparing-[a-z0-9_]{8}|finalized-[a-f0-9]{32}", path.name):
             _remove_private_snapshot(path)
@@ -136,6 +140,7 @@ def guard(project: RecordsProject) -> Generator[None]:
 
 
 def _flush(directory: Path) -> None:
+    """Flush directory updates where the platform exposes directory sync."""
     if os.name == "nt":
         return
     descriptor = os.open(directory, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
@@ -164,6 +169,7 @@ def _exists(path: Path) -> bool:
 
 
 def assert_no_pending(project: RecordsProject) -> None:
+    """Require recovery before starting an ordinary records operation."""
     if _exists(_active(project)):
         raise ValueError("PENDING records transaction; run gzlite records recover")
 
@@ -178,6 +184,7 @@ def _reserve(project: RecordsProject, participants: tuple[Path, ...]) -> dict[Pa
 
 
 def _parents(project: RecordsProject, participants: tuple[Path, ...]) -> tuple[Path, ...]:
+    """Record exactly the absent parent directories this write may create."""
     result: set[Path] = set()
     for path in participants:
         for parent in path.parents:
@@ -188,6 +195,7 @@ def _parents(project: RecordsProject, participants: tuple[Path, ...]) -> tuple[P
 
 
 def _check_archive(project: RecordsProject, archive: tuple[dict[str, Any], str] | None) -> None:
+    """Revalidate the retained archive before completing local cutover."""
     if archive is not None:
         reference, digest = archive
         require(
@@ -196,6 +204,7 @@ def _check_archive(project: RecordsProject, archive: tuple[dict[str, Any], str] 
 
 
 def _check_start(project: RecordsProject, change: ChangeSet) -> None:
+    """Recheck the profile and exact starting bytes before transaction activation."""
     require(sha(project.profile()) == change.profile_sha256, "STALE lite profile")
     require(project.read_files() == change.starting, "STALE managed records paths")
     _check_archive(project, change.archive)
@@ -207,6 +216,7 @@ def _prepare(
     scratch: dict[Path, Path],
     parents: tuple[Path, ...],
 ) -> None:
+    """Make snapshots durable before exposing the active transaction."""
     directory = _directory(project)
     pending = Path(tempfile.mkdtemp(prefix="preparing-", dir=directory))
     manifest = {
@@ -237,6 +247,7 @@ def _prepare(
 def _replace(
     root: Path, relative: Path, expected: bytes | None, candidate: bytes | None, scratch: Path
 ) -> None:
+    """Replace one verified destination through its reserved exclusive scratch path."""
     destination = root / relative
     require(
         read_optional(destination) == expected, f"RECOVERY CONFLICT {relative} changed before write"
@@ -262,6 +273,7 @@ def _replace(
 
 
 def _finish(project: RecordsProject) -> None:
+    """Retire the active manifest before removing its private recovery bytes."""
     active = _active(project)
     retired = active.with_name(f"finalized-{uuid.uuid4().hex}")
     active.rename(retired)
@@ -297,6 +309,7 @@ def apply(project: RecordsProject, change: ChangeSet) -> tuple[Path, ...]:
 
 
 def _scratch_name(relative: Path, value: Any) -> Path:
+    """Validate that a reserved scratch path shares the managed file's parent."""
     require(isinstance(value, str), "invalid reserved scratch path")
     path = Path(value)
     require(
@@ -308,6 +321,7 @@ def _scratch_name(relative: Path, value: Any) -> Path:
 
 
 def _load(project: RecordsProject) -> tuple[ChangeSet, dict[Path, Path], tuple[Path, ...], str]:
+    """Validate journal bytes and restrict recovery paths to managed entries."""
     active = safe_path(_active(project), directory=True)
     raw = safe_path(active / "manifest.json").read_bytes()
     digest = sha(raw)
@@ -387,6 +401,7 @@ def _inspect(
     scratch: dict[Path, Path],
     manifest_digest: str,
 ) -> tuple[RecoveryReport, dict[Path, bytes | None], dict[Path, bytes | None]]:
+    """Classify recorded file states and bind them to the recovery preview digest."""
     require(
         sha(project.profile()) == change.profile_sha256, "RECOVERY CONFLICT lite profile changed"
     )

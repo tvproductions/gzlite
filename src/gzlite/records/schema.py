@@ -73,15 +73,19 @@ SEMVER = r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}"
 
 
 def require(condition: bool, message: str) -> None:
+    """Stop with a domain diagnostic when an input contract fails."""
     if not condition:
         raise ValueError(message)
 
 
 def json_bytes(value: Any) -> bytes:
+    """Serialize readable UTF-8 JSON with a final LF."""
     return (json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode()
 
 
 def read_json(raw: bytes) -> Any:
+    """Decode strict UTF-8 JSON and refuse duplicate keys or nonfinite constants."""
+
     def pairs(items: list[tuple[str, Any]]) -> dict[str, Any]:
         result: dict[str, Any] = {}
         for key, value in items:
@@ -96,6 +100,7 @@ def read_json(raw: bytes) -> Any:
 
 
 def exact(value: Any, keys: set[str], context: str) -> None:
+    """Reject additional or missing object fields before reading their values."""
     require(
         isinstance(value, dict) and set(value) == keys,
         f"{context}: expected fields {', '.join(sorted(keys))}",
@@ -110,6 +115,7 @@ class Snapshot:
 
 
 def empty_sidecars(namespace: str) -> dict[Path, bytes]:
+    """Build the six empty envelopes for a new project namespace."""
     require(bool(re.fullmatch(PATTERNS["namespace"], namespace)), "invalid namespace")
     return {
         path: json_bytes(dict(format=FORMAT, artifact=name, namespace=namespace, records=[]))
@@ -118,6 +124,7 @@ def empty_sidecars(namespace: str) -> dict[Path, bytes]:
 
 
 def _reference(value: Any, rule: str, snapshot: Snapshot, context: str) -> None:
+    """Resolve a typed record reference inside its own project namespace."""
     exact(value, {"namespace", "id"}, context)
     key = value["id"]
     require(
@@ -135,6 +142,7 @@ def _reference(value: Any, rule: str, snapshot: Snapshot, context: str) -> None:
 
 
 def _source(value: dict[str, Any], context: str) -> None:
+    """Validate the source locator and require a revision for available evidence."""
     locator = value["locator"]
     remote = locator.startswith("https://") and len(locator) > 8
     local = (
@@ -150,7 +158,21 @@ def _source(value: dict[str, Any], context: str) -> None:
     )
 
 
+def _validate_text(value: Any, *, multiline: bool, context: str) -> None:
+    """Reject empty or unsafe text while allowing imported Markdown line breaks."""
+    require(isinstance(value, str) and bool(value.strip()), f"{context}: expected nonblank text")
+    allowed = "\n\t" if multiline else ""
+    require(
+        not any(
+            (ord(char) < 32 or 127 <= ord(char) < 160) and char not in allowed for char in value
+        ),
+        f"{context}: control character",
+    )
+    value.encode("utf-8")
+
+
 def _validate(value: Any, rule: str, snapshot: Snapshot, context: str) -> None:
+    """Apply the field rule and resolve nested records against the snapshot."""
     prefix = rule[0]
     if prefix == "?":
         if value is not None:
@@ -173,17 +195,7 @@ def _validate(value: Any, rule: str, snapshot: Snapshot, context: str) -> None:
             f"{context}: invalid {rule}",
         )
     elif rule in ("t", "summary"):
-        require(
-            isinstance(value, str) and bool(value.strip()), f"{context}: expected nonblank text"
-        )
-        allowed = "\n\t" if rule == "summary" else ""
-        require(
-            not any(
-                (ord(char) < 32 or 127 <= ord(char) < 160) and char not in allowed for char in value
-            ),
-            f"{context}: control character",
-        )
-        value.encode("utf-8")
+        _validate_text(value, multiline=rule == "summary", context=context)
     elif rule == "n":
         require(type(value) is int and value > 0, f"{context}: expected positive integer")
     elif rule in KINDS.values() or rule == "outcome":
@@ -197,6 +209,7 @@ def _validate(value: Any, rule: str, snapshot: Snapshot, context: str) -> None:
 def _fields(
     value: Any, rule: str, snapshot: Snapshot, context: str, *, record: bool = False
 ) -> None:
+    """Require the exact fields for a record or nested schema object."""
     fields = dict(item.split(":") for item in SHAPES[rule].split())
     exact(value, set(fields) | ({"type", "id"} if record else set()), context)
     for name, field_rule in fields.items():
@@ -204,6 +217,7 @@ def _fields(
 
 
 def _ids(items: list[dict[str, Any]], context: str) -> set[str]:
+    """Return the unique IDs for one parent record's nested entries."""
     ids = {str(item["id"]) for item in items}
     require(len(ids) == len(items), f"{context}: duplicate nested ID")
     return ids
@@ -213,7 +227,17 @@ def _available(source: dict[str, Any] | None) -> bool:
     return source is not None and bool(source["availability"] == "available")
 
 
+def _check_backlog_cycles(graph: dict[str, list[str]]) -> None:
+    """Remove satisfied edges and identify records left in a cycle."""
+    pending = {key: set(links) for key, links in graph.items()}
+    while pending:
+        ready = {key for key, links in pending.items() if not links}
+        require(bool(ready), f"backlog cycle: {', '.join(sorted(pending))}")
+        pending = {key: links - ready for key, links in pending.items() if key not in ready}
+
+
 def _backlog(snapshot: Snapshot) -> None:
+    """Validate lifecycle evidence, coverage owners, and both backlog graphs."""
     edges: dict[str, dict[str, list[str]]] = {"parent": {}, "depends_on": {}}
     coverage: dict[tuple[str, str], list[tuple[str, str | None]]] = defaultdict(list)
     for item in snapshot.groups["backlog"]:
@@ -247,11 +271,7 @@ def _backlog(snapshot: Snapshot) -> None:
             owner = row["integration_owner"]
             coverage[pair].append((key, None if owner is None else owner["id"]))
     for graph in edges.values():
-        pending = {key: set(links) for key, links in graph.items()}
-        while pending:
-            ready = {key for key, links in pending.items() if not links}
-            require(bool(ready), f"backlog cycle: {', '.join(sorted(pending))}")
-            pending = {key: links - ready for key, links in pending.items() if key not in ready}
+        _check_backlog_cycles(graph)
     for pair, contributors in coverage.items():
         owners = {owner for _, owner in contributors}
         require(
@@ -261,6 +281,7 @@ def _backlog(snapshot: Snapshot) -> None:
 
 
 def _execution(snapshot: Snapshot) -> None:
+    """Match execution blockers to their tasks and verify plan source identities."""
     outcomes: set[str] = set()
     for item in snapshot.groups["work"]:
         outcome = item["outcome"]["id"]
@@ -282,7 +303,50 @@ def _version(value: str) -> tuple[int, ...] | None:
     return tuple(map(int, value.split("."))) if re.fullmatch(SEMVER, value) else None
 
 
+def _ordinary_release(item: dict[str, Any]) -> None:
+    """Validate current release scope and gate evidence required for publication."""
+    key, state, publication = item["id"], item["state"], item["publication"]
+    require(
+        _version(item["version"]) is not None
+        and bool(item["members"] and item["gates"] and item["impact"] and item["rationale"]),
+        f"{key}: incomplete release scope",
+    )
+    require(
+        (publication is not None) == (state == "published"),
+        f"{key}: invalid release publication",
+    )
+    if publication is not None:
+        require(
+            all(
+                _available(ref)
+                for ref in (
+                    publication["approval"],
+                    publication["tag"],
+                    *publication["channels"],
+                )
+            )
+            and all(gate["verdict"] == "SATISFIED" for gate in item["gates"]),
+            f"{key}: publication lacks acceptance",
+        )
+
+
+def _release_baseline(item: dict[str, Any], base: dict[str, Any]) -> None:
+    """Verify relative ordering of a release and its published baseline."""
+    history = item["history"]
+    require(
+        base["id"] != item["id"] and base["state"] == "published",
+        f"{item['id']}: invalid release baseline",
+    )
+    if history is None:
+        previous, current = _version(base["version"]), _version(item["version"])
+        ordered = previous is not None and current is not None and previous < current
+    else:
+        ordered = base["history"] is not None and base["history"]["position"] > history["position"]
+    require(ordered, f"{item['id']}: invalid release baseline")
+
+
 def _releases(snapshot: Snapshot) -> None:
+    """Check release uniqueness, membership, history and exact-input gate claims."""
     versions: set[str] = set()
     members: set[str] = set()
     positions: set[int] = set()
@@ -307,44 +371,9 @@ def _releases(snapshot: Snapshot) -> None:
             require(history["position"] not in positions, f"{key}: duplicate historical position")
             positions.add(history["position"])
         else:
-            require(
-                _version(label) is not None
-                and bool(
-                    item["members"] and item["gates"] and item["impact"] and item["rationale"]
-                ),
-                f"{key}: incomplete release scope",
-            )
-            require(
-                (publication is not None) == (state == "published"),
-                f"{key}: invalid release publication",
-            )
-            if publication is not None:
-                require(
-                    all(
-                        _available(ref)
-                        for ref in (
-                            publication["approval"],
-                            publication["tag"],
-                            *publication["channels"],
-                        )
-                    )
-                    and all(gate["verdict"] == "SATISFIED" for gate in item["gates"]),
-                    f"{key}: publication lacks acceptance",
-                )
+            _ordinary_release(item)
         if item["baseline"] is not None:
-            base = snapshot.records[item["baseline"]["id"]]
-            previous, current = _version(base["version"]), _version(label)
-            require(
-                base["id"] != key
-                and base["state"] == "published"
-                and (
-                    (previous is not None and current is not None and previous < current)
-                    if history is None
-                    else base["history"] is not None
-                    and base["history"]["position"] > history["position"]
-                ),
-                f"{key}: invalid release baseline",
-            )
+            _release_baseline(item, snapshot.records[item["baseline"]["id"]])
         if state in ("selected", "published"):
             ids = {ref["id"] for ref in item["members"]}
             require(not (members & ids), f"{key}: duplicate release membership")
@@ -363,6 +392,7 @@ def _releases(snapshot: Snapshot) -> None:
 
 
 def _changelog(snapshot: Snapshot) -> None:
+    """Validate per-release ordering, historical origins and published grouping."""
     positions: set[tuple[str | None, int]] = set()
     origins: set[tuple[str, str, str]] = set()
     for item in snapshot.groups["changelog"]:
