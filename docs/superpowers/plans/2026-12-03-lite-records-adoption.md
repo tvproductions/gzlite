@@ -319,3 +319,11 @@ Platform acceptance tracks the local macOS wheel separately from Windows
 and hosted Linux results. The installed verification script takes an exact
 wheel path and can be run on each authorized host. Required host evidence
 remains open until observed.
+
+The December 3 local implementation commit is
+`e7e9701eeb7b3c70a45d6065689956113239e1ef`. Its normal hooks, catalog and
+resource checks, and source and installed distribution checks passed.
+The macOS ARM64 installed-wheel run passed all 17 records tests with managed
+CPython 3.14.10 and uv 0.13.12. The wheel SHA-256 was
+`b56d2584f09be83a7d59a2f4b1f8d4073a99538acdbefed69481b0be3c811001`.
+Windows x64 and exact-commit hosted Linux results remain pending.
