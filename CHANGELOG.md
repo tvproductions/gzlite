@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Add the installed `gzlite records` workflow for six lite management
+  documents and six JSON sidecars, with reviewed changelog migration,
+  deterministic rendering and interrupted-write recovery.
+
 ## 0.18.2 — December 3, 2026
 
 - Display `gzl-update` as **GovZero Update GZ Lite** in the Codex skill picker.

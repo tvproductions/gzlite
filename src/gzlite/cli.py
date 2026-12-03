@@ -1330,10 +1330,15 @@ def main(argv: list[str] | None = None) -> int:
         "--published", action="store_true", help="also verify GitHub releases"
     )
 
+    from gzlite.records import commands as records_commands
+
+    records_commands.add_parser(sub)
     _add_vendor_parser(sub)
     sub.add_parser("validate", help="validate the three bundle pins and both native catalogs")
     sub.add_parser("version", help="show this checkout's template version; not a release receipt")
     args = parser.parse_args(argv)
+    if args.command == "records":
+        return records_commands.run(args)
     if args.command in {"verify", "portability", "catalog", "release"}:
         return _run_check_command(args)
     try:

@@ -25,8 +25,10 @@ that the selected Backplane capabilities are installed or ready.
 Both modes meet this template's same applicable Python/Astral foundation,
 SemVer/PRD policy and required adoption/release analysis. Backplane remains under
 development and disabled until readiness and explicit activation. Preserve
-existing project authorities meanwhile; do not implement the missing management
-workflows here or certify whole-stack readiness from a profile selection.
+existing project authorities through reviewed transfer. GZ Lite owns the
+local [lite records workflow](adoption-workflow.md#adopt-the-lite-management-records)
+under ADR-0005 edition 3. Backplane owns its native management workflows.
+A profile selection alone cannot establish whole-stack readiness.
 
 Follow the [greenfield and brownfield runbook](adoption-0.5.md). Track lane,
 configuration, Python conformance, required analysis and native readiness

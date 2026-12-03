@@ -180,7 +180,11 @@ local edits when resuming Framewright's adoption work.
   and fresh-session checks have separate approval and evidence.
   [Prior adopter observations](2026-12-01-gzlite-0.16.0-plugin-delivery-handoff.md#evidence-from-gz-mindload)
 - Strict-hexagonal follow-up, lite records, and the Go tier retain separate
-  scope. Lite records await explicit approval of ADR-0005 edition 3.
+  scope. The maintainer approved the lite records design and implementation
+  on December 3. The local CLI provides `init`, `check`, `render` and
+  `recover`. Resume at the implementation checkpoint for host acceptance
+  and release scope.
   [Roadmap](../../ROADMAP.md#lite-management-records-and-follow-through) ·
-  [Proposed ADR edition](../superpowers/specs/ADR-0005-003-own-lite-management-records-in-the-starter.md) ·
+  [Approved ADR edition](../decisions/ADR-0005-003-own-lite-management-records-in-the-starter.md) ·
+  [Implementation plan](../superpowers/plans/2026-12-03-lite-records-adoption.md) ·
   [Go tier handoff](2026-11-28-gzglite-design-continuation.md)

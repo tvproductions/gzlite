@@ -1,0 +1,178 @@
+"""Command line entry points for project-owned lite records."""
+
+import argparse
+import difflib
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+from gzlite.records import history, plans, transactions
+from gzlite.records.project import SIDECARS, VIEWS, RecordsProject, open_project
+from gzlite.records.schema import parse_sidecars, require
+from gzlite.records.views import render_views, sha
+
+
+def add_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
+    """Register the installed records command group."""
+    parser = subparsers.add_parser("records", help="preview, check and manage lite project records")
+    actions = parser.add_subparsers(dest="records_action", required=True)
+    init = actions.add_parser("init", help="preview the twelve paths or apply a reviewed plan")
+    for label in ("namespace", "expect-sha256"):
+        init.add_argument(f"--{label}")
+    for label in ("seed", "transfer", "plan", "apply", "inspect-dir"):
+        init.add_argument(f"--{label}", type=Path)
+    check = actions.add_parser("check", help="verify local records and generated views")
+    check.add_argument("--require-tracked", action="store_true")
+    render = actions.add_parser("render", help="preview or replace current generated views")
+    render.add_argument("--apply", action="store_true")
+    recover = actions.add_parser("recover", help="inspect or recover an interrupted write")
+    recover.add_argument("--apply", action="store_true")
+    recover.add_argument("--expect-sha256")
+    for action in (check, render):
+        action.add_argument(
+            "--governing-ref", help="exact branch or remote-tracking ref for historical proof"
+        )
+    for action in (init, check, render, recover):
+        action.add_argument("--project", type=Path, required=True)
+
+
+def _preview(plan: plans.InitPlan) -> None:
+    """Show the reviewed path and authority differences."""
+    for name in plan.candidate:
+        current, proposed = plan.starting[name], plan.candidate[name]
+        if current == proposed:
+            continue
+        print(f"{'CREATE' if current is None else 'UPDATE'}  {name.as_posix()}")
+        if current is not None:
+            for line in difflib.unified_diff(
+                current.decode("utf-8").splitlines(),
+                proposed.decode("utf-8").splitlines(),
+                fromfile=f"current/{name.as_posix()}",
+                tofile=f"candidate/{name.as_posix()}",
+                lineterm="",
+            ):
+                print(line)
+    if plan.transfer is None:
+        return
+    for item in plan.transfer["mappings"]:
+        print(
+            f"MAP     {item['source']['locator']}: {', '.join(item['source_fields'])} -> {item['destination']['id']}"
+        )
+    if plan.archive is not None:
+        archive, digest = plan.archive
+        print(f"KEEP    {archive['locator']} at {archive['revision']} (sha256:{digest})")
+        for mapping in plan.transfer["changelog"]["entries"]:
+            destination = mapping["destination"]["id"]
+            version = "Unreleased" if mapping["release"] is None else mapping["release"]["id"]
+            print(f"MAP     {mapping['entry']['record_id']} -> {destination} -> {version}")
+
+
+def _init(project: RecordsProject, args: argparse.Namespace) -> int:
+    if args.apply is not None:
+        require(
+            bool(args.expect_sha256)
+            and all(
+                getattr(args, key) is None
+                for key in (
+                    "namespace",
+                    "seed",
+                    "transfer",
+                    "plan",
+                    "inspect_dir",
+                )
+            ),
+            "init apply requires only --apply PLAN and --expect-sha256 DIGEST",
+        )
+        plan = plans.recheck_plan(project, args.apply, args.expect_sha256)
+        changed = transactions.apply(project, transactions.from_init_plan(plan))
+        if changed:
+            print(f"APPLIED {len(changed)} paths")
+            print("PENDING Git verification and any remaining authority dispositions")
+        else:
+            print("NO CHANGES")
+        return 0
+    require(args.plan is not None and args.expect_sha256 is None, "init preview requires --plan")
+    plan = plans.build_plan(project, args.namespace, args.seed, args.transfer)
+    if plan is None:
+        print("NO CHANGES")
+        return 0
+    digest = plans.write_preview(plan, args.plan, args.inspect_dir)
+    _preview(plan)
+    if args.inspect_dir is not None:
+        print(f"REVIEW  {args.inspect_dir}")
+    print(f"PLAN    sha256:{digest}")
+    print("PENDING records apply and Git verification")
+    return 0
+
+
+def _complete(
+    project: RecordsProject, governing_ref: str | None
+) -> tuple[dict[Path, bytes], dict[Path, bytes]]:
+    contents = project.read_files()
+    missing = [path.as_posix() for path, raw in contents.items() if raw is None]
+    require(not missing, f"PENDING incomplete records: {', '.join(missing)}")
+    live = {path: raw for path, raw in contents.items() if raw is not None}
+    snapshot = parse_sidecars({path: live[path] for path in SIDECARS.values()})
+    history.verify_cutover(project, snapshot, governing_ref)
+    history.verify_sources(project, snapshot)
+    for name in VIEWS.values():
+        require(b"<!-- gzlite:records:" in live[name], f"PENDING missing generated region {name}")
+    return live, {**live, **render_views(snapshot, live)}
+
+
+def _check_or_render(project: RecordsProject, args: argparse.Namespace) -> int:
+    profile_sha256 = sha(project.profile())
+    current, candidate = _complete(project, args.governing_ref)
+    stale = [path for path in VIEWS.values() if current[path] != candidate[path]]
+    if args.records_action == "check":
+        require(not stale, "\n".join(f"STALE VIEW {path.as_posix()}" for path in stale))
+        if args.require_tracked:
+            history.verify_tracked(project)
+        tracked = ", 12 tracked paths" if args.require_tracked else ""
+        print(f"VALID records and current views{tracked}")
+        return 0
+    if not stale:
+        print("NO CHANGES")
+    elif args.apply:
+        change = transactions.from_render(current, candidate, profile_sha256)
+        applied = transactions.apply(project, change)
+        unit = "path" if len(applied) == 1 else "paths"
+        print(f"APPLIED {len(applied)} {unit}")
+    else:
+        for path in stale:
+            print(f"UPDATE  {path.as_posix()} generated region")
+    return 0
+
+
+def _recover(project: RecordsProject, args: argparse.Namespace) -> int:
+    require(
+        args.apply == bool(args.expect_sha256), "recover apply requires --apply and --expect-sha256"
+    )
+    if args.apply:
+        report = transactions.recover(project, args.expect_sha256)
+        print(f"RECOVERED {report.action}")
+    else:
+        report = transactions.inspect_recovery(project)
+        if report.action == "none":
+            print("NO PENDING TRANSACTION")
+        else:
+            print(f"RECOVERY {report.action}")
+            print(f"PLAN    sha256:{report.digest}")
+    return 0
+
+
+def run(args: Any) -> int:
+    """Run one consistent operation under the owning checkout guard."""
+    try:
+        project = open_project(args.project)
+        with transactions.guard(project):
+            if args.records_action == "recover":
+                return _recover(project, args)
+            transactions.assert_no_pending(project)
+            if args.records_action == "init":
+                return _init(project, args)
+            return _check_or_render(project, args)
+    except (ValueError, OSError, subprocess.SubprocessError, KeyError, TypeError) as error:
+        print(f"records blocked: {error}", file=sys.stderr)
+        return 1

@@ -1,0 +1,182 @@
+"""Git-backed tracked-file, cutover and source evidence."""
+
+from collections.abc import Sequence
+from pathlib import Path
+
+from gzlite.records.project import MANAGED, SIDECARS, RecordsProject, read_optional
+from gzlite.records.schema import Snapshot, parse_sidecars, require
+from gzlite.records.transfer import _sources, byte_range, read_pinned_source, source_key
+
+
+def _tree_blob(project: RecordsProject, commit: str, path: Path) -> tuple[bytes, bytes] | None:
+    entry = project.git("ls-tree", "-z", commit, "--", path.as_posix()).stdout.rstrip(b"\0")
+    if not entry:
+        return None
+    info, _, name = entry.partition(b"\t")
+    mode, kind, oid = info.split()
+    require(
+        name == path.as_posix().encode() and kind == b"blob" and mode in (b"100644", b"100755"),
+        f"not an ordinary tracked file: {path}",
+    )
+    return mode, oid
+
+
+def verify_tracked(project: RecordsProject, paths: Sequence[Path] = MANAGED) -> None:
+    """Check ordinary HEAD and stage-zero blobs against clean worktree bytes."""
+    for path in paths:
+        expected = _tree_blob(project, "HEAD", path)
+        indexed = project.git("ls-files", "--stage", "-z", "--", path.as_posix()).stdout
+        entries = indexed.rstrip(b"\0").split(b"\0")
+        require(
+            expected is not None and len(entries) == 1, f"PENDING untracked records path {path}"
+        )
+        assert expected is not None
+        mode, oid = expected
+        require(
+            entries[0] == b" ".join((mode, oid, b"0")) + b"\t" + path.as_posix().encode(),
+            f"PENDING staged or unmerged records path {path}",
+        )
+        raw = read_optional(project.root / path)
+        require(raw is not None, f"PENDING missing records path {path}")
+        live = project.git(
+            "hash-object", f"--path={path.as_posix()}", "--stdin", data=raw
+        ).stdout.strip()
+        require(live == oid, f"PENDING dirty records path {path}")
+
+
+def _historical(snapshot: Snapshot) -> dict[str, tuple[str, object]]:
+    return {
+        row["id"]: (row["version"], row["history"])
+        for row in snapshot.groups["releases"]
+        if row["history"] is not None
+    }
+
+
+def _published_imports(snapshot: Snapshot) -> dict[str, tuple[object, ...]]:
+    return {
+        row["id"]: (row["summary"], row["release"], row["origin"])
+        for row in snapshot.groups["changelog"]
+        if row["release"] is not None
+        and snapshot.records[row["release"]["id"]]["history"] is not None
+    }
+
+
+def _commit(project: RecordsProject, governing_ref: str | None) -> str:
+    if governing_ref is None:
+        result = project.git("symbolic-ref", "-q", "refs/remotes/origin/HEAD", check=False)
+        governing_ref = result.stdout.decode().strip()
+    require(
+        governing_ref.startswith(("refs/heads/", "refs/remotes/"))
+        and project.git("check-ref-format", governing_ref, check=False).returncode == 0,
+        "PENDING governing ref for historical verification",
+    )
+    result = project.git("rev-parse", "--verify", f"{governing_ref}^{{commit}}", check=False)
+    require(result.returncode == 0, "PENDING governing commit unavailable")
+    return result.stdout.decode().strip()
+
+
+def _introduced(project: RecordsProject, tip: str) -> str | None:
+    releases = SIDECARS["releases"]
+    commits = (
+        project.git(
+            "rev-list",
+            "--first-parent",
+            "--full-history",
+            "--reverse",
+            tip,
+            "--",
+            releases.as_posix(),
+        )
+        .stdout.decode()
+        .splitlines()
+    )
+    return next(
+        (commit for commit in commits if _tree_blob(project, commit, releases) is not None), None
+    )
+
+
+def _at_cutover(project: RecordsProject, revision: str) -> Snapshot:
+    require(
+        all(_tree_blob(project, revision, path) is not None for path in MANAGED),
+        "PENDING cutover snapshot lacks all twelve tracked paths",
+    )
+    return parse_sidecars(
+        {
+            path: project.git("cat-file", "blob", f"{revision}:{path.as_posix()}").stdout
+            for path in SIDECARS.values()
+        }
+    )
+
+
+def verify_cutover(project: RecordsProject, snapshot: Snapshot, governing_ref: str | None) -> None:
+    """Reject a later historical release even if its source exists."""
+    current = _historical(snapshot)
+    if not current and governing_ref is None:
+        head = project.git("rev-parse", "--verify", "HEAD", check=False)
+        if head.returncode:
+            return
+        first_local = _introduced(project, head.stdout.decode().strip())
+        if first_local is None or not _historical(_at_cutover(project, first_local)):
+            return
+    governing = _commit(project, governing_ref)
+    require(
+        project.git("rev-parse", "--is-shallow-repository").stdout.strip() == b"false",
+        "PENDING shallow governing history",
+    )
+    cutover = _introduced(project, governing)
+    require(cutover is not None, "PENDING governing cutover snapshot unavailable")
+    assert cutover is not None
+    require(
+        project.git("merge-base", "--is-ancestor", cutover, "HEAD", check=False).returncode == 0,
+        "PENDING checked-out commit does not descend from governing cutover",
+    )
+    prior = _at_cutover(project, cutover)
+    require(
+        prior.namespace == snapshot.namespace and current == _historical(prior),
+        "historical release eligibility differs from the governing cutover",
+    )
+    require(
+        _published_imports(snapshot) == _published_imports(prior),
+        "published changelog entries differ from the governing cutover",
+    )
+
+
+def verify_sources(
+    project: RecordsProject,
+    snapshot: Snapshot,
+    observed: dict[str, bytes] | None = None,
+) -> dict[str, bytes]:
+    """Verify readable pinned references and locate imported archive ranges."""
+    cached = {} if observed is None else observed.copy()
+    # Issue origins preserve the observed historical intake. An authorized
+    # disposition can change the live issue after a transfer.
+    evidence = [
+        {key: value for key, value in row.items() if key != "origins"}
+        for row in snapshot.records.values()
+    ]
+    for source in _sources(evidence):
+        if source["availability"] == "available":
+            identity = source_key(source)
+            if identity not in cached:
+                cached[identity] = read_pinned_source(project, source)
+            record_id = source["record_id"]
+            if isinstance(record_id, str) and record_id.startswith("bytes:"):
+                byte_range(record_id, cached[identity])
+    for row in snapshot.groups["changelog"]:
+        release, origin = row["release"], row["origin"]
+        if release is None or origin is None:
+            continue
+        history = snapshot.records[release["id"]]["history"]
+        if history is None:
+            continue
+        raw = cached[source_key(origin)]
+        start, end = byte_range(origin["record_id"], raw)
+        section = byte_range(history["source"]["record_id"], raw)
+        require(
+            source_key(origin) == source_key(history["source"])
+            and section[0] <= start < end <= section[1],
+            f"{row['id']}: archived release association differs",
+        )
+        normalized = raw[start:end].replace(b"\r\n", b"\n").removesuffix(b"\n").decode()
+        require(row["summary"] == normalized, f"{row['id']}: archived published wording differs")
+    return cached

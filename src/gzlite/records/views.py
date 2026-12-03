@@ -1,0 +1,166 @@
+"""Deterministic Markdown rendering with byte-preserving region replacement."""
+
+import hashlib
+import html
+import re
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+
+from gzlite.records.project import VIEWS
+from gzlite.records.schema import CATEGORIES, SEMVER, SHAPES, Snapshot
+
+OPEN = b"<!-- gzlite:records:"
+CLOSE = b"<!-- /gzlite:records:"
+
+
+def sha(raw: bytes) -> str:
+    return hashlib.sha256(raw).hexdigest()
+
+
+def escape(text: str) -> str:
+    return re.sub(r"([\\`*_{}\[\]()#+\-.!|~])", r"\\\1", html.escape(text, quote=False))
+
+
+def _display(value: Any) -> str:
+    if isinstance(value, dict):
+        if set(value) == {"namespace", "id"}:
+            return escape(value["id"])
+        fields = tuple(
+            next(
+                (
+                    keys
+                    for shape in SHAPES.values()
+                    if set(keys := [column.split(":")[0] for column in shape.split()]) == set(value)
+                ),
+                sorted(str(key) for key in value),
+            )
+        )
+        return ", ".join(
+            f"{key}: {_display(value[key])}" for key in fields if value[key] is not None
+        )
+    if isinstance(value, list):
+        items: list[Any] = list(value)
+        if value and all(
+            isinstance(item, dict) and set(item) == {"namespace", "id"} for item in value
+        ):
+            items.sort(key=lambda item: (item["namespace"], item["id"]))
+        elif value and all(
+            isinstance(item, dict)
+            and set(item) == {"locator", "revision", "record_id", "availability"}
+            for item in value
+        ):
+            items.sort(
+                key=lambda item: (
+                    item["locator"],
+                    item["revision"] or "",
+                    item["record_id"] or "",
+                    item["availability"],
+                ),
+            )
+        return "; ".join(_display(item) for item in items)
+    return escape(str(value))
+
+
+def _ordinary_body(snapshot: Snapshot, artifact: str) -> bytes:
+    rows = []
+    for entry in sorted(snapshot.groups[artifact], key=lambda row: row["id"]):
+        title = entry.get("title", entry.get("version", entry.get("outcome")))
+        label = f" — {_display(title)}" if title else ""
+        rows.append(f"- {entry['id']}{label}")
+        for key in (column.split(":")[0] for column in SHAPES[entry["type"]].split()):
+            value = entry[key]
+            if value is not None and value != []:
+                rows.append(f"  - {key.replace('_', ' ').capitalize()}: {_display(value)}")
+    return ("\n".join(rows or ["No records yet."]) + "\n").encode()
+
+
+def _entries(rows: list[dict[str, Any]]) -> str:
+    return "\n".join(
+        row["summary"] if row["origin"] is not None else f"- {escape(row['summary'])}"
+        for row in sorted(rows, key=lambda item: item["position"])
+    )
+
+
+def _grouped(rows: list[dict[str, Any]]) -> list[str]:
+    groups = []
+    for category in CATEGORIES:
+        entries = [row for row in rows if row["category"] == category]
+        if entries:
+            groups.append(f"### {category.capitalize()}\n\n{_entries(entries)}")
+    return groups
+
+
+def changelog_body(snapshot: Snapshot) -> bytes:
+    """Render user-facing history and unreleased entries in approved order."""
+    by_release: dict[str | None, list[dict[str, Any]]] = {}
+    for item in snapshot.groups["changelog"]:
+        key = None if item["release"] is None else item["release"]["id"]
+        by_release.setdefault(key, []).append(item)
+    sections = ["## Unreleased", *_grouped(by_release.get(None, []))]
+    releases = snapshot.groups["releases"]
+    recent = sorted(
+        (row for row in releases if row["state"] == "published" and row["history"] is None),
+        key=lambda row: tuple(map(int, row["version"].split("."))),
+        reverse=True,
+    )
+    historical = sorted(
+        (row for row in releases if row["history"] is not None),
+        key=lambda row: row["history"]["position"],
+    )
+    for release in (*recent, *historical):
+        entries = by_release.get(release["id"])
+        if entries:
+            version = release["version"]
+            label = version if re.fullmatch(SEMVER, version) else escape(version)
+            sections.append(f"## {label}")
+            sections.extend(
+                _grouped(entries) if release["history"] is None else [_entries(entries)]
+            )
+    return ("\n\n".join(sections) + "\n").encode()
+
+
+def region(artifact: str, body: bytes) -> bytes:
+    header = f"<!-- gzlite:records:v1 {artifact} sha256={sha(body)} -->\n".encode()
+    return header + body + f"<!-- /gzlite:records:v1 {artifact} -->\n".encode()
+
+
+def replace_view(artifact: str, raw: bytes | None, body: bytes) -> bytes:
+    prepared = region(artifact, body)
+    if raw is None:
+        title = "Changelog" if artifact == "changelog" else artifact.capitalize()
+        return f"# {title}\n\n".encode() + prepared
+    raw.decode("utf-8")
+    marker_lines = list(
+        re.finditer(rb"(?m)^(?:<!-- gzlite:records:|<!-- /gzlite:records:)[^\n]*(?:\n|$)", raw)
+    )
+    if not marker_lines:
+        separator = b"\n" if raw.endswith(b"\n") else b"\n\n"
+        return raw + separator + prepared
+    name = artifact.encode()
+    opening = rb"<!-- gzlite:records:v1 " + name + rb" sha256=([0-9a-f]{64}) -->\r?\n"
+    closing = rb"<!-- /gzlite:records:v1 " + name + rb" -->\r?\n?"
+    if len(marker_lines) != 2:
+        raise ValueError(f"MALFORMED GENERATED REGION {VIEWS[artifact]}")
+    first, last = marker_lines
+    digest = re.fullmatch(opening, first.group())
+    if digest is None or not re.fullmatch(closing, last.group()):
+        raise ValueError(f"MALFORMED GENERATED REGION {VIEWS[artifact]}")
+    old = raw[first.end() : last.start()].replace(b"\r\n", b"\n")
+    if sha(old).encode() != digest[1]:
+        raise ValueError(f"EDITED GENERATED REGION {VIEWS[artifact]}")
+    if body == old:
+        return raw
+    return raw[: first.start()] + prepared + raw[last.end() :]
+
+
+def render_views(snapshot: Snapshot, originals: Mapping[Path, bytes | None]) -> dict[Path, bytes]:
+    """Validate and render the complete Markdown candidate."""
+    return {
+        path: replace_view(
+            name,
+            originals.get(path),
+            changelog_body(snapshot) if name == "changelog" else _ordinary_body(snapshot, name),
+        )
+        for name, path in VIEWS.items()
+    }

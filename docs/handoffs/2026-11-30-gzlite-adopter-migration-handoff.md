@@ -56,7 +56,7 @@ each adopter project separately after publication.
 - The [lite records](../../ROADMAP.md#lite-management-records-and-follow-through)
   and the adopter report remain planned. Keep existing project authorities.
   Obtain explicit approval of the proposed
-  [ADR-0005 edition 3](../superpowers/specs/ADR-0005-003-own-lite-management-records-in-the-starter.md)
+  [ADR-0005 edition 3](../decisions/ADR-0005-003-own-lite-management-records-in-the-starter.md)
   before dependent implementation and review the records feature design
   separately. Use invented projects for public automated tests.
 - The [Go design handoff](2026-11-28-gzglite-design-continuation.md) retains

@@ -2,7 +2,7 @@
 id: ADR-0005
 title: Own lite management records in the starter
 revision: 2
-state: Current
+state: Retired
 decision_date: 2026-11-22
 revision_date: 2026-11-22
 approved_by: "project maintainer in this conversation"
@@ -11,6 +11,9 @@ approval_ref: "#approval-evidence"
 ---
 
 # ADR-0005 edition 2 — Own lite management records in the starter
+
+Superseded on December 3, 2026 by [edition 3](ADR-0005-003-own-lite-management-records-in-the-starter.md),
+which brings the changelog into the structured record contract.
 
 ## Scope and context
 

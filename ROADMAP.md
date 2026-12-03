@@ -836,19 +836,18 @@ project's existing authority.
 ### Lite management records and follow-through
 
 The maintainer directed completion of the previously selected lite records,
-storage split and associated workflow decisions. Resume the
-[November 14 design](docs/handoffs/2026-11-14-opinionated-cli-design-discussion.md#six-separate-management-artifacts).
-Published baseline is **0.14.1** at
-`a1992c659d15ee5b5c7f97ec0cb5989a216c5c58`. The first records delivery is a
-separate compatible minor after the 0.15.0 adopter migration. Select its
-version after the scope is approved. Obtain explicit approval of the exact proposed
-[ADR-0005 edition 3](docs/superpowers/specs/ADR-0005-003-own-lite-management-records-in-the-starter.md)
-before dependent implementation. Recheck the published baseline before
-reconciling the version mirrors for a release.
+storage split and associated workflow decisions. On December 3, 2026 the
+maintainer approved [ADR-0005 edition 3](docs/decisions/ADR-0005-003-own-lite-management-records-in-the-starter.md).
+The maintainer approved the reconciled design and authorized implementation
+on `main` on December 3. Local implementation and host acceptance are
+tracked in the [implementation plan](docs/superpowers/plans/2026-12-03-lite-records-adoption.md).
+The first delivery is a compatible minor after published **0.18.2** at
+`d0445f7a41153415d01c5f0b803117c3b1261546`. Select its version when the
+release scope is selected.
 
 | Deliverable | Decision and completion evidence | Current status |
 | --- | --- | --- |
-| Six lite records | Deliver `REQUIREMENTS.md`, `BACKLOG.md`, `ROADMAP.md`, `WORK.md`, `RELEASES.md` and a hand-written `CHANGELOG.md`. Five JSON sidecars own structured facts. Markdown owns narrative and presents generated views. Verify the installed greenfield path, brownfield reconciliation and repeated updates. Demonstrate preserved narrative, identity, references and unrelated bytes, plus refusal of invalid or competing authorities and recovery after interrupted writes. | [ADR-0005 edition 2](docs/decisions/ADR-0005-002-own-lite-management-records-in-the-starter.md) is approved and current. The [feature design](docs/superpowers/specs/2026-11-22-lite-records-adoption-design.md) still needs review of exact schemas, adoption and recovery. |
+| Six lite records | Deliver `REQUIREMENTS.md`, `BACKLOG.md`, `ROADMAP.md`, `WORK.md`, `RELEASES.md` and `CHANGELOG.md`. Six JSON sidecars in `.gzlite/records/` own structured facts. Markdown owns narrative and presents generated views. Brownfield adoption requires exactly one JSON record per published changelog entry. Verify the installed greenfield path, brownfield reconciliation, repeat rendering and interrupted-write recovery. | [ADR-0005 edition 3](docs/decisions/ADR-0005-003-own-lite-management-records-in-the-starter.md) and the [feature design](docs/superpowers/specs/2026-11-22-lite-records-adoption-design.md) are approved. The local CLI and verification fixtures are implemented. Host acceptance and release selection remain open. |
 | Typed commit records | Carry the selected small typed JSON record on each governed new commit. Verify the actual resulting Git commit and its references, including merge, squash, revert and copied-metadata failure cases. Keep the four routine checks. | Outstanding. Finish the encoding, prospective adoption boundary and enforcement design after the record contract is stable. |
 | Lite-to-heavy transfer | Verify an explicit transfer into Backplane's native issue identities and relationships. Preserve criteria, history, evidence and unresolved work, then switch authority with verified arrival. Lite remains independently usable. | Outstanding. Complete the paired mapping and qualify its target with Backplane. |
 

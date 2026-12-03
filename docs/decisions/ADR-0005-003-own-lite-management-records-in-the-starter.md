@@ -2,29 +2,30 @@
 id: ADR-0005
 title: Own lite management records in the starter
 revision: 3
-state:
-decision_date:
-revision_date: 2026-11-22
-approved_by:
-approved_revision:
-approval_ref:
+state: Current
+decision_date: 2026-12-03
+revision_date: 2026-12-03
+approved_by: "project maintainer in this conversation"
+approved_revision: 3
+approval_ref: "#approval-evidence"
 ---
 
 # ADR-0005 edition 3 — Own lite management records in the starter
 
 ## Scope and context
 
-Every GZ Starter lite adopter needs a common management record contract.
-[Edition 2](../../decisions/ADR-0005-002-own-lite-management-records-in-the-starter.md)
+Every GZ Lite adopter using the lite profile needs a common management record
+contract.
+[Edition 2](ADR-0005-002-own-lite-management-records-in-the-starter.md)
 establishes six Git-tracked Markdown files, five authoritative JSON sidecars
 and a hand-written changelog. The maintainer directed structured changelog
 entries and asked to continue the decision in ADR-0005. This proposed edition
-brings the changelog into the same contract. Edition 2 remains current until
-the maintainer separately approves this edition.
+brings the changelog into the same contract. The maintainer approved
+edition 3 on December 3, 2026.
 
 The starter owns lite file layout and tooling. Backplane owns its mode and
 native lifecycle. The local workflow must work with Backplane disabled. Use
-[ADR-0001](../../decisions/ADR-0001-001-qualify-exact-component-combinations.md)
+[ADR-0001](ADR-0001-001-qualify-exact-component-combinations.md)
 for claims about the exact companion combination.
 
 ## Alternatives
@@ -39,11 +40,11 @@ for claims about the exact companion combination.
    from GitHub. This puts the entries next to work discussions and requires
    a second source for projects or changes without an issue.
 
-## Proposed decision
+## Decision
 
 Choose alternative 2. Use six Git-tracked Markdown files at the project
 root and six corresponding, versioned JSON sidecars in
-`.gz-starter/records/`:
+`.gzlite/records/`:
 
 | Markdown | Sidecar | Structured facts |
 | --- | --- | --- |
@@ -86,11 +87,15 @@ Retain issue identities, links and history, and record where the old
 authority was retired for each transferred fact. A competing owner or
 unresolved mapping leaves adoption pending.
 
-Keep a byte-exact, retrievable copy of any prior changelog. Preserve the
-visible published history. Reconcile existing unreleased entries during
-review so each appears once in the active view after cutover. Conversion of
-published entries requires a reviewed mapping that retains wording and
-release grouping.
+Keep a byte-exact, retrievable copy of any prior changelog. Before cutover,
+map every published changelog entry to exactly one `changelog.json` record
+and its corresponding published release in `releases.json`. The reviewed
+mapping preserves the original user-facing wording and release grouping,
+and identifies the original source revision. The generated view includes
+every mapped entry once. Preserve narrative and surrounding bytes. Reconcile
+existing unreleased entries during review so each appears once in the active
+view after cutover. An unmapped entry, ambiguous release association or
+unresolved duplicate leaves adoption pending.
 
 Allow one starter writer per checkout. Validate the full candidate and
 capture starting and candidate identities and bytes before writes. Keep
@@ -103,18 +108,20 @@ and report the conflict.
 From an installed fresh lite checkout, verify all twelve paths are tracked
 and survive a clean checkout. Verify changelog entry identity, category,
 references, release grouping, generated output and changed-view detection.
-In a brownfield fixture, verify that old changelog history remains visible,
-unreleased entries appear once, and authority transfer has one active
-owner per fact. Include the changelog in interrupted-write recovery and
-repeat-render checks. If the feature scope includes GitHub Artifact
+In a brownfield fixture, verify that every published entry has exactly one
+JSON record, the generated history preserves its wording and release grouping,
+unreleased entries appear once, and authority transfer has one active owner
+per fact. Verify that a missing published entry or unresolved release
+association prevents cutover. Include the changelog in interrupted-write
+recovery and repeat-render checks. If the feature scope includes GitHub Artifact
 qualification, verify that an invented issue exposes a related entry and
 can retrieve the previous artifact version with its original source reference.
 
 ## Related feature work
 
-The [lite records feature design](2026-11-22-lite-records-adoption-design.md)
+The [lite records feature design](../superpowers/specs/2026-11-22-lite-records-adoption-design.md)
 owns exact schemas, command behavior, walkthroughs and the acceptance matrix.
-The [roadmap](../../../ROADMAP.md#lite-management-records-and-follow-through)
+The [roadmap](../../ROADMAP.md#lite-management-records-and-follow-through)
 owns delivery scope. Typed commit records and lite-to-heavy transfer
 remain separate deliverables with their own completion evidence.
 
@@ -133,8 +140,8 @@ UK Government Digital Service guidance allows a reviewed update to an
 accepted ADR when its decision was never implemented. It recommends a new
 ADR where implementation has already begun. The maintainer agreed in this
 review to keep the cohesive lite ownership decision together and asked to
-record the evidence and rationale. This review direction leaves approval of
-the exact edition open.
+record the evidence and rationale. This review direction preceded approval of
+the exact edition.
 [GDS implementation guidance](https://gds-way.digital.cabinet-office.gov.uk/standards/architecture-decisions.html#implementation)
 
 Evidence checked in the canonical starter checkout at
@@ -150,17 +157,32 @@ The changelog change answers the same ownership and persistence question
 as the other five records. In this case the decision is still in design, so
 a new edition gives it one coherent contract while preserving what edition 2
 actually approved. This follows the maintainer's direction for ADR-0005.
-The general [ADR policy](../../engineering/architectural-decisions.md#preserve-history-and-independent-evolution)
+The general [ADR policy](../engineering/architectural-decisions.md#preserve-history-and-independent-evolution)
 still requires a new identity for material replacements. Edition 2's
-[approved text](../../decisions/approvals/ADR-0005-002-reviewed.txt) and
-[approval evidence](../../decisions/ADR-0005-002-own-lite-management-records-in-the-starter.md#approval-evidence)
+[approved text](approvals/ADR-0005-002-reviewed.txt) and
+[approval evidence](ADR-0005-002-own-lite-management-records-in-the-starter.md#approval-evidence)
 remain intact.
+
+## Approval evidence
+
+Source is the project maintainer conversation on December 3, 2026. This is
+an agent transcription. After reviewing adoption and storage, the agent
+linked the revised draft and asked “Do you approve the revised ADR-0005
+edition 3 as written?” The maintainer replied verbatim:
+
+> yes
+
+The [reviewed proposal](approvals/ADR-0005-003-reviewed.txt) preserves the
+exact approved bytes with SHA-256
+`a505c9ed288081a9164f1fa4548a4b9aecbd08a2ce7f4c34aaaf81e84284930e`.
+Administrative capture set the approval metadata, moved the working ADR,
+repaired links and marked edition 2 superseded. The decision is unchanged.
 
 ## Amendment history
 
-- [Edition 1](ADR-0005-001-own-lite-management-records-in-the-starter.md)
+- [Edition 1](../superpowers/specs/ADR-0005-001-own-lite-management-records-in-the-starter.md)
   was the initial proposal.
-- [Edition 2](../../decisions/ADR-0005-002-own-lite-management-records-in-the-starter.md)
-  is current. Its exact approved text and approval remain on record.
-- Edition 3 is the maintainer-directed review of the same lite ownership
-  decision with the changelog brought into the structured layout.
+- [Edition 2](ADR-0005-002-own-lite-management-records-in-the-starter.md)
+  governed the five-sidecar design until December 3, 2026.
+- Edition 3 records the maintainer-approved six-sidecar design, required
+  published changelog conversion and the current `.gzlite/records/` path.

@@ -53,7 +53,7 @@ and open decisions for resuming without those files.
   issue #21. Recheck publication history before establishing its mirrors.
   The separate Python-tier scope remains **0.14.1 → provisional 0.15.0** for
   [lite management records](../../ROADMAP.md#lite-management-records-and-follow-through).
-  Obtain exact [ADR-0005 edition 3](../superpowers/specs/ADR-0005-003-own-lite-management-records-in-the-starter.md)
+  Obtain exact [ADR-0005 edition 3](../decisions/ADR-0005-003-own-lite-management-records-in-the-starter.md)
   approval and separate feature design approval. The strict-hexagonal checker
   and takeover path remain a later release.
 

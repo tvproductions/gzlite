@@ -203,6 +203,51 @@ scenario require the corresponding authorized environment. Do not operate on
 production issues just to test installation. Backplane's manifest version does
 not prove a published release or cross-harness readiness.
 
+## Adopt the lite management records
+
+Use the installed `gzlite records` command after explicitly selecting lite.
+The six root Markdown files and their six JSON sidecars under
+`.gzlite/records/` are project-owned. Edit the sidecars for structured facts
+and the Markdown outside the generated regions for narrative.
+[Ownership and recovery decision](decisions/ADR-0005-003-own-lite-management-records-in-the-starter.md)
+
+For a new project, preview the twelve paths, inspect the report and apply
+the exact digest printed by preview.
+
+```bash
+uv run --locked gzlite records init --project . --namespace my-project --plan ../records-plan.json
+uv run --locked gzlite records init --project . --apply ../records-plan.json --expect-sha256 <digest>
+```
+
+For an existing project, supply all six seed files and a reviewed transfer
+inventory through `--seed` and `--transfer`. When migrating a changelog, also
+use `--inspect-dir` with a new directory outside the live checkout. Verify
+every published entry appears once under its original release, retains its
+wording and has an archive-backed source reference. Keep an immutable,
+byte-exact copy of the old changelog retrievable using the project's normal
+access. The live changelog governs until verified apply finalizes. Refresh
+the archive, transfer map and plan if someone edits a governing source while
+the candidate is under review. Use the project's normal review to retire
+other transferred authorities and record their dispositions.
+[Transfer file and schema](superpowers/specs/2026-11-22-lite-records-adoption-design.md#preview-and-apply-contract)
+
+Commit the twelve files together and run `gzlite records check --project .
+--require-tracked` in a clean checkout using the locked environment. For
+historical releases the check uses the repository's declared `origin/HEAD`
+or an exact governing branch or remote-tracking ref supplied through
+`--governing-ref`, such as `refs/heads/main`. Make the cutover ancestry and
+archive available in that checkout and record the verified commit in the
+existing adoption record. A passing local check establishes the file and
+source checks. Review any remaining authority dispositions before recording
+adoption acceptance.
+
+After sidecar edits, preview with `gzlite records render --project .` and
+apply with `--apply`. If a transaction is interrupted, run
+`gzlite records recover --project .`, review the reported action and
+apply recovery with `--apply --expect-sha256 <digest>`. Resolve reported
+conflicts before continuing. Keep local plans and inspection copies private
+and discard them after verification.
+
 ## Configure the adopter verifier
 
 Apply this procedure in both lanes for a single-project CPython 3.14 checkout

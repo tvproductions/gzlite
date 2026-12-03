@@ -29,11 +29,11 @@ then-current changelog, locks and version mirrors.
 
 The maintainer directed structured changelog entries with the same
 validation as the other lite records. Review the exact
-[ADR-0005 edition 3 proposal](../superpowers/specs/ADR-0005-003-own-lite-management-records-in-the-starter.md).
+[ADR-0005 edition 3 proposal](../decisions/ADR-0005-003-own-lite-management-records-in-the-starter.md).
 It adds `changelog.json` as the sixth sidecar, makes `CHANGELOG.md` a
 generated view with preserved narrative and published history, and keeps
 a GitHub Issue Artifact as a view of related entries. Its
-[research and justification](../superpowers/specs/ADR-0005-003-own-lite-management-records-in-the-starter.md#review-of-the-edition-decision)
+[research and justification](../decisions/ADR-0005-003-own-lite-management-records-in-the-starter.md#review-of-the-edition-decision)
 record traditional supersession guidance, the UK GDS precedent for a
 reviewed revision of an unimplemented decision, and the local source and
 installed CLI checks that found no implementation of the edition 2 contract.
