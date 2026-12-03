@@ -181,9 +181,11 @@ local edits when resuming Framewright's adoption work.
   [Prior adopter observations](2026-12-01-gzlite-0.16.0-plugin-delivery-handoff.md#evidence-from-gz-mindload)
 - Strict-hexagonal follow-up, lite records, and the Go tier retain separate
   scope. The maintainer approved the lite records design and implementation
-  on December 3. The local CLI provides `init`, `check`, `render` and
-  `recover`. Resume at the implementation checkpoint for host acceptance
-  and release scope.
+  on December 3. The CLI provides `init`, `check`, `render` and `recover`.
+  At synced candidate `823f579`, hosted Linux passed all three jobs and
+  Windows x64 passed all 17 installed records tests. The Windows wheel
+  matched the macOS-qualified wheel. Resume at the implementation
+  checkpoint for release scope and acceptance.
   [Roadmap](../../ROADMAP.md#lite-management-records-and-follow-through) ·
   [Approved ADR edition](../decisions/ADR-0005-003-own-lite-management-records-in-the-starter.md) ·
   [Implementation plan](../superpowers/plans/2026-12-03-lite-records-adoption.md) ·

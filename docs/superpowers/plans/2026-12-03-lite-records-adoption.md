@@ -326,4 +326,11 @@ resource checks, and source and installed distribution checks passed.
 The macOS ARM64 installed-wheel run passed all 17 records tests with managed
 CPython 3.14.10 and uv 0.13.12. The wheel SHA-256 was
 `b56d2584f09be83a7d59a2f4b1f8d4073a99538acdbefed69481b0be3c811001`.
-Windows x64 and exact-commit hosted Linux results remain pending.
+On December 3 the publisher synced `823f5791e1648cb2de828ce9c5b9e550a61be5b6`.
+All three hosted Linux jobs passed at that SHA. A private qualification
+workflow on fixture commit `723476d1fa797dc95dc929a31baab68284d8a9ff`
+verified checkout of the same publisher SHA on Windows x64 and passed
+all 17 installed records tests with CPython 3.14.10 and uv 0.13.12.
+Its wheel SHA-256 matched the macOS-qualified wheel above.
+[Hosted Linux run](https://github.com/tvproductions/gzlite/actions/runs/47076951625) ·
+[Windows x64 run](https://github.com/ahuimanu/gz-starter-bootstrap-qualification-20261121/actions/runs/47077044371)
