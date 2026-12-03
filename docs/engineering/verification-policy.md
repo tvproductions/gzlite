@@ -174,8 +174,8 @@ uv run --locked --group hygiene python -m unittest discover -s tools/engineering
 
 For bundle changes, verify component pins and both marketplace catalogs. After
 changes to any wheel-resource source (the bundle, either catalog, the adopter
-fragment, either starter plugin manifest, the update skill or the
-architectural-decision policy), run
+fragment, either starter plugin manifest, the update skill and its Codex picker
+metadata, or the architectural-decision policy), run
 `uv run --locked python tools/package_resources.py`. Check parity with
 `uv run --locked python tools/package_resources.py --check`. The unittest suite
 also detects resource drift. Verify configuration, installed revisions, actual

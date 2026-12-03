@@ -12,6 +12,7 @@ RESOURCE_PATHS = (
     "plugins/gzlite/.claude-plugin/plugin.json",
     "plugins/gzlite/.codex-plugin/plugin.json",
     "plugins/gzlite/skills/gzl-update/SKILL.md",
+    "plugins/gzlite/skills/gzl-update/agents/openai.yaml",
     "docs/engineering/architectural-decisions.md",
 )
 

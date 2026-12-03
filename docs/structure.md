@@ -79,9 +79,9 @@ missing capability stays visible rather than becoming another starter skill.
 
 ## Native development skills
 
-The wheel has eight authoritative resource inputs. These are the bundle,
-two catalogs, two plugin manifests, instructions fragment, update skill and
-architectural-decision policy.
+The wheel mirrors the bundle, both catalogs, both plugin manifests, the
+instructions fragment, the update skill and its Codex picker metadata, and
+the architectural-decision policy.
 Configure supports `--adr-policy link|local`; local mode writes the policy under
 `.gzlite/` with provenance in the existing bundle lock. Preserve local
 edits through the canonical update/reconciliation route. A copied policy is

@@ -1,5 +1,16 @@
 # Roadmap
 
+## Selected 0.18.2 scope — Codex skill picker label
+
+Target **0.18.1 → 0.18.2 / patch** for the adopter update skill delivered
+under [ADR-0009](docs/decisions/ADR-0009-001-ship-the-update-skill-as-a-plugin.md).
+Use **GovZero Update GZ Lite** in the Codex picker, with `gzl-update` as the
+invocation identifier. Acceptance requires a fresh Codex skill listing
+with that label and matching metadata in the wheel. The patch also adds the
+published 0.18.1 migration snapshot. The maintainer authorized publication
+on December 3, 2026. Native rollout has separate scope.
+[Release preflight](docs/evidence/2026-12-03-0.18.2-preparation.md)
+
 ## Selected 0.18.1 scope — adopter update verification
 
 Published **0.18.0 → 0.18.1 / patch**. This release corrects the update procedure

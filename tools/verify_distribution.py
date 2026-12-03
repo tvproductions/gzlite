@@ -24,6 +24,7 @@ POSIX_WORKFLOW = f"{WORKFLOW_DIRECTORY}/verify-python-posix.yml"
 UPDATE_SKILL = "plugins/gzlite/skills/gzl-update/SKILL.md"
 PLUGIN_FILES = (
     UPDATE_SKILL,
+    "plugins/gzlite/skills/gzl-update/agents/openai.yaml",
     "plugins/gzlite/.claude-plugin/plugin.json",
     "plugins/gzlite/.codex-plugin/plugin.json",
 )

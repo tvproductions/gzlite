@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.18.2 — December 3, 2026
+
+- Display `gzl-update` as **GovZero Update GZ Lite** in the Codex skill picker.
+- Include the published 0.18.1 snapshot in the adopter migration history.
+- See the [release preflight](docs/evidence/2026-12-03-0.18.2-preparation.md)
+  for verification and remaining host limits.
+
 ## 0.18.1 — December 2, 2026
 
 - Clarify that `gzlite freshen` reports the state of managed repository files
