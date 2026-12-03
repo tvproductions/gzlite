@@ -238,7 +238,7 @@ Project operations use project-owned skills. See the
 [composition and ownership model](docs/architecture.md#outer-loop-inner-loop-and-supplemental-disciplines).
 
 For starter development or a fresh-chat continuation, read
-[the current continuation handoff](docs/handoffs/2026-12-02-gzlite-post-release-handoff.md).
+[the current continuation handoff](docs/handoffs/2026-12-03-gzlite-0.19.0-post-release-handoff.md).
 This checkout enables native SP and gz-skills development workflows and exposes
 its own update skill for adopter work. See
 [native development skills](docs/structure.md#native-development-skills) for

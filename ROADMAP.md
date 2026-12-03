@@ -26,7 +26,8 @@ at `d0445f7a41153415d01c5f0b803117c3b1261546`.
   are preserved through reviewed transfer. The release commit aligns the
   0.19.0 mirrors and dates its changelog. The published release records
   the exact tagged candidate and hosted results.
-  [Release preflight](docs/evidence/2026-12-03-0.19.0-preparation.md)
+  [Release preflight](docs/evidence/2026-12-03-0.19.0-preparation.md) ·
+  [Post-release handoff](docs/handoffs/2026-12-03-gzlite-0.19.0-post-release-handoff.md)
 
 ## Selected 0.18.2 scope — Codex skill picker label
 
