@@ -2,9 +2,8 @@
 
 ## Selected 0.18.1 scope — adopter update verification
 
-Published baseline **0.18.0** at `37b34c6cc0944cf77cc6cc89d2fd3ab445c37766`.
-Pending **0.18.1 / patch** corrects the update procedure after Framewright's
-managed migration passed while the ordinary Codex profile lacked the new
+Published **0.18.0 → 0.18.1 / patch**. This release corrects the update procedure
+after Framewright's managed migration passed while the ordinary Codex profile lacked the new
 marketplace snapshot. [Observed migration and recovery](docs/handoffs/2026-12-02-gzlite-post-release-handoff.md#framewright-migration-and-remaining-adoption-checks)
 
 Keep the `freshen` status values and file-only scope. Explain what `current`
@@ -16,8 +15,10 @@ public CLI regression, the plugin skill and wheel copy to agree, and the
 checkout and installed-artifact gates to pass. Adopter rollouts and publication
 remain separate. [Implementation plan](docs/superpowers/plans/2026-12-02-adopter-update-verification.md)
 
-Implementation and local acceptance passed. Release preparation, exact-commit
-CI and publication remain pending. [Verification](docs/superpowers/plans/2026-12-02-adopter-update-verification.md#verification)
+The checkout and installed gates passed, and all three hosted jobs passed on
+release commit `c8ca6c40b5e12dc73d0a204b5d038623466a3b07`.
+[Verification](docs/superpowers/plans/2026-12-02-adopter-update-verification.md#verification) ·
+[Published release](https://github.com/tvproductions/gzlite/releases/tag/v0.18.1)
 
 ## Selected 0.18.0 scope — POSIX adopter CI
 

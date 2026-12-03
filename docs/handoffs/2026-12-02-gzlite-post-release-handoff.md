@@ -1,17 +1,32 @@
-# GZ Lite 0.18.0 post-release handoff
+# GZ Lite 0.18.1 post-release handoff
 
 ## Resume here
 
 Start in the `gzlite` publisher checkout. Run `git fetch origin main --tags`,
 review any divergence, and inspect GitHub Actions for the exact live
-`origin/main` SHA. Confirm the annotated `v0.18.0` tag still peels to
-`37b34c6cc0944cf77cc6cc89d2fd3ab445c37766`. Check the GitHub release against
+`origin/main` SHA. Confirm the annotated `v0.18.1` tag still peels to
+`c8ca6c40b5e12dc73d0a204b5d038623466a3b07`. Check the GitHub release against
 that SHA with `uv run --locked gzlite release check --published`. Treat later
 main commits as separate verification checkpoints.
-[Release](https://github.com/tvproductions/gzlite/releases/tag/v0.18.0) ·
+[Release](https://github.com/tvproductions/gzlite/releases/tag/v0.18.1) ·
 [Git synchronization procedure](../engineering/verification-policy.md#starter-git-synchronization)
 
 ## Published and verified
+
+- Published **0.18.0 → 0.18.1** as a patch for adopter update verification.
+  `gzlite freshen` explains the managed scope of `current`, and `gzl-update`
+  requires fresh native discovery before reporting rollout complete. The
+  release includes the published 0.18.0 snapshot for migrations.
+  [Release scope](../../ROADMAP.md#selected-0181-scope--adopter-update-verification) ·
+  [Release preflight](../evidence/2026-12-02-0.18.1-preparation.md)
+- All three publisher jobs passed on `c8ca6c40b5e12dc73d0a204b5d038623466a3b07`.
+  The published-release guard returned zero findings, and all 369 file and
+  symlink entries in the downloaded GitHub archive matched the Git archive.
+  GitHub reported immutable releases disabled. Fresh native discovery from
+  this new catalog remains unverified.
+  [Tagged publisher CI](https://github.com/tvproductions/gzlite/actions/runs/47035254649)
+
+## Earlier 0.18.0 evidence
 
 - Published **0.17.0 → 0.18.0** as a minor release under ADR-0010 edition 1.
   Single-project CPython 3.14 adopters can use the new macOS/Linux verification

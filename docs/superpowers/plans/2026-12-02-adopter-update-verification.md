@@ -31,6 +31,8 @@ close the rollout.
 
 All four checkout hooks, catalog validation, packaged resource parity, and
 isolated source distribution and wheel checks passed. The wheel's skill bytes
-matched the plugin source. The published-release guard returned zero findings
-for the `0.18.0` baseline. Release preparation and hosted verification for
-`0.18.1` remain pending.
+matched the plugin source. All three hosted jobs passed for the exact 0.18.1
+tagged commit, and the published-release guard returned zero findings.
+[Release preflight](../../evidence/2026-12-02-0.18.1-preparation.md) ·
+[Exact-commit CI](https://github.com/tvproductions/gzlite/actions/runs/47035254649) ·
+[Published release](https://github.com/tvproductions/gzlite/releases/tag/v0.18.1)
