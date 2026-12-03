@@ -1,5 +1,25 @@
 # Roadmap
 
+## Proposed 0.20.0 scope — Codex migration readiness
+
+Published baseline **0.19.0** at `300fdf596d9109bc78a12272b458358e31162a9f`.
+Proposed target **0.20.0 / minor** adds an explicit native preparation option to
+the existing Codex migration workflows. It addresses the observed publisher
+catalog switch that left the project without its selected skills. The
+[migration design](docs/superpowers/specs/2026-12-02-codex-migration-readiness-design.md)
+and [proposed ADR-0011 edition 1](docs/superpowers/specs/ADR-0011-001-verify-codex-before-accepting-a-migrated-binding.md)
+describe the scope. Separate approval of the ADR is pending.
+
+The design and ADR proposal are drafted. Codex preparation, exact-source
+discovery, migration rollback and publisher binding-change qualification remain
+to be implemented and verified. Preserve file-only compatibility, fingerprint
+review, project authority and release pins. Acceptance requires the old-only
+and empty cache cases, a blocked preparation, a reached rollback case, a clean
+retry, and the outside-project control. Record the tested Codex CLI and exact
+input revisions. Defer desktop startup changes, additional host automation,
+dependency upgrades and rollout to adopter repositories. No release preparation
+or publication is authorized.
+
 ## Selected 0.19.0 scope — Lite management records
 
 The maintainer selected **0.18.2 → 0.19.0 / minor** and separately authorized
