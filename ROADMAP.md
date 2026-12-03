@@ -2,8 +2,9 @@
 
 ## Selected 0.19.0 scope — Lite management records
 
-The maintainer selected **0.18.2 → 0.19.0 / minor** and authorized release
-preparation on December 3, 2026. The published baseline is `v0.18.2`
+The maintainer selected **0.18.2 → 0.19.0 / minor** and separately authorized
+the release commit and publication on December 3, 2026. The preceding
+published baseline is `v0.18.2`
 at `d0445f7a41153415d01c5f0b803117c3b1261546`.
 [ADR-0005 edition 3](docs/decisions/ADR-0005-003-own-lite-management-records-in-the-starter.md) ·
 [Approved feature design](docs/superpowers/specs/2026-11-22-lite-records-adoption-design.md) ·
@@ -22,9 +23,9 @@ at `d0445f7a41153415d01c5f0b803117c3b1261546`.
 - **Separate scope:** typed commit records, Issue Artifacts, lite-to-heavy
   transfer, native Backplane activation and real-adopter rollout.
 - **Compatibility and publication:** existing records and release identities
-  are preserved through reviewed transfer. The preparatory checkout mirrors
-  published 0.18.2. Set 0.19.0 mirrors and date its changelog in the release
-  commit after publication authorization under the release procedure.
+  are preserved through reviewed transfer. The release commit aligns the
+  0.19.0 mirrors and dates its changelog. The published release records
+  the exact tagged candidate and hosted results.
   [Release preflight](docs/evidence/2026-12-03-0.19.0-preparation.md)
 
 ## Selected 0.18.2 scope — Codex skill picker label

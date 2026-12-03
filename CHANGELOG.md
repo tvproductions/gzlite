@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.19.0 — December 3, 2026
 
 - Add the installed `gzlite records` workflow for six lite management
   documents and six JSON sidecars, with reviewed changelog migration,

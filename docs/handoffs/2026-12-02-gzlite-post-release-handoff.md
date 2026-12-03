@@ -1,23 +1,23 @@
-# GZ Lite 0.18.2 post-release handoff
+# GZ Lite post-release handoff
 
 ## Resume here
 
 Start in the `gzlite` publisher checkout. Run `git fetch origin main --tags`,
 review any divergence, and inspect GitHub Actions for the exact live
-`origin/main` SHA. Confirm the annotated `v0.18.2` tag still peels to
-`d0445f7a41153415d01c5f0b803117c3b1261546`. Check the GitHub release against
-that SHA with `uv run --locked gzlite release check --published`. Treat later
-main commits as separate verification checkpoints.
-[Release](https://github.com/tvproductions/gzlite/releases/tag/v0.18.2) ·
+`origin/main` SHA. Compare the peeled annotated `v0.19.0` tag with the exact
+source commit and hosted checks recorded in its GitHub release. Run
+`uv run --locked gzlite release check --published`. Treat later main commits
+as separate verification checkpoints.
+[Release](https://github.com/tvproductions/gzlite/releases/tag/v0.19.0) ·
 [Git synchronization procedure](../engineering/verification-policy.md#starter-git-synchronization)
 
 ## December 3 save point
 
 - Selected **0.18.2 → 0.19.0 / minor** for the lite records workflow.
   Release preparation includes the published 0.18.2 migration snapshot,
-  refreshed dependency evidence and focused preflight corrections. Resume
-  with the release procedure and exact-candidate acceptance after
-  publication authorization.
+  refreshed dependency evidence and focused preflight corrections. The
+  maintainer separately authorized the release commit and publication.
+  The GitHub release records exact-candidate acceptance and host limits.
   [Selected scope](../../ROADMAP.md#selected-0190-scope--lite-management-records) ·
   [Release preflight](../evidence/2026-12-03-0.19.0-preparation.md)
 - Published **0.18.1 → 0.18.2 / patch**. The new Codex picker label is
