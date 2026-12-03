@@ -191,12 +191,22 @@ codex plugin marketplace list --json
 codex plugin list --json
 ```
 
-Use the catalog name for the selected release, such as `gzlite-0-15-0`. If the configured project
-marketplace is absent, inspect project-config loading and trust; do not work
-around it by silently changing global configuration. If the same components
-already appear under another marketplace or through a checkout, reconcile the
-sources before adding duplicates. The helper can catch repository-local copies
-and configuration conflicts, but cannot inventory another host's session.
+Use the catalog name for the selected release, such as `gzlite-0-18-0`. A new
+release name needs its own snapshot even when its gz-skills and Superpowers pins
+match the previous release. If Codex reports that the configured marketplace
+root has no supported manifest, confirm the reviewed source and exact SHA in
+the project's `.codex/config.toml`. From the project root, refresh only that
+existing pin. The following commands apply to a project pinned to `0.18.0`.
+
+```bash
+codex plugin marketplace upgrade gzlite-0-18-0 --json
+codex plugin marketplace list --json
+```
+
+If the project marketplace is still absent, inspect project-config loading and
+trust. If the same components already appear under another marketplace or
+through a checkout, reconcile the sources before adding duplicates. The helper
+can catch repository-local copies and configuration conflicts.
 
 When the correct marketplace is loaded and duplicate discovery has been ruled
 out, let the native runtime resolve the enabled plugins selected by the project's
@@ -222,6 +232,10 @@ Start a fresh session. Confirm the actual discovered identities:
 - `superpowers:using-superpowers`
 - `gz-skills:gzs-router`
 - `gzlite:gzl-update` on GZ Lite 0.16.0 and later
+
+Record the selected source of each skill and confirm that the outside control
+retains its own selection. If the marketplace or selected skills
+remain unavailable, report Codex rollout as pending with the observed error.
 
 For version 0.6, also verify the project-scoped `update-gz-template`
 separately from upstream plugin discovery; published 0.5.0 has no such entry.

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.18.1 — December 2, 2026
+
+- Clarify that `gzlite freshen` reports the state of managed repository files
+  and pins. Carry native skill verification through `gzl-update` even when
+  the repository reports `current`.
+- Document how Codex users refresh a missing snapshot of the exact pinned
+  marketplace and verify the selected skills in a fresh project session.
+- Include the published 0.18.0 snapshot in the adopter migration history.
+- See the [release preflight](docs/evidence/2026-12-02-0.18.1-preparation.md)
+  for verification and remaining host limits.
+
 ## 0.18.0 — December 2, 2026
 
 - Add a reviewed macOS/Linux CI recipe for single-project Python 3.14

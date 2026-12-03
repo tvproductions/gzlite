@@ -20,11 +20,26 @@ shows how to check the tag and run the pinned CLI through uv.
    only the named migration fingerprint. Finish the migration before
    running freshen.
 2. Preview `gzlite freshen --project . --starter-ref FULL_RELEASE_SHA`.
-   Show the planned changes and findings. On approval, apply only the
-   named freshen fingerprint.
-3. After applying, run `gzlite status --project .` with the pinned CLI and
+   Show the planned changes and findings. When the preview includes changes,
+   apply only the named freshen fingerprint on approval. When the result is
+   `current`, skip apply. That result covers managed repository files and pins.
+3. For an authorized update, continue after apply or a `current` result. Review
+   the project diff and reconcile applicable findings, including the adopter's
+   verifier pin if used. Run `gzlite status --project .` with the pinned CLI and
    `uv run --locked gzlite verify --project .` if the adopter uses the
-   verification extra. Review the project diff and report the outcomes.
+   verification extra.
+4. Follow the [host procedures](https://github.com/tvproductions/gzlite/blob/main/docs/adoption.md#updates-and-rollback)
+   for each configured host. Preserve project activation scope and user defaults
+   during any authorized native update. Verify installed revisions, effective project
+   enablement and the selected skill sources in a fresh native session. Verify
+   that the project selection stays scoped with an outside-project control.
+   For Codex's missing marketplace snapshot, follow the
+   [named marketplace refresh](https://github.com/tvproductions/gzlite/blob/main/docs/adoption.md#codex).
+   On OpenCode, use `gzlite run-opencode`.
+5. Report the repository and verifier results, then the discovery result by
+   host. If a required host check is missing or fails, report native rollout
+   as pending and identify the host and blocker. Report the rollout complete
+   only when the required fresh-session checks pass.
 
 A version or freshness review authorizes previews only. Stop on a changed
 fingerprint and review the new plan before applying.

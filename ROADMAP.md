@@ -1,5 +1,24 @@
 # Roadmap
 
+## Selected 0.18.1 scope — adopter update verification
+
+Published baseline **0.18.0** at `37b34c6cc0944cf77cc6cc89d2fd3ab445c37766`.
+Pending **0.18.1 / patch** corrects the update procedure after Framewright's
+managed migration passed while the ordinary Codex profile lacked the new
+marketplace snapshot. [Observed migration and recovery](docs/handoffs/2026-12-02-gzlite-post-release-handoff.md#framewright-migration-and-remaining-adoption-checks)
+
+Keep the `freshen` status values and file-only scope. Explain what `current`
+covers, require fresh native discovery before closing an update, and document
+the existing targeted Codex marketplace refresh for the missing snapshot case.
+The correction follows [ADR-0009](docs/decisions/ADR-0009-001-ship-the-update-skill-as-a-plugin.md).
+Keep component pins and installation authority unchanged. Acceptance requires a
+public CLI regression, the plugin skill and wheel copy to agree, and the
+checkout and installed-artifact gates to pass. Adopter rollouts and publication
+remain separate. [Implementation plan](docs/superpowers/plans/2026-12-02-adopter-update-verification.md)
+
+Implementation and local acceptance passed. Release preparation, exact-commit
+CI and publication remain pending. [Verification](docs/superpowers/plans/2026-12-02-adopter-update-verification.md#verification)
+
 ## Selected 0.18.0 scope — POSIX adopter CI
 
 Published baseline **0.17.0** at `1c8844eb8c7f092ffaf3a70dee0a565ed3051810`.

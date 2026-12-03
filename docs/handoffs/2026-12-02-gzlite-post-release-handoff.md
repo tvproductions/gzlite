@@ -38,33 +38,39 @@ main commits as separate verification checkpoints.
   and review date remain applicable.
   [Freshness and audit evidence](../evidence/2026-12-02-0.18.0-preparation.md#freshness-and-dependency-evidence)
 
-## Next authorized adopter work
+## Framewright migration and remaining adoption checks
 
-Framewright is recorded at GZ Lite 0.17.0, source
-`1c8844eb8c7f092ffaf3a70dee0a565ed3051810`. Its project-owned macOS/Ubuntu
-Python checks and Ubuntu synthetic render passed on pushed main commit
-`ebc2de3a231e2fbf188a6f3759bb1a3d4aab3135`. Six unrelated edits stayed local
-at that checkpoint. Reinspect the live checkout before preparing an update.
-[Framewright CI](https://github.com/tvproductions/framewright/actions/runs/46859329268)
+Framewright migrated from GZ Lite **0.17.0 to 0.18.0** in pushed commit
+`91770678f8c42094de75b197fbe4a597ca5f2a94`. Its starter lock and dev verifier
+both pin `37b34c6cc0944cf77cc6cc89d2fd3ab445c37766`. The canonical macOS/Linux
+workflow and the project-owned Python gates passed on that exact commit, as
+did the Ubuntu synthetic render smoke test.
+[Canonical workflow](https://github.com/tvproductions/framewright/actions/runs/46866868898) ·
+[Project workflow](https://github.com/tvproductions/framewright/actions/runs/46866868984)
 
-When the Framewright migration is authorized, read its project instructions
-and preview `gzlite freshen` from the exact published 0.18.0 source. Review the
-fingerprinted plan before applying it. Pin `gzlite[verification]` by full SHA
-in the dev lock and reconcile the canonical macOS/Linux workflow and unittest
-hook together. Preserve Framewright's coverage, FFmpeg-dependent checks and
-synthetic render job. Verify the locked local gate, the hosted jobs at the
-exact event SHA, and project-scoped discovery. Review lane selection and any
-other open adoption requirements before claiming full conformance.
-[Migration and upgrade procedure](../migrating-from-gz-starter.md) ·
-[Adopter verifier](../adoption-workflow.md#configure-the-adopter-verifier)
+Framewright's migration record reports 27 passing local tests, four passing
+hooks, a passing local synthetic render, and isolated Codex CLI discovery of
+37 enabled skills inside the project and zero from that marketplace outside.
+[Framewright migration handoff](https://github.com/tvproductions/framewright/blob/91770678f8c42094de75b197fbe4a597ca5f2a94/docs/handoffs/2026-10-14-framewright.md#migration-save-point)
+
+In the ordinary profile on Codex CLI 0.173.0, the `gzlite-0-18-0` marketplace
+snapshot was missing. `codex plugin marketplace upgrade gzlite-0-18-0 --json`
+from Framewright resolved the snapshot at the pinned release SHA. A fresh
+`skills/list` with `forceReload` returned 37 enabled skills from that catalog,
+including one `gzlite:gzl-update`, at the root and in `src/`. The outside
+control returned zero from that catalog. Desktop discovery, explicit lane
+selection and deeper adoption checks remain open. Preserve the six unrelated
+local edits when resuming Framewright's adoption work.
 
 ## Other open scope
 
 - The publisher's native development configuration still selects the released
-  0.16.0 catalog. Its earlier qualification is historical. Fresh publisher
-  discovery did not expose the selected repository skills during 0.18.0 work.
-  Ordinary-profile and desktop discovery, the combined OpenCode stack and
-  embedded XPPython3 still need their own evidence. Backplane remains disabled.
+  0.16.0 catalog at `887d5363f44fbb33043138f9a5c347e6b5829705`. Fresh ordinary
+  Codex CLI 0.173.0 `skills/list` calls with `forceReload` found the enabled
+  GZ Lite, gz-skills and Superpowers skills from that catalog at the root and
+  in `src/`, including one `gzlite:gzl-update`. The outside control found zero
+  from that catalog. Desktop discovery, the combined OpenCode stack and
+  embedded XPPython3 still need evidence. Backplane remains disabled.
   Cognitive measurement is **DEFERRED / UNKNOWN**, with ceiling 15.
   [Native development skills](../structure.md#native-development-skills) ·
   [0.16.0 evidence](../evidence/2026-12-02-0.16.0-release.md)

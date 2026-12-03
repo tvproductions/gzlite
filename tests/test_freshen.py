@@ -253,6 +253,17 @@ class FreshenTests(FreshenCase):
         self.assert_current()
         self.assertEqual(cli.status(self.root)["pending_files"], [])
 
+    def test_freshen_reports_native_discovery_as_a_separate_check(self):
+        self.configure("codex")
+        preview = self.preview()
+        applied = self.apply()
+        current = self.assert_current()
+        for report in (preview, applied, current):
+            with self.subTest(status=report["status"]):
+                follow_up = " ".join(report["next"])
+                self.assertIn("Native skill discovery requires separate verification", follow_up)
+                self.assertIn("fresh session", follow_up)
+
     def test_unedited_claude_copy_from_015_is_retired_without_a_saved_copy(self):
         render_adopter(self.root, tagged("0.15.0"), "claude")
         name = ".claude/skills/gzl-update/SKILL.md"

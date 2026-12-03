@@ -273,19 +273,17 @@ class _Builder(DriftBuilder[FreshenPlan]):
         if not (plan.writes or plan.deletes or plan.directories):
             plan.status = "current"
             plan.next.append(
-                f"Nothing to freshen: every managed file and pin matches gzlite {to} at "
-                f"{plan.to_revision}."
+                f"Managed repository files and pins match gzlite {to} at {plan.to_revision}."
             )
-        else:
-            if any(item["why"] == EDITED for item in plan.replaced):
-                plan.next.append(
-                    f"Review each file saved under {self.saves_under}/; carry any wanted "
-                    "local edits into project-owned files, then delete the copies."
-                )
+        elif any(item["why"] == EDITED for item in plan.replaced):
             plan.next.append(
-                "Follow the native installation steps in docs/adoption.md and verify discovery "
-                "in a fresh session. On OpenCode, use gzlite run-opencode."
+                f"Review each file saved under {self.saves_under}/; carry any wanted "
+                "local edits into project-owned files, then delete the copies."
             )
+        plan.next.append(
+            "Native skill discovery requires separate verification in a fresh session. "
+            "Follow the host procedures in docs/adoption.md. On OpenCode, use gzlite run-opencode."
+        )
         if plan.doctrine:
             plan.next.append(
                 "Work the doctrine findings with Superpowers; each cites its source, and "

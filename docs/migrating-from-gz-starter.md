@@ -54,11 +54,12 @@ findings and update project-owned guidance separately.
 uvx --managed-python --python 3.14 --from "gzlite @ git+https://github.com/tvproductions/gzlite.git@FULL_RELEASE_SHA" gzlite freshen --project . --starter-ref FULL_RELEASE_SHA
 ```
 
-Review this preview independently. Apply with
+Review this preview independently. When the preview includes changes, apply with
 `--apply --fingerprint REVIEWED_FRESHEN_FINGERPRINT` only if the maintainer
-accepts this fingerprint. Review the new `.gzlite/bundle.lock.json` and the
-project diff. Run `gzlite status --project .` using the same pinned command
-prefix. For adopters already using the verification extra, reconcile the
+accepts this fingerprint. When the result is `current`, skip apply. For an
+authorized update, review `.gzlite/bundle.lock.json`, the project diff and
+applicable findings on either path. Run `gzlite status --project .` using the
+same pinned command prefix. For adopters already using the verification extra, reconcile the
 project's verifier dependency and lock as shown in the findings, then run
 `uv run --locked gzlite verify --project .`.
 
@@ -71,11 +72,14 @@ to the verified full release SHA. Keep existing markers and unrelated group
 entries. Run `uv lock`, inspect the diff, then run the locked verifier.
 
 The preview can report older untagged GZ Starter revisions supported by the
-embedded migration history. The new target must be tagged. Follow the native
-installation procedure after applying the preview, then verify skill discovery
-in a fresh session for every host used by the project. Claude Code users must
-verify the pinned marketplace and project installation even when settings
-already enable the plugins. [Claude Code installation and discovery](adoption.md#claude-code)
+embedded migration history. The new target must be tagged. A `current` result
+covers managed repository files and pins. For an authorized update, follow the
+native procedures and verify skill discovery in a fresh session for every
+configured host, including when the repository already reports `current`.
+Record the loaded source or the specific blocker for each host.
+[Codex discovery and named marketplace refresh](adoption.md#codex) ·
+[Claude Code installation and discovery](adoption.md#claude-code) ·
+[OpenCode discovery](adoption.md#opencode)
 
 Starting with 0.16.0, the preview retires managed `gzl-update` and
 `update-gz-template` copies, saving edits under `.gzlite/migrated/`. Install
