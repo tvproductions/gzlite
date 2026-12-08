@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.20.0 — December 8, 2026
 
 - Add `--prepare-native codex` to fingerprint-reviewed `migrate` and `freshen`
   applies. Prepare the exact project marketplace and verify the expected skill
@@ -14,6 +14,11 @@
   python-discovery, SQLAlchemy and virtualenv in both locks. Keep the uv
   compatibility floor at 0.13.5.
   [Release evidence](docs/evidence/2026-12-08-0.20.0-preparation.md)
+- Use managed CPython 3.14.10 under an approved exception for this release.
+  Astral had merged support for CPython 3.14.11, and stable uv could not yet
+  install it. Ordinary Codex Desktop startup and Backplane still require
+  separate qualification.
+  [Runtime exception and verification limits](docs/evidence/2026-12-08-0.20.0-preparation.md)
 
 ## 0.19.0 — December 3, 2026
 
