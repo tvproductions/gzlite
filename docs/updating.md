@@ -6,6 +6,8 @@ state. From an existing GZ Lite adoption, invoke `gzl-update` or preview
 load the skill from the `gzlite` plugin on Claude and Codex or through
 `gzlite run-opencode`. If the skill is unavailable, follow the migration
 guide directly.
+For Codex adopters, use [guarded apply](migrating-from-gz-starter.md#prepare-codex-during-a-reviewed-apply)
+when the approved migration includes native preparation.
 The sections below preserve procedures for historical starter releases.
 
 Version 0.6.0 adds the single template-owned `update-gz-template` skill to make

@@ -23,6 +23,9 @@ shows how to check the tag and run the pinned CLI through uv.
    Show the planned changes and findings. When the preview includes changes,
    apply only the named freshen fingerprint on approval. When the result is
    `current`, skip apply. That result covers managed repository files and pins.
+   For either command, when the preview reports a changed Codex binding and
+   native preparation is authorized, add `--prepare-native codex` to the apply.
+   Check the returned `codex_native.status` and report a failed guard or rollback.
 3. For an authorized update, continue after apply or a `current` result. Review
    the project diff and reconcile applicable findings, including the adopter's
    verifier pin if used. Run `gzlite status --project .` with the pinned CLI and

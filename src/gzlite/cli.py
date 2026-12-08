@@ -17,7 +17,7 @@ import subprocess
 import sys
 import tempfile
 import tomllib
-from collections.abc import Collection, Mapping
+from collections.abc import Callable, Collection, Mapping
 from pathlib import Path
 from typing import Any, cast
 
@@ -606,6 +606,7 @@ def _apply_writes(
     allow_legacy: bool = False,
     saved: Mapping[str, str] | None = None,
     confirm: Collection[str] = (),
+    verify: Callable[[], None] | None = None,
 ) -> list[str]:
     """Recheck each destination and roll completed writes back on failure.
 
@@ -614,6 +615,7 @@ def _apply_writes(
     ``directories`` is removed in the given order (each must be empty by then).
     The state folder must be valid at the end, with no legacy state left.
     Saved copies and each ``confirm`` destination must contain their planned bytes.
+    Run optional external verification before releasing the staged originals.
     Staged files are removed last; any that cannot be are returned.
 
     ``saved`` maps a deleted or replaced file to the copy of it this same call
@@ -629,6 +631,7 @@ def _apply_writes(
     created = _missing_parents(root, writes)
     completed: list[str] = []
     staged: list[tuple[str, Path]] = []
+    removed: list[str] = []
     try:
         for name, payload in writes.items():
             path = check_path(root, name)
@@ -650,6 +653,7 @@ def _apply_writes(
             if directory.is_symlink():
                 raise AdoptionError(f"refusing symlinked directory: {name}")
             os.rmdir(directory)
+            removed.append(name)
         for name in (*saved.values(), *confirm):
             path = check_path(root, name)
             expected = writes[name].encode() if name in writes else before[name]
@@ -657,8 +661,13 @@ def _apply_writes(
                 raise AdoptionError(f"{name} changed during apply; retry after review")
         # This call's own staged originals are still there until cleanup below.
         validate_state_directory(root, allow_staging=True)
+        if verify is not None:
+            verify()
+            _confirm_native_writes(root, writes, deletes)
     except BaseException as error:
-        problems = _roll_back(root, writes, before, completed, staged, created, keep, saved)
+        problems = _roll_back(
+            root, writes, before, completed, staged, created, removed, keep, saved
+        )
         if problems:
             raise RollbackIncomplete(
                 f"the change failed ({error}) and its rollback is incomplete; nothing more "
@@ -666,6 +675,16 @@ def _apply_writes(
             ) from error
         raise
     return _clear_staging(root, staged)
+
+
+def _confirm_native_writes(root: Path, writes: Mapping[str, str], deletes: Collection[str]) -> None:
+    """Reject edits that occurred while the native host inspected the applied state."""
+    for name, payload in writes.items():
+        if check_path(root, name).read_bytes() != payload.encode():
+            raise AdoptionError(f"{name} changed during native verification")
+    for name in deletes:
+        if check_path(root, name).exists():
+            raise AdoptionError(f"{name} reappeared during native verification")
 
 
 class RollbackIncomplete(AdoptionError):
@@ -676,6 +695,22 @@ def _relative(root: Path, path: Path) -> str:
     return path.relative_to(root).as_posix()
 
 
+def _restore_removed_directories(
+    root: Path, removed: list[str], completed: list[str], keep: set[str]
+) -> list[str]:
+    """Restore empty directories that staged file restoration would not recreate."""
+    for name in reversed(removed):
+        try:
+            folder = check_path(root, f"{name}/.gzlite-rollback-check").parent
+            folder.mkdir(exist_ok=True)
+        except (AdoptionError, OSError, ValueError) as error:
+            return [
+                f"directory {name} could not be restored ({error})",
+                *(f"new content was left in {file}" for file in completed if file not in keep),
+            ]
+    return []
+
+
 def _roll_back(
     root: Path,
     writes: dict[str, str],
@@ -683,6 +718,7 @@ def _roll_back(
     completed: list[str],
     staged: list[tuple[str, Path]],
     created: list[Path],
+    removed: list[str],
     keep: set[str],
     saved: Mapping[str, str],
 ) -> list[str]:
@@ -709,6 +745,8 @@ def _roll_back(
             if left:
                 problems.append("new content was left in " + ", ".join(left))
             return problems
+    if problems := _restore_removed_directories(root, removed, completed, keep):
+        return problems
     for index in range(len(completed) - 1, -1, -1):
         name = completed[index]
         if name in keep:
@@ -716,7 +754,7 @@ def _roll_back(
         try:
             path = check_path(root, name)
             if path.read_bytes() != writes[name].encode():
-                continue  # changed by someone else since; leave it
+                raise AdoptionError(f"{name} changed since apply; preserving the concurrent edit")
             original = before[name]
             if original is None:
                 path.unlink()
@@ -1286,6 +1324,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     freshen_parser.add_argument("--apply", action="store_true")
     freshen_parser.add_argument("--fingerprint", help="the fingerprint of the reviewed preview")
+    for adoption_parser in (migrate_parser, freshen_parser):
+        adoption_parser.add_argument(
+            "--prepare-native", choices=("codex",), help="prepare and verify Codex during apply"
+        )
     launch_parser = sub.add_parser(
         "run-opencode", help="run a private OpenCode server with project-only plugin selection"
     )
@@ -1369,6 +1411,7 @@ def main(argv: list[str] | None = None) -> int:
                 apply=args.apply,
                 fingerprint=args.fingerprint,
                 ref=args.starter_ref or source_revision(),
+                prepare_native=args.prepare_native == "codex",
             )
         elif args.command == "freshen":
             # Imported here: freshen builds on this module's configure machinery.
@@ -1379,6 +1422,7 @@ def main(argv: list[str] | None = None) -> int:
                 apply=args.apply,
                 fingerprint=args.fingerprint,
                 ref=args.starter_ref or source_revision(),
+                prepare_native=args.prepare_native == "codex",
             )
         elif args.command == "backport":
             result = backport(args.project)

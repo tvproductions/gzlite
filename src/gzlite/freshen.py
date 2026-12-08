@@ -35,6 +35,7 @@ from gzlite import migrate_legacy as legacy
 from gzlite.drift import (
     CARRIED_HOST,
     EDITED,
+    NATIVE_FOLLOW_UP,
     RECORD,
     DriftBuilder,
     Plan,
@@ -280,10 +281,7 @@ class _Builder(DriftBuilder[FreshenPlan]):
                 f"Review each file saved under {self.saves_under}/; carry any wanted "
                 "local edits into project-owned files, then delete the copies."
             )
-        plan.next.append(
-            "Native skill discovery requires separate verification in a fresh session. "
-            "Follow the host procedures in docs/adoption.md. On OpenCode, use gzlite run-opencode."
-        )
+        plan.next.append(NATIVE_FOLLOW_UP)
         if plan.doctrine:
             plan.next.append(
                 "Work the doctrine findings with Superpowers; each cites its source, and "
@@ -358,17 +356,18 @@ def plan_freshen(project: Path, ref: str) -> FreshenPlan:
     return plan
 
 
-def freshen(project: Path, *, apply: bool, fingerprint: str | None, ref: str) -> dict[str, Any]:
+def freshen(
+    project: Path, *, apply: bool, fingerprint: str | None, ref: str, prepare_native: bool = False
+) -> dict[str, Any]:
     """Preview the freshen, or apply it when ``fingerprint`` matches the plan."""
     require_fingerprint(apply, fingerprint)
     plan = plan_freshen(project, ref)
-    if not apply or plan.status == "current":
-        return plan.result()
     return apply_plan(
         plan,
         fingerprint,
+        apply=apply,
+        prepare_native=prepare_native,
+        replan=lambda: plan_freshen(project, ref),
         failed="freshen",
         done="freshened",
-        deletes=plan.deletes,
-        directories=plan.directories,
     )

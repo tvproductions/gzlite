@@ -63,6 +63,7 @@ TAGS = {
     "v0.18.0": "37b34c6cc0944cf77cc6cc89d2fd3ab445c37766",
     "v0.18.1": "c8ca6c40b5e12dc73d0a204b5d038623466a3b07",
     "v0.18.2": "d0445f7a41153415d01c5f0b803117c3b1261546",
+    "v0.19.0": "300fdf596d9109bc78a12272b458358e31162a9f",
 }
 # windows-health's lock records 0.3.2 at this revision; 0.3.2 was never tagged.
 WINDOWS_HEALTH = "88928b2c6c663e37f739c80376dae42b5d8e5b4e"

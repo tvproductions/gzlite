@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- Add `--prepare-native codex` to fingerprint-reviewed `migrate` and `freshen`
+  applies. Prepare the exact project marketplace and verify the expected skill
+  sources before completing the file transaction. Leave Codex readiness pending
+  on a file-only apply that changes discovery.
+  [Adopter procedure](docs/migrating-from-gz-starter.md#prepare-codex-during-a-reviewed-apply)
+
+- Include the published 0.19.0 snapshot in the adopter migration history.
+- Refresh both tooling baselines to ty 1.3.0, update uv and uv_build to 0.13.13,
+  and pin the publisher's setup-uv action to v10.4.2. Refresh filelock, idna,
+  python-discovery, SQLAlchemy and virtualenv in both locks. Keep the uv
+  compatibility floor at 0.13.5.
+  [Release evidence](docs/evidence/2026-12-08-0.20.0-preparation.md)
+
 ## 0.19.0 — December 3, 2026
 
 - Add the installed `gzlite records` workflow for six lite management

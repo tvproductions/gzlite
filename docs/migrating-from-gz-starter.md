@@ -81,6 +81,30 @@ Record the loaded source or the specific blocker for each host.
 [Claude Code installation and discovery](adoption.md#claude-code) ·
 [OpenCode discovery](adoption.md#opencode)
 
+## Prepare Codex during a reviewed apply
+
+From GZ Lite 0.20.0, inspect the preview's `codex_native` field. It identifies
+the candidate marketplace and full SHA and reports whether discovery changes.
+For a trusted Codex project, include `--prepare-native codex` together with
+`--apply --fingerprint REVIEWED_FINGERPRINT` when the maintainer authorizes
+native preparation. Use this with either `migrate` or `freshen` and the same
+pinned command and project used for preview.
+
+The guard prepares the named marketplace while the previous binding is active.
+It checks installed revisions and skill discovery, checks the fingerprint again,
+then applies the files. It checks fresh discovery at the project root and a
+nested directory before closing rollback. Read `codex_native.status` for the
+native result. When verification fails after apply, the guard restores the
+prior binding and keeps saved copies. When cleanup or rollback needs attention,
+follow the reported paths. The Codex cache may retain prepared files after a
+failed migration.
+
+Ordinary file-only apply reports Codex as `pending` when discovery changes.
+Use the [manual Codex procedure](adoption.md#codex) when the supported native
+checks cannot run. Check the desktop separately if you use it. The guard
+covers the current migration and fresh backend processes. It cannot certify
+discovery in an already-open chat or a later startup.
+
 Starting with 0.16.0, the preview retires managed `gzl-update` and
 `update-gz-template` copies, saving edits under `.gzlite/migrated/`. Install
 the `gzlite` plugin at project scope on Claude Code and Codex using the

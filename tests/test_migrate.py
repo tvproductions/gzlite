@@ -117,6 +117,40 @@ class FingerprintTests(unittest.TestCase):
         self.assertNotEqual(value, fingerprint({"a": b"1", "b": b"2"}, {"plan": [2, 1]}))
 
 
+class CodexPreparationTests(MigrateCase):
+    def test_guarded_migrate_requires_a_codex_binding(self):
+        render_adopter(self.root, tagged("0.13.0"), "claude")
+        planned = self.preview()
+        with mock.patch("shutil.which", side_effect=AssertionError("Codex was invoked")):
+            err = self.refused(
+                "--apply", "--fingerprint", planned["fingerprint"], "--prepare-native", "codex"
+            )
+        self.assertIn("no Codex binding", err)
+
+    def test_failed_native_verification_restores_retired_legacy_files(self):
+        render_adopter(self.root, tagged("0.13.0"), "codex")
+        empty = self.root / ".gz-starter/empty"
+        empty.mkdir()
+        before = self.tree()
+        planned = self.preview()
+
+        def discovery_fails():
+            self.assertTrue((self.root / ".gzlite/bundle.lock.json").is_file())
+            self.assertFalse((self.root / ".gz-starter/bundle.lock.json").exists())
+            raise cli.AdoptionError("the pinned update skill was absent")
+
+        with mock.patch("gzlite.codex_native.Preparation", autospec=True) as native:
+            native.return_value.verify.side_effect = discovery_fails
+            code, _, err = self.run_cli(
+                "--apply", "--fingerprint", planned["fingerprint"], "--prepare-native", "codex"
+            )
+        self.assertEqual(code, 2, err)
+        self.assertIn("rolled back", err)
+        restored = {p: b for p, b in self.tree().items() if not p.startswith(".gzlite/migrated/")}
+        self.assertEqual(restored, before)
+        self.assertTrue(empty.is_dir())
+
+
 class EveryReleaseTests(MigrateCase):
     """Each tagged release, each host it supported, as its configure wrote it."""
 

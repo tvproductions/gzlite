@@ -12,15 +12,19 @@ from __future__ import annotations
 
 import os
 import re
+import tempfile
+import tomllib
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from gzlite import cli
+from gzlite import cli, codex_native
 from gzlite import migrate_hosts as hosts_config
 from gzlite import migrate_legacy as legacy
 from gzlite.history import History
 from gzlite.native import COPIED_SKILL_SURFACES, UPDATE_SKILL_NAMES, project_json
+from gzlite.native_identity import marketplace_name
 from gzlite.paths import ADOPTER_FRAGMENT, LEGACY_FRAGMENT, MIGRATED_DIRECTORY, is_link
 
 # Why a file was saved (the "why" of each replaced item).
@@ -28,6 +32,10 @@ EDITED = "edited"
 RECORD = "record"
 # How a configured host appears in a plan's ``carried`` list.
 CARRIED_HOST = "host {host} ({path})"
+NATIVE_FOLLOW_UP = (
+    "Native skill discovery requires separate verification in a fresh session. "
+    "Follow the host procedures in docs/adoption.md. On OpenCode, use gzlite run-opencode."
+)
 FINGERPRINT = re.compile(r"[0-9a-f]{64}\Z")
 RENAMED_SKILLS = {
     "gzs-cross-platform-python": "gzs-cross-platform",
@@ -128,19 +136,88 @@ def require_fingerprint(apply: bool, fingerprint: str | None) -> None:
 
 
 def apply_plan(
-    plan: Plan, fingerprint: str | None, *, failed: str, done: str, **changes
+    plan: Plan,
+    fingerprint: str | None,
+    *,
+    apply: bool,
+    prepare_native: bool,
+    replan: Callable[[], Plan],
+    failed: str,
+    done: str,
+    allow_legacy: bool = False,
 ) -> dict[str, Any]:
-    """Write a reviewed plan when ``fingerprint`` matches, then report ``status``.
+    """Preview or apply, optionally holding rollback through fresh Codex discovery."""
+    binding = _codex_binding(plan)
+    report = binding.report() if binding else None
+    if prepare_native and not apply:
+        raise cli.AdoptionError(
+            "--prepare-native codex requires --apply and a reviewed fingerprint"
+        )
+    if prepare_native and not binding:
+        raise cli.AdoptionError("the reviewed plan has no Codex binding; no files changed")
+    if not apply or plan.fingerprint is None:
+        if prepare_native:
+            raise cli.AdoptionError(
+                "the project has no pending migration to apply; no files changed"
+            )
+        return {**plan.result(), "codex_native": report}
+    _match_fingerprint(plan, fingerprint)
+    if not prepare_native or binding is None:
+        return {
+            **_write_plan(plan, failed, done, allow_legacy),
+            "codex_native": report,
+        }
 
-    ``changes`` passes deletes and directories through to ``cli._apply_writes``.
-    Saved copies are never undone; a failed status check after the writes is a
-    finding, not a refusal.
-    """
+    with tempfile.TemporaryDirectory(prefix="gzlite-codex-outside-") as outside:
+        session = codex_native.Preparation(binding, Path(outside).resolve())
+        session.prepare()
+        refreshed = replan()
+        _match_fingerprint(refreshed, fingerprint)
+        result = _write_plan(refreshed, failed, done, allow_legacy, verify=session.verify)
+        result["next"] = [note for note in result["next"] if note != NATIVE_FOLLOW_UP]
+        result["next"].append(
+            "Verify pending hosts and the interactive desktop picker if used. See docs/adoption.md."
+        )
+        return {**result, "codex_native": session.report()}
+
+
+def _codex_binding(plan: Plan) -> codex_native.Binding | None:
+    """Read the binding from the same candidate bytes that the preview reviews."""
+    path = cli.HOST_PATHS["codex"]
+    original = (plan.before.get(path) or b"").decode("utf-8")
+    target = plan.writes.get(path, original)
+    if not target:
+        return None
+    name = marketplace_name(plan.to_version)
+    candidate = tomllib.loads(target)
+    setting = candidate.get("marketplaces", {}).get(name)
+    if setting is None:
+        return None
+    before = tomllib.loads(original)
+    changes = any(before.get(key) != candidate.get(key) for key in ("marketplaces", "plugins"))
+    changes = changes or any(p.startswith(".agents/skills/") for p in plan.deletes)
+    return codex_native.Binding(
+        plan.root, name, plan.to_version, plan.to_revision, setting, changes
+    )
+
+
+def _match_fingerprint(plan: Plan, fingerprint: str | None) -> None:
     if fingerprint != plan.fingerprint:
         raise cli.AdoptionError(
             "the fingerprint does not match the current plan; preview again and review it; "
             f"{legacy.UNCHANGED}"
         )
+
+
+def _write_plan(
+    plan: Plan,
+    failed: str,
+    done: str,
+    allow_legacy: bool,
+    *,
+    verify: Callable[[], None] | None = None,
+) -> dict[str, Any]:
+    """Retain saved copies and report post-apply status independently of discovery."""
     try:
         left = cli._apply_writes(
             plan.root,
@@ -149,7 +226,10 @@ def apply_plan(
             plan.before,
             saved={item["path"]: item["saved_to"] for item in plan.replaced},
             confirm=(ADOPTER_FRAGMENT,) if LEGACY_FRAGMENT in plan.deletes else (),
-            **changes,
+            deletes=plan.deletes,
+            directories=plan.directories,
+            allow_legacy=allow_legacy,
+            verify=verify,
         )
     except cli.RollbackIncomplete:
         raise

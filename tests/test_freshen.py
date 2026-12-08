@@ -15,7 +15,7 @@ from unittest import mock
 
 from fixtures_adopters import FIXTURE_COMPONENTS, assume_published_release, render_adopter
 
-from gzlite import cli
+from gzlite import cli, codex_native
 from gzlite.freshen import SPEC
 from gzlite.history import load_history
 from gzlite.native_json import document
@@ -152,6 +152,120 @@ class FreshenCase(unittest.TestCase):
             other.mkdir()
             cli.configure(other, REF, host=host, apply=True, adr_policy=adr_policy)
         return (other / name).read_bytes()
+
+
+class CodexPreparationTests(FreshenCase):
+    def test_preview_identifies_codex_target_and_file_apply_leaves_discovery_pending(self):
+        self.configure()
+        before = self.tree()
+        with mock.patch("shutil.which", side_effect=AssertionError("Codex was invoked")):
+            preview = self.preview()
+            self.assertEqual(self.tree(), before)
+            self.assertEqual(preview["codex_native"]["revision"], REF)
+            self.assertTrue(preview["codex_native"]["changes_discovery"])
+            result = self.apply()
+        self.assertEqual(result["codex_native"]["status"], "pending")
+
+    def test_prepare_missing_codex_preserves_the_existing_binding(self):
+        self.configure()
+        planned = self.preview()
+        with mock.patch("shutil.which", return_value=None):
+            err = self.refused(
+                "--apply", "--fingerprint", planned["fingerprint"], "--prepare-native", "codex"
+            )
+        self.assertIn("Codex CLI", err)
+
+    def test_wrong_cached_revision_is_rejected_before_writing(self):
+        self.configure()
+        planned = self.preview()
+        name = planned["codex_native"]["marketplace"]
+        profile = self.base / "profile"
+        snapshot = profile / ".tmp/marketplaces" / name
+        snapshot.mkdir(parents=True)
+        for part in cli.bundle()["components"] + cli.starter_plugins():
+            version = part.get("release", cli.template_version()).removeprefix("v")
+            (profile / "plugins/cache" / name / part["name"] / version).mkdir(parents=True)
+        candidate_config = tomllib.loads(cli.project_config("", REF))
+        layer = {"name": {"type": "project", "dotCodexFolder": str(self.root / ".codex")}}
+        project = codex_native.Discovery(profile, candidate_config, [layer], frozenset())
+        outside = codex_native.Discovery(profile, {}, [], frozenset())
+        with (
+            mock.patch("shutil.which", return_value="codex"),
+            mock.patch.object(codex_native, "_inspect", side_effect=[outside, project, project]),
+            mock.patch.object(codex_native, "_run", return_value=f"{snapshot}\n{'0' * 40}\n"),
+        ):
+            err = self.refused(
+                "--apply", "--fingerprint", planned["fingerprint"], "--prepare-native", "codex"
+            )
+        self.assertIn("does not match pinned revision", err)
+
+    def test_outside_activation_blocks_refresh_of_an_unprepared_target(self):
+        self.configure()
+        planned = self.preview()
+        profile = self.base / "profile"
+        candidate_config = tomllib.loads(cli.project_config("", REF))
+        layer = {"name": {"type": "project", "dotCodexFolder": str(self.root / ".codex")}}
+        project = codex_native.Discovery(profile, {}, [layer], frozenset())
+        outside = codex_native.Discovery(profile, candidate_config, [], frozenset())
+        with (
+            mock.patch("shutil.which", return_value="codex"),
+            mock.patch.object(codex_native, "_inspect", side_effect=[outside, project]),
+            mock.patch.object(
+                codex_native, "_run", side_effect=AssertionError("cache was touched")
+            ),
+        ):
+            err = self.refused(
+                "--apply", "--fingerprint", planned["fingerprint"], "--prepare-native", "codex"
+            )
+        self.assertIn("configured outside this project", err)
+
+    def test_stale_fingerprint_prevents_native_preparation(self):
+        self.configure()
+        with mock.patch("shutil.which", side_effect=AssertionError("Codex was invoked")):
+            err = self.refused("--apply", "--fingerprint", "0" * 64, "--prepare-native", "codex")
+        self.assertIn("fingerprint does not match", err)
+
+    def test_changed_fingerprint_during_preparation_preserves_the_old_binding(self):
+        self.configure()
+        path = self.root / ".codex/config.toml"
+        original = path.read_bytes()
+        planned = self.preview()
+        edited = original + b"\n# A project edit during native preparation\n"
+        with mock.patch("gzlite.codex_native.Preparation", autospec=True) as native:
+            native.return_value.prepare.side_effect = lambda: path.write_bytes(edited)
+            code, _, err = self.run_cli(
+                "--apply", "--fingerprint", planned["fingerprint"], "--prepare-native", "codex"
+            )
+        self.assertEqual(code, 2, err)
+        self.assertIn("fingerprint does not match", err)
+        self.assertEqual(path.read_bytes(), edited)
+        self.assertFalse((self.root / ".gzlite/migrated").exists())
+
+    def test_failed_native_verification_rolls_back_the_binding_and_keeps_saved_copies(self):
+        self.configure()
+        path = self.root / ".codex/config.toml"
+        original = path.read_bytes()
+        locked = self.root / ".gzlite/bundle.lock.json"
+        original_lock = locked.read_bytes()
+        planned = self.preview()
+
+        def discovery_fails():
+            self.assertIn(REF.encode(), path.read_bytes())
+            self.assertNotEqual(original_lock, locked.read_bytes())
+            raise cli.AdoptionError("the pinned router was absent")
+
+        with mock.patch("gzlite.codex_native.Preparation", autospec=True) as native:
+            native.return_value.verify.side_effect = discovery_fails
+            code, _, err = self.run_cli(
+                "--apply", "--fingerprint", planned["fingerprint"], "--prepare-native", "codex"
+            )
+        self.assertEqual(code, 2, err)
+        self.assertIn("rolled back", err)
+        self.assertIn("the pinned router was absent", err)
+        self.assertEqual(path.read_bytes(), original)
+        self.assertEqual(locked.read_bytes(), original_lock)
+        copies = list((self.root / ".gzlite/migrated").rglob("bundle.lock.json"))
+        self.assertEqual([copy.read_bytes() for copy in copies], [original_lock])
 
 
 class FreshenTests(FreshenCase):

@@ -111,6 +111,14 @@ Bind publisher development to the verified published catalog in a follow-up
 commit. The release gets its own marketplace name, so the new revision can
 coexist with older adopter caches. A local catalog edit alone does not update
 the pinned development source.
+When reviewing a new publisher binding, use a disposable checkout and a trusted
+isolated Codex profile. Keep the current project config while you prepare the
+candidate with invocation-only config and the named marketplace refresh.
+Check the exact marketplace and installed plugin revisions and confirm native
+discovery from the candidate. Apply the candidate config in the disposable
+checkout, then verify fresh root and nested discovery and the outside control.
+Keep the prior config for rollback until the check passes. Record this evidence
+before accepting a tracked publisher rebind. Follow [ADR-0011](decisions/ADR-0011-001-verify-codex-before-accepting-a-migrated-binding.md).
 A relative local marketplace
 source of `.` failed when launching the CLI from `src/` on the verified host;
 the pinned Git source works from both locations without machine-specific paths.

@@ -28,6 +28,7 @@ from gzlite import migrate_hosts as hosts_config
 from gzlite import migrate_legacy as legacy
 from gzlite.drift import (
     EDITED,
+    NATIVE_FOLLOW_UP,
     DriftBuilder,
     Plan,
     apply_plan,
@@ -263,8 +264,7 @@ class _Builder(DriftBuilder[MigrationPlan]):
             )
         plan.next += [
             "Run gzlite freshen --project . next and work its findings.",
-            "Follow the native installation steps in docs/adoption.md and verify discovery in "
-            "a fresh session. On OpenCode, use gzlite run-opencode.",
+            NATIVE_FOLLOW_UP,
         ]
         plan.fingerprint = compute_fingerprint(plan.inputs, plan.fingerprinted())
 
@@ -358,18 +358,19 @@ def plan_migration(project: Path, ref: str) -> MigrationPlan:
     return plan
 
 
-def migrate(project: Path, *, apply: bool, fingerprint: str | None, ref: str) -> dict[str, Any]:
+def migrate(
+    project: Path, *, apply: bool, fingerprint: str | None, ref: str, prepare_native: bool = False
+) -> dict[str, Any]:
     """Preview the migration, or apply it when ``fingerprint`` matches the plan."""
     require_fingerprint(apply, fingerprint)
     plan = plan_migration(project, ref)
-    if not apply or plan.status == "nothing to migrate":
-        return plan.result()
     return apply_plan(
         plan,
         fingerprint,
+        apply=apply,
+        prepare_native=prepare_native,
+        replan=lambda: plan_migration(project, ref),
         failed="migration",
         done="migrated",
-        deletes=plan.deletes,
-        directories=plan.directories,
         allow_legacy=True,
     )
