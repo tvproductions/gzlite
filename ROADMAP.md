@@ -820,6 +820,11 @@ Do not install plugins or overwrite user defaults as a migration shortcut.
 
 ### Close remaining native/platform proof gaps
 
+The harness support priority is **Codex → Claude Code → OpenCode v2 →
+Google Antigravity CLI (`agy`) → Muse Code (`muse`)**. Antigravity is the
+first candidate for an additional harness. Both new harness proposals remain
+unscheduled and retain their own acceptance requirements.
+
 Keep completed CLI/runtime scope proofs separate from these open checks:
 
 - Codex desktop picker and model-visible invocation in a fresh project session.
