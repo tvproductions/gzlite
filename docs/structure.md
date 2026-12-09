@@ -94,23 +94,21 @@ The project settings suppress alternate sources, including the inherited
 `gz-skills@superpowers-backplane` activation in Codex, and keep Backplane
 disabled. User defaults and unrelated projects retain their settings.
 
-Codex selects the published 0.18.2 catalog at
-`d0445f7a41153415d01c5f0b803117c3b1261546`. Claude selects the published
+Codex selects the published 0.20.0 catalog at
+`f96c1af578ea826b1eb9cb60d5d136af9e44d00f`. Claude selects the published
 0.16.0 catalog at `887d5363f44fbb33043138f9a5c347e6b5829705`. Both catalogs and
 the OpenCode configuration select SP 7.0.2 and gz-skills 0.15.1, with Backplane
-0.4.0 disabled. On December 3, 2026, fresh Codex CLI 0.173.0 skill listings
-returned 37 enabled skills from the pinned catalog at the checkout root and
-in `src/`. Each listed exactly one **GovZero Update GZ Lite** with identifier
-`gzlite:gzl-update` and no discovery errors. An outside control found zero
-skills from that catalog.
+0.4.0 disabled. On December 9, 2026, fresh Codex CLI 0.175.0 found 37 enabled
+skills from the pinned catalog at the checkout root and in `src/`, including
+one `gzlite:gzl-update`. The outside control stayed unchanged.
+[Published catalog verification](evidence/2026-12-09-codex-0.20.0-catalog.md#publisher-rebind-after-dependency-maintenance)
 The [November 19 evaluation](evidence/2026-11-19-instruction-discipline-evaluation.md)
 records actual duplicate Superpowers discovery, project-only `localize` repair
 and fresh root/src/outside lookup controls on Codex CLI 0.170.0. Broader model
 behavior and existing desktop conversation refresh remain separate questions.
-Bind publisher development to the verified published catalog in a follow-up
-commit. The release gets its own marketplace name, so the new revision can
-coexist with older adopter caches. A local catalog edit alone does not update
-the pinned development source.
+Each release gets its own marketplace name, so the new revision can coexist
+with older adopter caches. The publisher config names the verified release
+explicitly.
 When reviewing a new publisher binding, use a disposable checkout and a trusted
 isolated Codex profile. Keep the current project config while you prepare the
 candidate with invocation-only config and the named marketplace refresh.
@@ -139,7 +137,7 @@ If Codex reports that the configured Git marketplace has no manifest, refresh
 that project's pinned snapshot and list the marketplaces again.
 
 ```bash
-codex plugin marketplace upgrade gzlite-0-18-2 --json
+codex plugin marketplace upgrade gzlite-0-20-0 --json
 codex plugin marketplace list --json
 ```
 
