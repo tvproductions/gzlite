@@ -15,7 +15,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: '0.13.13'
-          python-version: '3.14.10'
+          python-version: '3.14.11'
           enable-cache: false
       - run: uv sync --locked --all-groups --extra verification
       - run: uv run --locked pre-commit run --all-files
@@ -31,7 +31,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: '0.13.13'
-          python-version: '3.14.10'
+          python-version: '3.14.11'
           enable-cache: false
       - name: Qualify the proposed tag in the PR checkout
         if: github.event_name == 'pull_request'

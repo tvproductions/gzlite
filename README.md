@@ -263,7 +263,9 @@ Baseline tools use their latest stable release across tool families, with exact
 pins after verification. Explicit Python/host runtime families remain distinct;
 an older tool family is not a freshness exemption. Adopters stay current within Python 3.14.x,
 or host-compatible 3.12.x for XPPython3-bound code. This starter's execution pin
-is 3.14.10 (checked October 26, 2026), not a permanent adopter patch requirement.
+is 3.14.11 (checked December 9, 2026). Adopters select and verify their own current patch.
+For uv releases that predate the managed 3.14.11 download list, use the
+[pinned Astral metadata](docs/project-configuration.md#provision-managed-cpython-31411).
 Recheck at setup/adoption and scoped maintenance;
 an installed older patch is not a freshness check. See the
 [baseline rule](docs/engineering/python.md#latest-stable-within-the-selected-family).

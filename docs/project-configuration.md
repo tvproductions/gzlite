@@ -180,8 +180,8 @@ Retained older versions require demonstrated incompatibility and an exception
 with evidence, accepted-by authority, owner and dated revisit condition.
 See the [Python baseline rule](engineering/python.md#latest-stable-within-the-selected-family).
 
-The current Python pin is 3.14.10, checked October 26, 2026 against the
-[official release](https://www.python.org/downloads/release/python-31410/).
+The starter's Python pin is 3.14.11, checked December 9, 2026 against the
+[official release](https://www.python.org/downloads/release/python-31411/).
 `requires-python` describes the allowed 3.14 family; `.python-version` selects
 the exact execution patch. The [0.7.0 release receipt](evidence/2026-10-26-0.7.0-release.md)
 records the candidate's tool refreshes, retained selections and exceptions.
@@ -194,7 +194,7 @@ support range. Adopters may add bounded requirements and retain exact resolution
 in their own lock; shared baseline changes do not automatically migrate them.
 
 The uv executable is explicitly different: use a minimum-only compatibility
-requirement, currently `>=0.13.5` here, with CI's tested 0.13.6 recorded separately.
+requirement, currently `>=0.13.5` here, with CI's tested 0.13.13 recorded separately.
 Do not force supported local or hosted uv to match CI. The minimum and tested
 patches have compatibility evidence; admission of newer versions is a policy
 choice, not a claim that every future release was tested. See the
@@ -234,6 +234,24 @@ SP-BP.
 Use the template's [versioning contract](versioning.md) and changelog when
 reviewing a release; keep its version distinct from the adopter app's version
 and retain the exact starter SHA.
+
+### Provision managed CPython 3.14.11
+
+The shipped adopter recipes pair uv 0.13.13 with CPython 3.14.11. That uv
+release predates the managed build's download metadata. If a clean runner
+cannot provision 3.14.11, add this key to the project's existing `[tool.uv]`
+table. The recipes run `uv python install` from the project root and read
+that setting there.
+
+```toml
+python-downloads-json-url = "https://raw.githubusercontent.com/astral-sh/uv/98caa64db1a705c16fc10b26620b9765e8c78e83/crates/uv-python-managed/download-metadata.json"
+```
+
+The pinned Astral metadata identifies the stable 20261208 build and its
+checksums. Remove the override when the project's selected uv can install the
+exact patch from an empty managed Python directory using its built-in list.
+[Astral metadata update](https://github.com/astral-sh/uv/pull/23535) ·
+[Managed build release](https://github.com/astral-sh/python-build-standalone/releases/tag/20261208)
 
 ## What is resilient today
 

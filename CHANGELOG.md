@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Move the standard runtime to managed CPython 3.14.11 in the starter and both
+  adopter CI recipes. Use Astral's pinned download metadata with uv 0.13.13 and
+  correct the recipe checksums for that uv release. Adopters who select those
+  inputs should reconcile their root uv settings, runtime pin and CI together.
+  [Provisioning guidance](docs/project-configuration.md#provision-managed-cpython-31411)
+- Refresh virtualenv, filelock, platformdirs, python-discovery and parso in both
+  locks. The standalone X-Plane baseline continues on CPython 3.12.16.
+  [Maintenance evidence](docs/evidence/2026-12-09-dependency-maintenance.md)
+
 ## 0.20.0 — December 8, 2026
 
 - Add `--prepare-native codex` to fingerprint-reviewed `migrate` and `freshen`

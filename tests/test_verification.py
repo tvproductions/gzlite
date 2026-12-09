@@ -33,7 +33,12 @@ python-preference = "only-managed"
 """
 WORKFLOW_PATH = ".github/workflows/verify-python.yml"
 DESIGN = ROOT / "docs/superpowers/specs/2026-11-21-bootstrap-verification-design-edition-3.md"
-WORKFLOW = DESIGN.read_text(encoding="utf-8").split("```yaml\n")[2].split("```", 1)[0]
+WORKFLOW = (
+    DESIGN.read_text(encoding="utf-8")
+    .split("```yaml\n")[2]
+    .split("```", 1)[0]
+    .replace("PYTHON_VERSION: '3.14.10'", f"PYTHON_VERSION: '{PYTHON_PIN}'", 1)
+)
 POSIX_WORKFLOW = (
     ROOT / "src/gzlite/resources/templates/verification/verify-python-posix.yml"
 ).read_text(encoding="utf-8")
