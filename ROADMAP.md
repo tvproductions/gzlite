@@ -837,6 +837,30 @@ it does not close the broader normal-profile/other-host gaps.
 Test the actual embedded XPPython3 host separately; standalone 3.12 tool probes
 do not establish simulator/plugin compatibility.
 
+### Qualify Google Antigravity CLI workspace compatibility
+
+Proposed, unscheduled. Qualify an opt-in `agy` workspace with the adopter's
+existing `AGENTS.md` and an explicit `.agents/skills.json` pointing to exact-SHA
+Superpowers and gz-skills checkouts. Require isolated root, nested, outside and
+mixed-Codex evidence before describing the pilot as verified. First-class host
+support is a separate backlog stage gated on repository-owned native activation
+and duplicate-source behavior. [Antigravity plan](docs/superpowers/plans/2026-12-09-agy-harness.md)
+
+### Qualify Muse Code workspace compatibility
+
+Proposed, unscheduled. Qualify `AGENTS.md`, Muse's trust behavior, and flat
+project-skill discovery in an isolated Muse Code CLI profile. First-class host
+support is a separate backlog stage gated on proven project-scope installation
+or a separately approved scoped launcher with equivalent behavior.
+[Muse plan](docs/superpowers/plans/2026-12-09-muse-harness.md)
+
+Both items use the published **0.20.0** baseline. An opt-in workspace contract
+would be additive minor work, with **0.21.0** as the candidate only if selected
+for the next release. Each host can qualify independently. The shared design
+and proposed ADR establish the scope for review. Backplane remains deferred.
+[Harness design](docs/superpowers/specs/2026-12-09-agy-and-muse-harness-design.md) ·
+[Proposed ADR-0012 edition 1](docs/superpowers/specs/ADR-0012-001-provision-additional-harnesses-at-repository-scope.md)
+
 ### Make adoption acceptance independently inspectable
 
 The [strict-adoption design](docs/engineering/strict-adoption-design.md) already
