@@ -44,8 +44,30 @@ changelog. Publication requires separate authorization.
 - Both environments ran locked pip 26.3.1. virtualenv 21.17.2 created fresh
   environments and ran the bundled pip 26.3 seed on both interpreters. pip-audit
   2.10.1 reported zero known OSV vulnerabilities across 75 hashed registry
-  requirements per lock. The exports excluded the local projects. OSV checked
-  hash presence, and uv verified downloaded artifact hashes during sync.
+  requirements per lock. The exports excluded the local projects. pip-audit
+  required hashes in the exports, and uv verified downloaded artifact hashes
+  during sync.
+
+## Patch acceptance
+
+Candidate `56e8c8438ff48a5e9a5cce4ad4b5a7b0a726b69d` passed the local starter
+gate. The four-hook run on a stable index passed with 442 tests and two
+platform skips. Catalog validation, wheel resource parity, both distribution
+builds, isolated installed CLI checks and release integrity also passed.
+All three Linux publisher jobs passed on the exact candidate.
+[Publisher CI](https://github.com/tvproductions/gzlite/actions/runs/48562462927)
+
+The private adopter fixture used the two recipes byte for byte from the same
+source commit. It installed a wheel built from that commit's Git archive, with
+SHA-256 `b33144e31682b6f34a4467a91673fbe78b26a362805306494e570d4cf5c2ab08`.
+All four jobs downloaded and installed managed CPython 3.14.11 using the
+recipe's checksum-verified uv 0.13.13, ran the verifier and passed pre-commit.
+The run IDs identify the private logs for authorized readers.
+
+| Recipe | Fixture commit | Run ID | Runners |
+| --- | --- | --- | --- |
+| macOS and Windows | `7a8e63780d222124ae7e2d2c0204ad3103ce8017` | `48560757962` | macOS ARM64 and Windows x64 |
+| macOS and Linux | `f238759e354d5c496b08d450d79a8426df3f13e5` | `48560758433` | macOS ARM64 and Linux x64 |
 
 ## Release analysis and limits
 
@@ -54,12 +76,13 @@ changelog. Publication requires separate authorization.
   maximum of 20 and zero violations. deptry and Import Linter passed. Cosmic Ray
   8.9.0 reproduced two genuine kills and two survivors and passed its worker
   outcome controls on CPython 3.14.11.
+- Coverage.py measured 72.0% statement coverage, 61.3% branch coverage and
+  69.1% combined for the in-process `gzlite` suite. The run completed 442 tests
+  with two platform skips.
 - On `src`, Interrogate still returns failure at 69.6% against 80%. Vulture
   reports 11 existing candidates. Bandit reports 50 low findings and the
   existing B506 finding in the verifier's YAML loader. The lock refresh leaves
   that reviewed loader unchanged. Cognitive measurement remains **DEFERRED /
   UNKNOWN** at ceiling 15. [Prior findings](2026-12-08-0.20.0-preparation.md#local-results)
-- The publisher workflow and adopter recipe runs provide separate evidence.
-  The [handoff](../handoffs/2026-12-10-gzlite-0.20.1-maintenance-handoff.md)
-  gives the exact-commit publisher query. Embedded XPPython3 and ordinary Codex
-  Desktop cold start remain unverified. Backplane remains disabled.
+- Embedded XPPython3 and ordinary Codex Desktop cold start remain unverified.
+  Backplane remains disabled. The accepted patch is unpublished.
