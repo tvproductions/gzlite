@@ -1,17 +1,18 @@
 # Roadmap
 
-## Pending 0.20.1 scope — Managed runtime and lock maintenance
+<a name="pending-0201-scope--managed-runtime-and-lock-maintenance"></a>
+
+## 0.20.1 patch — Managed runtime and lock maintenance
 
 Published baseline **0.20.0** at `f96c1af578ea826b1eb9cb60d5d136af9e44d00f`.
-The proposed patch completes the managed CPython 3.14.11 follow-up from the
-0.20.0 handoff, refreshes both locks and corrects the uv archive checksums in
-the existing adopter CI recipes. The supported Python families, workflow job
-sets and CLI behavior stay the same. Acceptance requires the refreshed
-baseline gates, pinned artifact checks and clean provisioning on the supported
-runners. Preparatory commits retain the published version mirrors. Any new
-harness scope and publication require separate selection.
-[Maintenance handoff](docs/handoffs/2026-12-08-gzlite-0.20.0-pre-release-handoff.md#next-maintenance) ·
-[Maintenance evidence](docs/evidence/2026-12-09-dependency-maintenance.md)
+The **0.20.1** patch completes the managed CPython 3.14.11 follow-up from the
+0.20.0 handoff, refreshes both locks, and corrects the uv archive checksums in
+both adopter CI recipes. The accepted candidate passed the baseline gates,
+pinned artifact checks, and clean provisioning on macOS, Linux, and Windows.
+The maintainer authorized publication on December 10. The tagged release
+commit sets the 0.20.1 mirrors. Additional harness work remains deferred.
+[Maintenance handoff](docs/handoffs/2026-12-10-gzlite-0.20.1-maintenance-handoff.md) ·
+[Acceptance evidence](docs/evidence/2026-12-10-dependency-maintenance.md#patch-acceptance)
 
 ## Selected 0.20.0 scope — Codex migration readiness
 

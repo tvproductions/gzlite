@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.20.1 — December 10, 2026
 
 - Move the standard runtime to managed CPython 3.14.11 in the starter and both
   adopter CI recipes. Use Astral's pinned download metadata with uv 0.13.13 and
@@ -12,6 +12,11 @@
   3.12.16.
   [December 9 maintenance](docs/evidence/2026-12-09-dependency-maintenance.md) ·
   [December 10 lock refresh](docs/evidence/2026-12-10-dependency-maintenance.md)
+- Both adopter recipes passed on hosted macOS ARM64, Linux x64 and Windows
+  x64 runners. Embedded XPPython3 and ordinary Codex Desktop cold start
+  remain unverified. Backplane stays disabled and cognitive measurement
+  remains deferred and unknown.
+  [Acceptance evidence](docs/evidence/2026-12-10-dependency-maintenance.md#patch-acceptance)
 
 ## 0.20.0 — December 8, 2026
 
