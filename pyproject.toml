@@ -1,6 +1,6 @@
 [project]
 name = "gzlite"
-version = "0.20.1"
+version = "0.20.2"
 description = "Project-scoped SP + SP-BP + gz-skills adoption scaffold"
 readme = "README.md"
 requires-python = ">=3.14,<3.15"
@@ -17,13 +17,13 @@ gz-starter = "gzlite.cli:main"
 skills-first-starter = "gzlite.cli:main"
 
 [build-system]
-requires = ["uv_build==0.13.13"]
+requires = ["uv_build==0.13.14"]
 build-backend = "uv_build"
 
 [tool.uv]
 required-version = ">=0.13.5"
 python-preference = "only-managed"
-# uv 0.13.13 predates Astral's managed 3.14.11 download metadata.
+# The selected uv release lacks built-in download metadata for managed CPython 3.14.11.
 python-downloads-json-url = "https://raw.githubusercontent.com/astral-sh/uv/98caa64db1a705c16fc10b26620b9765e8c78e83/crates/uv-python-managed/download-metadata.json"
 
 [tool.uv.build-backend]

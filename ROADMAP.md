@@ -1,5 +1,21 @@
 # Roadmap
 
+<a name="pending-0202-scope--uv-build-and-ci-refresh"></a>
+
+## 0.20.2 patch — uv build and CI refresh
+
+Published baseline **0.20.1** at `470f29f7cf5c2e2f4215f444d1ac359cb90f7ae1`.
+The **0.20.2** patch refreshes the build backend, publisher CI reference, and
+adopter runner archives to Astral's stable uv 0.13.14. The CPython 3.14.11
+provisioning override stays in use until a stable uv catalog includes the
+managed download. Both locked baselines, installed artifact checks, and clean
+adopter provisioning passed in maintenance. The maintainer authorized
+publication and synchronization. Additional harness work remains deferred.
+[uv release](https://github.com/astral-sh/uv/releases/tag/0.13.14) ·
+[Provisioning guidance](docs/project-configuration.md#provision-managed-cpython-31411) ·
+[Maintenance evidence](docs/evidence/2026-12-10-uv-0.13.14-maintenance.md) ·
+[Release handoff](docs/handoffs/2026-12-10-gzlite-0.20.2-release-handoff.md)
+
 <a name="pending-0201-scope--managed-runtime-and-lock-maintenance"></a>
 
 ## 0.20.1 patch — Managed runtime and lock maintenance

@@ -1,7 +1,7 @@
 version: 2
 updates:
   # Independent resolutions: never combine the 3.14 and host-bound 3.12 projects.
-  # Both projects accept uv >=0.13.5. CI selects 0.13.13 independently of the bot.
+  # Both projects accept uv >=0.13.5. CI selects 0.13.14 independently of the bot.
   - package-ecosystem: uv
     directory: /
     schedule:

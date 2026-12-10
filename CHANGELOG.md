@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.20.2 — December 10, 2026
+
+- Update the tested uv and uv_build pins to 0.13.14. Both adopter CI recipes
+  select the official archives and verify their matching SHA-256 digests.
+  Managed CPython 3.14.11 still uses Astral's pinned download metadata with
+  this uv release. [Provisioning guidance](docs/project-configuration.md#provision-managed-cpython-31411) ·
+  [Maintenance evidence](docs/evidence/2026-12-10-uv-0.13.14-maintenance.md)
+- Both updated recipes passed clean provisioning and their adopter gates on
+  hosted macOS ARM64, Linux x64, and Windows x64. Embedded XPPython3 and native
+  discovery of the new catalog require separate verification.
+  [Release handoff](docs/handoffs/2026-12-10-gzlite-0.20.2-release-handoff.md)
+
 ## 0.20.1 — December 10, 2026
 
 - Move the standard runtime to managed CPython 3.14.11 in the starter and both
