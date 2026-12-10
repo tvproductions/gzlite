@@ -7,9 +7,11 @@
   correct the recipe checksums for that uv release. Adopters who select those
   inputs should reconcile their root uv settings, runtime pin and CI together.
   [Provisioning guidance](docs/project-configuration.md#provision-managed-cpython-31411)
-- Refresh virtualenv, filelock, platformdirs, python-discovery and parso in both
-  locks. The standalone X-Plane baseline continues on CPython 3.12.16.
-  [Maintenance evidence](docs/evidence/2026-12-09-dependency-maintenance.md)
+- Refresh virtualenv, distlib, filelock, pip, platformdirs, python-discovery and
+  parso in both locks. The standalone X-Plane baseline continues on CPython
+  3.12.16.
+  [December 9 maintenance](docs/evidence/2026-12-09-dependency-maintenance.md) ·
+  [December 10 lock refresh](docs/evidence/2026-12-10-dependency-maintenance.md)
 
 ## 0.20.0 — December 8, 2026
 
