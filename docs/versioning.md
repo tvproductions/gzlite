@@ -527,16 +527,22 @@ repository or prove fresh-session skill discovery.
 2. Add a changelog entry describing behavior, baseline/pin changes, adopter
    reconciliation steps, verification evidence and remaining limitations. Mark
    the entry unreleased while preparing it. Preserve historical evidence as-is.
-3. Run the documented repository checks on the exact Python pin and review the
-   clean committed release candidate. For bundle changes, validate both native
-   catalogs. Native loading/readiness evidence remains separate.
-4. With publication authorized, date the changelog entry and set the version
-   mirrors, including both plugin manifests, along with the catalogs and lock
-   in one release commit. Run
-   `gzlite release check` with the annotated tag on that exact verified commit.
-   Publish the tag and GitHub release with the full commit SHA and remaining
-   host and Backplane gaps. Run `gzlite release check --published` and verify
-   the remote tag and candidate CI. See [release safeguards](engineering/release-guards.md).
+3. With publication authorized, finish the edits, date the changelog entry and
+   set the version mirrors, including both plugin manifests, along with the
+   catalogs and lock in one release commit. Use the normal commit hooks for the
+   local checks they execute. Review the clean commit and run the remaining
+   [checkout gates](engineering/verification-policy.md#starter-checkout-gates)
+   on the pinned Python. If an input changes, review its affected checks
+   before retrying. For bundle changes, validate both native catalogs. Record
+   native discovery against the actual host and source tested.
+4. Create the annotated tag on the verified release commit and run
+   `gzlite release check`. Push the commit and tag. Verify that the remote tag
+   resolves to the release SHA and that hosted CI passed for that SHA. When
+   publishing the GitHub release, pass `--verify-tag` and
+   `--target "$release_sha"` to `gh release create` so the record names the
+   exact commit. Include the remaining host and Backplane gaps in the release
+   notes. Run `gzlite release check --published` after publication.
+   [Release safeguards](engineering/release-guards.md)
 
 The template's GitHub release is the adopter-facing distribution record. No
 package-registry upload, plugin installation or new release automation is

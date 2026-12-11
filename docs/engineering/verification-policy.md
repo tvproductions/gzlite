@@ -193,9 +193,12 @@ procedure; add no starter-owned updater, schedule or dependency lifecycle.
 
 ## Starter checkout gates
 
-For a full starter integration or release checkpoint, sync all groups when the
-environment state requires it, then run the four-hook, catalog and
-installed-artifact gates from the repository root:
+For a full starter integration or release checkpoint, settle the candidate
+inputs before running verification. Sync all groups when the environment
+requires it. Count checks the normal commit hooks ran against the required
+inputs and scope as local evidence. For an individual outstanding hook, run
+`uv run --locked pre-commit run HOOK_ID --all-files`. Use the full standalone
+hook command below when the entire local gate is outstanding.
 
 ```bash
 uv sync --locked --all-groups --extra verification
@@ -204,6 +207,11 @@ uv run --locked gzlite validate
 uv build --no-sources
 uv run --locked python tools/verify_distribution.py
 ```
+
+`tools/verify_distribution.py` already exercises the records suite from an
+isolated wheel install. Use `tools/verify_records_installation.py` for a host
+that still needs that wheel's installed-records evidence. The hosted gate
+verifies the exact pushed commit.
 
 Keep the approved routine hooks limited to Ruff check, Ruff format, ty and
 unittest. For an analyzer change, explicitly run the checker CLI tests covering

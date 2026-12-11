@@ -3,7 +3,12 @@
 ## Selected 0.21.0 scope — dependency maintenance and handoff routing
 
 Published baseline **0.20.2** at `fe9e8a409f03a69888bf6b6be0532d461d0a0d90`.
-Select **0.21.0 / minor** because gz-skills 0.16.0 adds adopter-facing
+Published **0.21.0 / minor** at `aff97bc0e6443e22cc68496576222fa662acdfc8`.
+All three publisher CI jobs passed for the tagged commit.
+[Release](https://github.com/tvproductions/gzlite/releases/tag/v0.21.0) ·
+[Exact-commit CI](https://github.com/tvproductions/gzlite/actions/runs/48860944499)
+
+gz-skills 0.16.0 adds adopter-facing
 `handoff` and `resume` routing. Keep a bare handoff local by default and
 honor explicit project or user sync authority. Clarify when agents use the
 owning maintenance or correction workflow and when they enter design.
