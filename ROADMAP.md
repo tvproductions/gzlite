@@ -42,11 +42,16 @@ commit. Backplane adoption and additional harness work remain deferred.
 [Maintenance evidence](docs/evidence/2026-12-11-dependency-maintenance.md) ·
 [Versioning procedure](docs/versioning.md#preparing-and-publishing-a-release)
 
-### Proposed 0.21.0 addition — verified lite continuation
+### Selected 0.21.0 addition — verified lite continuation
 
 Give a lite adopter one selected live continuation that both `handoff` and
-`resume` can verify. The design and exact architectural choice are pending
-approval. [Proposed ADR-0013 edition 2](docs/superpowers/specs/ADR-0013-002-verify-the-live-lite-continuation.md)
+`resume` can verify. The maintainer approved the workflow design, ADR-0013
+edition 2 and the 0.21.0 release. The implementation plan is ready for review.
+Candidate acceptance requires an installed round trip for both selection types,
+stale-writer rejection, journal recovery and qualification against the selected
+gz-skills routing source.
+[Approval evidence](docs/decisions/ADR-0013-002-verify-the-live-lite-continuation.md#approval-evidence) ·
+[Implementation plan](docs/superpowers/plans/2026-12-11-live-lite-continuation.md)
 
 <a name="pending-0202-scope--uv-build-and-ci-refresh"></a>
 

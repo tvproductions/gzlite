@@ -2,15 +2,15 @@
 id: ADR-0013
 title: Verify the live lite continuation
 revision: 2
-state:
-decision_date:
+state: Current
+decision_date: 2026-12-11
 revision_date: 2026-12-11
-approved_by:
-approved_revision:
-approval_ref:
+approved_by: Jeffry Babb
+approved_revision: 2
+approval_ref: "#approval-evidence"
 ---
 
-# Verify the live lite continuation — proposal, edition 2
+# ADR-0013 edition 2 — Verify the live lite continuation
 
 ## Scope and context
 
@@ -21,11 +21,11 @@ project for selection. Neither proves the note an agent just saved is the one th
 next session will resume. An adopter with a valid prose continuation and an empty
 execution sidecar illustrates the gap. An execution entry requires a referenced
 outcome, plan, approval, and tasks.
-[Records schema](../../../src/gzlite/records/schema.py) ·
-[Records check](../../../src/gzlite/records/commands.py) ·
-[Current handoff guidance](../../engineering/verification-policy.md#handoff-and-resume)
+[Records schema](../../src/gzlite/records/schema.py) ·
+[Records check](../../src/gzlite/records/commands.py) ·
+[Current handoff guidance](../engineering/verification-policy.md#handoff-and-resume)
 
-[ADR-0005 edition 3](../../decisions/ADR-0005-003-own-lite-management-records-in-the-starter.md)
+[ADR-0005 edition 3](ADR-0005-003-own-lite-management-records-in-the-starter.md)
 governs the work view, structured source, and reviewed transfer of authority.
 This proposal adds selection and verification to that boundary. GZ Lite owns
 the deterministic records operation. gz-skills owns the portable prompts and
@@ -57,7 +57,7 @@ execution plans.
    entry would give one storage shape for all continuations, with a schema
    change and a migration for prose-first adopters.
 
-## Proposed decision and design
+## Decision and design
 
 Choose alternative 2. Keep the selection as project-owned metadata in `WORK.md`
 outside the generated region. The metadata identifies a target and carries no
@@ -112,10 +112,18 @@ Qualify routing against the selected gz-skills source.
 
 ## Approval evidence
 
-Pending separate explicit approval of ADR-0013 edition 2 and review of the
-workflow design above.
+On December 11, 2026, Jeffry Babb responded in the GZ Lite publisher's Codex
+conversation after being shown the continuation handoff and asked separately
+about the workflow design and ADR-0013 edition 2. The maintainer wrote:
+
+> approve the 0.21.0 release. approve the workflow design, approve the ADR-0013 edition 2 as written
+
+The [reviewed proposal](https://github.com/tvproductions/gzlite/blob/e12880eccb251c4904be78327d1dee47156d4cff/docs/superpowers/specs/ADR-0013-002-verify-the-live-lite-continuation.md)
+has SHA-256 `e08b1e2540534307820dab590d965c49046067b0ff2f43e70e84444dbbb15a56`.
+The Current record adds approval metadata and evidence and updates headings and
+links for its new location. The approved choice and constraints are unchanged.
 
 ## Amendment history
 
 Edition 2 makes the read, save, and resume contract verifiable. It succeeds the
-[unapproved edition 1 proposal](ADR-0013-001-verify-the-live-lite-continuation.md).
+[unapproved edition 1 proposal](../superpowers/specs/ADR-0013-001-verify-the-live-lite-continuation.md).
