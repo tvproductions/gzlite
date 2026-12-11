@@ -37,8 +37,8 @@ Maintenance acceptance requires both locked Python gates, fresh managed
 provisioning, catalog and wheel checks, and exact-source review of the
 handoff workflow and unchanged ADR procedure. Release acceptance also needs
 native evidence for the exact candidate, exact-commit CI and the release
-mirrors. Development metadata reports 0.20.2 until an authorized release
-commit. Backplane adoption and additional harness work remain deferred.
+mirrors. The release commit sets the 0.21.0 mirrors and dates its changelog
+entry. Backplane adoption and additional harness work remain deferred.
 [Maintenance evidence](docs/evidence/2026-12-11-dependency-maintenance.md) ·
 [Versioning procedure](docs/versioning.md#preparing-and-publishing-a-release)
 
@@ -46,12 +46,40 @@ commit. Backplane adoption and additional harness work remain deferred.
 
 Give a lite adopter one selected live continuation that both `handoff` and
 `resume` can verify. The maintainer approved the workflow design, ADR-0013
-edition 2 and the 0.21.0 release. The continuation implementation follows the
-approved plan. Candidate acceptance requires an installed round trip for both selection types,
-stale-writer rejection, journal recovery and qualification against the selected
-gz-skills routing source.
+edition 2 and the 0.21.0 release. Candidate acceptance requires an installed
+round trip for both selection types, stale-writer rejection, journal recovery
+and qualification against the selected gz-skills routing source.
 [Approval evidence](docs/decisions/ADR-0013-002-verify-the-live-lite-continuation.md#approval-evidence) ·
 [Implementation plan](docs/superpowers/plans/2026-12-11-live-lite-continuation.md)
+
+The December 11 preparatory commit `4226eb522e8f5259f1bd7a28598271b816881c94`
+passed the checkout gate, catalog and resource checks, and source and installed
+distribution checks. All 27 installed records tests passed on macOS ARM64 with
+CPython 3.14.11 and uv 0.13.9. The wheel SHA-256 is
+`446ebd4d6db10338be4019e7836c91a345e56423da34d1e083acba4c4866b28c`.
+The independent review's fenced Markdown and Git branch identity findings
+have passing regression tests.
+Publisher Linux CI and the Windows x64 wheel run passed for that SHA. Windows
+ran the same wheel digest with CPython 3.14.11 and uv 0.13.14.
+[Publisher CI](https://github.com/tvproductions/gzlite/actions/runs/48858007929) ·
+[Windows qualification](https://github.com/ahuimanu/gz-starter-bootstrap-qualification-20261121/actions/runs/48858017509)
+
+Fresh Codex CLI 0.177.1 sessions used the exact gz-skills 0.16.0 handoff source.
+The scoped fixture saved and resumed the same target and revision, honored
+the named checkpoint, and stopped on a missing selector. The default sandbox
+blocked access to the Git-private lock. An invocation-only profile enabled
+the fixture's journal directory and blocked writes to other Git paths and
+outside the worktree.
+[Adopter procedure](docs/adoption-workflow.md#select-the-live-lite-continuation)
+
+Release analysis of the continuation code passed Ruff C901, Lizard
+(1,193 functions, maximum 20), deptry, Import Linter and the 43 checker tests.
+The standard lock's OSV audit found no known vulnerabilities. The Cosmic Ray
+compatibility fixture produced two kills and two survivors with its outcome
+controls. Interrogate remains below its measured threshold at 70.0% during
+preparation. Vulture candidates and the existing Bandit YAML-loader finding
+remain visible. Cognitive measurement remains **DEFERRED / UNKNOWN**.
+[December 10 findings](docs/evidence/2026-12-10-dependency-maintenance.md#release-analysis-and-limits)
 
 <a name="pending-0202-scope--uv-build-and-ci-refresh"></a>
 

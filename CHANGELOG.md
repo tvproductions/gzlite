@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — 0.21.0
+## 0.21.0 — December 11, 2026
 
 - Keep project decisions and verification results in their existing owning
   records. Link to retained CI and evidence, and create a separate artifact when

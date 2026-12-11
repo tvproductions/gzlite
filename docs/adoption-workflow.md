@@ -294,6 +294,13 @@ Recheck affected facts when `git_drift` is true and verify authorizations at
 their source before acting. A named checkpoint applies to that invocation.
 Follow the project's separate Git sync authority for any push.
 
+Both commands use the checkout's private records lock. A protected Git
+directory can block access in an agent session. Use the host's approved
+permission for the `gzlite-records` directory under the worktree's Git
+administration directory, or run the installed command from the project
+terminal. Codex's default workspace-write profile protects `.git`.
+[Codex protected paths](https://learn.chatgpt.com/docs/agent-approvals-security#protected-paths-in-writable-roots)
+
 [Continuation decision](decisions/ADR-0013-002-verify-the-live-lite-continuation.md)
 
 ## Configure the adopter verifier
