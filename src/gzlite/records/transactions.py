@@ -347,7 +347,7 @@ def _load(project: RecordsProject) -> tuple[ChangeSet, dict[Path, Path], tuple[P
     require(
         value["format"] == FORMAT
         and value["root"] == str(project.root)
-        and value["operation"] in ("init", "render"),
+        and value["operation"] in ("init", "render", "continuation"),
         "invalid transaction identity",
     )
     exact(value["paths"], {path.as_posix() for path in MANAGED}, "transaction paths")

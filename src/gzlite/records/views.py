@@ -4,9 +4,11 @@ import hashlib
 import html
 import re
 from collections.abc import Mapping
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from gzlite.records.continuation_note import read_note
 from gzlite.records.project import VIEWS
 from gzlite.records.schema import CATEGORIES, SEMVER, SHAPES, Snapshot
 
@@ -71,8 +73,20 @@ def _ordinary_body(snapshot: Snapshot, artifact: str) -> bytes:
         for key in (column.split(":")[0] for column in SHAPES[entry["type"]].split()):
             value = entry[key]
             if value is not None and value != []:
-                rows.append(f"  - {key.replace('_', ' ').capitalize()}: {_display(value)}")
+                text = _display_continuation(value) if key == "continuation" else _display(value)
+                rows.append(f"  - {key.replace('_', ' ').capitalize()}: {text}")
     return ("\n".join(rows or ["No records yet."]) + "\n").encode()
+
+
+def _display_continuation(value: str) -> str:
+    """Keep the generated view readable while preserving legacy field rendering."""
+    try:
+        saved_git, narrative = read_note(value, structured=True)
+    except ValueError:
+        return escape(value)
+    if saved_git is None or narrative is None:
+        return escape(value)
+    return escape(narrative.rstrip("\n")).replace("\n", "\n    ")
 
 
 def _entries(rows: list[dict[str, Any]]) -> str:
@@ -127,19 +141,23 @@ def region(artifact: str, body: bytes) -> bytes:
     return header + body + f"<!-- /gzlite:records:v1 {artifact} -->\n".encode()
 
 
-def replace_view(artifact: str, raw: bytes | None, body: bytes) -> bytes:
-    """Replace an intact generated region while preserving surrounding bytes."""
-    prepared = region(artifact, body)
-    if raw is None:
-        title = "Changelog" if artifact == "changelog" else artifact.capitalize()
-        return f"# {title}\n\n".encode() + prepared
+@dataclass(frozen=True, slots=True)
+class GeneratedRegion:
+    """The byte range and verified body of an existing generated view."""
+
+    start: int
+    end: int
+    body: bytes
+
+
+def generated_region(artifact: str, raw: bytes) -> GeneratedRegion | None:
+    """Locate an intact generated region and return its body with LF endings."""
     raw.decode("utf-8")
     marker_lines = list(
         re.finditer(rb"(?m)^(?:<!-- gzlite:records:|<!-- /gzlite:records:)[^\n]*(?:\n|$)", raw)
     )
     if not marker_lines:
-        separator = b"\n" if raw.endswith(b"\n") else b"\n\n"
-        return raw + separator + prepared
+        return None
     name = artifact.encode()
     opening = rb"<!-- gzlite:records:v1 " + name + rb" sha256=([0-9a-f]{64}) -->\r?\n"
     closing = rb"<!-- /gzlite:records:v1 " + name + rb" -->\r?\n?"
@@ -152,9 +170,21 @@ def replace_view(artifact: str, raw: bytes | None, body: bytes) -> bytes:
     old = raw[first.end() : last.start()].replace(b"\r\n", b"\n")
     if sha(old).encode() != digest[1]:
         raise ValueError(f"EDITED GENERATED REGION {VIEWS[artifact]}")
-    if body == old:
+    return GeneratedRegion(first.start(), last.end(), old)
+
+
+def replace_view(artifact: str, raw: bytes | None, body: bytes) -> bytes:
+    """Replace an intact generated region while preserving surrounding bytes."""
+    if raw is None:
+        title = "Changelog" if artifact == "changelog" else artifact.capitalize()
+        return f"# {title}\n\n".encode() + region(artifact, body)
+    existing = generated_region(artifact, raw)
+    if existing is None:
+        separator = b"\n" if raw.endswith(b"\n") else b"\n\n"
+        return raw + separator + region(artifact, body)
+    if body == existing.body:
         return raw
-    return raw[: first.start()] + prepared + raw[last.end() :]
+    return raw[: existing.start] + region(artifact, body) + raw[existing.end :]
 
 
 def render_views(snapshot: Snapshot, originals: Mapping[Path, bytes | None]) -> dict[Path, bytes]:

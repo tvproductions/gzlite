@@ -169,6 +169,14 @@ Check live state and use archived handoffs as dated evidence. In the lite record
 layout, `WORK.md` is the work and continuation view. Follow the project's record
 authority when updating it.
 
+For a lite project that adopts the
+[live continuation workflow](../adoption-workflow.md#select-the-live-lite-continuation),
+use `gzlite records resume` to inspect the selected target and revision. Use
+`gzlite records handoff` with those identities to save and verify the update.
+Resolve missing or ambiguous selection, stale observations and pending recovery
+at the live record. Use archived checkpoints when explicitly requested or when
+the governing workflow calls for one.
+
 ## Session-start freshness is a check
 
 At work-session start, check project dependency/tool/starter/component freshness

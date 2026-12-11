@@ -252,6 +252,50 @@ apply recovery with `--apply --expect-sha256 <digest>`. Resolve reported
 conflicts before continuing. Keep local plans and inspection copies private
 and discard them after verification.
 
+### Select the live lite continuation
+
+During reviewed initialization or reconciliation, choose the existing record
+that owns the next action. Record the opt-in in the project's existing
+handoff instructions. Add one selector outside the generated region in
+`WORK.md`. For an existing prose section, enclose its body with markers
+using the same lowercase ID. Keep the heading and unrelated notes in place.
+
+```markdown
+<!-- gzlite: continuation prose next-step -->
+
+## Next step
+
+<!-- gzlite: continuation-begin next-step -->
+Review the reading list against the approved plan.
+<!-- gzlite: continuation-end next-step -->
+```
+
+For structured execution, use `<!-- gzlite: continuation execution E-READ -->`
+to select the existing `E-READ` entry in `.gzlite/records/work.json`. The
+entry owns its continuation. The CLI stores the narrative and observed Git
+state in its existing continuation field and updates the generated view in
+the same transaction. Review any authority conflict before selecting a target.
+
+Use the installed CLI from the checkout root. Inspect with `resume` and
+use the returned target and revision when saving the next action or blocker
+and links to existing evidence in a UTF-8 message file.
+
+```bash
+gzlite records resume --project .
+gzlite records handoff --project . --expect-target "$target" --expect-revision "$revision" --message-file "$message_file"
+```
+
+Use the handoff result's target and revision as evidence of the save. A fresh
+`resume` reports that identity, revision and narrative. If a save reports a
+stale revision, inspect again and reconcile the intervening change. A missing
+or ambiguous selection requires reconciliation before continuing. Recover a
+pending transaction with the existing reviewed `records recover` procedure.
+Recheck affected facts when `git_drift` is true and verify authorizations at
+their source before acting. A named checkpoint applies to that invocation.
+Follow the project's separate Git sync authority for any push.
+
+[Continuation decision](decisions/ADR-0013-002-verify-the-live-lite-continuation.md)
+
 ## Configure the adopter verifier
 
 Apply this procedure in both lanes for a single-project CPython 3.14 checkout

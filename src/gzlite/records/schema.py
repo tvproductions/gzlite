@@ -158,7 +158,7 @@ def _source(value: dict[str, Any], context: str) -> None:
     )
 
 
-def _validate_text(value: Any, *, multiline: bool, context: str) -> None:
+def validate_text(value: Any, *, multiline: bool, context: str) -> None:
     """Reject empty or unsafe text while allowing imported Markdown line breaks."""
     require(isinstance(value, str) and bool(value.strip()), f"{context}: expected nonblank text")
     allowed = "\n\t" if multiline else ""
@@ -195,7 +195,7 @@ def _validate(value: Any, rule: str, snapshot: Snapshot, context: str) -> None:
             f"{context}: invalid {rule}",
         )
     elif rule in ("t", "summary"):
-        _validate_text(value, multiline=rule == "summary", context=context)
+        validate_text(value, multiline=rule == "summary", context=context)
     elif rule == "n":
         require(type(value) is int and value > 0, f"{context}: expected positive integer")
     elif rule in KINDS.values() or rule == "outcome":

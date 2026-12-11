@@ -66,6 +66,10 @@ Save a bare `handoff` locally unless the project explicitly authorizes sync
 for that prompt. `handoff only` stays local. For `handoff + git sync`, follow
 the project's sync procedure. Resume from the project-selected continuation.
 See `docs/engineering/verification-policy.md#handoff-and-resume`.
+For a lite project that adopts the verified live continuation, use
+`gzlite records resume` to inspect and `gzlite records handoff` to save.
+Resolve selection, stale revision or recovery errors at the live record.
+See `docs/adoption-workflow.md#select-the-live-lite-continuation`.
 
 ## Adoption, decisions and native scope
 

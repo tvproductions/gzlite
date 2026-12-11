@@ -17,6 +17,10 @@
   synchronization, or use the project's explicit authorization for that prompt.
   Resume from the project's active continuation. [Handoff and resume](docs/engineering/verification-policy.md#handoff-and-resume) ·
   [gz-skills release](https://github.com/tvproductions/gz-skills/releases/tag/v0.16.0)
+- Add `gzlite records handoff` and `gzlite records resume` for a selected lite
+  continuation. Opt in through `WORK.md` with a prose section or an existing
+  execution entry. Saves verify the observed revision and use the existing
+  records journal. [Adopter procedure](docs/adoption-workflow.md#select-the-live-lite-continuation)
 - Refresh Ruff to 0.17.7, ty to 1.4.0, and filelock, idna, and virtualenv in
   both Python locks. Update the CPython 3.14.11 provisioning override to
   Astral's 20261210 build metadata.

@@ -2,12 +2,13 @@
 
 import argparse
 import difflib
+import json
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any
 
-from gzlite.records import history, plans, transactions
+from gzlite.records import continuation, history, plans, transactions
 from gzlite.records.project import SIDECARS, VIEWS, RecordsProject, open_project
 from gzlite.records.schema import parse_sidecars, require
 from gzlite.records.views import render_views, sha
@@ -29,11 +30,16 @@ def add_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) 
     recover = actions.add_parser("recover", help="inspect or recover an interrupted write")
     recover.add_argument("--apply", action="store_true")
     recover.add_argument("--expect-sha256")
-    for action in (check, render):
+    resume = actions.add_parser("resume", help="inspect the selected lite continuation")
+    handoff = actions.add_parser("handoff", help="save to the inspected lite continuation")
+    handoff.add_argument("--expect-target", required=True)
+    handoff.add_argument("--expect-revision", required=True)
+    handoff.add_argument("--message-file", type=Path, required=True)
+    for action in (check, render, resume, handoff):
         action.add_argument(
             "--governing-ref", help="exact branch or remote-tracking ref for historical proof"
         )
-    for action in (init, check, render, recover):
+    for action in (init, check, render, recover, resume, handoff):
         action.add_argument("--project", type=Path, required=True)
 
 
@@ -165,6 +171,36 @@ def _recover(project: RecordsProject, args: argparse.Namespace) -> int:
     return 0
 
 
+def _continuation(project: RecordsProject, args: argparse.Namespace) -> int:
+    """Inspect or save the selected continuation under the records guard."""
+    profile_sha256 = sha(project.profile())
+    current, rendered = _complete(project, args.governing_ref)
+    require(current[continuation.WORK] == rendered[continuation.WORK], "STALE VIEW WORK.md")
+    selected = continuation.resolve(current)
+    git = continuation.git_state(project)
+    if args.records_action == "handoff":
+        require(
+            (args.expect_target, args.expect_revision) == (selected.target, selected.revision),
+            "STALE continuation target or revision",
+        )
+        message = args.message_file.read_text(encoding="utf-8")
+        candidate = continuation.candidate_files(current, selected, message, git)
+        updated = continuation.resolve(candidate)
+        transactions.apply(
+            project,
+            transactions.ChangeSet(
+                "continuation", updated.revision, dict(current), candidate, profile_sha256
+            ),
+        )
+        current, rendered = _complete(project, args.governing_ref)
+        require(current[continuation.WORK] == rendered[continuation.WORK], "STALE VIEW WORK.md")
+        selected = continuation.resolve(current)
+        require(selected == updated, "continuation changed during save readback")
+        git = continuation.git_state(project)
+    print(json.dumps(selected.report(git), indent=2))
+    return 0
+
+
 def run(args: Any) -> int:
     """Run one consistent operation under the owning checkout guard."""
     try:
@@ -175,6 +211,8 @@ def run(args: Any) -> int:
             transactions.assert_no_pending(project)
             if args.records_action == "init":
                 return _init(project, args)
+            if args.records_action in ("resume", "handoff"):
+                return _continuation(project, args)
             return _check_or_render(project, args)
     except (ValueError, OSError, subprocess.SubprocessError, KeyError, TypeError) as error:
         print(f"records blocked: {error}", file=sys.stderr)

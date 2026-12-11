@@ -46,8 +46,8 @@ commit. Backplane adoption and additional harness work remain deferred.
 
 Give a lite adopter one selected live continuation that both `handoff` and
 `resume` can verify. The maintainer approved the workflow design, ADR-0013
-edition 2 and the 0.21.0 release. The implementation plan is ready for review.
-Candidate acceptance requires an installed round trip for both selection types,
+edition 2 and the 0.21.0 release. The continuation implementation follows the
+approved plan. Candidate acceptance requires an installed round trip for both selection types,
 stale-writer rejection, journal recovery and qualification against the selected
 gz-skills routing source.
 [Approval evidence](docs/decisions/ADR-0013-002-verify-the-live-lite-continuation.md#approval-evidence) ·
