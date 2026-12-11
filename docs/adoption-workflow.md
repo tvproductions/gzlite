@@ -211,6 +211,10 @@ The six root Markdown files and their six JSON sidecars under
 and the Markdown outside the generated regions for narrative.
 [Ownership and recovery decision](decisions/ADR-0005-003-own-lite-management-records-in-the-starter.md)
 
+Use `WORK.md` for the active continuation in this layout. See
+[handoff and resume](engineering/verification-policy.md#handoff-and-resume) for
+separate checkpoints and Git sync authorization.
+
 For a new project, preview the twelve paths, inspect the report and apply
 the exact digest printed by preview.
 

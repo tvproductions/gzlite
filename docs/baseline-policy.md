@@ -86,6 +86,24 @@ clarifications. Preserve compatibility classification as well as release scope;
 see [versioning](versioning.md#version-contract) for the starter's 0.x/stable
 rules. These obligations do not authorize publication or adopter-file rewrites.
 
+## Python distribution
+
+The GZ Lite publisher and both adopter lanes use only CPython distributions
+from Astral's `python-build-standalone` for Python runtimes the project selects,
+including development, CI, and deployment. For uv-managed environments, set
+`python-preference = "only-managed"` in the root `[tool.uv]` table and pin the
+exact CPython patch. Use uv's built-in CPython download catalog or reviewed,
+immutable Astral download metadata. A mirror must serve the identical Astral
+artifact, verified against the published SHA-256.
+
+Record the source of the distribution and verify the interpreter actually used.
+Check effective download, interpreter, and environment overrides. If the
+required Astral build is unavailable, report the affected environment as
+blocked. Apply the [Astral acceptance checks](engineering/astral-acceptance.md).
+XPPython3's embedded interpreter is host-owned. Its standalone 3.12 development
+and test environments use the same Astral distribution requirement.
+[Astral CPython distributions](https://docs.astral.sh/uv/concepts/python-versions/#cpython-distributions)
+
 ## Allowed Python families
 
 Ordinary GZ projects deliberately stay **one stable Python minor release behind**

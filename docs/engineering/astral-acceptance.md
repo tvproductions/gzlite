@@ -36,7 +36,7 @@ actual result or a reasoned applicability decision, not merely a command to run.
 | A02 | Runtime packages use `src/`, installed imports, declared backend/entry points | Alignment: Package structure | Layout/config diff; installed import origin and command behavior; no path injection |
 | A03 | uv_build for pure Python, or owned backend exception | Alignment: Package structure | Verified build pin, actual backend, demonstrated need and build proof for alternatives |
 | A04 | Python metadata and supported tool settings are centralized and effective | Alignment: Configuration and environments | Config inventory/precedence, relevant nonsecret overrides, analyzed file scope and selected settings |
-| A05 | Actual managed interpreter matches the approved family/exact execution pin | Python: Runtime and version-aware decisions | Interpreter version, implementation, base executable, architecture/variant; pin/metadata/Ruff/ty/CI reconciliation |
+| A05 | Project-selected interpreter uses Astral CPython and matches the approved family and exact pin | [Python distribution](../baseline-policy.md#python-distribution) and runtime policy | Astral download catalog or pinned metadata, release artifact and SHA-256, actual interpreter version, implementation, base executable and architecture/variant; pin/metadata/Ruff/ty/CI reconciliation |
 | A06 | Latest stable tooling across families and the approved Python family's latest patch were checked at setup/adoption/release/maintenance | Baseline policy; Python: Latest stable within the selected family | Dated official release evidence, exact chosen versions, compatibility exceptions; no freshness inference from a lock |
 | A07 | Lock matches declarations and exact selected environments are reproducible | Alignment; uv locking/syncing guidance | Lock consistency, locked exact sync, selected groups/extras/member scope and environment path |
 | A08 | Routine commands use the declared tools and targets | Alignment: Checks and governance | Executable provenance and versions, reviewed Ruff selection, ty target, unittest results; no ad hoc overlay substituting for baseline proof |
@@ -74,9 +74,10 @@ URLs. Record intentionally different contexts rather than flattening them.
 - uv: same-directory `uv.toml` overrides pyproject uv settings; project/user/
   system settings merge, with environment and then CLI overrides. Persistent
   workspace settings are root-scoped; member dependency/source metadata has
-  its own documented behavior. Inspect packaging/managed flags, Python request,
-  environment path, lock/sync bypasses, group/extras selection, sources and
-  preview controls. `--no-config` can discard the intended baseline.
+  its own documented behavior. Inspect packaging/managed flags, interpreter
+  requests, download metadata and mirror overrides, the environment path,
+  lock/sync bypasses, group/extras selection, package sources and preview
+  controls. `--no-config` can discard the intended baseline.
 - Ruff: inspect the nearest config for representative files in every scope,
   explicit inheritance, same-directory competing configs, CLI overrides,
   exclusions and actual file discovery. One file's settings do not prove all
@@ -113,6 +114,14 @@ separate environments instead. Exact sync removes extraneous packages from its
 target; first verify that target is the intended project-owned environment.
 Do not point it at a shared/system environment. The selected tools' executable
 paths must resolve to the intended environment, not an unrelated PATH fallback.
+
+For A05, run `uv python list --only-downloads --show-urls <exact-patch>` to
+inspect the effective download catalog. Record the matching Astral release
+artifact and trace the base interpreter to it. If an existing environment
+lacks source evidence, provision the pin in a clean managed directory and
+verify a fresh project environment against it. For deployments where the
+project selects Python, record the Astral artifact and verify the deployed
+interpreter.
 
 Run the project's four routine checks using the reviewed scope. For this starter
 they are Ruff check/format, ty and unittest through pre-commit. A locked run

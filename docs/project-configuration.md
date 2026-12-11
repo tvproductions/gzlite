@@ -244,14 +244,14 @@ clean runner. The recipes read it when they run `uv python install` from the
 project root.
 
 ```toml
-python-downloads-json-url = "https://raw.githubusercontent.com/astral-sh/uv/98caa64db1a705c16fc10b26620b9765e8c78e83/crates/uv-python-managed/download-metadata.json"
+python-downloads-json-url = "https://raw.githubusercontent.com/astral-sh/uv/7ee8c4602bcbff0c25d900c4de78f1b4d9b74249/crates/uv-python-managed/download-metadata.json"
 ```
 
-The pinned Astral metadata identifies the stable 20261208 build and its
+The pinned Astral metadata identifies the stable 20261210 build and its
 checksums. Remove the override when the project's selected uv can install the
 exact patch from an empty managed Python directory using its built-in list.
-[Astral metadata update](https://github.com/astral-sh/uv/pull/23535) ·
-[Managed build release](https://github.com/astral-sh/python-build-standalone/releases/tag/20261208)
+[Astral metadata update](https://github.com/astral-sh/uv/pull/23696) ·
+[Managed build release](https://github.com/astral-sh/python-build-standalone/releases/tag/20261210)
 
 ## What is resilient today
 

@@ -471,11 +471,13 @@ unrelated consumers.
    label it as an unreleased snapshot. A successful query with no release is
    different from an authentication/network failure. Never record moving branches
    or tags as immutable revisions.
-3. Keep a project maintenance receipt in the existing decision/handoff authority:
+3. Record findings in the existing project decision or handoff authority:
    checked date, selected/latest release or SHA, evidence links, compatibility
    findings and independent adopt/defer decisions for all four. Record a reason
-   and revisit condition for a retained older revision. Template maintenance may
-   adopt useful guidance without wholesale copying of newer scaffold files.
+   and revisit condition for a retained older revision. Use the
+   [evidence rule](engineering/verification-policy.md#record-decisions-and-evidence-once)
+   for supporting artifacts. Adopt applicable guidance while preserving the
+   project's scaffold edits.
 4. For maintenance/update mode, complete the migration. For a starter-template
    change, preview the concrete diff from a separate reviewed newer starter
    checkout. Review changelog changes to baseline policy as well as dependency

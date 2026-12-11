@@ -80,8 +80,10 @@ setup or maintenance event. Some uv releases need the
 [pinned Astral download metadata](../project-configuration.md#provision-managed-cpython-31411)
 to provision that patch from a clean environment.
 
-Use uv-managed Python in the selected family. Confirm the actual interpreter through
-`uv run --managed-python python --version` (honoring the project's exact pin).
+Use Astral `python-build-standalone` CPython through uv for project-managed
+environments in the selected family. Verify the artifact source under the
+[distribution policy](../baseline-policy.md#python-distribution) and confirm the actual
+interpreter through `uv run --locked --managed-python python --version`.
 Keep `requires-python`,
 `.python-version`, Ruff's `py314` target, ty's Python target, hooks and CI aligned.
 Use the same workflow with Python 3.12 for XPPython3-bound code, aligning metadata
@@ -490,11 +492,14 @@ official live stable releases across families while retaining the approved
 Python/embedded-host policy. Installed versions, passing tests and a valid lock
 do not establish freshness.
 
-Keep a dated receipt in `docs/evidence/` naming actual candidate inputs,
-current/latest versions or SHAs, official sources, compatibility findings,
-adopt/defer decisions, exception owner/revisit and remaining UNKNOWNs. Refresh it
-for every release and link it from release preparation. Identify retained pins
-explicitly. Stale, missing or unverifiable required freshness evidence blocks
+Record dated findings in the candidate's existing scope, handoff, or evidence
+record and link to them from release preparation. Record actual inputs, official
+sources, current and latest selections, adopt/defer decisions, compatibility
+findings, exception owners and revisit conditions, and remaining UNKNOWNs. Link
+to exact lock and bundle revisions for retained pins. Refresh the evidence for
+each release. A separate receipt follows the
+[evidence rule](verification-policy.md#record-decisions-and-evidence-once).
+Stale, missing or unverifiable required freshness evidence blocks
 release/adoption acceptance; the starter maintainer owns that judgment.
 
 During authorized migration, reconcile affected metadata, locks, tool/CI pins,

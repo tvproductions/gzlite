@@ -47,7 +47,7 @@ def main() -> None:
         sample.write_text('count: int = "wrong"\n', encoding="utf-8")
         run(directory, "ty", "check", "sample.py", expected_exit=1, diagnostic="invalid-assignment")
         sample.write_text("async def work() -> None:\n    pass\n\nwork()\n", encoding="utf-8")
-        run(directory, "ty", "check", "sample.py", expected_exit=1, diagnostic="unused-awaitable")
+        run(directory, "ty", "check", "sample.py", expected_exit=1, diagnostic="unused-coroutine")
         sample.write_text('count: int = "wrong"  # type: ignore\n', encoding="utf-8")
         run(directory, "ty", "check", "sample.py", expected_exit=1, diagnostic="invalid-assignment")
         sample.write_text(

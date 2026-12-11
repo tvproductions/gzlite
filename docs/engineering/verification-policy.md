@@ -133,8 +133,41 @@ They do not establish a fresh execution or a current completion claim. Run the
 selected checks freshly for the current change and claim; repeat other checks
 when their relevant inputs or risk change. Documentation-only closeout uses
 fresh diff/reference checks and may cite earlier code-test evidence by date.
-Record scope, rationale, commands, results and important limits concisely in
-existing records. Never describe a focused pass as a complete workspace pass.
+Never describe a focused pass as a complete workspace pass.
+
+## Record decisions and evidence once
+
+Use the project's existing records. Put requirements and release scope in
+their governing record, approval evidence with its decision, and user-visible
+changes in the changelog. A handoff gives the next action and links to the
+decision or evidence that supports it. Keep live progress out of standing
+instructions and landing pages. Update another record only when its own
+content changes.
+
+Record the scope, checks, results and material limits once. Link to retained
+CI, a lockfile diff, or an existing evidence entry when it proves the claim.
+A short entry in the owning record is enough for a routine change. Save a
+separate artifact when required evidence would otherwise be lost or someone
+needs the raw data to reproduce or review a decision. Keep machine-readable
+output when a tool, comparison, or audit consumes it. Retain required approvals,
+failed results, exceptions, and exact-candidate acceptance evidence.
+
+### Handoff and resume
+
+Save a bare `handoff` locally. `handoff only` explicitly limits the work to a
+local save. Run Git sync after saving only when the user asks for it, such as
+`handoff + git sync`, or the governing project instructions explicitly authorize
+sync for that prompt. Apply the project's sync scope and verification. Release
+publication requires its own authority.
+
+Use the location the user names. Otherwise use the project's existing
+continuation record. If there is no such record or the user asks for a separate
+checkpoint, use the project's handoff location, with `docs/handoffs/` as the
+fallback. On `resume`, use the named record or the active project continuation.
+If neither applies, use the owning workflow to select an applicable checkpoint.
+Check live state and use archived handoffs as dated evidence. In the lite records
+layout, `WORK.md` is the work and continuation view. Follow the project's record
+authority when updating it.
 
 ## Session-start freshness is a check
 
@@ -196,8 +229,8 @@ requested branch/PR scope. A local commit alone is not a completed sync.
    divergence before integrating changes. Preserve unrelated work; resolve
    relevant conflicts without destructive resets or force pushes.
 2. Review the complete intended diff, including new files. Reconcile metadata,
-   locks, catalogs and packaged copies when affected. Update changelog/handoff
-   for meaningful behavior, policy, verification results and unfinished work.
+   locks, catalogs and packaged copies when affected. Put material changes and
+   results in their [owning records](#record-decisions-and-evidence-once).
    Stage only the reviewed scope; do not sweep unrelated files into the commit.
 3. Use uv satisfying the checkout's minimum and the managed pinned Python.
    Do not replace a supported uv merely because it differs from CI's tested
@@ -218,8 +251,7 @@ requested branch/PR scope. A local commit alone is not a completed sync.
    verified. Recheck the final SHA after any evidence follow-up commit.
 6. Confirm local/remote alignment and inspect the remaining worktree. Report
    branch/commit, push status, exact-commit CI link/result and any remaining
-   changes or blockers. Preserve material results in the existing handoff or
-   evidence record; do not create an endless chain of CI-receipt-only commits.
+   changes or blockers. Reuse the existing CI run and link it where needed.
 
 Report Git synchronization, release acceptance and publication separately.
 Sync neither runs every deeper release analysis nor waives missing required

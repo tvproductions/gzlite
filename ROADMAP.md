@@ -1,5 +1,53 @@
 # Roadmap
 
+## Selected 0.21.0 scope — dependency maintenance and handoff routing
+
+Published baseline **0.20.2** at `fe9e8a409f03a69888bf6b6be0532d461d0a0d90`.
+Select **0.21.0 / minor** because gz-skills 0.16.0 adds adopter-facing
+`handoff` and `resume` routing. Keep a bare handoff local by default and
+honor explicit project or user sync authority. Clarify when agents use the
+owning maintenance or correction workflow and when they enter design.
+[Handoff and resume](docs/engineering/verification-policy.md#handoff-and-resume) ·
+[Workflow routing](docs/architecture.md#choose-the-workflow-that-owns-the-request)
+Include the December 11 refresh of both Python locks and the CPython 3.14.11 download
+metadata. Include the maintainer's Astral-only distribution requirement for
+project-selected Python in both lanes, with provenance checks in adoption
+acceptance. Keep the existing Python families, uv floor, and XPPython3 host
+boundary. [Distribution policy](docs/baseline-policy.md#python-distribution)
+Include the maintainer's request to reduce repeated status and receipts in both
+lanes. Verify that the adopter instructions deliver the evidence rule and that
+approvals, failed results, and exact-candidate acceptance remain traceable.
+[Evidence policy](docs/engineering/verification-policy.md#record-decisions-and-evidence-once)
+
+On December 11, four focused adoption and resource tests passed, and the
+built wheel instructions and sdist policy matched their sources. In one
+read-only Codex CLI 0.177.1 trial per policy version, both versions kept
+a failed distribution gate blocking and retained a fault report consumed
+by a comparison tool. The revised guidance reused a sufficient existing
+release-scope entry for routine maintenance. The previous guidance called
+for a separate receipt. This trial exercised decisions on invented inputs.
+
+Also on December 11, a matched read-only Codex CLI 0.177.1 trial with the
+same gz-skills 0.16.0 source covered eight routing, handoff, and resume cases.
+Both instruction versions selected the expected scope and authorization.
+The revised version used explicit project guidance for the local handoff
+default and for entering design. The trial made no repository changes.
+
+Maintenance acceptance requires both locked Python gates, fresh managed
+provisioning, catalog and wheel checks, and exact-source review of the
+handoff workflow and unchanged ADR procedure. Release acceptance also needs
+native evidence for the exact candidate, exact-commit CI and the release
+mirrors. Development metadata reports 0.20.2 until an authorized release
+commit. Backplane adoption and additional harness work remain deferred.
+[Maintenance evidence](docs/evidence/2026-12-11-dependency-maintenance.md) ·
+[Versioning procedure](docs/versioning.md#preparing-and-publishing-a-release)
+
+### Proposed 0.21.0 addition — verified lite continuation
+
+Give a lite adopter one selected live continuation that both `handoff` and
+`resume` can verify. The design and exact architectural choice are pending
+approval. [Proposed ADR-0013 edition 2](docs/superpowers/specs/ADR-0013-002-verify-the-live-lite-continuation.md)
+
 <a name="pending-0202-scope--uv-build-and-ci-refresh"></a>
 
 ## 0.20.2 patch — uv build and CI refresh

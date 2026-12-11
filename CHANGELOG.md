@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased — 0.21.0
+
+- Keep project decisions and verification results in their existing owning
+  records. Link to retained CI and evidence, and create a separate artifact when
+  review or reproduction requires it. [Evidence policy](docs/engineering/verification-policy.md#record-decisions-and-evidence-once)
+- Require Astral `python-build-standalone` CPython for project-selected
+  development, CI and deployment runtimes in both adopter lanes. Record the
+  distribution source during acceptance. XPPython3's embedded runtime stays
+  host-owned. [Distribution policy](docs/baseline-policy.md#python-distribution)
+- Route routine maintenance and corrections to their owning workflows. Use
+  Superpowers design when an unresolved decision would change the outcome.
+  [Workflow routing](docs/architecture.md#choose-the-workflow-that-owns-the-request)
+- Select gz-skills 0.16.0 for `handoff` and `resume` routing. GZ Lite defaults
+  to a local save for a bare `handoff`. Use `handoff + git sync` to request
+  synchronization, or use the project's explicit authorization for that prompt.
+  Resume from the project's active continuation. [Handoff and resume](docs/engineering/verification-policy.md#handoff-and-resume) ·
+  [gz-skills release](https://github.com/tvproductions/gz-skills/releases/tag/v0.16.0)
+- Refresh Ruff to 0.17.7, ty to 1.4.0, and filelock, idna, and virtualenv in
+  both Python locks. Update the CPython 3.14.11 provisioning override to
+  Astral's 20261210 build metadata.
+  [Maintenance evidence](docs/evidence/2026-12-11-dependency-maintenance.md)
+
 ## 0.20.2 — December 10, 2026
 
 - Update the tested uv and uv_build pins to 0.13.14. Both adopter CI recipes

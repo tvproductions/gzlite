@@ -45,21 +45,27 @@ SP's `using-superpowers` for development within those boundaries, gz-skills
 skills for project operations. Confirm actual plugin discovery before invoking
 upstream workflows. Read
 `docs/architecture.md#outer-loop-inner-loop-and-supplemental-disciplines`.
+Route routine maintenance and corrections through their owning workflows.
+Use SP design for unresolved choices that would change what gets built. Follow
+`docs/architecture.md#choose-the-workflow-that-owns-the-request`.
 The starter owns the `gzlite` plugin that provides `gzl-update`, its helper, configuration,
 provenance and policy. Keep generic workflows and skills upstream.
 
 Use direct `git` and `gh` commands. Use Python for substantive processing through
 `uv run --locked python`, honoring the exact managed pin and supported uv.
 Follow SP verification-before-completion and
-`docs/engineering/verification-policy.md`. Run each selected command in full,
-freshly, for changed behavior and affected consumers. Keep full checks for
-broad/uncertain changes, verification or dependency/workspace changes, and
-integration/release checkpoints. Keep affected/focused hook checks and full
-checks runnable. Add tests for meaningful defects at the owning seam. Review
-diff and references for documentation-only changes and use relevant changed-file,
-existing test and invented rendered checks for bounded presentation changes.
-Cite dated, input-matched historical evidence as such. Repeat affected checks
-when inputs or risk change and record scope and limits.
+`docs/engineering/verification-policy.md`. Run each selected check freshly for
+changed behavior and affected consumers. Use the full gate for broad or
+uncertain changes and integration/release checkpoints. Add tests for meaningful
+defects at the owning seam. Record decisions and results once in existing
+records. Link to them from handoffs and follow
+`docs/engineering/verification-policy.md#record-decisions-and-evidence-once`
+when deciding whether a separate artifact is needed.
+
+Save a bare `handoff` locally unless the project explicitly authorizes sync
+for that prompt. `handoff only` stays local. For `handoff + git sync`, follow
+the project's sync procedure. Resume from the project-selected continuation.
+See `docs/engineering/verification-policy.md#handoff-and-resume`.
 
 ## Adoption, decisions and native scope
 
@@ -107,11 +113,14 @@ available. Read `docs/adoption.md#opencode` for scope and discovery checks.
 
 ## Python baseline and configuration
 
-Use uv-managed Python N-1 (currently 3.14.x) and the 3.12.x XPPython3 host
-exception. Verify the latest compatible patch in the approved family against
-official sources at setup/adoption, release preparation and maintenance. Pin it
-exactly in `.python-version` and CI. Test the embedded runtime separately.
-Follow `docs/baseline-policy.md#allowed-python-families`. Keep uv compatibility
+Use only Astral `python-build-standalone` CPython for project-selected Python
+runtimes. Set `python-preference = "only-managed"` under `[tool.uv]` and verify
+the download source and executing interpreter. Use Python N-1 (currently
+3.14.x) or standalone 3.12.x for XPPython3. Verify the latest compatible patch
+against official sources at setup/adoption, release preparation and maintenance.
+Pin it exactly in `.python-version` and CI. Test the host-owned XPPython3
+embedded runtime separately. Follow `docs/baseline-policy.md#python-distribution`
+and `docs/baseline-policy.md#allowed-python-families`. Keep uv compatibility
 minimum-only, record CI's exact tested uv separately, and let supported callers
 use their actual version with recorded provenance. Keep exact package/backend
 locks and the Python pin independent of the uv executable floor. Follow

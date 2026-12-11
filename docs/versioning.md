@@ -337,7 +337,10 @@ project's existing authorities execute them. Both lite and heavy follow this rul
 ### Required version decision procedure
 
 Agents MUST perform this procedure when accepting requirements, planning work,
-and closing a change. Do not defer it until someone asks to publish a release.
+and closing a change. At each checkpoint, check the same release-scope record
+and update it when scope, compatibility, the target, acceptance, or publication changes.
+Link retained evidence from that record. Do not defer the decision until
+someone asks to publish a release.
 
 1. **Establish the baseline.** Read project metadata, runtime version output,
    changelog, published tags/releases and current release scope. Verify their

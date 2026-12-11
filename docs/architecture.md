@@ -20,6 +20,20 @@ needs. Project instructions, configuration and existing planning/evidence record
 carry this relationship; workflow implementations remain with their owners.
 Project-owned operational skills retain their domain responsibilities.
 
+### Choose the workflow that owns the request
+
+- Run authorized routine maintenance through the owning maintenance procedure
+  when the outcome and constraints are established. Use the project's prescribed
+  checks and review the resulting diff.
+- For a correction with an established expected result, use the applicable
+  debugging, test, and implementation workflows. Reuse governing decisions and
+  plans. Verify the corrected behavior at the affected boundary.
+- Use Superpowers design when an unresolved choice would change what gets built,
+  such as product behavior, a public interface, or a consequential implementation
+  decision. Apply the ADR policy where required. If such a choice surfaces during
+  maintenance or a correction, pause the dependent work and continue independent
+  authorized work.
+
 ## Component ownership and delivery
 
 The [architectural decision policy](engineering/architectural-decisions.md)

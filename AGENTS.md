@@ -1,13 +1,12 @@
 # GZ Lite
 
 Use `gzlite` as the canonical command. Start release continuation at the
-[gzlite handoff](docs/handoffs/2026-12-10-gzlite-0.20.2-release-handoff.md).
+[gzlite handoff](docs/handoffs/2026-12-11-gzlite-0.21.0-continuation-design-handoff.md).
 Existing adopters start at [the migration guide](docs/migrating-from-gz-starter.md).
 
-Read `README.md` and `docs/architecture.md` before making changes. Follow the
-current handoff and check live state before resuming development. To adopt GZ
-Lite in another project, follow `docs/adoption-workflow.md` and preserve that
-project's instructions.
+Before editing, read `README.md` and `docs/architecture.md` and check live state
+against the handoff. For adoption, follow `docs/adoption-workflow.md` and
+preserve the target project's instructions.
 
 Accept **GZ Lite**, **GZ Starter**, **starter** and **starter template** for `gzlite`.
 Resolve an adopted template by its recorded source, version and exact SHA.
@@ -30,7 +29,7 @@ Use the native skills selected in `.codex/config.toml`. **Starter is the outer
 loop, SP is the inner loop, and gz-skills is supplemental.** Starter frames
 objective, scope, requirements and completion. Apply the owning SP development
 workflow within that context and use gz-skills for distinct engineering needs.
-Keep SP's workflow intact. Follow the [workflow composition](docs/architecture.md#outer-loop-inner-loop-and-supplemental-disciplines)
+Keep SP's workflow intact. Follow the [workflow routing](docs/architecture.md#choose-the-workflow-that-owns-the-request)
 and [native discovery checks](docs/structure.md#native-development-skills).
 Verify actual discovery and report unverified host and Backplane limits.
 
@@ -51,12 +50,12 @@ mutate GitHub issues, tag or publish.
 
 Follow SP verification-before-completion and the
 [verification policy](docs/engineering/verification-policy.md). Run each
-selected command in full, freshly, for changed behavior and affected consumers.
-Reserve the full gate for broad/uncertain changes and integration/release
-checkpoints. Cite dated, input-matched historical results as such and rerun
-affected checks when inputs or risk change. Add tests for meaningful defects
-at the public seam, including adoption helper behavior. Keep Astral settings
-centralized in the root `pyproject.toml`, including workspaces.
+selected check freshly for changed behavior and affected consumers. Use the
+full gate for broad or uncertain changes and integration/release checkpoints.
+Record each decision or result once and link to it from other records. Follow the
+[evidence rule](docs/engineering/verification-policy.md#record-decisions-and-evidence-once).
+Add tests for meaningful defects at the public seam, including adoption helper
+behavior. Keep Astral settings in the root `pyproject.toml`, including workspaces.
 
 - For an integration or release checkpoint, run the
   [starter checkout gates](docs/engineering/verification-policy.md#starter-checkout-gates).
@@ -140,10 +139,12 @@ behavior, data and authorities. Record evidence, owner and revisit condition
 for exceptions. Keep configuration, Python acceptance and native discovery
 separate.
 
-Use uv-managed Python N-1 (currently 3.14.x) and the XPPython3 host exception
-(3.12.x). Check exact supported patches against official releases, pin
-`.python-version` and CI, and inspect the embedded runtime separately. Follow
-[family and patch selection](docs/baseline-policy.md#allowed-python-families).
+Use only Astral `python-build-standalone` CPython for project-selected runtimes.
+Use uv-managed Python N-1 (currently 3.14.x) and standalone 3.12.x for
+XPPython3. Check exact supported patches against official releases, pin
+`.python-version` and CI, and inspect the host-owned embedded runtime separately.
+Follow the [distribution policy](docs/baseline-policy.md#python-distribution)
+and [family and patch selection](docs/baseline-policy.md#allowed-python-families).
 Use a minimum-only uv requirement, checked in `pyproject.toml`, and record
 actual provenance. Allow supported callers independently of CI's selected
 version. See [uv executable compatibility](docs/baseline-policy.md#uv-executable-compatibility).
@@ -166,6 +167,8 @@ under [the Python policy](docs/engineering/python.md#complexity-policy-ruff-comp
 
 ## Git synchronization ritual
 
+Save a bare `handoff` locally. Use `handoff + git sync` to request sync with
+the save. Follow [handoff and resume](docs/engineering/verification-policy.md#handoff-and-resume).
 On an authorized Git sync, follow the
 [starter Git synchronization procedure](docs/engineering/verification-policy.md#starter-git-synchronization)
 even if gz-skills is unavailable. Fetch and review scope before staging. Keep

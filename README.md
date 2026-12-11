@@ -10,49 +10,7 @@ Starting with 0.16.0, GZ Lite supplies `gzl-update` through its own plugin on
 Claude Code and Codex, and through the scoped OpenCode launcher. Earlier
 managed copies retire through the reviewed adopter preview.
 
-Release **0.14.1** selects gz-skills v0.15.0 and updates the managed adopter
-fragment for three renamed skills. `gzlite migrate` and `gzlite freshen`
-report affected references in project-owned Markdown for manual review.
-
-Release **0.12.0** adds `gz-starter verify` for Python adopters. The same hook
-validates a preparatory checkout and requires real tests when authored assets
-appear. See the [adopter migration](docs/adoption-workflow.md#configure-the-adopter-verifier)
-and [release evidence](docs/evidence/2026-11-21-0.12.0-release.md).
-
-Release **0.11.6** grades locked Python use alongside task outcomes when
-replaying native instruction-delivery traces. See the
-[release receipt](docs/evidence/2026-11-21-0.11.6-release.md) for verified
-results and the scope of the evidence.
-
-Release **0.11.5** delivers shorter agent instructions, fixed instruction
-delivery evals, and the gz-skills 0.14.0 component update. See the
-[release receipt](docs/evidence/2026-11-21-0.11.5-release.md) for verification
-and the limits of the behavioral evidence.
-
-Release **0.11.4** fixes duplicate Superpowers discovery, clarifies the starter/
-SP/gz-skills composition and simplifies instruction delivery. It refreshes Ruff,
-platformdirs and the starter's setup-uv CI action. See the
-[release receipt](docs/evidence/2026-11-20-0.11.4-release.md) for verification and
-retained discipline/native/platform limits.
-
-Release **0.11.3** refreshes ty, Import Linter and virtualenv in both Python
-baselines. Published November 19, 2026, at immutable source
-`309c1a204174d802c69fc7e3c4d65ec236abe121`. See the
-[release receipt](docs/evidence/2026-11-19-0.11.3-release.md).
-
-Release **0.11.2** refreshes verified execution and transitive tooling in both
-Python baselines. It preserves public behavior, Python families and component
-activation; see the [release receipt](docs/evidence/2026-11-18-0.11.2-release.md).
-The bootstrap-verification correction remains in design review.
-
-Release 0.11.0 adds [application foundations](docs/engineering/application-foundations.md),
-the [runtime configuration contract](docs/project-configuration.md), reconciled
-[naming/layout guidance](docs/engineering/naming-and-layout.md), and an
-[invented CLI/library reference](examples/application_foundations/README.md).
-Both lanes identify deployment/configuration ownership. The helper rejects
-supplied/resolved filesystem paths containing spaces before target content access
-or changes; existing application data/settings require reviewed migration.
-The broader Ruff/ty proposal remains deferred.
+See the [changelog](CHANGELOG.md) for release history and verification links.
 
 A reusable, project-scoped starting point for **Superpowers + Superpowers Backplane + gz-skills**,
 with room for each application's own operational skills and supporting code. Built for work and personal projects under `tvproductions`.
@@ -83,51 +41,17 @@ integration/broad risk, and rejects ceremonial test growth. Session startup
 checks dependency freshness; separately authorized maintenance performs updates.
 These rules are carried in the generated adopter instructions in 0.10.0.
 
-Release **0.10.0** implements mandatory
-[ADR policy](docs/engineering/architectural-decisions.md) and
-[`--adr-policy link|local`](docs/adoption.md#architectural-decision-policy-access)
-for immutable-source or repository-local access. It preserves exact reviewed
-approval provenance and existing project authority. Released gz-skills 0.13.0 and Backplane 0.3.0 provide the independent
-companion contributions. See the [exact-source qualification](docs/evidence/2026-11-15-adr-combination.md)
-for observed behavior, source identities and host limits. Backplane stays disabled
-by default; each adopter must verify its actual installed/discovered sources.
+Both lanes follow the [ADR policy](docs/engineering/architectural-decisions.md)
+through [immutable-source or repository-local access](docs/adoption.md#architectural-decision-policy-access).
 
-Release **0.9.0** permits uv >=0.13.5 without an upper bound, corrects Windows
-configuration idempotence and makes release-scope/version decisions explicit.
-It refreshes tested execution tools while retaining exact Python and plugin
-selections. See the [release receipt](docs/evidence/2026-11-08-0.9.0-release.md)
-for measured checks and retained cognitive/native-host limitations.
-
-Release **0.8.0** adds repository-owned Codex, Claude Code and
-OpenCode v2 configuration plus brownfield activation repair. Adoption requirements
-are mandatory; agents must execute the prescribed checks and present evidence before claiming completion.
-
-It is also the [policy alignment source](docs/versioning.md#ecosystem-policy-authority-and-consistency)
+GZ Lite is the [policy alignment source](docs/versioning.md#ecosystem-policy-authority-and-consistency)
 for the maintainer's gz-skills and Backplane repositories. Backplane owns
 [lite/heavy modes](https://github.com/tvproductions/superpowers-backplane/blob/main/docs/superpowers-backplane/modes.md),
 requirements tracking, labeling, backlog/release monitoring and handoffs.
 The template refers to those workflows; it does not implement them.
 
-Release **0.7.1** introduced independent qualification and consumer checks for
-the future gzkit-owned cognitive engine and refreshed Ruff to 0.17.3 in both
-Python baselines. No engine is installed or certified. Cognitive integration is
-an open, unscheduled [follow-up, issue #1](https://github.com/tvproductions/gz-starter/issues/1),
-with a standing maintainer-approved exception. Release 0.8.0 retains that exception
-and does not claim strict cognitive acceptance. See the
-[current release evidence](docs/evidence/2026-11-08-0.9.0-release.md) and
-[integration boundary](docs/engineering/cognitive-integration.md).
-
-Release 0.10.0 makes the
-[cognitive qualification deferral starter-wide](docs/engineering/cognitive-integration.md#starter-wide-qualification-deferral)
-for both adopter lanes. Missing shared-engine delivery alone does not block
-progression; retain ceiling 15 and eventual qualification, record measurement
-UNKNOWN and report conditional acceptance without strict-conformance claims.
-The planned engine is a separately maintained gzkit extraction for eventual
-PyPI/uv distribution; no new package is installed or qualified.
-
-Version **0.6.0** includes the single template-owned `update-gz-template` skill.
-See [canonical template updates](docs/updating.md), including bootstrap for
-0.5.0 and earlier adopters.
+The [cognitive qualification deferral](docs/engineering/cognitive-integration.md#starter-wide-qualification-deferral)
+applies to the publisher and both adopter lanes.
 
 **This is currently a Python-only template**, for both lite and full/heavy
 adoption. Other language baselines, likely including Go, are future work and
@@ -187,17 +111,6 @@ ownership, freshness review and the helper's current preservation limits.
 Adopters maintain the template, SP, SP-BP and gz-skills independently using
 [stack maintenance](docs/adoption.md#maintaining-the-adopted-stack), including
 tracking SP-BP readiness while it remains disabled.
-Generic maintenance workflows belong to gz-skills; the starter supplies policy
-and adoption bindings rather than another maintenance skill or freshness tool.
-**For this starter and every adopter, dependency/tool maintenance means fully
-migrating the requested scope to the most current stable upstream versions,
-including newer stable families, and verifying the result.** Bare
-`gzs-update-dependencies` uses update mode under this explicit binding, overriding
-its portable review-only default. Do not stop at a review or offer to apply.
-Only explicit check, freshness review, assessment or no-changes requests are
-review-only. Preserve Python N-1/host exceptions and required product behavior;
-older selections require demonstrated incompatibility with owned, dated evidence.
-See the mandatory [completed-migration policy](docs/baseline-policy.md#dependency-maintenance-means-completed-migration).
 
 This checkout configures weekly Dependabot update PRs for its standard Python
 project, a separately locked [X-Plane/XPPython3 tool baseline](baselines/xplane/),
@@ -237,8 +150,7 @@ where needed. The starter enhances SP through project context and requirements.
 Project operations use project-owned skills. See the
 [composition and ownership model](docs/architecture.md#outer-loop-inner-loop-and-supplemental-disciplines).
 
-For starter development or a fresh-chat continuation, read
-[the current continuation handoff](docs/handoffs/2026-12-08-gzlite-0.20.0-pre-release-handoff.md).
+For starter development, find the current handoff in [AGENTS.md](AGENTS.md).
 This checkout enables native SP and gz-skills development workflows and exposes
 its own update skill for adopter work. See
 [native development skills](docs/structure.md#native-development-skills) for
@@ -262,8 +174,11 @@ need not match CI's selected 0.13.14. See the
 Baseline tools use their latest stable release across tool families, with exact
 pins after verification. Explicit Python/host runtime families remain distinct;
 an older tool family is not a freshness exemption. Adopters stay current within Python 3.14.x,
-or host-compatible 3.12.x for XPPython3-bound code. This starter's execution pin
-is 3.14.11 (checked December 9, 2026). Adopters select and verify their own current patch.
+or host-compatible 3.12.x for XPPython3-bound code. Use Astral
+`python-build-standalone` CPython for project-selected runtimes.
+See the [distribution policy](docs/baseline-policy.md#python-distribution).
+This starter's execution pin is 3.14.11 (checked December 9, 2026).
+Adopters select and verify their own current patch.
 For uv releases that predate the managed 3.14.11 download list, use the
 [pinned Astral metadata](docs/project-configuration.md#provision-managed-cpython-31411).
 Recheck at setup/adoption and scoped maintenance;
@@ -325,25 +240,20 @@ reconcile retired starter skill copies using the [migration guide](docs/migratio
 
 ## This checkout's bundle
 
-The canonical pins are in [bundle.json](bundle.json). Both native catalogs use
-those exact full commit SHAs, not moving branches.
+See [bundle.json](bundle.json) for this checkout's exact releases and commit
+SHAs. Both native catalogs mirror those pins. For a published template, use
+the bundle from its tag.
 
-| Component | Initial baseline | Owns |
-|---|---|---|
-| [Superpowers](https://github.com/obra/superpowers) | v7.0.2 | Feature design, plans, implementation, review |
-| [Superpowers Backplane](https://github.com/tvproductions/superpowers-backplane) | v0.4.0; disabled by default | GitHub-backed backlog and handoff continuity |
-| [gz-skills](https://github.com/tvproductions/gz-skills) | v0.15.1 | Portable engineering disciplines |
-| Your app | Project-owned | Operational workflows, domain rules, code, evidence |
+| Component | Owns |
+|---|---|
+| [Superpowers](https://github.com/obra/superpowers) | Feature design, plans, implementation, review |
+| [Superpowers Backplane](https://github.com/tvproductions/superpowers-backplane), disabled by default | GitHub-backed backlog and handoff continuity |
+| [gz-skills](https://github.com/tvproductions/gz-skills) | Portable engineering disciplines |
+| Your app | Operational workflows, domain rules, code, evidence |
 
-Published templates retain the pins in their tagged `bundle.json`. The table
-shows this checkout's selection for 0.15.0. Deferred Backplane
-does not constrain active SP/gz-skills updates, and its
-released status does not establish adoption or host readiness. This selection
-is not a blanket compatibility or ADR-feature certification. Native installed
-revisions and fresh-session discovery require separate evidence.
-The pinned gz-skills release contains 21 skills, including
-project setup, idiomatic pattern review/apply and freshness-only maintenance
-review with template/plugin inventory. The starter does not invoke setup or
+Verify actual installed revisions and fresh-session discovery for the selected
+host. Review active Superpowers and gz-skills independently of deferred
+Backplane. The starter does not invoke setup or
 select a lite/heavy profile. Explicit selection is required before adoption is
 complete; both lanes meet the same Python foundation and required adoption/release
 analysis. Heavy retains deferred Backplane in its intended stack.
