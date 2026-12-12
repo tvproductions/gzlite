@@ -15,10 +15,10 @@ their own build-system declaration and installed-artifact verification. Do not
 copy the root helper's Python 3.14 package into a host-bound environment.
 
 The executable requirement is minimum-only uv `>=0.13.5`, without an upper bound.
-CI selects uv 0.13.14. Supported local and hosted versions need not match it.
-The baseline selects Astral build 20261211 of managed CPython 3.12.16 through
-the same pinned download index as the standard project. Verify clean
-provisioning in CI and check the simulator's embedded runtime separately.
+CI selects uv 0.13.15. Supported local and hosted versions need not match it.
+The selected uv release provisions Astral build 20261211 of managed CPython
+3.12.16 from its built-in catalog. Verify clean provisioning in CI and check
+the simulator's embedded runtime separately.
 [Astral managed builds](https://github.com/astral-sh/python-build-standalone/releases/tag/20261211)
 
 From this directory:

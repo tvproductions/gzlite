@@ -352,9 +352,9 @@ uv version and record the corresponding official archive digests.
 - [macOS ARM64 and Linux x64](../src/gzlite/resources/templates/verification/verify-python-posix.yml)
   is supported by GZ Lite 0.18.0 and later.
 
-With the recipes' CPython 3.14.11 and uv 0.13.14 selections, add the
-[pinned Astral download metadata](project-configuration.md#provision-managed-cpython-31411)
-to the project's root `pyproject.toml` so a clean runner can provision Python.
+The recipes use uv 0.13.15 to provision CPython 3.14.11 from its built-in
+catalog. For earlier uv releases that lack the matching download, use the
+[pinned Astral download metadata](project-configuration.md#provision-managed-cpython-31411).
 
 Both recipes authenticate before fetching private source and verify the exact
 event SHA. Preserve the selected job IDs and executable steps. Keep required

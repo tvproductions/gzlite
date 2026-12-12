@@ -1,10 +1,19 @@
 # Changelog
 
-## Unreleased — 0.21.2
+## 0.21.2 — December 12, 2026
 
 - Block publisher major releases, including 1.0.0, when the exact candidate
   lacks a committed PRD linked from the matching release scope.
   [Release guard](docs/engineering/release-guards.md)
+- Select uv 0.13.15 in starter CI and both adopter recipes, and uv_build
+  0.13.15 for builds. The built-in Astral catalog provisions the selected
+  Python patches for both baselines. Adopters using the updated recipes can
+  review and retire the previous download override.
+  [Maintenance evidence](ROADMAP.md#december-12-2026-uv-maintenance)
+- Refresh both locks to virtualenv 21.17.5 and python-discovery 1.9.12.
+  [Lock refresh evidence](ROADMAP.md#december-12-2026-lock-refresh)
+- Notify the maintainer when a publisher release is pending at session start.
+  [Publisher instructions](AGENTS.md)
 
 ## 0.21.1 — December 12, 2026
 

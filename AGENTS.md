@@ -7,6 +7,11 @@ Before editing, read `README.md` and `docs/architecture.md` and check live
 repository state. For adoption, follow `docs/adoption-workflow.md` and
 preserve the target project's instructions.
 
+At session start, compare the selected release scope with the latest published
+release and its tag. If a release is pending, notify the maintainer in the
+first update after the check with the target version and any known blocker.
+Use the [version decision procedure](docs/versioning.md#required-version-decision-procedure).
+
 Accept **GZ Lite**, **GZ Starter**, **starter** and **starter template** for `gzlite`.
 Resolve an adopted template by its recorded source, version and exact SHA.
 Use canonical repository, package, command and skill identifiers in provenance

@@ -6,8 +6,11 @@ Published baseline **0.21.1** at `c532bf5915f307b0b1126bdd8f09da702b5dac84`.
 Target **0.21.2 / patch** makes the publisher's existing PRD requirement
 enforceable at the tagged candidate. The guard validates the version-specific
 reference and document. The maintainer owns acceptance of the PRD's contents.
-The checkout retains the published mirrors during preparation.
-[Published release](https://github.com/tvproductions/gzlite/releases/tag/v0.21.1) ·
+The patch includes the uv refresh, the two-lock dependency refresh, and a
+session-start notice for pending publisher releases. The maintainer authorized
+publication on December 12, 2026. The release commit sets all version mirrors.
+[Published baseline](https://github.com/tvproductions/gzlite/releases/tag/v0.21.1) ·
+[0.21.2 release record](https://github.com/tvproductions/gzlite/releases/tag/v0.21.2) ·
 [Versioning policy](docs/versioning.md#plan-releases-from-their-governing-work)
 
 Acceptance requires a major with a matching committed PRD to pass, and
@@ -17,6 +20,100 @@ automating other adoption checks, and the lite continuation redesign remain
 separate work.
 [Release guard](docs/engineering/release-guards.md) ·
 [Adoption acceptance scope](#make-adoption-acceptance-independently-inspectable)
+
+### 0.21.2 release preflight
+
+The 13 release-integrity tests passed, with 81% combined statement and branch
+coverage for the guard in that focused run. Ruff C901, the Lizard contract
+(1,200 functions, maximum 20), all 43 checker tests, deptry and Import Linter
+passed. The Cosmic Ray fixture recorded two kills and two survivors and passed
+its worker outcome controls. OSV found zero known advisories and zero skips in
+each 75-package lock. The standalone X-Plane gate passed on managed 3.12.16.
+
+Interrogate reported 70.3% against 80%, up from 70.0% at the published baseline.
+The 11 Vulture candidates and 51 Bandit findings match that baseline, including
+the reviewed YAML-loader finding. Cognitive measurement is **DEFERRED / UNKNOWN**
+at ceiling 15. Report release acceptance as conditional.
+[Starter gates](docs/engineering/verification-policy.md#starter-checkout-gates) ·
+[Cognitive deferral](docs/engineering/cognitive-integration.md#starter-wide-qualification-deferral)
+
+### December 12, 2026 uv maintenance
+
+The patch also restores the starter's latest-stable tooling baseline
+with uv and uv_build 0.13.15. Publisher CI and both adopter recipes select
+the new uv. The root and example build backends and the X-Plane tooling lock
+select the new uv_build. The executable floor remains `>=0.13.5`.
+[Astral release](https://github.com/astral-sh/uv/releases/tag/0.13.15) ·
+[uv_build](https://pypi.org/project/uv-build/0.13.15/) ·
+[Standard lock](uv.lock) · [X-Plane lock](baselines/xplane/uv.lock)
+
+- Managed CPython 3.14.11 and 3.12.16 remain the latest patches in their
+  approved families. Upstream's latest stable family is 3.15, at 3.15.3.
+  uv 0.13.15 provisioned both selected patches from an empty macOS ARM64
+  installation directory. Its built-in URLs and hashes match the prior
+  override and Astral's build 20261211 for macOS ARM64, Linux x64 and
+  Windows x64. The starter drops both overrides. All three uv archive
+  hashes match the recipes. The Python change is in provisioning, with no
+  consumer for `annotationlib` or bounded executor submission in this scope.
+  The simulator's embedded runtime remains host-owned and unverified.
+  [CPython releases](https://www.python.org/downloads/) ·
+  [Astral catalog](https://github.com/astral-sh/uv/blob/0.13.15/crates/uv-python-managed/download-metadata.json) ·
+  [Managed build](https://github.com/astral-sh/python-build-standalone/releases/tag/20261211) ·
+  [Python 3.14 notes](https://docs.python.org/3.14/whatsnew/3.14.html)
+- The official registry comparison covered all 76 distinct registry packages
+  across the two locks. Only the X-Plane uv-build entry needed a version
+  update. The checkout and setup-uv Actions match their stable release pins.
+  The bundled Superpowers 7.1.0, gz-skills 0.16.0 and deferred Backplane 0.4.0
+  match their latest stable tags and full revisions. Publisher native rebinds
+  follow their separate discovery procedure.
+  [Checkout](https://github.com/actions/checkout/releases/tag/v7.0.1) ·
+  [setup-uv](https://github.com/astral-sh/setup-uv/releases/tag/v10.4.2) ·
+  [Bundle](bundle.json) · [Native discovery](docs/structure.md#native-development-skills)
+
+- Both locks passed `uv lock --check` with uv 0.13.15 and 0.13.5. The standard
+  lock stayed byte-identical. Clean all-group syncs and the standalone X-Plane
+  check passed on the provisioned runtimes. OSV reported zero known advisories
+  and zero skips for 75 hashed requirements in each lock. uv verified the
+  installed package hashes.
+- The full local hook gate passed with uv 0.13.15. Unittest ran 456 tests with
+  two skips. Bundle and resource checks, published release integrity, the
+  starter and example builds, and installed distribution verification passed.
+  The starter also built with uv 0.13.5. Exact-candidate hosted CI and release
+  acceptance remain pending.
+  [Starter gates](docs/engineering/verification-policy.md#starter-checkout-gates)
+
+### December 12, 2026 lock refresh
+
+The next update pass found two stable releases published after the uv
+maintenance check. Both locks advance virtualenv 21.17.4 → 21.17.5 and
+python-discovery 1.9.11 → 1.9.12. virtualenv fixes an explicit `venv` creator
+fallback and csh/tcsh activation behavior. python-discovery avoids listing
+every entry when checking whether a PATH directory is empty. Both releases
+support the selected CPython patches. The other tool and bundle pins matched
+their latest stable releases. Both managed runtime pins matched the latest
+patches in their approved families.
+[virtualenv 21.17.5](https://github.com/pypa/virtualenv/releases/tag/21.17.5) ·
+[python-discovery 1.9.12](https://github.com/tox-dev/python-discovery/releases/tag/1.9.12) ·
+[Standard lock](uv.lock) · [X-Plane lock](baselines/xplane/uv.lock)
+
+Python 3.14's `Path.info` can reuse file-type information from `iterdir`.
+This update avoids directory enumeration in upstream discovery, and sharing
+that API in baseline checks would exceed the standalone 3.12 requirement.
+[Python 3.14 pathlib](https://docs.python.org/3.14/library/pathlib.html#pathlib.Path.info)
+
+- uv 0.13.15 resolved both complete locks. The all-group outdated checks
+  found no newer selections, and both locks passed `uv lock --check` with
+  uv 0.13.15 and 0.13.5. Both project environments synced successfully. OSV
+  reported zero known advisories and zero skips across 75 requirements per lock.
+- The focused probes passed for managed CPython 3.14.11 and 3.12.16. They
+  exercised lookup past an empty PATH directory, creation with the explicit
+  `venv` creator, and csh activation and restoration with multiline variables.
+  The standalone X-Plane gate passed in a clean synced environment.
+- The full hook gate passed. Unittest ran 456 tests with two skips. Bundle
+  and resource checks, published release integrity, the package build, and
+  isolated installed distribution verification passed. Exact-candidate hosted
+  CI and embedded XPPython3 verification remain pending.
+  [Starter gates](docs/engineering/verification-policy.md#starter-checkout-gates)
 
 ## Selected 0.21.1 scope — dependency maintenance
 
