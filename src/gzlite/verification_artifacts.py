@@ -6,6 +6,7 @@ import json
 import re
 import tomllib
 from collections import Counter
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlsplit
@@ -135,7 +136,8 @@ def entry_points(project: dict[str, Any], paths: set[Path]) -> set[Path]:
     return declared
 
 
-def _markdown_lines(text: str):
+def markdown_prose_lines(text: str) -> Iterator[str]:
+    """Yield Markdown lines outside fenced code blocks."""
     fence = ""
     for line in text.splitlines():
         marker = _FENCE.match(line)
@@ -214,7 +216,7 @@ def _link_addresses(body: str):
 def validate_markdown(root: Path, paths: set[Path]) -> None:
     """Check local links and Markdown heading fragments within the inventory."""
     documents = {
-        path: tuple(_markdown_lines((root / path).read_text(encoding="utf-8")))
+        path: tuple(markdown_prose_lines((root / path).read_text(encoding="utf-8")))
         for path in sorted(paths)
         if path.suffix.casefold() == ".md"
     }

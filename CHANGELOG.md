@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — 0.21.2
+
+- Block publisher major releases, including 1.0.0, when the exact candidate
+  lacks a committed PRD linked from the matching release scope.
+  [Release guard](docs/engineering/release-guards.md)
+
 ## 0.21.1 — December 12, 2026
 
 - Refresh both Python locks with filelock 4.5.1, grimp 3.21 and virtualenv

@@ -1,6 +1,31 @@
 # Roadmap
 
+## Selected 0.21.2 scope — publisher major-release PRD guard
+
+Published baseline **0.21.1** at `c532bf5915f307b0b1126bdd8f09da702b5dac84`.
+Target **0.21.2 / patch** makes the publisher's existing PRD requirement
+enforceable at the tagged candidate. The guard validates the version-specific
+reference and document. The maintainer owns acceptance of the PRD's contents.
+The checkout retains the published mirrors during preparation.
+[Published release](https://github.com/tvproductions/gzlite/releases/tag/v0.21.1) ·
+[Versioning policy](docs/versioning.md#plan-releases-from-their-governing-work)
+
+Acceptance requires a major with a matching committed PRD to pass, and
+missing, uncommitted, example-only or wrong-version PRDs to fail. Existing
+pre-1.0 release checks continue to pass. Authoring the actual 1.0.0 PRD,
+automating other adoption checks, and the lite continuation redesign remain
+separate work.
+[Release guard](docs/engineering/release-guards.md) ·
+[Adoption acceptance scope](#make-adoption-acceptance-independently-inspectable)
+
 ## Selected 0.21.1 scope — dependency maintenance
+
+Published on December 12, 2026 at `c532bf5915f307b0b1126bdd8f09da702b5dac84`.
+All three hosted jobs passed for the tag. Codex CLI 0.177.3 found all 37
+pinned skills at the root and in `src/` of a disposable macOS ARM64 checkout.
+The outside checkout's discovery stayed the same.
+[Release notes](https://github.com/tvproductions/gzlite/releases/tag/v0.21.1) ·
+[Exact-commit CI](https://github.com/tvproductions/gzlite/actions/runs/48957758095)
 
 Published baseline **0.21.0** at `aff97bc0e6443e22cc68496576222fa662acdfc8`.
 Target **0.21.1 / patch** corrects stale dependency and component selections
@@ -13,7 +38,7 @@ the published snapshots needed to migrate to this patch.
 Acceptance requires clean managed provisioning, both baseline gates, stable
 locks and vulnerability checks, catalog and installed artifact verification,
 and qualification of the changed Superpowers combination. Publisher native
-rebinds, the continuation review and PRD enforcement have separate scope.
+rebinds and the continuation review have separate scope.
 Backplane stays deferred. Exact-candidate hosted CI and native evidence
 are required for release acceptance.
 
@@ -1058,8 +1083,10 @@ and proposed ADR establish the scope for review. Backplane remains deferred.
 
 ### Make adoption acceptance independently inspectable
 
-The [strict-adoption design](docs/engineering/strict-adoption-design.md) already
-identifies automatic lane/evidence/PRD validation as proposed, not implemented.
+The [strict-adoption design](docs/engineering/strict-adoption-design.md)
+proposes automatic lane, evidence and PRD validation. The
+[publisher PRD guard](#selected-0212-scope--publisher-major-release-prd-guard)
+implements the PRD reference check.
 Design reporting that distinguishes declared lane, managed configuration,
 Python conformance, native discovery and release eligibility. Preserve the
 upstream profile schema and existing planning/lifecycle authorities.

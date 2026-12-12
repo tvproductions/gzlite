@@ -9,6 +9,22 @@ release records and their exact tagged revisions. Pull request CI makes a
 local annotated tag for the proposed release commit when that tag has yet
 to be created on the publisher. Main and local checks require the actual tag.
 
+For each GZ Lite major, starting with 1.0.0, the guard reads the roadmap
+and PRD from the exact tagged commit. In the roadmap, put one local
+Markdown PRD link in that version's selected release scope:
+
+```markdown
+## Selected 1.0.0 scope
+
+- PRD: [Product requirements](docs/first-major.md)
+```
+
+Start the linked document with `# GZ Lite 1.0.0 PRD` and use the matching
+version for future majors. The guard blocks a missing, ambiguous or
+version-mismatched reference. The maintainer reviews and accepts the newly
+written PRD's outcomes, requirements, exclusions and measurable acceptance
+criteria under the [versioning policy](../versioning.md#plan-releases-from-their-governing-work).
+
 Adoption commands that select a new bundle compare the running bundle with the
 bundle at the target tag. Run the helper from the same published revision you
 pass as `--starter-ref`. Development checkouts retain the published version

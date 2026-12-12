@@ -11,6 +11,7 @@ from pathlib import Path
 
 from gzlite.gitenv import clean_git_env
 from gzlite.native_identity import marketplace_name
+from gzlite.verification_artifacts import markdown_prose_lines
 
 _VERSION = r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
 _TAG = re.compile(rf"v{_VERSION}")
@@ -27,6 +28,8 @@ _PLUGIN_MANIFESTS = (
     "plugins/gzlite/.codex-plugin/plugin.json",
 )
 _PUBLISHER = "tvproductions/gzlite"
+_SCOPE_HEADING = re.compile(rf"^## Selected (?P<version>{_VERSION}) scope(?:[ \t].*)?$")
+_PRD_LINK = re.compile(r"^-[ \t]+PRD:[ \t]+\[[^\]]+\]\((?P<path>(?:[\w-]+/)*[\w.-]+\.md)\)[ \t]*$")
 
 
 def git(root: Path, *args: str, check: bool = True) -> str:
@@ -102,6 +105,52 @@ def _finding(check: str, artifact: str, message: str) -> dict[str, str]:
     return {"check": check, "artifact": artifact, "message": message}
 
 
+def _major_prd_findings(root: Path, version: str, revision: str) -> list[dict[str, str]]:
+    """Require one release-specific PRD from the tagged roadmap and tree."""
+    major, minor, patch = version_key(version)
+    if major == 0 or (minor, patch) != (0, 0):
+        return []
+
+    in_scope = False
+    scopes = 0
+    links: list[str] = []
+    roadmap = git(root, "show", f"{revision}:ROADMAP.md", check=False)
+    for line in markdown_prose_lines(roadmap):
+        if line.startswith(("# ", "## ")):
+            heading = _SCOPE_HEADING.fullmatch(line)
+            in_scope = heading is not None and heading["version"] == version
+            scopes += int(in_scope)
+        if in_scope and (match := _PRD_LINK.fullmatch(line)):
+            links.append(match["path"])
+
+    if scopes != 1 or len(links) != 1:
+        return [
+            _finding(
+                "major-prd",
+                "ROADMAP.md",
+                f"v{version} requires one local PRD link in its selected release scope",
+            )
+        ]
+
+    path = links[0]
+    entry = git(root, "ls-tree", revision, "--", path, check=False)
+    prd = (
+        git(root, "show", f"{revision}:{path}", check=False)
+        if entry.startswith(("100644 blob ", "100755 blob "))
+        else ""
+    )
+    heading, _, body = prd.partition("\n")
+    if heading.rstrip() != f"# GZ Lite {version} PRD" or not body.strip():
+        return [
+            _finding(
+                "major-prd",
+                path,
+                f"v{version} requires a committed PRD titled 'GZ Lite {version} PRD' with a body",
+            )
+        ]
+    return []
+
+
 def _working_version(root: Path) -> str:
     version = json.loads((root / "bundle.json").read_text(encoding="utf-8")).get("template_version")
     if not isinstance(version, str) or not re.fullmatch(_VERSION, version):
@@ -161,6 +210,7 @@ def check_release_integrity(
             continue
         if version_key(version) >= _RELEASE_COMMIT_FLOOR:
             findings.extend(_release_commit_findings(root, version, revision))
+        findings.extend(_major_prd_findings(root, version, revision))
         if published and (releases is None or releases.get(tag) != revision):
             findings.append(_finding("published-target", tag, f"expected a release at {revision}"))
     return findings

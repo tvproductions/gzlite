@@ -458,6 +458,10 @@ reusing an earlier major's PRD or changing the version number alone does not
 satisfy this requirement. Compatibility impact still determines when a major
 bump is needed; the new PRD is a mandatory part of preparing that release.
 
+The publisher's release guard checks the exact tagged commit for the
+version-specific [PRD reference and document](engineering/release-guards.md).
+Record the maintainer's acceptance in the major release's governing scope.
+
 Minor releases bundle a coherent selected set of related changes. A completed
 feature does not automatically trigger its own minor release; record the bundle
 in the project's existing backlog and handoff authorities. SP-BP is intended to

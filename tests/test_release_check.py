@@ -108,6 +108,53 @@ class ReleaseIntegrityTests(unittest.TestCase):
             self.check(published=True, releases={"v0.13.0": self.baseline, "v0.14.0": target}), []
         )
 
+    def major_candidate(self) -> None:
+        self.versions("1.0.0")
+        self.changelog("1.0.0", "0.13.0")
+        self.commit()
+        self.git("tag", "-a", "v1.0.0", "-m", "major candidate")
+
+    def test_cli_blocks_major_without_a_committed_prd(self):
+        self.major_candidate()
+        self.put(
+            "ROADMAP.md",
+            "## Selected 1.0.0 scope\n- PRD: [Product requirements](docs/first-major.md)\n",
+        )
+        self.put("docs/first-major.md", "# GZ Lite 1.0.0 PRD\n\nVerify clean adoption.\n")
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(cli.main(["release", "check", "--project", str(self.root)]), 1)
+        self.assertEqual(
+            [finding["check"] for finding in json.loads(out.getvalue())], ["major-prd"]
+        )
+
+    def test_major_accepts_a_version_specific_prd_at_the_release_commit(self):
+        self.put(
+            "ROADMAP.md",
+            "## Selected 1.0.0 scope\n- PRD: [Product requirements](docs/first-major.md)\n",
+        )
+        self.put("docs/first-major.md", "# GZ Lite 1.0.0 PRD\n\nVerify clean adoption.\n")
+        self.major_candidate()
+        self.assertEqual(self.check(), [])
+
+    def test_major_rejects_another_versions_prd(self):
+        self.put(
+            "ROADMAP.md",
+            "## Selected 1.0.0 scope\n- PRD: [Product requirements](docs/first-major.md)\n",
+        )
+        self.put("docs/first-major.md", "# GZ Lite 2.0.0 PRD\n\nVerify clean adoption.\n")
+        self.major_candidate()
+        self.assertEqual([finding["check"] for finding in self.check()], ["major-prd"])
+
+    def test_major_rejects_a_prd_link_present_only_in_an_example(self):
+        self.put(
+            "ROADMAP.md",
+            "## Selected 1.0.0 scope\n"
+            "```md\n- PRD: [Product requirements](docs/first-major.md)\n```\n",
+        )
+        self.put("docs/first-major.md", "# GZ Lite 1.0.0 PRD\n\nVerify clean adoption.\n")
+        self.major_candidate()
+        self.assertEqual([finding["check"] for finding in self.check()], ["major-prd"])
+
     def test_tag_on_wrong_bundle(self):
         self.candidate(tagged=False)
         self.git("tag", "-a", "v0.14.0", self.baseline, "-m", "wrong target")
