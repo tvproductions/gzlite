@@ -150,7 +150,8 @@ where needed. The starter enhances SP through project context and requirements.
 Project operations use project-owned skills. See the
 [composition and ownership model](docs/architecture.md#outer-loop-inner-loop-and-supplemental-disciplines).
 
-For starter development, find the current handoff in [AGENTS.md](AGENTS.md).
+To resume starter development, follow the
+[resume procedure](docs/engineering/verification-policy.md#handoff-and-resume).
 This checkout enables native SP and gz-skills development workflows and exposes
 its own update skill for adopter work. See
 [native development skills](docs/structure.md#native-development-skills) for

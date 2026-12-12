@@ -1,11 +1,10 @@
 # GZ Lite
 
-Use `gzlite` as the canonical command. Start release continuation at the
-[gzlite handoff](docs/handoffs/2026-12-12-gzlite-0.21.1-release-and-prd-guard-handoff.md).
+Use `gzlite` as the canonical command.
 Existing adopters start at [the migration guide](docs/migrating-from-gz-starter.md).
 
-Before editing, read `README.md` and `docs/architecture.md` and check live state
-against the handoff. For adoption, follow `docs/adoption-workflow.md` and
+Before editing, read `README.md` and `docs/architecture.md` and check live
+repository state. For adoption, follow `docs/adoption-workflow.md` and
 preserve the target project's instructions.
 
 Accept **GZ Lite**, **GZ Starter**, **starter** and **starter template** for `gzlite`.
@@ -123,8 +122,8 @@ and the plugin for its narrow `gzl-update` skill. Use its
 template and never adopts it. Keep generic workflows and skills upstream,
 and operational skills and domain code project-owned. FDAU is a design precedent.
 Keep Backplane deferred until ready and explicitly adopted. It owns lite/heavy
-and the planning, labeling, monitoring and handoff lifecycles. Preserve existing
-backlog/handoff authority and avoid a competing ledger or gzkit lifecycle.
+and its workflow lifecycles. Preserve existing project authorities and avoid a
+competing ledger or gzkit lifecycle.
 
 ## Python baseline and tooling
 
@@ -167,8 +166,6 @@ under [the Python policy](docs/engineering/python.md#complexity-policy-ruff-comp
 
 ## Git synchronization ritual
 
-Save a bare `handoff` locally. Use `handoff + git sync` to request sync with
-the save. Follow [handoff and resume](docs/engineering/verification-policy.md#handoff-and-resume).
 On an authorized Git sync, follow the
 [starter Git synchronization procedure](docs/engineering/verification-policy.md#starter-git-synchronization)
 even if gz-skills is unavailable. Fetch and review scope before staging. Keep
