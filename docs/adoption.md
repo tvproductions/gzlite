@@ -313,8 +313,8 @@ Record the observed scope, revisions and discovery. See the
 
 ## OpenCode
 
-Use OpenCode v2. The pinned SP 7.0.2 and gz-skills 0.13.0 releases already own
-their v2 adapters; this starter configures them and authors no competing adapter.
+Use OpenCode v2. Superpowers and gz-skills own their v2 adapters. GZ Lite
+configures the exact sources selected in [the bundle](../bundle.json).
 Generate project `opencode.json` using `configure --host opencode`, or repair
 existing activation using `localize --host opencode`. The project `plugins`
 array contains full-SHA Git package specifications for the active pair.
@@ -364,14 +364,10 @@ starter skill leakage outside. See
 
 ## Getting current SP and gz-skills
 
-Check upstream at adoption time rather than assuming this template's baseline
-is newest. The November 15, 2026 maintenance review selects SP **v7.0.2** at
-`22f0b463e7a5e579904dd6211a520321035526f7` and gz-skills **v0.13.0** at
-`0bdab63fc503c6b36e2dd487932689b4e555e41a`. These observations expire as
-releases change. See the [maintenance receipt](evidence/2026-11-15-starter-maintenance.md).
-Explicit-only release support does not authorize publication by adoption.
-Backplane remains disabled and does not constrain active SP version selection;
-review its readiness and compatibility before any future enablement.
+Check the bundle at the adopter's published GZ Lite revision, then compare
+its exact pins with live upstream releases. Backplane remains disabled.
+Review its readiness and compatibility before any future enablement.
+[Bundle](../bundle.json) · [Publisher maintenance scope](../ROADMAP.md#selected-0211-scope--dependency-maintenance)
 
 From a shell with authenticated GitHub CLI, obtain each latest published release
 and resolve its tag to a full commit SHA:

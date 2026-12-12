@@ -3,7 +3,7 @@
     "-superpowers",
     "-superpowers-backplane",
     "-gz-skills",
-    "git+https://github.com/obra/superpowers.git#22f0b463e7a5e579904dd6211a520321035526f7",
+    "git+https://github.com/obra/superpowers.git#522986dabe61efd8bee711a6ffe30df679cf6195",
     "git+https://github.com/tvproductions/gz-skills.git#cc58fd8f50b456f5ea2dca385a3d78147f8fd4f5"
   ]
 }

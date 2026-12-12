@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.21.1 — December 12, 2026
+
+- Refresh both Python locks with filelock 4.5.1, grimp 3.21 and virtualenv
+  21.17.4. Keep the existing Python patches and select Astral managed build
+  20261211 for both baselines.
+- Select Superpowers 7.1.0 in the bundle, both catalogs and the OpenCode
+  source pin. Its streamlined design and branch workflows still operate
+  under each project's instructions. Existing adopters review their own
+  managed runtime and native bindings before applying the refresh.
+  [Maintenance scope](ROADMAP.md#selected-0211-scope--dependency-maintenance)
+- Include the published 0.20.x and 0.21.0 snapshots in the adopter migration
+  history.
+
 ## 0.21.0 — December 11, 2026
 
 - Keep project decisions and verification results in their existing owning

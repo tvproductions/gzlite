@@ -691,6 +691,17 @@ class DriftTests(FreshenCase):
             self.expected("AGENTS-gzlite.MD"),
         )
 
+    def test_published_020_and_021_snapshots_preserve_clean_adopters(self):
+        for version in ("0.20.0", "0.20.1", "0.20.2", "0.21.0"):
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory).resolve()
+                render_adopter(root, tagged(version), "codex")
+                code, out, err = self.run_cli(root=root)
+                self.assertEqual(code, 0, err)
+                planned = json.loads(out)
+                self.assertIn("AGENTS-gzlite.MD", self.written(planned))
+                self.assertEqual([i for i in planned["replaced"] if i["why"] == "edited"], [])
+
 
 class DoctrineTests(FreshenCase):
     def test_project_owned_ci_is_preserved_and_distinct_from_canonical_recipe(self):

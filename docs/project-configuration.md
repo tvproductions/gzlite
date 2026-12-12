@@ -238,20 +238,19 @@ and retain the exact starter SHA.
 ### Provision managed CPython 3.14.11
 
 The adopter recipes pair uv 0.13.14 with CPython 3.14.11. uv 0.13.14 still lacks
-the download entry in its built-in catalog. Add this key to the project's
-existing `[tool.uv]` table if the selected uv cannot provision 3.14.11 on a
-clean runner. The recipes read it when they run `uv python install` from the
-project root.
+the download entry in its built-in catalog. To select the verified Astral
+build used by the starter, add this key to the project's existing `[tool.uv]`
+table. The recipes read it when they run `uv python install` from the project root.
 
 ```toml
-python-downloads-json-url = "https://raw.githubusercontent.com/astral-sh/uv/7ee8c4602bcbff0c25d900c4de78f1b4d9b74249/crates/uv-python-managed/download-metadata.json"
+python-downloads-json-url = "https://raw.githubusercontent.com/astral-sh/uv/842fd50e899158d2430aecbea1e4801f0c8d1c24/crates/uv-python-managed/download-metadata.json"
 ```
 
-The pinned Astral metadata identifies the stable 20261210 build and its
-checksums. Remove the override when the project's selected uv can install the
-exact patch from an empty managed Python directory using its built-in list.
-[Astral metadata update](https://github.com/astral-sh/uv/pull/23696) ·
-[Managed build release](https://github.com/astral-sh/python-build-standalone/releases/tag/20261210)
+The pinned Astral metadata identifies build 20261211 and its checksums.
+Remove the override once the project's selected uv can install the selected
+build from an empty managed Python directory using its built-in list.
+[Astral metadata update](https://github.com/astral-sh/uv/pull/23707) ·
+[Managed build release](https://github.com/astral-sh/python-build-standalone/releases/tag/20261211)
 
 ## What is resilient today
 

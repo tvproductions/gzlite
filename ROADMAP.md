@@ -1,5 +1,79 @@
 # Roadmap
 
+## Selected 0.21.1 scope — dependency maintenance
+
+Published baseline **0.21.0** at `aff97bc0e6443e22cc68496576222fa662acdfc8`.
+Target **0.21.1 / patch** corrects stale dependency and component selections
+under the existing baseline policy. The scope includes both locked Python
+baselines, current Astral managed builds, the upstream Superpowers pin, and
+the published snapshots needed to migrate to this patch.
+[Published release](https://github.com/tvproductions/gzlite/releases/tag/v0.21.0) ·
+[Maintenance policy](docs/engineering/python.md#periodic-dependency-freshness-review)
+
+Acceptance requires clean managed provisioning, both baseline gates, stable
+locks and vulnerability checks, catalog and installed artifact verification,
+and qualification of the changed Superpowers combination. Publisher native
+rebinds, the continuation review and PRD enforcement have separate scope.
+Backplane stays deferred. Exact-candidate hosted CI and native evidence
+are required for release acceptance.
+
+### December 12, 2026 maintenance evidence
+
+- Both uv locks moved filelock 4.5.0 → 4.5.1, grimp 3.20 → 3.21, and
+  virtualenv 21.17.3 → 21.17.4. Universal all-group trees, including the
+  standard verification extra, reported no newer stable selections after
+  resolution. Both hashed lock exports had 75 registry requirements and
+  pip-audit 2.10.1 reported zero known OSV advisories for each. Hashes were
+  present in the audit inputs, and uv verified them during installation.
+  [Standard lock](uv.lock) · [X-Plane lock](baselines/xplane/uv.lock) ·
+  [filelock](https://pypi.org/project/filelock/4.5.1/) ·
+  [grimp](https://pypi.org/project/grimp/3.21/) ·
+  [virtualenv](https://pypi.org/project/virtualenv/21.17.4/)
+- CPython 3.14.11 remains the newest patch in the approved N-1 family (the
+  newest stable upstream release is 3.15.3). CPython 3.12.16 remains the newest patch
+  in the standalone X-Plane family. Both clean macOS ARM64 environments
+  provisioned Astral build 20261211 from metadata commit
+  `842fd50e899158d2430aecbea1e4801f0c8d1c24` and imported
+  `ctypes`, `sqlite3` and `ssl`. Both patches' macOS ARM64, Linux x64 and
+  Windows x64 metadata digests match the release assets. The GZ Lite
+  maintainer will revisit the override when the next stable uv ships.
+  [CPython releases](https://www.python.org/downloads/) ·
+  [Astral metadata](https://github.com/astral-sh/uv/pull/23707) ·
+  [Managed build](https://github.com/astral-sh/python-build-standalone/releases/tag/20261211)
+- uv and uv_build 0.13.14, Ruff 0.17.7, ty 1.4.0, pre-commit 4.7.0, PyYAML
+  6.0.4, checkout v7.0.1 and setup-uv v10.4.2 match their stable upstream
+  versions. Retain the uv minimum of 0.13.5. The 3.14-only annotation and
+  compression APIs have no consumer in this pin refresh, and the 3.12
+  baseline cannot use them.
+  [uv](https://github.com/astral-sh/uv/releases/tag/0.13.14) ·
+  [Checkout](https://github.com/actions/checkout/releases/tag/v7.0.1) ·
+  [setup-uv](https://github.com/astral-sh/setup-uv/releases/tag/v10.4.2) ·
+  [Python 3.14 notes](https://docs.python.org/3.14/whatsnew/3.14.html)
+- Superpowers v7.1.0 peels to `522986dabe61efd8bee711a6ffe30df679cf6195`.
+  The exact-tag review covered design and branch behavior, Codex and Claude
+  manifests, and OpenCode adapter changes. Explicit project instructions
+  supply the main-branch choice. The TDD and verification skills are
+  byte-identical to v7.0.2. The upstream session-start shell tests passed on
+  macOS (Linux-only process counting skipped), as did five OpenCode source
+  suites covering bootstrap, hooks and skill registration. gz-skills v0.16.0
+  and Backplane v0.4.0 still match their official tags. This starter publishes
+  the catalog and has no adopted GZ Lite pin. The tracked Codex and Claude
+  publisher bindings point to earlier immutable catalogs. Live host discovery
+  of the candidate and embedded XPPython3 behavior remain unverified.
+  [Superpowers release](https://github.com/obra/superpowers/releases/tag/v7.1.0) ·
+  [gz-skills release](https://github.com/tvproductions/gz-skills/releases/tag/v0.16.0) ·
+  [Backplane release](https://github.com/tvproductions/superpowers-backplane/releases/tag/v0.4.0) ·
+  [Exact-source policy](docs/decisions/ADR-0001-001-qualify-exact-component-combinations.md)
+- Both `uv lock --check` runs passed with uv 0.13.14 and 0.13.5. All four
+  hooks passed through `uv run --locked pre-commit run --all-files` on
+  the refreshed 3.14.11 build. The isolated standalone X-Plane verifier
+  passed on the refreshed 3.12.16 build. The Import Linter contract passed
+  with grimp 3.21. Bundle validation, wheel resource parity, the local
+  release guard, `uv build --no-sources`, and the isolated installed
+  distribution checks passed. Package/runtime and both plugin manifests
+  agree with the 0.21.0 preparatory baseline.
+  [Checkout gates](docs/engineering/verification-policy.md#starter-checkout-gates)
+
 ## Selected 0.21.0 scope — dependency maintenance and handoff routing
 
 Published baseline **0.20.2** at `fe9e8a409f03a69888bf6b6be0532d461d0a0d90`.
