@@ -47,7 +47,7 @@ through [immutable-source or repository-local access](docs/adoption.md#architect
 GZ Lite is the [policy alignment source](docs/versioning.md#ecosystem-policy-authority-and-consistency)
 for the maintainer's gz-skills and Backplane repositories. Backplane owns
 [lite/heavy modes](https://github.com/tvproductions/superpowers-backplane/blob/main/docs/superpowers-backplane/modes.md),
-requirements tracking, labeling, backlog/release monitoring and handoffs.
+requirements tracking, labeling and backlog and release monitoring.
 The template refers to those workflows; it does not implement them.
 
 The [cognitive qualification deferral](docs/engineering/cognitive-integration.md#starter-wide-qualification-deferral)
@@ -96,7 +96,7 @@ and report gaps in their version-specific review coverage.
 **SP-BP is an expected addition to the target SP + SP-BP + gz-skills stack,
 but is not ready for normal adoption.** It remains cataloged and pinned for
 future work, but the helper explicitly disables it and the default installation
-steps omit it. Keep your existing backlog and handoff process. This starter does
+steps omit it. Keep your existing project workflow. This starter does
 not supply the missing Backplane implementation or certify the combined stack.
 
 For current SP and gz-skills versions, follow
@@ -150,8 +150,6 @@ where needed. The starter enhances SP through project context and requirements.
 Project operations use project-owned skills. See the
 [composition and ownership model](docs/architecture.md#outer-loop-inner-loop-and-supplemental-disciplines).
 
-To resume starter development, follow the
-[resume procedure](docs/engineering/verification-policy.md#handoff-and-resume).
 This checkout enables native SP and gz-skills development workflows and exposes
 its own update skill for adopter work. See
 [native development skills](docs/structure.md#native-development-skills) for
@@ -248,7 +246,7 @@ the bundle from its tag.
 | Component | Owns |
 |---|---|
 | [Superpowers](https://github.com/obra/superpowers) | Feature design, plans, implementation, review |
-| [Superpowers Backplane](https://github.com/tvproductions/superpowers-backplane), disabled by default | GitHub-backed backlog and handoff continuity |
+| [Superpowers Backplane](https://github.com/tvproductions/superpowers-backplane), disabled by default | GitHub-backed project workflows |
 | [gz-skills](https://github.com/tvproductions/gz-skills) | Portable engineering disciplines |
 | Your app | Operational workflows, domain rules, code, evidence |
 

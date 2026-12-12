@@ -163,8 +163,9 @@ publication requires its own authority.
 Use the location the user names. Otherwise use the project's existing
 continuation record. If there is no such record or the user asks for a separate
 checkpoint, use the project's handoff location, with `docs/handoffs/` as the
-fallback. Keep standing agent instructions free of handoff references.
-On `resume`, use the named record or the active project continuation.
+fallback. Keep session state and resume pointers in the continuation records.
+Reserve `README.md` and `AGENTS.md` for durable project documentation and
+instructions. On `resume`, use the named record or the active project continuation.
 If neither applies, use the owning workflow to select an applicable checkpoint.
 Check live state and use archived handoffs as dated evidence. In the lite records
 layout, `WORK.md` is the work and continuation view. Follow the project's record
