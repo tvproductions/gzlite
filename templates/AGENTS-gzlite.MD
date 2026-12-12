@@ -62,9 +62,11 @@ records. Link to them from handoffs and follow
 `docs/engineering/verification-policy.md#record-decisions-and-evidence-once`
 when deciding whether a separate artifact is needed.
 
-Save a bare `handoff` locally unless the project explicitly authorizes sync
-for that prompt. `handoff only` stays local. For `handoff + git sync`, follow
-the project's sync procedure. Resume from the project-selected continuation.
+For `handoff` or `handoff + git sync`, save and verify the continuation, then
+use the project's Git sync procedure to run checks, commit, push and verify
+remote alignment. `handoff only` requests a local save and readback. If Git
+sync is blocked, retain the save and report the blocker. Resume from the
+project-selected continuation.
 See `docs/engineering/verification-policy.md#handoff-and-resume`.
 For a lite project that adopts the verified live continuation, use
 `gzlite records resume` to inspect and `gzlite records handoff` to save.

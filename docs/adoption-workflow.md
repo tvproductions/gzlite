@@ -292,7 +292,10 @@ or ambiguous selection requires reconciliation before continuing. Recover a
 pending transaction with the existing reviewed `records recover` procedure.
 Recheck affected facts when `git_drift` is true and verify authorizations at
 their source before acting. A named checkpoint applies to that invocation.
-Follow the project's separate Git sync authority for any push.
+After the local operation returns a verified save, the conversational
+`handoff` and `handoff + git sync` requests continue through the project's Git
+sync procedure. `handoff only` ends after readback.
+[Handoff and resume](engineering/verification-policy.md#handoff-and-resume)
 
 Both commands use the checkout's private records lock. A protected Git
 directory can block access in an agent session. Use the host's approved

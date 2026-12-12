@@ -4,10 +4,11 @@
 
 Fetch `origin/main` and the version tags. Check the worktree, branch alignment,
 and the `Check starter` run for the exact tip. `v0.21.2` is the published
-baseline. The local working tree records a pending 0.22.0 scope in `ROADMAP.md`,
-with native prompt-routing qualification still open. Check for those edits
-before relying on that scope in a fresh checkout.
-[Published baseline](https://github.com/tvproductions/gzlite/releases/tag/v0.21.2)
+baseline. The roadmap records the proposed `0.22.0` minor and its acceptance
+criteria. Resume with native prompt-routing qualification for `handoff`,
+`handoff + git sync`, and `handoff only`.
+[Published baseline](https://github.com/tvproductions/gzlite/releases/tag/v0.21.2) ·
+[0.22.0 scope](../../ROADMAP.md#selected-0220-scope--synchronize-handoffs-by-default)
 
 The maintainer wants to complete SP-BP so its workflow distinguishes approved
 requirements, Superpowers feature design, architectural decisions and outcome
@@ -22,13 +23,12 @@ approval of the draft.
 
 ## GZ Lite checkpoint
 
-At 16:42 CST, local and remote `main` agreed at
-`687417aafc68114e367bc5f6d35b02872fe333ed` before saving this checkpoint. The
-handoff default, adopter instructions and ADR policy clarification remain in
-the local working tree. Those edits record the handoff default in the roadmap
-and give the continuation plan separate links for its feature scope and
-architectural decision. The proposed ADR-0015 was withdrawn. ADR-0014 edition 1
-remains a separate draft about continuation storage and recovery.
+This checkpoint includes the handoff default, the managed adopter instructions
+and the ADR policy clarification. The continuation plan links to its feature
+scope and to the approved decision governing the local save transaction. The
+proposed ADR-0015 was withdrawn. ADR-0014 edition 1 remains a separate draft
+about continuation storage and recovery. The version mirrors retain `0.21.2`
+under the release procedure for preparatory commits.
 [Handoff rule](../engineering/verification-policy.md#handoff-and-resume) ·
 [ADR policy](../engineering/architectural-decisions.md#recognize-reuse-and-align) ·
 [Continuation plan](../superpowers/plans/2026-12-11-live-lite-continuation.md) ·

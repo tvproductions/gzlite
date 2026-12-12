@@ -171,6 +171,10 @@ under [the Python policy](docs/engineering/python.md#complexity-policy-ruff-comp
 
 ## Git synchronization ritual
 
+`handoff` and `handoff + git sync` both request a verified continuation save
+followed by Git sync. Use `handoff only` for a local save.
+[Handoff and resume](docs/engineering/verification-policy.md#handoff-and-resume)
+
 On an authorized Git sync, follow the
 [starter Git synchronization procedure](docs/engineering/verification-policy.md#starter-git-synchronization)
 even if gz-skills is unavailable. Fetch and review scope before staging. Keep

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — 0.22.0
+
+- In the publisher and both adopter lanes, bare `handoff` saves the
+  continuation and runs Git sync. `handoff only` requests a local save.
+  [Handoff policy](docs/engineering/verification-policy.md#handoff-and-resume)
+- Keep feature requirements and acceptance criteria in their governing records
+  and reserve ADRs for consequential choices about how to deliver them.
+  [ADR policy](docs/engineering/architectural-decisions.md#recognize-reuse-and-align)
+
 ## 0.21.2 — December 12, 2026
 
 - Block publisher major releases, including 1.0.0, when the exact candidate

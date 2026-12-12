@@ -1,5 +1,31 @@
 # Roadmap
 
+## Selected 0.22.0 scope — synchronize handoffs by default
+
+Published baseline **0.21.2** at `09f211ca16354ea1c6b74d6b650c30bbaffd90f7`.
+Target **0.22.0 / minor** makes bare `handoff` request the same save, commit,
+push and verification as `handoff + git sync`. The maintainer selected this
+requirement on December 12, 2026. `handoff only` requests a local save.
+[Published baseline](https://github.com/tvproductions/gzlite/releases/tag/v0.21.2) ·
+[Publisher instructions](AGENTS.md#git-synchronization-ritual)
+
+The shared policy and managed instructions apply this requirement in both
+lanes. ADR-0013 edition 2 retains the local records transaction and assigns
+Git sync to its own authority. Its confirmation records the previous prompt
+default. Acceptance for this scope requires equal outcomes for both sync
+prompts, a local-only control, and visible blockers when Git sync cannot
+complete. Existing adopters reconcile through the normal reviewed update.
+Continuation storage, native activation, Backplane and publication are outside
+this scope.
+[Handoff policy](docs/engineering/verification-policy.md#handoff-and-resume) ·
+[Continuation decision](docs/decisions/ADR-0013-002-verify-the-live-lite-continuation.md#decision-and-design) ·
+[Versioning policy](docs/versioning.md#plan-releases-from-their-governing-work)
+
+The wheel resource check and installed adopter configuration probes passed
+for both ADR policy access modes. Focused configure, freshen and local records
+handoff tests passed. The prompt-routing acceptance cases still need to be
+qualified against the selected native workflow.
+
 ## Selected 0.21.2 scope — publisher major-release PRD guard
 
 Published baseline **0.21.1** at `c532bf5915f307b0b1126bdd8f09da702b5dac84`.
@@ -204,10 +230,10 @@ All three publisher CI jobs passed for the tagged commit.
 [Release](https://github.com/tvproductions/gzlite/releases/tag/v0.21.0) ·
 [Exact-commit CI](https://github.com/tvproductions/gzlite/actions/runs/48860944499)
 
-gz-skills 0.16.0 adds adopter-facing
-`handoff` and `resume` routing. Keep a bare handoff local by default and
-honor explicit project or user sync authority. Clarify when agents use the
-owning maintenance or correction workflow and when they enter design.
+gz-skills 0.16.0 added adopter-facing `handoff` and `resume` routing. This
+release kept a bare handoff local by default and honored explicit project or
+user sync authority. It clarified when agents use the owning maintenance or
+correction workflow and when they enter design.
 [Handoff and resume](docs/engineering/verification-policy.md#handoff-and-resume) ·
 [Workflow routing](docs/architecture.md#choose-the-workflow-that-owns-the-request)
 Include the December 11 refresh of both Python locks and the CPython 3.14.11 download

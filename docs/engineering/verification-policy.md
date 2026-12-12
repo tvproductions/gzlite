@@ -154,11 +154,12 @@ failed results, exceptions, and exact-candidate acceptance evidence.
 
 ### Handoff and resume
 
-Save a bare `handoff` locally. `handoff only` explicitly limits the work to a
-local save. Run Git sync after saving only when the user asks for it, such as
-`handoff + git sync`, or the governing project instructions explicitly authorize
-sync for that prompt. Apply the project's sync scope and verification. Release
-publication requires its own authority.
+Treat `handoff` and `handoff + git sync` as the same request in the starter
+and both adopter lanes. Save and verify the continuation, then use the
+project's Git sync procedure to review scope, run required checks, commit,
+push and verify remote alignment. Use `handoff only` for a local save and
+readback. If Git sync is blocked, retain the saved continuation and report the
+blocker. Release publication requires its own authority.
 
 Use the location the user names. Otherwise use the project's existing
 continuation record. If there is no such record or the user asks for a separate

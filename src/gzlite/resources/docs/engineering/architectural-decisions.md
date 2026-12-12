@@ -20,6 +20,13 @@ dependencies, interfaces, persistence, recovery, trust, deployment or operation.
 Reuse applicable approved decisions and cite them; do not demand another ADR or
 approval for routine work within their scope.
 
+Keep features, defaults and acceptance criteria in their governing requirements
+or design. Use an ADR for a consequential choice about how to deliver that
+behavior. In implementation plans, cite the governing requirements or design
+for behavior and acceptance, and cite ADRs for architectural constraints. Reuse
+existing records for small changes. When a requirement changes, recheck the
+approved constraints and update the acceptance criteria in the owning record.
+
 For a new, conflicting or materially replacement choice, explain the choice,
 credible alternatives, consequences and material uncertainty. Draft the ADR and
 obtain separate explicit human approval of its identified edition before
@@ -37,9 +44,10 @@ choice; do not rewrite the choice to bless conflicting code.
 ## Keep the decision and its approval together
 
 Keep the choice, scope, context, credible alternatives, rationale, consequences,
-approval metadata and amendment history in the ADR. Include a Confirmation
-approach when useful; keep test output, progress and delivery claims in existing
-verification/planning records. An optional index only helps locate decisions.
+approval metadata and amendment history in the ADR. Use Confirmation to explain
+how to show that the implementation honors the decision. Keep feature acceptance,
+test output, progress and delivery claims in their governing feature or
+verification records. An optional index only helps locate decisions.
 
 For a new collection, use `ADR-0001-001-title-in-kebab-case.md`: stable unique
 decision identity, positive integer edition and descriptive title. Never reuse

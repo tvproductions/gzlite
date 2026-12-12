@@ -8,7 +8,9 @@
 
 **Tech stack:** Installed `gzlite` CLI, managed CPython 3.14.11, standard library, Git and unittest.
 
-**Spec:** [ADR-0013 edition 2](../../decisions/ADR-0013-002-verify-the-live-lite-continuation.md).
+**Feature scope** [Verified lite continuation](../../../ROADMAP.md#selected-0210-addition--verified-lite-continuation)
+
+**Architectural decision** [ADR-0013 edition 2](../../decisions/ADR-0013-002-verify-the-live-lite-continuation.md) governs target selection, the local save transaction and recovery.
 
 ## Global constraints
 
