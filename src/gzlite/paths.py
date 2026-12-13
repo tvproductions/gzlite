@@ -14,6 +14,7 @@ HERE = (
 )
 
 STATE_DIRECTORY = ".gzlite"
+CODEX_SOURCE = ".codex/config.source.toml"
 ADOPTER_FRAGMENT = "AGENTS-gzlite.MD"
 LEGACY_FRAGMENT = "AGENTS.skills-first.md"
 BUNDLE_LOCK = f"{STATE_DIRECTORY}/bundle.lock.json"

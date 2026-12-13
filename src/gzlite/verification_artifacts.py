@@ -12,7 +12,7 @@ from typing import Any
 from urllib.parse import unquote, urlsplit
 
 from gzlite.native_json import document as read_native_json
-from gzlite.paths import BUNDLE_LOCK, STATE_SETTINGS
+from gzlite.paths import BUNDLE_LOCK, CODEX_SOURCE, STATE_SETTINGS
 from gzlite.project_settings import validate_settings
 
 _JSON_CONFIGS = {
@@ -25,7 +25,7 @@ _JSON_CONFIGS = {
     "opencode.json",
     "opencode.jsonc",
 }
-_TOML_CONFIGS = {".codex/config.toml", STATE_SETTINGS}
+_TOML_CONFIGS = {".codex/config.toml", CODEX_SOURCE, STATE_SETTINGS}
 _STANDALONE_TOOL_CONFIGS = {"ruff.toml", ".ruff.toml", "ty.toml", "uv.toml"}
 _LINK_OPEN = re.compile(r"\]\(\s*")
 _MARKDOWN_REFERENCE = re.compile(r"^ {0,3}\[[^\]]+\]:\s*(?:<([^>\n]+)>|(\S+))", re.M)

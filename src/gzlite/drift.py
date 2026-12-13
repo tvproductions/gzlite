@@ -22,6 +22,7 @@ from typing import Any
 from gzlite import cli, codex_native
 from gzlite import migrate_hosts as hosts_config
 from gzlite import migrate_legacy as legacy
+from gzlite.codex_activation import SOURCE
 from gzlite.history import History
 from gzlite.native import COPIED_SKILL_SURFACES, UPDATE_SKILL_NAMES, project_json
 from gzlite.native_identity import marketplace_name
@@ -149,6 +150,14 @@ def apply_plan(
     """Preview or apply, optionally holding rollback through fresh Codex discovery."""
     binding = _codex_binding(plan)
     report = binding.report() if binding else None
+    if SOURCE in plan.before:
+        if prepare_native:
+            raise cli.AdoptionError(
+                "commit the reviewed source update first, then run gzlite codex-activation "
+                "separately; no files changed"
+            )
+        if report:
+            report.update(status="pending", path=SOURCE, follow_up="gzlite codex-activation")
     if prepare_native and not apply:
         raise cli.AdoptionError(
             "--prepare-native codex requires --apply and a reviewed fingerprint"
@@ -183,7 +192,7 @@ def apply_plan(
 
 def _codex_binding(plan: Plan) -> codex_native.Binding | None:
     """Read the binding from the same candidate bytes that the preview reviews."""
-    path = cli.HOST_PATHS["codex"]
+    path = SOURCE if SOURCE in plan.before else cli.HOST_PATHS["codex"]
     original = (plan.before.get(path) or b"").decode("utf-8")
     target = plan.writes.get(path, original)
     if not target:

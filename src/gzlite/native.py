@@ -16,8 +16,12 @@ HOST_PATHS = {
 
 
 def configuration_path(root: Path, host: str) -> str:
-    """Repair existing JSONC in place rather than shadowing project configuration."""
+    """Choose shared Codex intent or the existing project-native settings file."""
     space_free(root / HOST_PATHS[host])
+    if host == "codex":
+        from gzlite.codex_activation import adoption_path
+
+        return adoption_path(root)
     if host == "opencode" and space_free(root / "opencode.jsonc").exists():
         if (root / "opencode.json").exists():
             raise ValueError("both OpenCode JSON and JSONC exist; reconcile their precedence first")

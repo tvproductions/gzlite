@@ -45,14 +45,27 @@ def _conversion(view: activation.Checkout, args: argparse.Namespace) -> bytes:
         return prior
     if view.source is None or view.local is not None:
         raise ValueError("restore only an absent local configuration after conversion")
-    prior = _prior(view.root, args.recover_from)
+    if not SHA.fullmatch(args.recover_from):
+        raise ValueError("use the full prior commit SHA")
     saved = recovery.read_optional(recovery.state_dir(view.root) / "prior.json")
-    if saved is not None and json.loads(saved) != {
-        "commit": args.recover_from,
-        "config": prior.decode(),
-    }:
+    if saved is None:
+        return candidate.bootstrap(_prior(view.root, args.recover_from))
+    record = json.loads(saved)
+    if not isinstance(record, dict):
+        raise ValueError("invalid private Codex backup")
+    config = record.get("config")
+    if not isinstance(config, str):
+        raise ValueError("invalid private Codex backup")
+    content = config.encode()
+    if record.get("commit") != args.recover_from or record.get("digest") != _digest(
+        args.recover_from, content
+    ):
         raise ValueError("prior backup disagrees with the requested commit")
-    return candidate.bootstrap(prior)
+    return content
+
+
+def _digest(commit: str, content: bytes) -> str:
+    return hashlib.sha256(commit.encode() + content).hexdigest()
 
 
 def _review(view: activation.Checkout, args: argparse.Namespace) -> tuple[str, bytes | None]:
@@ -77,7 +90,7 @@ def _replacement(view: activation.Checkout, prior: bytes | None) -> tuple[bytes,
 
 def _apply(root: Path, args: argparse.Namespace) -> dict[str, object]:
     def checked() -> tuple[activation.Checkout, bytes | None]:
-        view = activation.inspect_checkout(root)
+        view = activation.inspect_checkout(root, recovery_mode=args.recover_from is not None)
         fingerprint, prior = _review(view, args)
         if fingerprint != args.fingerprint:
             raise ValueError("stale activation fingerprint, review again")
@@ -96,7 +109,13 @@ def _apply(root: Path, args: argparse.Namespace) -> dict[str, object]:
             if args.save_prior:
                 verify()
                 recheck()
-                backup = json.dumps({"commit": view.head, "config": content.decode()}).encode()
+                backup = json.dumps(
+                    {
+                        "commit": view.head,
+                        "config": content.decode(),
+                        "digest": _digest(view.head, content),
+                    }
+                ).encode()
                 saved = directory / "prior.json"
                 if recovery.read_optional(saved) not in (None, backup):
                     raise ValueError("preserve existing prior backup before replacing it")
@@ -105,7 +124,10 @@ def _apply(root: Path, args: argparse.Namespace) -> dict[str, object]:
 
             def confirm() -> None:
                 verify()
-                if activation.inspect_checkout(root).profile_digest != view.profile_digest:
+                final = activation.inspect_checkout(
+                    root, recovery_mode=args.recover_from is not None
+                )
+                if final.profile_digest != view.profile_digest:
                     raise ValueError("Codex user configuration changed during verification")
 
             recovery.replace_verified(root, content, confirm, recheck=recheck, source=desired)
@@ -132,8 +154,20 @@ def run(args: argparse.Namespace) -> dict[str, object]:
         return _apply(root, args)
     if args.fingerprint or args.prepare_native:
         raise ValueError("fingerprint and native preparation require --apply")
+    if args.recover_from is not None:
+        view = activation.inspect_checkout(root, recovery_mode=True)
+        fingerprint, prior = _review(view, args)
+        binding = activation.binding(root, prior or b"")
+        if binding is None:
+            raise ValueError("missing prior Codex marketplace")
+        return {
+            "status": "restore-preview",
+            "prior": binding.report(),
+            "prior_commit": args.recover_from,
+            "fingerprint": fingerprint,
+        }
     report = activation.preview(root)
-    if args.save_prior or args.recover_from is not None or report["mode"] == "converted":
+    if args.save_prior or report["mode"] == "converted":
         view = activation.inspect_checkout(root)
         if report["fingerprint"] != view.fingerprint:
             raise ValueError("checkout changed during preview")
@@ -145,7 +179,7 @@ def run(args: argparse.Namespace) -> dict[str, object]:
             report.update(
                 fingerprint=fingerprint,
                 prior=binding.report(),
-                prior_commit=args.recover_from or view.head,
+                prior_commit=view.head,
             )
         else:
             try:

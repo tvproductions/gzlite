@@ -38,6 +38,7 @@ from gzlite.native_scope import claude_scope, codex_scope, opencode_scope
 from gzlite.paths import (
     ADOPTER_FRAGMENT,
     BUNDLE_LOCK,
+    CODEX_SOURCE,
     HERE,
     LOCAL_ADR_POLICY,
     STAGING_DIRECTORY,
@@ -474,7 +475,11 @@ def _configuration_candidates(
     passes a copy with earlier starter entries already retired). ``carried``
     holds project-owned lock keys, written after the managed ones.
     """
-    config_path = "opencode.jsonc" if "opencode.jsonc" in paths else HOST_PATHS[host]
+    config_path = HOST_PATHS[host]
+    if host == "codex" and CODEX_SOURCE in paths:
+        config_path = CODEX_SOURCE
+    elif host == "opencode" and "opencode.jsonc" in paths:
+        config_path = "opencode.jsonc"
     if old_config is None:
         old_config = (
             paths[config_path].read_text(encoding="utf-8", newline="")
@@ -551,6 +556,7 @@ def _plan_writes(
             present.append(name)
         elif current is not None and name not in (
             *HOST_PATHS.values(),
+            CODEX_SOURCE,
             "opencode.jsonc",
             *replaceable,
         ):
@@ -835,6 +841,17 @@ def configure(
     return _configure(root, ref, apply=apply, host=host, adr_policy=adr_policy)
 
 
+def _activation_guidance(converted: bool) -> dict[str, str]:
+    if not converted:
+        return {}
+    return {
+        "codex_activation": (
+            "Review and commit source changes, then check local activation with "
+            "gzlite codex-activation --project ROOT."
+        )
+    }
+
+
 def _configure(
     root: Path,
     ref: str,
@@ -881,6 +898,7 @@ def _configure(
         _apply_writes(root, paths, writes, before)
     return {
         "status": "configured" if apply else "preview",
+        **_activation_guidance(CODEX_SOURCE in paths),
         "project": str(root),
         "writes": list(writes),
         "present": present,
@@ -921,6 +939,7 @@ def status(project: Path) -> dict[str, Any]:
     pending = expected["writes"] + _other_host_pending(root, ref, host, hosts)
     return {
         "status": "configured" if not pending else "incomplete",
+        **_activation_guidance("codex" in hosts and (root / CODEX_SOURCE).exists()),
         "runtime_readiness": "unverified",
         "hosts": hosts,
         "pending_files": pending,
@@ -1031,6 +1050,7 @@ def localize(project: Path, ref: str, *, host: str, apply: bool = False) -> dict
         _apply_writes(root, paths, writes, before)
     return {
         "status": "localized" if apply else "preview",
+        **_activation_guidance(CODEX_SOURCE in paths),
         "project": str(root),
         "host": host,
         "writes": list(writes),

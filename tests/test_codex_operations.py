@@ -138,3 +138,28 @@ class Operations(unittest.TestCase):
             verify.side_effect = lambda: (self.home / "config.toml").write_bytes(b"")
             self.apply(error=True)
         self.assertFalse(self.local.exists())
+
+    def test_saved_prior_preserves_reviewed_project_preferences(self):
+        prior = b'approval_policy = "on-request"\n' + OLD
+        self.local.write_bytes(prior)
+        git(self.root, "commit", "-qam", "project preferences")
+        old = git(self.root, "rev-parse", "HEAD")
+        with patch("gzlite.codex_candidate.prepared"):
+            self.apply("--save-prior")
+            git(self.root, "mv", ".codex/config.toml", ".codex/config.source.toml")
+            (self.root / ".gitignore").write_text("/.codex/config.toml\n")
+            git(self.root, "add", ".gitignore")
+            git(self.root, "commit", "-qm", "convert")
+            self.apply("--recover-from", old)
+        self.assertEqual(self.local.read_bytes(), prior)
+
+    def test_recovery_survives_bad_incoming_selection_and_missing_prior_history(self):
+        with patch("gzlite.codex_candidate.prepared"):
+            self.apply("--save-prior")
+            self.convert()
+            self.source.write_text("broken = [")
+            git(self.root, "commit", "-qam", "bad source")
+            with patch("gzlite.codex_operations._prior", side_effect=AssertionError):
+                self.apply("--recover-from", self.old)
+        self.assertEqual(self.local.read_bytes(), OLD)
+        self.assertIn("invalid Codex settings", self.invoke(error=True))

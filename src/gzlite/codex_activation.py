@@ -14,10 +14,10 @@ from gzlite import cli
 from gzlite.codex_native import Binding
 from gzlite.gitenv import clean_git_env
 from gzlite.native_identity import is_starter_marketplace
+from gzlite.paths import CODEX_SOURCE as SOURCE
 from gzlite.paths import space_free
 from gzlite.releases import SHA, TaggedRelease
 
-SOURCE = ".codex/config.source.toml"
 EFFECTIVE = ".codex/config.toml"
 
 
@@ -110,7 +110,39 @@ def _release(selected: Binding) -> TaggedRelease | None:
     return TaggedRelease(tag, selected.version, selected.revision, data)
 
 
-def _check_conversion(root: Path, head: str, source: bytes | None) -> None:
+def adoption_path(root: Path) -> str:
+    """Allow edits to tracked intent, including review of pending file-only changes."""
+    from gzlite.codex_recovery import read_optional
+
+    source = read_optional(cli.check_path(root, SOURCE))
+    if source is None and not (root / ".git").exists():
+        return EFFECTIVE
+    head = _git(root, "rev-parse", "-q", "--verify", "HEAD", optional=True)
+    _check_conversion(root, head, source, editing=True)
+    if source is None:
+        return EFFECTIVE
+    cli.check_path(root, EFFECTIVE)
+    return SOURCE
+
+
+def _reject_missing_source(root: Path) -> None:
+    """A branch change may remove the source while a checkout remains converted."""
+    from gzlite.codex_recovery import read_optional, state_dir
+
+    ignore = cli.check_path(root, ".gitignore")
+    rules = ignore.read_bytes().splitlines() if ignore.exists() else []
+    marker = {EFFECTIVE.encode(), ("/" + EFFECTIVE).encode()}.intersection(rules)
+    if read_optional(state_dir(root) / "applied.toml") is not None or (
+        marker
+        and _git(root, "rev-parse", "-q", "--verify", "HEAD", optional=True)
+        and _git(root, "log", "-1", "--format=%H", "--", SOURCE)
+    ):
+        raise cli.AdoptionError("missing tracked Codex source; restore it before adoption")
+
+
+def _check_conversion(
+    root: Path, head: str, source: bytes | None, *, editing: bool = False
+) -> None:
     tracked = set(_git(root, "ls-files", "--", SOURCE, EFFECTIVE, ".gitignore").splitlines())
     committed = (
         set(
@@ -122,12 +154,16 @@ def _check_conversion(root: Path, head: str, source: bytes | None) -> None:
         else set()
     )
     if source is None and SOURCE not in tracked | committed:
+        if editing:
+            _reject_missing_source(root)
         return
     if EFFECTIVE in tracked | committed:
         raise cli.AdoptionError("effective Codex configuration is still tracked")
     if source is None or not {SOURCE, ".gitignore"} <= tracked & committed:
         raise cli.AdoptionError("commit the tracked Codex source and ignore rule before activation")
     for path in (SOURCE, ".gitignore"):
+        if path == SOURCE and editing:
+            continue
         file = cli.check_path(root, path)
         value = source if path == SOURCE else file.read_bytes()
         if not cli.same_text(value, _git(root, "show", f"{head}:{path}")):
@@ -150,7 +186,7 @@ def _trust(profile: bytes | None, root: Path) -> bool | None:
     return None
 
 
-def inspect_checkout(root: Path) -> Checkout:
+def inspect_checkout(root: Path, *, recovery_mode: bool = False) -> Checkout:
     """Capture all review inputs from this worktree and Codex profile."""
     from gzlite.codex_recovery import read_optional, state_dir
 
@@ -167,10 +203,11 @@ def inspect_checkout(root: Path) -> Checkout:
     home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").resolve()
     profile = read_optional(home / "config.toml")
     effective = binding(root, local or b"")
-    desired = effective if source is None else binding(root, source)
-    if source is not None and desired is None:
+    # Recovery fingerprints incoming bytes but must not depend on a usable new pin.
+    desired = effective if source is None or recovery_mode else binding(root, source)
+    if source is not None and desired is None and not recovery_mode:
         raise cli.AdoptionError("missing starter marketplace in Codex source")
-    release = _release(desired) if desired else None
+    release = _release(desired) if desired and not recovery_mode else None
     inputs = (root, head, source, local, base, prior, home, profile)
     digest = hashlib.sha256()
     for item in inputs:

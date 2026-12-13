@@ -829,20 +829,21 @@ def main() -> None:
         records_env = clean_git_env()
         for key in ("PYTHONPATH", "PYTHONHOME"):
             records_env.pop(key, None)
-        run(
-            str(python),
-            "-I",
-            "-m",
-            "unittest",
-            "discover",
-            "-s",
-            str(ROOT / "tests"),
-            "-p",
-            "test_records*.py",
-            "-v",
-            cwd=directory,
-            env=records_env,
-        )
+        for pattern in ("test_records*.py", "test_codex_operations.py"):
+            run(
+                str(python),
+                "-I",
+                "-m",
+                "unittest",
+                "discover",
+                "-s",
+                str(ROOT / "tests"),
+                "-p",
+                pattern,
+                "-v",
+                cwd=directory,
+                env=records_env,
+            )
         for alias in ("gz-starter", "skills-first-starter"):
             bridge = scripts / (f"{alias}.exe" if os.name == "nt" else alias)
             if (
