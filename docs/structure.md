@@ -98,9 +98,9 @@ Codex selects the published 0.20.0 catalog at
 `f96c1af578ea826b1eb9cb60d5d136af9e44d00f`. Claude selects the published
 0.16.0 catalog at `887d5363f44fbb33043138f9a5c347e6b5829705`. Both published
 catalogs select SP 7.0.2 and gz-skills 0.15.1, with Backplane 0.4.0 disabled.
-The development bundle, its marketplace manifests, and the OpenCode source pin
-select Superpowers 7.1.0 and gz-skills 0.16.0. Native discovery of this
-combination is pending.
+The [development bundle](../bundle.json) and [OpenCode source pin](../opencode.json)
+declare the current component sources. Verify native discovery for the selected
+catalog separately.
 On December 9, 2026, fresh Codex CLI 0.175.0 found 37 enabled
 skills from the pinned catalog at the checkout root and in `src/`, including
 one `gzlite:gzl-update`. The outside control stayed unchanged.

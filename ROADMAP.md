@@ -20,6 +20,49 @@ settings. The verifier next reported a broken link in
 `docs/engineering/astral-guidance-evaluation.md`. The adopter's full verifier
 pass remains open. [Adopter revision](https://github.com/tvproductions/gz-mcp-lsp/tree/30d5fef195e7ec8226519005d75aeabeafd01d8d)
 
+### 0.23.0 release preflight
+
+The maintainer authorized publication and release-scope maintenance on
+December 13, 2026. The bundle, both catalogs, and the OpenCode source pin now
+select gz-skills 0.16.2 at `a16178af1646932bb39c8960226807a2c40c136d`.
+The 0.16.1 and 0.16.2 changes affect repository hygiene and agent context
+measurement. Upstream verified both skills in Codex, Claude Code, and OpenCode.
+The existing publisher bindings have their own native evidence. Discovery of
+the new bundle in GZ Lite and embedded XPPython3 remain unverified. Backplane
+remains disabled and deferred.
+[gz-skills 0.16.1](https://github.com/tvproductions/gz-skills/releases/tag/v0.16.1) ·
+[gz-skills 0.16.2](https://github.com/tvproductions/gz-skills/releases/tag/v0.16.2)
+
+The first release hook run found a fixed gz-skills version assertion. The test
+now checks that the bundle, validator output, and OpenCode selection agree. The
+source archive includes the OpenCode config used by that test.
+
+The registry comparisons found no newer stable packages in either lock. OSV
+reported no known advisories and zero skips across 75 hashed requirements per
+baseline. The standard runtime was managed CPython 3.14.11. The standalone
+X-Plane gate passed on managed 3.12.16. The approved Python patches, managed
+build, uv and uv_build 0.13.15, and the two Actions pins matched official
+releases. Superpowers 7.1.0 and Backplane 0.4.0 matched their exact tag revisions.
+The root lock changes only the publisher version. The X-Plane lock is unchanged.
+[Python releases](https://www.python.org/ftp/python/) ·
+[Managed build](https://github.com/astral-sh/python-build-standalone/releases/tag/20261211) ·
+[uv](https://github.com/astral-sh/uv/releases/tag/0.13.15) ·
+[Checkout](https://github.com/actions/checkout/releases/tag/v7.0.1) ·
+[setup-uv](https://github.com/astral-sh/setup-uv/releases/tag/v10.4.2)
+
+Ruff C901, Lizard C/C/C (1,366 functions, maximum 20), all 43 checker tests,
+deptry and Import Linter passed. The Cosmic Ray fixture recorded two kills and
+two survivors with normal workers and distinguished the timeout and launch
+failure controls. The four #30 tests saved traces for all 17 CLI calls and
+recorded 75% combined statement and branch coverage of the two verifier
+modules. Interrogate reported 68.8% against 80%. Vulture retained 11
+candidates. Bandit retained 59 low findings and the reviewed B506 finding at
+the SafeLoader-derived YAML parser. Complexipy reported diagnostic findings.
+Cognitive qualification remains **DEFERRED / measurement UNKNOWN** at ceiling
+15. Acceptance is conditional.
+[Starter gates](docs/engineering/verification-policy.md#starter-checkout-gates) ·
+[Cognitive deferral](docs/engineering/cognitive-integration.md#starter-wide-qualification-deferral)
+
 ## Selected 0.22.0 scope — synchronize handoffs by default
 
 The minor also covers opt-in [checkout-local Codex activation tooling](docs/superpowers/plans/2026-12-13-codex-local-activation.md).

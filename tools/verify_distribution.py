@@ -83,6 +83,7 @@ def verify_archives(wheel: Path, sdist: Path) -> None:
             "examples/application_foundations/settings.example.json",
             "examples/application_foundations/src/example_foundations/configuration.py",
             ".github/dependabot.yml",
+            "opencode.json",
             "baselines/xplane/pyproject.toml",
             "baselines/xplane/uv.lock",
             "baselines/xplane/.python-version",

@@ -1,12 +1,15 @@
 # Changelog
 
-## 0.23.0 — Unreleased
+## 0.23.0 — December 13, 2026
 
 - Let adopters identify independent fixture manifests and copied upstream
   Markdown by exact path in `gzlite verify` settings. Keep fixture source and
   tests in verification and validate local links in active docs.
   [Configuration](docs/engineering/verification-policy.md#bootstrap-and-implementation-verification-for-adopters) ·
   [Issue #30](https://github.com/tvproductions/gzlite/issues/30)
+- Select gz-skills 0.16.2 in the bundle and both catalogs. It clarifies
+  read-only hygiene audits and context measurements, and preserves mirrors
+  when their generator cannot be verified. [Upstream release](https://github.com/tvproductions/gz-skills/releases/tag/v0.16.2)
 
 ## 0.22.0 — December 13, 2026
 

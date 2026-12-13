@@ -561,12 +561,20 @@ class AdoptionTests(unittest.TestCase):
                 ):
                     starter.validate_bundle()
 
-    def test_validate_accepts_the_released_gz_skills_pin(self):
-        with contextlib.redirect_stdout(io.StringIO()):
+    def test_validate_reports_the_bundle_pin_used_by_opencode(self):
+        with contextlib.redirect_stdout(io.StringIO()) as output:
             self.assertEqual(starter.main(["validate"]), 0)
-        gz_skills = next(p for p in starter.bundle()["components"] if p["name"] == "gz-skills")
-        self.assertEqual(gz_skills["release"], "v0.16.0")
-        self.assertEqual(gz_skills["revision"], "cc58fd8f50b456f5ea2dca385a3d78147f8fd4f5")
+        reported = json.loads(output.getvalue())
+        bundle = json.loads((MODULE.parent / "bundle.json").read_bytes())
+        opencode = json.loads((MODULE.parent / "opencode.json").read_bytes())
+        declared = next(part for part in bundle["components"] if part["name"] == "gz-skills")
+        selected = next(part for part in reported["components"] if part["name"] == "gz-skills")
+        self.assertEqual(selected, declared)
+        source = f"git+{declared['repository']}.git#"
+        self.assertEqual(
+            [pin for pin in opencode["plugins"] if pin.startswith(source)],
+            [source + declared["revision"]],
+        )
 
     def test_source_revision_recognizes_legacy_and_canonical_starter_origins(self):
         origins = (

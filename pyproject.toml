@@ -1,6 +1,6 @@
 [project]
 name = "gzlite"
-version = "0.22.0"
+version = "0.23.0"
 description = "Project-scoped SP + SP-BP + gz-skills adoption scaffold"
 readme = "README.md"
 requires-python = ">=3.14,<3.15"
@@ -28,7 +28,7 @@ python-preference = "only-managed"
 module-name = "gzlite"
 source-include = [
     "bundle.json", "templates/**", "plugins/**", ".agents/plugins/marketplace.json",
-    ".claude-plugin/marketplace.json", "starter.py", "tests/**", "tools/**",
+    ".claude-plugin/marketplace.json", "opencode.json", "starter.py", "tests/**", "tools/**",
     "docs/**", "AGENTS.md", "ROADMAP.md", "CHANGELOG.md", ".python-version",
     "uv.lock", ".pre-commit-config.yaml", ".github/workflows/**",
     ".gitattributes", ".gitignore", ".github/dependabot.yml",

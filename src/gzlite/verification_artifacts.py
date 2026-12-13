@@ -122,6 +122,7 @@ def validate_tool_configuration(
 
 
 def _validate_fixture_manifest(path: Path, manifest: dict[str, Any], tools: dict[str, Any]) -> None:
+    """Require project or workspace metadata before allowing fixture-local settings."""
     package = manifest.get("project")
     name = package.get("name") if isinstance(package, dict) else None
     uv = tools.get("uv")
@@ -134,6 +135,7 @@ def _validate_fixture_manifest(path: Path, manifest: dict[str, Any], tools: dict
 
 
 def declared_readme(project: dict[str, Any], paths: set[Path]) -> Path | None:
+    """Return the inventoried package README path when metadata names a file."""
     value = project.get("readme")
     if value is None:
         return None
