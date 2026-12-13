@@ -2,6 +2,12 @@
 
 ## Selected 0.22.0 scope — synchronize handoffs by default
 
+The pending minor also covers opt-in [checkout-local Codex activation tooling](docs/superpowers/plans/2026-12-13-codex-local-activation.md).
+The [approved design](docs/superpowers/specs/2026-12-13-codex-local-activation-design.md)
+preserves existing interfaces. Implementation and acceptance remain open.
+Publisher conversion is deferred until two-machine qualification and
+coordinated recovery. The handoff requirement below remains independent.
+
 Published baseline **0.21.2** at `09f211ca16354ea1c6b74d6b650c30bbaffd90f7`.
 Target **0.22.0 / minor** makes bare `handoff` request the same save, commit,
 push and verification as `handoff + git sync`. The maintainer selected this

@@ -1,6 +1,6 @@
 # Keep Codex skills available across Git updates
 
-Design for review · December 13, 2026 · [ADR-0016 edition 1 proposal](ADR-0016-001-separate-codex-activation-from-git.md)
+Approved design · December 13, 2026 · [ADR-0016 edition 1](../../decisions/ADR-0016-001-separate-codex-activation-from-git.md)
 
 ## Goal and boundaries
 
