@@ -117,6 +117,16 @@ commands, use the reviewed starter's `uv run --locked gzlite run-opencode
 --project <root> -- <native arguments>` to make the packaged `gzl-update`
 available. Read `docs/adoption.md#opencode` for scope and discovery checks.
 
+At startup and after Git integration, check Codex source drift even when
+older skills load. If `.codex/config.source.toml` exists, run
+`gzlite codex-activation --project ROOT` from a trusted independent install.
+Before the first conversion pull, save the verified prior binding on each
+checkout using the reviewed starter's
+`docs/adoption.md#checkout-local-codex-activation` procedure. Follow it for
+bootstrap, separate authorized activation and recovery without skills.
+Keep status and recovery accessible. Report drift and defer work requiring
+the new selection until fresh discovery verifies it.
+
 ## Python baseline and configuration
 
 Use only Astral `python-build-standalone` CPython for project-selected Python

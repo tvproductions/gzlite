@@ -4,7 +4,7 @@
 
 The pending minor also covers opt-in [checkout-local Codex activation tooling](docs/superpowers/plans/2026-12-13-codex-local-activation.md).
 The [approved design](docs/superpowers/specs/2026-12-13-codex-local-activation-design.md)
-preserves existing interfaces. Implementation and acceptance remain open.
+preserves existing interfaces. The [local trials](docs/evidence/2026-12-13-codex-sync-replay.md#checkout-local-activation-trial) cover one Mac.
 Publisher conversion is deferred until two-machine qualification and
 coordinated recovery. The handoff requirement below remains independent.
 

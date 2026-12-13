@@ -136,13 +136,26 @@ codex plugin marketplace list --json
 codex plugin list --json
 ```
 
-If Codex reports that the configured Git marketplace has no manifest, refresh
-that project's pinned snapshot and list the marketplaces again.
+If Codex reports a missing manifest, match the marketplace name, canonical
+source and full SHA in `.codex/config.toml` against the published tag.
+Refresh only that existing snapshot once. Preserve pins and enablement.
+For the publisher's current selection use
 
 ```bash
 codex plugin marketplace upgrade gzlite-0-20-0 --json
 codex plugin marketplace list --json
 ```
+
+Verify fresh root and nested skill paths and the outside control. If the
+current session still omits a verified skill, read its project-selected
+`SKILL.md` directly and report the session gap. If verification fails,
+report the exact failure and use the documented fallback.
+
+[Checkout-local activation](adoption.md#checkout-local-codex-activation)
+requires explicit opt-in. Keep this publisher on the tracked binding until
+two independent machines pass [qualification](superpowers/specs/2026-12-13-codex-local-activation-design.md#acceptance)
+and the maintainer approves a coordinated cutover with recovery on every
+checkout. [ADR-0016](decisions/ADR-0016-001-separate-codex-activation-from-git.md)
 
 Native runtime resolution can materialize the configured plugins in its shared
 download cache while registration and activation stay project-owned. Follow

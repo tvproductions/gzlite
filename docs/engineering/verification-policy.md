@@ -247,6 +247,20 @@ requested branch/PR scope. A local commit alone is not a completed sync.
    staged/unstaged changes and upstream. Fetch the intended remote and inspect
    divergence before integrating changes. Preserve unrelated work; resolve
    relevant conflicts without destructive resets or force pushes.
+   Before integrating a Codex conversion, follow the
+   [first-pull procedure](../adoption.md#checkout-local-codex-activation).
+   After integration check converted status even if older skills load.
+   Apply only with separate activation and native preparation authority.
+   For a changed tracked binding, check the snapshot immediately and use
+   [publisher recovery](../structure.md#native-development-skills) if missing.
+   Verify that fresh Codex `skills/list` results show enabled
+   `gz-skills:gzs-git-sync`, `gz-skills:gzs-update-dependencies`,
+   `superpowers:using-superpowers` and `gzlite:gzl-update` from the selected
+   marketplace at root and nested paths. Compare installed revisions,
+   outside discovery and user settings against the controls. Git Sync requires
+   explicit invocation and may be absent from the implicit skill list.
+   Report any discovery gap separately from Git alignment.
+   [Fast-forward reproduction](../evidence/2026-12-13-codex-sync-replay.md)
 2. Review the complete intended diff, including new files. Reconcile metadata,
    locks, catalogs and packaged copies when affected. Put material changes and
    results in their [owning records](#record-decisions-and-evidence-once).

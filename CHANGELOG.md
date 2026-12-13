@@ -2,6 +2,10 @@
 
 ## Unreleased — 0.22.0
 
+- Add opt-in [checkout-local Codex activation](docs/adoption.md#checkout-local-codex-activation)
+  for both Python lanes. Check drift at startup and after Git sync. Keep
+  the publisher's tracked binding and [missing snapshot recovery](docs/structure.md#native-development-skills)
+  pending separate cutover approval.
 - In the publisher and both adopter lanes, bare `handoff` saves the
   continuation and runs Git sync. `handoff only` requests a local save.
   [Handoff policy](docs/engineering/verification-policy.md#handoff-and-resume)

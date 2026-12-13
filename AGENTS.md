@@ -17,6 +17,15 @@ Resolve an adopted template by its recorded source, version and exact SHA.
 Use canonical repository, package, command and skill identifiers in provenance
 and executable instructions.
 
+Before the startup freshness check, compare Codex skill sources with the
+selected binding even when older skills load. Follow
+[native discovery recovery](docs/structure.md#native-development-skills)
+for missing skills. In converted checkouts run
+`gzlite codex-activation --project ROOT` from a trusted independent install.
+Report drift and defer work requiring the new selection until verified.
+Keep [status and recovery](docs/adoption.md#checkout-local-codex-activation)
+available. This publisher still tracks its binding. Do not convert it.
+
 **Dependency maintenance MUST complete migration to the latest stable versions
 of every in-scope dependency and tool, including new families.** A bare
 `gzs-update-dependencies` invocation is update mode. Review-only requires an

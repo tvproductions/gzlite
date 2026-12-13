@@ -174,7 +174,9 @@ registration and enablement. Do not use global/user-level installation as the
 default or as a fallback. Native download caches may live under the user's home;
 that storage location does not authorize user-wide installation or activation.
 
-After configure preview/apply, `.codex/config.toml` registers the shared Git
+For [converted projects](#checkout-local-codex-activation), use the separate
+activation procedure below. In the default workflow, after configure
+preview/apply, `.codex/config.toml` registers the shared Git
 marketplace at your reviewed starter SHA and enables SP and gz-skills for that
 project. Starting with 0.16.0 it also enables the `gzlite` plugin for
 `gzl-update`. SP-BP remains pinned and explicitly disabled. Configure writes
@@ -272,6 +274,90 @@ Report each result as PASS, FAIL, or UNKNOWN. The starter's tests do not replace
 host verification. Five Backplane checks are skill structure, native issue
 intake, language-neutral verification, lifecycle transitions, and Superpowers
 installation. An `UNKNOWN` is not a passing combined-stack claim.
+
+### Checkout-local Codex activation
+
+Opt in per project in either Python lane. Use a separate working directory
+on each machine and a trusted, independently verified installation of
+`gzlite` that includes `codex-activation`. Run it without relying on skills
+or code from the incoming checkout. Replace `ROOT` with the absolute Git
+root. Review project trust in Codex before applying.
+
+**Before the first conversion pull**, coordinate all existing checkouts.
+A direct pull can delete the tracked file on this transition. Preserve
+uncommitted edits privately and reconcile them first. Confirm Git access
+to the publisher for the entire conversion. Saving, restoring and applying
+all verify the published release online, even with a private backup and
+cached plugins. If offline, postpone the first pull. Interrupted transaction
+recovery with `--recover --apply` uses only local state.
+On each machine,
+review the clean tracked file, prior commit and preview. With separate
+permission for native verification, substitute that preview's fingerprint
+for `HASH` and save the working binding.
+
+```bash
+gzlite codex-activation --project ROOT --save-prior
+gzlite codex-activation --project ROOT --save-prior --apply --fingerprint HASH --prepare-native codex
+```
+
+Require `saved` and retain the returned full commit SHA as `PRIOR`. Keep
+`gzlite-codex/prior.json` private under the worktree's Git directory.
+This verifies the prior selection only. Qualify the incoming snapshot in
+a disposable trusted checkout before integration. In the reviewed conversion
+commit, move shared settings to `.codex/config.source.toml`, stop tracking
+`.codex/config.toml` and add exactly `/.codex/config.toml` to the root
+`.gitignore`. Never commit local values. Keep the first selection unchanged
+to separate conversion from an upgrade.
+
+**Immediately after that pull**, if the effective file is absent, restore
+the prior selection. Review the restore preview and use its own fingerprint.
+
+```bash
+gzlite codex-activation --project ROOT --recover-from PRIOR
+gzlite codex-activation --project ROOT --recover-from PRIOR --apply --fingerprint HASH --prepare-native codex
+```
+
+If preparation was skipped and there is no backup, inspect the last known
+working ancestor with `git show PRIOR:.codex/config.toml` privately and use
+its full SHA above. Git cannot restore uncommitted edits. A mismatched
+backup or existing file requires manual review. After `restored`, check
+drift again.
+
+**Fresh clones and subsequent pulls** use the following preview at startup
+and after integration, even when older skills work. A normal pull runs no
+activation. In converted projects, configure, migrate, freshen and localize
+target the tracked source. Review and commit changes before local activation.
+Keep legacy file-only workflows available for `legacy` or `empty` mode.
+
+```bash
+gzlite codex-activation --project ROOT
+```
+
+Compare desired and effective pins, changes, conflicts and pending checks.
+Even `current` leaves discovery unobserved. Review source changes privately.
+Bootstrap from source or an ancestral blob accepts the managed selection,
+disabled duplicate sources and string settings `model`,
+`model_reasoning_effort` and `model_verbosity`. Automatic shared edits
+cover binding moves and simple nonconflicting changes to those model
+settings. Preserve local comments, private settings and disables. Reconcile
+conflicts, unsupported edits or a missing merge base separately.
+
+Only with explicit activation and native preparation authority, use the
+latest matching preview fingerprint for bootstrap or reconciliation.
+
+```bash
+gzlite codex-activation --project ROOT --apply --fingerprint HASH --prepare-native codex
+```
+
+Require `verified` and confirm fresh CLI discovery at root and nested paths,
+installed sources, unchanged outside inventory and user settings. Report
+Desktop separately. Keep diagnosis and recovery available while deferring
+work requiring an unverified selection. For an interrupted transaction run
+`gzlite codex-activation --project ROOT --recover --apply` before retrying
+with a new preview. Preserve both versions for manual review on concurrent
+edits. Never rewind Git or change user defaults to recover. Avoid switching
+to branches tracking the effective file, deleting ignored files or evicting
+the working snapshot.
 
 ## Claude Code
 

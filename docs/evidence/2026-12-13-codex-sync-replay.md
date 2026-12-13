@@ -54,3 +54,70 @@ restoring a local copy, a second fast-forward changing only the source to
 0.20.0 preserved the local file byte for byte (`cmp` passed). This tests
 Git file behavior only. Recovery on the first transition needs separate
 qualification before rollout.
+
+## Checkout-local activation trial
+
+On the same Mac, use the approved [local activation design](../superpowers/specs/2026-12-13-codex-local-activation-design.md)
+and Codex CLI 0.177.3 with a disposable home. The first independently
+trusted checkout started without any plugin snapshot. The second
+checkout shared the same disposable profile. Neither used the live
+project's activation. Commands used the checkout's locked uv environment.
+
+| Trial | Observed result |
+|---|---|
+| Bootstrap with the 0.20.0 selection and no effective file | Explicit reviewed apply returned verified. |
+| Ordinary fast-forward to the 0.18.2 selection | The 0.20.0 effective file remained byte-identical. Preview reported stale. Explicit apply verified 0.18.2. |
+| Ordinary fast-forward back to 0.20.0 | Preview reported 0.18.2 effective and 0.20.0 desired. Explicit apply verified the switch. |
+| Second checkout with tracked 0.18.2 | Save-prior verified and saved the tracked file. A fast-forward to converted 0.20.0 removed the old file. |
+| Recovery from the reviewed prior commit with the saved copy present | The restored 0.18.2 file matched the old blob byte for byte. The operation reported desired_current false. Explicit reconciliation then verified 0.20.0. |
+
+The native checks cover a fresh root and nested process and an outside
+control. These trials exercised the developing implementation, including
+first-migration recovery on core commit `7aee6f4`. They do not qualify
+Desktop, Windows or a second machine. Do not convert the publisher on
+this evidence alone. The automated regression tests exercise failure
+injection and fixture histories independently of the network.
+
+The revised backup implementation in `504f5b2` passed a repeat on a
+third disposable checkout in that profile. The first transition removed
+the tracked file, the verified private backup restored its exact bytes,
+and reconciliation verified the new binding. The Git worktree remained
+clean. The new snapshot resolved to the recorded 0.20.0 SHA above with
+gz-skills 0.15.1, Superpowers 7.0.2 and gzlite 0.20.0. Backplane 0.4.0
+remained disabled. The live publisher binding and user configuration
+checksum were unchanged.
+
+## Safety boundaries
+
+The recovery tests include interrupted writes, competing changes, missing
+history and a malformed replacement. Private scratch data stays under
+checkout-specific Git metadata on the same filesystem so an ordinary
+Git add cannot capture it. A crash during a partial write can leave a
+private temporary file there. Cross-device staging is refused.
+A shallow clone with neither recorded local state nor visible conversion
+history may lack evidence that a deleted source was previously managed.
+
+## Older snapshot with restricted network access
+
+In a separate disposable Codex home containing only the 0.18.2 project
+snapshot and plugin cache, replayed the incoming side of managed sync
+with a local origin. Fetched, inspected the single source-file diff and
+fast-forwarded. The checkout matched its origin with a clean worktree.
+The source selected 0.20.0 and the ignored file retained 0.18.2.
+Fresh app servers returned 37 project skills at root and in `src/`,
+including Git Sync, Update Dependencies and GZ Lite Update from the older
+cache. The outside control returned zero project skills. The probe used
+the restricted network sandbox and did not require a new download.
+It covers incoming Git operations, not a remote push or hosted CI.
+
+## Local verification
+
+All 57 Codex unittest cases passed, including the public command replay,
+both adopter lanes, trust changes, competing edits and interruption.
+The repository hooks passed on the implementation commits. Both catalog
+checks, packaged resource comparison, build from source and isolated wheel
+verification passed. The wheel gate now replays checkout activation through
+the installed implementation. An extra unfiltered Ruff format scan also
+checked Markdown and flagged an unchanged historical example in
+`docs/superpowers/plans/2026-11-16-application-foundations.md`. The normal
+Python format gate passed.
