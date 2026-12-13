@@ -74,6 +74,24 @@ Discovered local test modules must account for the inventoried candidates.
 A package `load_tests` aggregator may return cases from its own inventoried
 children. Check owning gates before migrating a more dynamic layout.
 
+With GZ Lite 0.23.0, declare independent fixture manifests and copied upstream
+Markdown in the same table when they need a different check.
+
+```toml
+[tool.gzlite.verify]
+fixture_pyprojects = ["tests/fixtures/sample_project/pyproject.toml"]
+archived_markdown = ["docs/UPSTREAM-README.md"]
+```
+
+Use exact checkout-relative paths with forward slashes. A declared fixture
+manifest must be nested and define a named `[project]` or `[tool.uv.workspace]`.
+Its tool settings belong to the fixture. Its source and tests still count
+toward test applicability and discovery. A declared archive must be nested
+Markdown. Keep the package README under the ordinary link check. The verifier
+checks fragment-only links within the archive and treats cross-file links as upstream
+references without fetching them. Active Markdown keeps its local link checks,
+including links into the archive. Check the reported paths when running the gate.
+
 For hosted CI, use one of the [supported shell-only recipes](../adoption-workflow.md#configure-the-adopter-verifier)
 at `.github/workflows/verify-python.yml`. Match the selected Python pin and
 review the uv version and platform archive digests. The macOS/Windows and

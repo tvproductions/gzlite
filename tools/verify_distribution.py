@@ -12,6 +12,7 @@ import tomllib
 import zipfile
 from email.parser import BytesParser
 from pathlib import Path
+from textwrap import dedent
 from typing import Any
 
 from gzlite.cli import ORIGIN, marketplace
@@ -610,6 +611,16 @@ def write_verification_fixture(project: Path, wheel: Path) -> dict[Path, bytes]:
     sources = {
         "README.md": "# Sample totals\n\n[Handoff](docs/handoff.md).\n",
         "docs/handoff.md": "# Handoff\n\nRuntime design awaits project approval.\n",
+        "docs/upstream.md": "[Original policy](docs/upstream-policy.md)",
+        "fixtures/sample_project/pyproject.toml": dedent(
+            """\
+            [project]
+            name = "sample-project"
+            version = "0.0.0"
+
+            [tool.ty]
+            """
+        ),
         ".gitignore": ".venv/\n__pycache__/\n",
         ".python-version": (ROOT / ".python-version").read_text(encoding="utf-8"),
         "pyproject.toml": (
@@ -618,6 +629,12 @@ def write_verification_fixture(project: Path, wheel: Path) -> dict[Path, bytes]:
             '[tool.uv]\npackage = false\nrequired-version = ">=0.13.5"\n'
             'python-preference = "only-managed"\n\n'
             '[tool.gzlite.verify]\ntop_level = "."\n'
+            + dedent(
+                """\
+                fixture_pyprojects = ["fixtures/sample_project/pyproject.toml"]
+                archived_markdown = ["docs/upstream.md"]
+                """
+            )
         ),
         ".pre-commit-config.yaml": (
             "repos:\n  - repo: local\n    hooks:\n"

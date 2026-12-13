@@ -1,5 +1,25 @@
 # Roadmap
 
+## Selected 0.23.0 scope — verify adopters with fixtures and archived docs
+
+Published baseline **0.22.0** at `8a7790edbf4817882c60cf27e09591d3f33e50b5`.
+Target **0.23.0 / minor** adds opt-in declarations for the two files reported
+in [issue #30](https://github.com/tvproductions/gzlite/issues/30). The maintainer
+selected executable support on December 13, 2026. Qualify standalone and uv
+workspace fixtures, active and archived links, invalid declarations, continued
+unittest accounting, and the installed CLI. Existing verification settings
+remain valid. Publication and adopter migration have separate scope. See the
+[design](docs/superpowers/specs/2026-12-13-verifier-fixtures-and-archives-design.md)
+and [published baseline](https://github.com/tvproductions/gzlite/releases/tag/v0.22.0).
+
+On Windows with CPython 3.14.11, 40 verifier tests passed and two were skipped
+for platform applicability. The source build and isolated wheel checks passed.
+A disposable replay at the reported adopter SHA
+cleared both #30 diagnostics with only the new declarations in its root
+settings. The verifier next reported a broken link in
+`docs/engineering/astral-guidance-evaluation.md`. The adopter's full verifier
+pass remains open. [Adopter revision](https://github.com/tvproductions/gz-mcp-lsp/tree/30d5fef195e7ec8226519005d75aeabeafd01d8d)
+
 ## Selected 0.22.0 scope — synchronize handoffs by default
 
 The minor also covers opt-in [checkout-local Codex activation tooling](docs/superpowers/plans/2026-12-13-codex-local-activation.md).

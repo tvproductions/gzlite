@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.23.0 — Unreleased
+
+- Let adopters identify independent fixture manifests and copied upstream
+  Markdown by exact path in `gzlite verify` settings. Keep fixture source and
+  tests in verification and validate local links in active docs.
+  [Configuration](docs/engineering/verification-policy.md#bootstrap-and-implementation-verification-for-adopters) ·
+  [Issue #30](https://github.com/tvproductions/gzlite/issues/30)
+
 ## 0.22.0 — December 13, 2026
 
 - Focus the publisher's local unittest hook on single-area changes and

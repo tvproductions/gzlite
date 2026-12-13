@@ -75,36 +75,78 @@ def project_table(data: dict[str, Any], key: str) -> dict[str, Any]:
     return table
 
 
-def validate_tool_configuration(root: Path, tools: dict[str, Any], paths: set[Path]) -> None:
+def declared_artifact_paths(value: object, key: str, paths: set[Path]) -> set[Path]:
+    """Require literal checkout-relative paths to inventoried, nested files."""
+    if not isinstance(value, list):
+        raise ValueError(f"{key}: expected a list of exact file paths")
+    if not value:
+        return set()
+    by_name = {path.as_posix(): path for path in paths if path.parent != Path(".")}
+    selected: set[Path] = set()
+    for name in value:
+        if not isinstance(name, str) or any(char in name for char in "*?\\:"):
+            raise ValueError(f"{key}: expected an exact file path with forward slashes")
+        path = by_name.get(name)
+        if path is None:
+            raise ValueError(f"{key}: {name!r} is not an exact path to a nested checkout file")
+        if path in selected:
+            raise ValueError(f"{key}: duplicate path {name!r}")
+        selected.add(path)
+    return selected
+
+
+def validate_tool_configuration(
+    root: Path, tools: dict[str, Any], paths: set[Path], fixture_pyprojects: set[Path]
+) -> None:
     """Check the selected tools are owned by the root pyproject."""
     names = {"ruff", "ty", "uv"}
     for name in sorted(names):
         project_table(tools, name)
+    for path in sorted(fixture_pyprojects):
+        if path.name != "pyproject.toml":
+            raise ValueError(f"fixture_pyprojects: {path.as_posix()} must name a pyproject.toml")
     for path in sorted(paths):
         if path.name.casefold() in _STANDALONE_TOOL_CONFIGS:
             raise ValueError(
                 f"{path.as_posix()}: use the owning root pyproject.toml for tool settings"
             )
         if path.name == "pyproject.toml" and path.parent != Path("."):
-            nested = project_table(read_toml(root, path), "tool")
-            if names.intersection(nested):
+            manifest = read_toml(root, path)
+            nested = project_table(manifest, "tool")
+            if path in fixture_pyprojects:
+                _validate_fixture_manifest(path, manifest, nested)
+            elif names.intersection(nested):
                 raise ValueError(
                     f"{path.as_posix()}: use the owning root pyproject.toml for tool settings"
                 )
 
 
-def declared_readme(project: dict[str, Any], paths: set[Path]) -> None:
+def _validate_fixture_manifest(path: Path, manifest: dict[str, Any], tools: dict[str, Any]) -> None:
+    package = manifest.get("project")
+    name = package.get("name") if isinstance(package, dict) else None
+    uv = tools.get("uv")
+    workspace = uv.get("workspace") if isinstance(uv, dict) else None
+    if not ((isinstance(name, str) and name.strip()) or isinstance(workspace, dict)):
+        raise ValueError(
+            f"fixture_pyprojects: {path.as_posix()} must define a named [project] "
+            "or [tool.uv.workspace]"
+        )
+
+
+def declared_readme(project: dict[str, Any], paths: set[Path]) -> Path | None:
     value = project.get("readme")
     if value is None:
-        return
+        return None
     if isinstance(value, dict):
         if "text" in value and "file" not in value and isinstance(value["text"], str):
-            return
+            return None
         value = value.get("file")
     if not isinstance(value, str):
         raise ValueError("pyproject.toml: unsupported readme declaration")
-    if Path(value) not in paths:
+    path = Path(value)
+    if path not in paths:
         raise ValueError(f"pyproject.toml: declared README file is missing: {value}")
+    return path
 
 
 def entry_points(project: dict[str, Any], paths: set[Path]) -> set[Path]:
@@ -170,7 +212,9 @@ def _markdown_anchors(lines: tuple[str, ...]) -> set[str]:
     return anchors
 
 
-def _local_reference(root: Path, source: Path, address: str) -> tuple[Path, str] | None:
+def _local_reference(
+    root: Path, source: Path, address: str, *, archived: bool
+) -> tuple[Path, str] | None:
     parsed = urlsplit(address)
     if (parsed.scheme and parsed.scheme != "file") or parsed.netloc:
         return None
@@ -179,6 +223,8 @@ def _local_reference(root: Path, source: Path, address: str) -> tuple[Path, str]
     literal = unquote(parsed.path)
     if not literal:
         return source, unquote(parsed.fragment)
+    if archived:
+        return None
     if " " in literal or "\\" in literal:
         raise ValueError(f"{source}: invalid local link {address}")
     base = root if literal.startswith("/") else (root / source).parent
@@ -213,7 +259,7 @@ def _link_addresses(body: str):
         yield link[1] or link[2]
 
 
-def validate_markdown(root: Path, paths: set[Path]) -> None:
+def validate_markdown(root: Path, paths: set[Path], archived_markdown: set[Path]) -> None:
     """Check local links and Markdown heading fragments within the inventory."""
     documents = {
         path: tuple(markdown_prose_lines((root / path).read_text(encoding="utf-8")))
@@ -225,7 +271,7 @@ def validate_markdown(root: Path, paths: set[Path]) -> None:
     for source, lines in documents.items():
         body = "\n".join(re.sub(r"`+[^`]+`+", "", line) for line in lines)
         for address in _link_addresses(body):
-            resolved = _local_reference(root, source, address)
+            resolved = _local_reference(root, source, address, archived=source in archived_markdown)
             if resolved is None:
                 continue
             target, fragment = resolved

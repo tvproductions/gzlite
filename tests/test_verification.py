@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from textwrap import dedent
 
 ROOT = Path(__file__).resolve().parents[1]
 PYTHON_PIN = (ROOT / ".python-version").read_text(encoding="utf-8").strip()
@@ -42,6 +43,23 @@ WORKFLOW = (
 POSIX_WORKFLOW = (
     ROOT / "src/gzlite/resources/templates/verification/verify-python-posix.yml"
 ).read_text(encoding="utf-8")
+FIXTURE_MANIFEST = "tests/fixtures/sample_workspace/pyproject.toml"
+ARCHIVED_README = "docs/ARCHIVED-README.md"
+WORKSPACE_FIXTURE = dedent(
+    """\
+    [tool.uv.workspace]
+    members = []
+
+    [tool.ty]
+    """
+)
+DECLARED_ARTIFACTS = dedent(
+    f"""
+    [tool.gzlite.verify]
+    fixture_pyprojects = ["{FIXTURE_MANIFEST}"]
+    archived_markdown = ["{ARCHIVED_README}"]
+    """
+)
 
 
 def run(root: Path, *command: str) -> subprocess.CompletedProcess[str]:
@@ -262,6 +280,143 @@ class VerificationCliTests(VerificationProject):
     def test_standalone_tool_config_does_not_hide_the_owning_project_settings(self):
         self.write("legacy/.ruff.toml", "line-length = 90\n")
         self.assert_blocked("legacy/.ruff.toml", "pyproject.toml")
+
+    def test_declared_fixture_and_archive_pass_with_owned_tests(self):
+        self.write("pyproject.toml", PROJECT + DECLARED_ARTIFACTS + 'start = "tests"')
+        self.write(FIXTURE_MANIFEST, WORKSPACE_FIXTURE)
+        archive = dedent(
+            """\
+            # Archived guidance
+
+            [Contents](#archived-guidance)
+            [Upstream](docs/policy.md)
+            """
+        )
+        self.write(ARCHIVED_README, archive)
+        self.write("README.md", f"[Archive]({ARCHIVED_README}#archived-guidance)")
+        self.write(
+            "tests/test_workspace_fixture.py",
+            dedent(
+                f"""\
+                import shutil
+                import subprocess
+                import tempfile
+                import tomllib
+                import unittest
+                from pathlib import Path
+
+                class WorkspaceFixtureTest(unittest.TestCase):
+                    def test_workspace_settings(self):
+                        source = Path({FIXTURE_MANIFEST!r})
+                        with tempfile.TemporaryDirectory() as target:
+                            manifest = Path(target) / source.name
+                            shutil.copyfile(source, manifest)
+                            config = tomllib.loads(manifest.read_text(encoding='utf-8'))
+                            self.assertIn('workspace', config['tool']['uv'])
+                            self.assertIn('ty', config['tool'])
+                            subprocess.run(['uv', 'lock', '--offline', '--project', target],
+                                           check=True)
+                """
+            ),
+        )
+        result = self.verify()
+        output = result.stdout + result.stderr
+        self.assertEqual(result.returncode, 0, output)
+        self.assertIn(f"fixture manifest: {FIXTURE_MANIFEST}", output)
+        self.assertIn(f"archived Markdown: {ARCHIVED_README}", output)
+        self.assertIn("Ran 1 test", output)
+        self.assertEqual((self.root / FIXTURE_MANIFEST).read_bytes(), WORKSPACE_FIXTURE.encode())
+        self.assertEqual((self.root / ARCHIVED_README).read_bytes(), archive.encode())
+
+        nested_test = self.write(
+            "tests/fixtures/sample_workspace/test_totals.py",
+            dedent(
+                """\
+                import tomllib
+                import unittest
+                from pathlib import Path
+
+                class FixtureManifestTest(unittest.TestCase):
+                    def test_workspace_metadata(self):
+                        manifest = Path(__file__).with_name('pyproject.toml')
+                        config = tomllib.loads(manifest.read_text(encoding='utf-8'))
+                        self.assertIn('workspace', config['tool']['uv'])
+                """
+            ),
+        )
+        self.assert_blocked(nested_test.name, "did not collect owned cases")
+
+    def test_declared_artifacts_keep_other_config_and_link_checks(self):
+        legacy = DECLARED_ARTIFACTS.replace("tool.gzlite.verify", "tool.gz-starter.verify")
+        self.write("pyproject.toml", PROJECT + legacy)
+        self.write(
+            FIXTURE_MANIFEST,
+            dedent(
+                """\
+                [project]
+                name = "sample-project"
+
+                [tool.ty]
+                """
+            ),
+        )
+        self.write(ARCHIVED_README, "[Upstream](../docs/policy.md)")
+        result = self.verify()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+        nested = self.write("tests/fixtures/other/pyproject.toml", "[tool.ty]")
+        self.assert_blocked("tests/fixtures/other/pyproject.toml", "owning root")
+        nested.unlink()
+        broken = self.write("docs/active.md", "[Missing](missing.md)")
+        self.assert_blocked("active.md", "broken local link")
+        self.write("docs/active.md", f"[Missing]({Path(ARCHIVED_README).name}#missing)")
+        self.assert_blocked("active.md", "missing Markdown anchor")
+        broken.unlink()
+        self.write(ARCHIVED_README, "[Missing](#missing)")
+        self.assert_blocked("ARCHIVED-README.md", "missing Markdown anchor")
+
+    def test_declared_artifacts_reject_invalid_file_selections(self):
+        self.write(FIXTURE_MANIFEST, WORKSPACE_FIXTURE)
+        self.write(ARCHIVED_README, "# Archived guidance")
+        for value in (
+            '"tests/fixtures/sample_workspace/pyproject.toml"',
+            "[false]",
+            '["pyproject.toml"]',
+            '["tests/fixtures/*/pyproject.toml"]',
+            '["tests/fixtures/missing/pyproject.toml"]',
+            '["tests/fixtures/sample_workspace/../sample_workspace/pyproject.toml"]',
+            f'["{FIXTURE_MANIFEST}", "{FIXTURE_MANIFEST}"]',
+        ):
+            with self.subTest(value=value):
+                declaration = dedent(
+                    f"""
+                    [tool.gzlite.verify]
+                    fixture_pyprojects = {value}
+                    """
+                )
+                self.write("pyproject.toml", PROJECT + declaration)
+                self.assert_blocked("fixture_pyprojects")
+        (self.root / FIXTURE_MANIFEST).unlink()
+        declaration = dedent(
+            f"""
+            [tool.gzlite.verify]
+            archived_markdown = ["{ARCHIVED_README}"]
+            """
+        )
+        package = PROJECT.replace('readme = "README.md"', f'readme = "{ARCHIVED_README}"')
+        self.write("pyproject.toml", package + declaration)
+        self.assert_blocked("archived_markdown", "package README")
+
+    def test_declared_fixture_requires_valid_toml_and_an_independent_project(self):
+        self.write("pyproject.toml", PROJECT + DECLARED_ARTIFACTS)
+        self.write(ARCHIVED_README, "# Archived guidance")
+        for manifest, error in (
+            ("[tool.ty", "invalid TOML"),
+            ("[tool.ty]", "must define a named [project] or [tool.uv.workspace]"),
+        ):
+            with self.subTest(manifest=manifest):
+                self.write(FIXTURE_MANIFEST, manifest)
+                self.assert_blocked(FIXTURE_MANIFEST, error)
 
     def test_sensitive_file_is_inventory_only(self):
         self.write(".env", "#!/bin/sh\nDO_NOT_DISPLAY_EXAMPLE_SECRET\n")

@@ -9,6 +9,7 @@ from pathlib import Path
 
 from gzlite.paths import space_free, validate_state_directory
 from gzlite.verification_artifacts import (
+    declared_artifact_paths,
     declared_readme,
     entry_points,
     project_table,
@@ -105,18 +106,28 @@ def verify_project(project: Path) -> int:
             raise ValueError(
                 "pyproject.toml: declare only one of tool.gzlite.verify or tool.gz-starter.verify"
             )
-        selection = discovery_selection(
-            root, project_table(current if "verify" in current else legacy, "verify")
+        settings = project_table(current if "verify" in current else legacy, "verify").copy()
+        fixture_pyprojects = declared_artifact_paths(
+            settings.pop("fixture_pyprojects", []), "fixture_pyprojects", paths
         )
+        archived_markdown = declared_artifact_paths(
+            settings.pop("archived_markdown", []), "archived_markdown", paths
+        )
+        selection = discovery_selection(root, settings)
         if "workspace" in uv:
             raise ValueError("uv workspace is outside single-project verification support")
-        validate_tool_configuration(root, tools, paths)
+        validate_tool_configuration(root, tools, paths, fixture_pyprojects)
         floor = uv.get("required-version", ">=0.13.5")
         if not isinstance(floor, str) or not re.fullmatch(r">=\d+\.\d+\.\d+", floor):
             raise ValueError("pyproject.toml: tool.uv.required-version must declare a minimum")
-        declared_readme(package, paths)
+        readme = declared_readme(package, paths)
+        for path in sorted(archived_markdown):
+            if path == readme:
+                raise ValueError(f"archived_markdown: {path.as_posix()} is the package README")
+            if path.suffix.casefold() != ".md":
+                raise ValueError(f"archived_markdown: {path.as_posix()} must be a Markdown file")
         validate_config_files(root, paths)
-        validate_markdown(root, paths)
+        validate_markdown(root, paths, archived_markdown)
         triggers = set(inventory.triggers)
         triggers.update(entry_points(package, paths))
         triggers.update(_workflows(root, paths, pin, floor))
@@ -124,6 +135,10 @@ def verify_project(project: Path) -> int:
             triggers.add(Path(HOOK_PATH))
         _check_lock(root)
         print(f"inspected {len(paths)} checkout paths", flush=True)
+        for path in sorted(fixture_pyprojects):
+            print(f"  fixture manifest: {path.as_posix()}", flush=True)
+        for path in sorted(archived_markdown):
+            print(f"  archived Markdown: {path.as_posix()}", flush=True)
         if triggers:
             print(
                 "behavior required: " + ", ".join(path.as_posix() for path in sorted(triggers)),
