@@ -1420,6 +1420,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "records":
         return records_commands.run(args)
+    return _dispatch(args, parser)
+
+
+def _dispatch(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    """Execute the parsed publisher or adopter command."""
     if args.command in {"verify", "portability", "catalog", "release"}:
         return _run_check_command(args)
     try:

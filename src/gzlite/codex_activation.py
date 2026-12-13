@@ -275,6 +275,20 @@ def _pin(selected: Binding | None, content: bytes | None) -> dict[str, object] |
     }
 
 
+def _shared_changes(base: bytes, source: bytes, local: bytes | None) -> list[str]:
+    """Describe incoming shared settings that differ from the local values."""
+    changes = []
+    before = _settings(base)
+    incoming = _settings(source)
+    actual = _settings(local or b"")
+    for key in ("model", "model_reasoning_effort", "model_verbosity"):
+        if before.get(key) == incoming.get(key) or actual.get(key) == incoming.get(key):
+            continue
+        action = "remove" if key not in incoming else "change" if key in actual else "add"
+        changes.append(f"{action} {key}")
+    return changes
+
+
 def preview(root: Path) -> dict[str, object]:
     """Report pin drift without refreshing snapshots or claiming discovery."""
     from gzlite.codex_recovery import pending
@@ -299,14 +313,9 @@ def preview(root: Path) -> dict[str, object]:
             )
             reasons.append("local binding differs from source")
         if checkout.base is not None and checkout.base != checkout.source:
-            before = _settings(checkout.base)
-            incoming = _settings(checkout.source)
-            actual = _settings(checkout.local or b"")
-            for key in ("model", "model_reasoning_effort", "model_verbosity"):
-                if before.get(key) == incoming.get(key) or actual.get(key) == incoming.get(key):
-                    continue
-                action = "remove" if key not in incoming else "change" if key in actual else "add"
-                changes.append(f"{action} {key}")
+            shared = _shared_changes(checkout.base, checkout.source, checkout.local)
+            if shared:
+                changes.extend(shared)
                 if status == "current":
                     status = "stale"
                     reasons.append("shared settings differ from source")

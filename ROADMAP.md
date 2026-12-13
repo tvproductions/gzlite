@@ -2,7 +2,7 @@
 
 ## Selected 0.22.0 scope — synchronize handoffs by default
 
-The pending minor also covers opt-in [checkout-local Codex activation tooling](docs/superpowers/plans/2026-12-13-codex-local-activation.md).
+The minor also covers opt-in [checkout-local Codex activation tooling](docs/superpowers/plans/2026-12-13-codex-local-activation.md).
 The [approved design](docs/superpowers/specs/2026-12-13-codex-local-activation-design.md)
 preserves existing interfaces. [Two-machine CLI qualification](docs/evidence/2026-12-13-codex-sync-replay.md#two-machine-cli-qualification) passed.
 Publisher conversion awaits a separately approved, coordinated first pull.
@@ -31,8 +31,37 @@ this scope.
 
 The wheel resource check and installed adopter configuration probes passed
 for both ADR policy access modes. Focused configure, freshen and local records
-handoff tests passed. The prompt-routing acceptance cases still need to be
-qualified against the selected native workflow.
+handoff tests passed.
+
+### 0.22.0 release preflight
+
+On December 13, 2026, four fresh Codex CLI 0.177.3 sessions used the publisher
+handoff instructions and policy in disposable projects with local bare remotes.
+Both sync prompts saved the validation result and next action, committed only
+the continuation and verified matching remote tips (`255e0af`, `20e693c`).
+The local-only session read back the edit without moving either tip. A rejecting
+pre-receive hook left the continuation committed locally at `c4ccce9` and the
+remote at `47da5e7`. Codex reported the rejection. These were fixture commits.
+
+Both [standard](uv.lock) and [standalone](baselines/xplane/uv.lock) locks
+advanced [filelock](https://pypi.org/project/filelock/4.5.3/) to 4.5.3.
+The all-group uv checks found no further updates. OSV found no advisories
+in 75 external packages per lock. [Python releases](https://www.python.org/ftp/python/)
+confirmed 3.14.11 and 3.12.16 under the existing N-1 and embedded policies.
+Standalone checks passed. GitHub stable releases matched uv 0.13.15,
+checkout 7.0.1, setup-uv 10.4.2 and all [bundle pins](bundle.json).
+The publisher still loads the 0.20.0 marketplace. Backplane remains deferred.
+
+All 60 focused Codex tests passed with 78% combined coverage of the five
+Codex modules (60% in the native adapter). Ruff C901 and Lizard passed
+after extracting five operations (1,361 functions, maximum 20). All 43
+checker tests, deptry and Import Linter passed. The Cosmic Ray fixture
+reported two kills and two survivors with normal workers.
+Interrogate failed at 68.5% against 80% for src/gzlite. Vulture retained
+11 candidates. Bandit reported 59 low findings including subprocess calls
+and a pipe assertion, and one previously reviewed medium YAML finding.
+Cognitive scoring remains **DEFERRED / UNKNOWN** at ceiling 15.
+Acceptance is conditional. The maintainer authorized publication on December 13.
 
 ## Selected 0.21.2 scope — publisher major-release PRD guard
 

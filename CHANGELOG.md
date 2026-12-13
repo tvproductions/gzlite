@@ -1,11 +1,14 @@
 # Changelog
 
-## Unreleased — 0.22.0
+## 0.22.0 — December 13, 2026
 
 - Focus the publisher's local unittest hook on single-area changes and
   use exact-commit CI for routine integration checks. Keep full discovery
   for shared or unknown changes and all-files runs.
 
+- Refresh filelock from 4.5.1 to 4.5.3 in both Python locks. Existing
+  adopters should review the managed instructions and lock changes during
+  their normal update. [Acceptance evidence](ROADMAP.md#0220-release-preflight)
 - Add opt-in [checkout-local Codex activation](docs/adoption.md#checkout-local-codex-activation)
   for both Python lanes. Check drift at startup and after Git sync. Keep
   the publisher's tracked binding and [missing snapshot recovery](docs/structure.md#native-development-skills)

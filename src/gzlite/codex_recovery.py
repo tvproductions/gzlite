@@ -193,6 +193,15 @@ def _finish(directory: Path) -> None:
     (directory / "before-base.toml").unlink(missing_ok=True)
 
 
+def _restore_base(applied: Path, base: bytes | None) -> None:
+    """Restore the previous merge base, including its absence."""
+    if read_optional(applied) != base:
+        if base is None:
+            applied.unlink()
+        else:
+            write_private(applied, base)
+
+
 def _restore(directory: Path, config: Path) -> None:
     raw = read_optional(directory / _PENDING)
     if raw is None:
@@ -236,11 +245,7 @@ def _restore(directory: Path, config: Path) -> None:
         _sync(config.parent)
         _sync(directory)
         applied = directory / "applied.toml"
-        if read_optional(applied) != base:
-            if base is None:
-                applied.unlink()
-            else:
-                write_private(applied, base)
+        _restore_base(applied, base)
         if _identity(config) != restored or read_optional(applied) != base:
             raise ValueError("settings changed during rollback")
     except (KeyError, TypeError, ValueError, IndexError) as error:

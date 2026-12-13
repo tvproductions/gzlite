@@ -306,6 +306,33 @@ class Preparation:
             if name.endswith("@" + self.binding.name)
         )
 
+    def _prepare_snapshot(self) -> None:
+        """Refresh missing components only after checking snapshot ownership."""
+        missing = [
+            p
+            for p in self.parts
+            if p["enabled_by_default"] and not self.locations[p["name"]].is_dir()
+        ]
+        if not self.snapshot.is_dir() or missing:
+            if self._outside_owns_target():
+                raise cli.AdoptionError(
+                    "the Codex target is configured outside this project; refresh refused"
+                )
+            if self.snapshot.is_dir():
+                _git_pin(self.snapshot, self.binding.revision)
+                for part in self.parts:
+                    if self.locations[part["name"]].is_dir():
+                        self._checkout_source(part, self.locations[part["name"]])
+            if not self._refresh() and missing:
+                # Codex 0.174.0 skips plugin refresh if the catalog metadata already
+                # matches. Change only the spelling of the same repository URL to
+                # trigger its named refresh, then restore the canonical binding.
+                source = self.catalog["source"].removesuffix(".git")
+                override = f"marketplaces.{self.binding.name}.source={json.dumps(source)}"
+                self._refresh(("-c", override))
+                self._refresh()
+            self.refreshed = True
+
     def prepare(self, *, verify_only: bool = False) -> None:
         """Verify the candidate through invocation-only settings before file apply."""
         target = self.binding.root
@@ -337,30 +364,7 @@ class Preparation:
                 "the reviewed Codex marketplace name is already bound to another source"
             )
 
-        missing = [
-            p
-            for p in self.parts
-            if p["enabled_by_default"] and not self.locations[p["name"]].is_dir()
-        ]
-        if not self.snapshot.is_dir() or missing:
-            if self._outside_owns_target():
-                raise cli.AdoptionError(
-                    "the Codex target is configured outside this project; refresh refused"
-                )
-            if self.snapshot.is_dir():
-                _git_pin(self.snapshot, self.binding.revision)
-                for part in self.parts:
-                    if self.locations[part["name"]].is_dir():
-                        self._checkout_source(part, self.locations[part["name"]])
-            if not self._refresh() and missing:
-                # Codex 0.174.0 skips plugin refresh if the catalog metadata already
-                # matches. Change only the spelling of the same repository URL to
-                # trigger its named refresh, then restore the canonical binding.
-                source = self.catalog["source"].removesuffix(".git")
-                override = f"marketplaces.{self.binding.name}.source={json.dumps(source)}"
-                self._refresh(("-c", override))
-                self._refresh()
-            self.refreshed = True
+        self._prepare_snapshot()
 
         candidate = _inspect(self.binary, target, self.overrides)
         self._check_binding(candidate)
