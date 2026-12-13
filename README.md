@@ -280,6 +280,11 @@ See [architecture](docs/architecture.md), [adoption](docs/adoption.md), and
 
 ## Checks
 
+For everyday work, commit with normal hooks. The unittest hook selects one
+affected area when it can. Shared or mixed changes run the full suite.
+Use the [full gate](docs/engineering/verification-policy.md#starter-checkout-gates)
+below for broad changes or release acceptance. CI runs it on integration.
+
 ```bash
 uv sync --locked --all-groups --extra verification
 uv run --locked pre-commit run --all-files

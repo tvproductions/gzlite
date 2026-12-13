@@ -62,15 +62,14 @@ unrelated work and normal hooks. Editing grants no authority to install plugins,
 mutate GitHub issues, tag or publish.
 
 Follow SP verification-before-completion and the
-[verification policy](docs/engineering/verification-policy.md). Run each
-selected check freshly for changed behavior and affected consumers. Use the
-full gate for broad or uncertain changes and integration/release checkpoints.
-Record each decision or result once and link to it from other records. Follow the
-[evidence rule](docs/engineering/verification-policy.md#record-decisions-and-evidence-once).
-Add tests for meaningful defects at the public seam, including adoption helper
-behavior. Keep Astral settings in the root `pyproject.toml`, including workspaces.
+[verification policy](docs/engineering/verification-policy.md). Test the changed
+behavior and affected consumers once. Count hook results. Routine sync relies
+on exact-commit CI for integration. Use the full local gate for broad or
+uncertain changes and release acceptance. Add public regression tests for
+meaningful defects. [Record evidence once](docs/engineering/verification-policy.md#record-decisions-and-evidence-once).
+Keep Astral settings in the root `pyproject.toml`, including workspaces.
 
-- For an integration or release checkpoint, run the
+- When a full local gate is needed, run the
   [starter checkout gates](docs/engineering/verification-policy.md#starter-checkout-gates).
 - For analyzer changes, run the [checker CLI suite](docs/engineering/verification-policy.md#starter-checkout-gates)
   explicitly.

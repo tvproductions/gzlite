@@ -2,6 +2,10 @@
 
 ## Unreleased — 0.22.0
 
+- Focus the publisher's local unittest hook on single-area changes and
+  use exact-commit CI for routine integration checks. Keep full discovery
+  for shared or unknown changes and all-files runs.
+
 - Add opt-in [checkout-local Codex activation](docs/adoption.md#checkout-local-codex-activation)
   for both Python lanes. Check drift at startup and after Git sync. Keep
   the publisher's tracked binding and [missing snapshot recovery](docs/structure.md#native-development-skills)

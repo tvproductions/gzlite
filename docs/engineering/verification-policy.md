@@ -14,34 +14,21 @@ unrelated repository history.
 | Owning behavior | Owning seam tests; affected caller/compatibility checks when contracts change |
 | Shared interface or rule | Affected owners/consumers; full gate when impact is broad or uncertain |
 | Persistence, recovery, security or consequential decisions | A reached-fault regression and evidence for affected effects/consumers; full gate when shared state or uncertain impact warrants it |
-| Verification machinery, workspace/tool configuration, interpreter or dependency selection | Full applicable gate once for the coherent candidate |
-| PR/main integration and release/migration acceptance | Full applicable gate and evidence for the actual deliverable |
+| Verification machinery, toolchain or dependency changes | Full local gate once on the final candidate |
+| Routine sync or PR | Normal hooks and affected tests locally. CI owns full integration on the exact commit. |
+| Release or migration acceptance | Full applicable gate on the deliverable |
 
-The diff's semantics decide scope. A mixed module named `reporting.py` may also
-contain rules or persistence; the filename alone cannot justify a narrow run.
-Project-owned hooks must distinguish documentation, affected owners, explicit
-focused selections and broad-risk changes. Unknown ownership broadens checks;
-invalid selections, empty discovery and failures must not become green results.
-Use existing scope options and native changed-file support. Do not build a new
-framework or permanent evidence registry just to select a few tests.
+Keep Ruff check, Ruff format, ty and unittest. For one known area the
+[publisher hook](../../tools/commit_tests.py) passes one pattern to standard
+unittest discovery. Mixed or unknown inputs and `--all-files` run the
+full suite. Empty discovery and failures must fail. For deletions or wider
+impact than the filenames suggest, run affected consumers explicitly.
+Use the full local gate when impact is broad or uncertain.
 
-Keep Ruff check, Ruff format, ty and unittest as routine check categories. Local
-hooks may check changed files and focused modules; CI runs the full gate at
-deliberate integration checkpoints, not necessarily every feature-branch push.
-Keep tools, configuration, assertions and exit-status rules consistent between
-scopes. Full checks remain directly runnable. Dependencies, imports, resources,
-packaging and entry-point changes require corresponding build/installed proof;
-ordinary presentation edits do not require rebuilding an unchanged workspace.
-
-Follow SP's applicable development workflow and its verification-before-completion
-discipline. This policy supplies the project-specific check scope: execute each
-selected command completely, with fresh output and its real exit status, before
-claiming the result. The full selected command need not be every repository check.
-Small reversible work can update an applicable existing plan briefly. Select
-independent review, negative controls and build/installed proof for the changed
-boundary and its consequences; retain stronger evidence where the owning workflow
-requires it. Preserve separate approval for actual new architectural choices;
-routine details within approved decisions do not need another ADR.
+Follow SP verification-before-completion. Check real exit statuses and
+report the scope actually run. Changes to dependencies, imports, resources,
+packaging or entry points need build and installed evidence. Count CI for
+that evidence on routine sync. Keep architectural approval separate.
 
 ## Bootstrap and implementation verification for adopters
 
@@ -98,42 +85,22 @@ observe the required jobs for the actual event SHA. CI is optional during
 local bootstrap. An actual workflow run supplies the hosted result.
 
 Keep workspace test/coverage aggregation and the XPPython3 reference or host
-checks with their original owners. The starter itself always runs its existing
+checks with their original owners. The starter's integration CI runs its
 producer suite and installed-distribution checks. A producer pass qualifies the
 tool. Each adopter still verifies its exact checkout and separately records
 adoption, native readiness and product acceptance.
 
 ## Control test cost and repetition
 
-Before adding a test, name the plausible defect and observable consequence it
-catches. Reuse or strengthen an existing owning oracle before adding another
-workflow fixture. Do not freeze incidental wording/private structure, mirror an
-implementation helper, or duplicate canonical behavior through every wrapper.
-Consequential behavior corrections need failure at a stable seam; reversible
-wording/style edits can use focused checks and invented visual review.
+Exercise a defect at its public boundary. Prefer extending an existing test
+to repeating a workflow for every wrapper. Reserve full render, backup and
+recovery exercises for changes that affect those operations. Keep deliberate
+failures inside a qualification job that checks the exit code and diagnostic.
 
-Reserve complete workflow/render/backup tests for claims needing those effects.
-Ordinary policy cases should not regenerate every format or repeat persistence
-and recovery. Justify expensive tests by the risk cheaper evidence misses.
-Consolidate/remove tests only with evidence that their useful oracle survives;
-a broad test-quality audit is separate work, not a prelude to every edit.
-
-Run hosted negative controls inside a qualification job that captures and
-asserts the exact subprocess exit and intended diagnostic. A job passes when
-all outcomes match their expectations and fails for a mismatch or execution
-problem. Keep the real adopter verifier and routine hooks unchanged. Use one
-manual fixture qualification workflow for this matrix. Preserve historical CI
-results and keep deliberate failure states out of independent workflow runs.
-
-Run the full gate once for a coherent integration candidate. When commit hooks
-provide that gate, use them as the final run rather than first repeating it by
-hand. Earlier results may support unchanged areas when their inputs and scope
-remain applicable; cite their date and exact inputs as historical evidence.
-They do not establish a fresh execution or a current completion claim. Run the
-selected checks freshly for the current change and claim; repeat other checks
-when their relevant inputs or risk change. Documentation-only closeout uses
-fresh diff/reference checks and may cite earlier code-test evidence by date.
-Never describe a focused pass as a complete workspace pass.
+Count hooks and CI once per relevant input. Rerun a check when its inputs
+change or a failure needs confirmation. For unchanged work link to the
+existing result and identify it as historical. Do not rerun the suite to
+write a handoff or record a passing run.
 
 ## Record decisions and evidence once
 
@@ -269,11 +236,9 @@ requested branch/PR scope. A local commit alone is not a completed sync.
    Do not replace a supported uv merely because it differs from CI's tested
    selection. If machine uv is below the floor, use a supported version through
    `uv tool run --from uv==<supported-version> uv ...`; record the actual version
-   and ensure nested hooks resolve that selection. Run the repository gate and
-   applicable changed-tool/analyzer checks. Keep the four routine hooks intact;
-   do not bypass failing checks. For documentation-only edits, run fresh diff/
-   reference checks and cite unchanged owning results by date and inputs as
-   historical evidence; add no ceremonial tests. Keep the required integration gate.
+   and ensure nested hooks resolve that selection. Use the
+   [scope table](#select-scope-not-ceremony). Count normal hooks and run
+   only outstanding local checks. Keep failures visible.
 4. Commit the reviewed changes with the normal hooks enabled. Push the intended
    branch using an ordinary push. If the remote advanced, fetch, reconcile and
    rerun affected checks before retrying; never overwrite remote work.

@@ -19,7 +19,7 @@ repos:
         files: '(\.pyi?$|(^|/)(pyproject\.toml|uv\.lock|\.python-version)$|^\.pre-commit-config\.yaml$)'
       - id: unittest
         name: unittest
-        entry: uv run --locked python -m unittest discover -s tests -v
+        entry: uv run --locked python -m tools.commit_tests
         language: system
-        pass_filenames: false
+        require_serial: true
         files: '^(src/|tests/|templates/|plugins/|tools/|examples/|starter\.py$|bundle\.json$|pyproject\.toml$|uv\.lock$|\.python-version$|\.agents/plugins/|\.claude-plugin/|docs/engineering/architectural-decisions\.md$|\.pre-commit-config\.yaml$|\.github/workflows/)'
