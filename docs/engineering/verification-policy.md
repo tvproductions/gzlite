@@ -74,6 +74,35 @@ Discovered local test modules must account for the inventoried candidates.
 A package `load_tests` aggregator may return cases from its own inventoried
 children. Check owning gates before migrating a more dynamic layout.
 
+Starting with 0.24.0, an established adopter can run `gzlite verify` directly
+while keeping `uv run --locked python -m unittest discover -s tests` (with or
+without `-v`) as its local `unittest` hook. This is supported for the default
+discovery settings when authored source, tools, or tests already make the
+suite applicable and the checkout uses project-owned CI. The hook must run
+on pre-commit with `language: system`, `always_run: true`, and
+`pass_filenames: false`, without path filters. Use the verifier hook shown
+above for bootstrap and the starter's canonical CI recipe.
+
+Declare separately owned unittest suites under the same root table when
+their tests use a different discovery root. The primary hook keeps its
+existing selection. A direct verifier run executes every declared suite in
+its own process and requires successful inventoried tests in each one.
+
+```toml
+[[tool.gzlite.verify.additional_suites]]
+start = "tools/engineering"
+pattern = "test_*.py"
+groups = ["hygiene"]
+```
+
+Each `start` must be a distinct, existing project-local directory. Suite roots
+must not overlap the primary root or each other. `pattern` and `top_level` use
+the same rules as the primary suite. `groups` is optional and selects declared
+dependency groups from the same lock for that suite. Cases outside all declared
+roots remain subject to the primary discovery check. A failure or missing
+coverage in any suite fails verification. Keep existing on-demand commands and
+their cadence in the adopter's project instructions.
+
 With GZ Lite 0.23.0, declare independent fixture manifests and copied upstream
 Markdown in the same table when they need a different check.
 
@@ -110,15 +139,29 @@ adoption, native readiness and product acceptance.
 
 ## Control test cost and repetition
 
+Before writing an implementation plan, read the installed hook configuration
+and final gates, including what their wrappers run. Group edits that must
+ship together in a coherent commit. Split commits where they provide
+independent delivery, review, or rollback value. Show the planned hook and
+separate closeout runs alongside the commit steps.
+
+Keep focused red/green cycles at changes in behavior. Between those points,
+batch related edits and run a check when its result can change what you do
+next. A model, reader, and packaged schema that ship together can have
+separate focused test cycles and one commit. Run normal hooks at commit and
+any required packaging hygiene on the final candidate. If hygiene includes
+the full quality gate, count it for closeout.
+
 Exercise a defect at its public boundary. Prefer extending an existing test
 to repeating a workflow for every wrapper. Reserve full render, backup and
 recovery exercises for changes that affect those operations. Keep deliberate
 failures inside a qualification job that checks the exit code and diagnostic.
 
-Count hooks and CI once per relevant input. Rerun a check when its inputs
-change or a failure needs confirmation. For unchanged work link to the
-existing result and identify it as historical. Do not rerun the suite to
-write a handoff or record a passing run.
+Count a checked hook or CI result toward any plan or closeout check it covers
+on the same relevant inputs. Rerun when those inputs change, when the result
+does not establish the required behavior, or when a failure needs confirmation.
+For unchanged work link to the existing result and identify it as historical.
+Do not rerun the suite to write a handoff or record a passing run.
 
 ## Record decisions and evidence once
 

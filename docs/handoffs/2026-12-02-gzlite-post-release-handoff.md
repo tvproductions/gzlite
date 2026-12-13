@@ -131,7 +131,7 @@ adopter's catalog.
   the absence of the canonical recipe from evidence of hosted checks.
   The bundle, package, lock, both plugin manifests and both catalogs were
   verified for the release.
-  [Approved decision](../decisions/ADR-0010-001-support-a-posix-adopter-ci-recipe.md) ·
+  [Approved decision](../decisions/ADR-0010-002-support-a-posix-adopter-ci-recipe.md) ·
   [Release preflight](../evidence/2026-12-02-0.18.0-preparation.md)
 - All three publisher jobs passed at the tagged SHA. The published-release
   guard returned zero findings. The downloaded GitHub source archive matched

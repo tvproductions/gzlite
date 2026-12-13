@@ -325,6 +325,10 @@ regardless of this setting. Reconcile package metadata and its lock as soon as
 the product is ready for installation and perform the installed-product checks.
 
 From the adopter root, record the current unittest, coverage, and CI commands.
+An established project using the standard direct unittest hook can first
+exercise [standalone verification](engineering/verification-policy.md#bootstrap-and-implementation-verification-for-adopters)
+with its existing hook and project-owned CI. Keep any separately owned suites
+in the verifier's `additional_suites` settings so their tests are accounted for.
 Resolve the reviewed verifier release tag to its full commit SHA with Git. Add
 the extra as a dev dependency using that exact SHA:
 

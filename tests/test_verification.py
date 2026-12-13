@@ -21,6 +21,9 @@ HOOK = """repos:
         always_run: true
         stages: [pre-commit]
 """
+DIRECT_HOOK = HOOK.replace(
+    "gz-starter verify --project .", "python -m unittest discover -s tests -v"
+).replace("        stages: [pre-commit]\n", "")
 PROJECT = """[project]
 name = "sample-totals"
 version = "0.1.0"
@@ -116,6 +119,87 @@ class VerificationCliTests(VerificationProject):
         self.write(WORKFLOW_PATH, WORKFLOW.replace("gz-starter verify", "gzlite verify"))
         result = self.verify()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_standalone_verifier_accounts_for_a_direct_unittest_hook(self):
+        hook = self.write(".pre-commit-config.yaml", DIRECT_HOOK)
+        test = self.write(
+            "tests/test_totals.py",
+            "import unittest\n\nclass TotalsTest(unittest.TestCase):\n"
+            "    def test_sum(self):\n        self.assertEqual(sum([2, 3]), 5)\n",
+        )
+        result = self.verify()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Ran 1 test", result.stdout + result.stderr)
+
+        test.write_text(
+            test.read_text(encoding="utf-8").replace("), 5)", "), 6)"), encoding="utf-8"
+        )
+        self.assert_blocked("FAIL: test_sum")
+        self.assertEqual(hook.read_text(encoding="utf-8"), DIRECT_HOOK)
+
+    def test_direct_hook_cannot_substitute_for_bootstrap_or_canonical_ci(self):
+        self.write(".pre-commit-config.yaml", DIRECT_HOOK)
+        self.assert_blocked(".pre-commit-config.yaml")
+        self.write("src/totals.py", "total = 5\n")
+        self.assert_blocked("missing unittest start directory tests")
+        self.write(WORKFLOW_PATH, WORKFLOW)
+        self.assert_blocked(".pre-commit-config.yaml")
+
+    def test_direct_hook_rejects_changed_discovery_or_ineligible_configuration(self):
+        self.write("src/totals.py", "total = 5\n")
+        for hook in (
+            DIRECT_HOOK.replace("-s tests", "-s alternate"),
+            DIRECT_HOOK.replace("always_run: true", "always_run: false"),
+            DIRECT_HOOK + "default_stages: [manual]\n",
+        ):
+            with self.subTest(hook=hook):
+                self.write(".pre-commit-config.yaml", hook)
+                self.assert_blocked(".pre-commit-config.yaml")
+        self.write(".pre-commit-config.yaml", DIRECT_HOOK)
+        self.write(
+            "pyproject.toml", PROJECT + '\n[tool.gzlite.verify]\npattern = "test_unit*.py"\n'
+        )
+        self.assert_blocked(".pre-commit-config.yaml")
+
+    def test_separately_owned_unittest_suite_is_run_and_accounted_for(self):
+        self.write(".pre-commit-config.yaml", DIRECT_HOOK)
+        source = (
+            "import unittest\n\nclass TotalsTest(unittest.TestCase):\n"
+            "    def test_sum(self):\n        self.assertEqual(sum([2, 3]), 5)\n"
+        )
+        self.write("tests/test_totals.py", source)
+        self.write("tools/checks/test_report.py", source)
+        self.assert_blocked("did not collect owned cases from: tools/checks/test_report.py")
+
+        settings = self.write(
+            "pyproject.toml",
+            PROJECT + "\n[dependency-groups]\nhygiene = []\n"
+            "\n[[tool.gzlite.verify.additional_suites]]\n"
+            'start = "tools/checks"\npattern = "test_*.py"\ngroups = ["hygiene"]\n',
+        )
+        lock = run(self.root, "uv", "lock", "--offline")
+        self.assertEqual(lock.returncode, 0, lock.stderr)
+        result = self.verify()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(result.stderr.count("Ran 1 test"), 2)
+        self.assertIn("unittest suite: tools/checks", result.stdout)
+
+        self.write("tools/checks/test_report.py", source.replace("), 5)", "), 6)"))
+        self.assert_blocked("unittest suite: tools/checks", "FAIL: test_sum")
+        self.write("tools/checks/test_report.py", source)
+        self.write("tools/other/test_unowned.py", source)
+        self.assert_blocked("did not collect owned cases from: tools/other/test_unowned.py")
+        (self.root / "tools/other/test_unowned.py").unlink()
+
+        text = settings.read_text(encoding="utf-8")
+        for valid, invalid in (
+            ('start = "tools/checks"', 'start = "tests/nested"'),
+            ('start = "tools/checks"', 'start = "../outside"'),
+            ('groups = ["hygiene"]', 'groups = ["missing"]'),
+        ):
+            with self.subTest(invalid=invalid):
+                self.write("pyproject.toml", text.replace(valid, invalid))
+                self.assert_blocked("additional_suites")
 
     def test_posix_workflow_keeps_bootstrap_and_runs_product_tests(self):
         self.write(WORKFLOW_PATH, POSIX_WORKFLOW)

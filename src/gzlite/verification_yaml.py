@@ -36,6 +36,10 @@ WORKFLOW_PATH = ".github/workflows/verify-python.yml"
 HOOK_PATH = ".pre-commit-config.yaml"
 VERIFY_ENTRY = "uv run --locked gzlite verify --project ."
 LEGACY_VERIFY_ENTRY = "uv run --locked gz-starter verify --project ."
+DIRECT_UNITTEST_ENTRIES = (
+    "uv run --locked python -m unittest discover -s tests",
+    "uv run --locked python -m unittest discover -s tests -v",
+)
 HOOK_FIELDS = {
     "id": "unittest",
     "entry": VERIFY_ENTRY,
@@ -70,10 +74,16 @@ def read_yaml(data: bytes, path: str) -> dict[str, Any]:
         raise ValueError(f"{path}: invalid YAML structure ({type(error).__name__})") from error
 
 
-def _hook_is_eligible(hook: dict[str, Any], config: dict[str, Any]) -> bool:
+def _hook_is_eligible(
+    hook: dict[str, Any], config: dict[str, Any], *, allow_direct_unittest: bool
+) -> bool:
     fields = {key: value for key, value in hook.items() if key != "name"}
     if fields.get("entry") == LEGACY_VERIFY_ENTRY:
         fields["entry"] = VERIFY_ENTRY
+    if allow_direct_unittest and fields.get("entry") in DIRECT_UNITTEST_ENTRIES:
+        fields["entry"] = VERIFY_ENTRY
+        if config.get("default_stages", ["pre-commit"]) == ["pre-commit"]:
+            fields.setdefault("stages", ["pre-commit"])
     defaults = config.get("default_install_hook_types", ["pre-commit"])
     return bool(
         fields == HOOK_FIELDS
@@ -86,8 +96,8 @@ def _hook_is_eligible(hook: dict[str, Any], config: dict[str, Any]) -> bool:
     )
 
 
-def validate_hook(data: bytes) -> list[dict[str, Any]]:
-    """Require the exact local verifier hook regardless of surrounding categories."""
+def validate_hook(data: bytes, *, allow_direct_unittest: bool = False) -> list[dict[str, Any]]:
+    """Require one eligible local unittest hook for the selected verification mode."""
     config = read_yaml(data, HOOK_PATH)
     repos = config.get("repos")
     if not isinstance(repos, list):
@@ -103,7 +113,7 @@ def validate_hook(data: bytes) -> list[dict[str, Any]]:
                 matches.append((repo.get("repo"), hook))
     if len(matches) != 1 or matches[0][0] != "local":
         raise ValueError(f"{HOOK_PATH}: require one local unittest hook")
-    if not _hook_is_eligible(matches[0][1], config):
+    if not _hook_is_eligible(matches[0][1], config, allow_direct_unittest=allow_direct_unittest):
         raise ValueError(f"{HOOK_PATH}: mismatch in the supported unittest hook or its eligibility")
     return repos
 

@@ -19,7 +19,12 @@ from gzlite.verification_artifacts import (
     validate_tool_configuration,
 )
 from gzlite.verification_inventory import inventory_project
-from gzlite.verification_unittest import discovery_selection, run_adopter_tests
+from gzlite.verification_unittest import (
+    DiscoverySelection,
+    additional_suites,
+    discovery_selection,
+    run_adopter_tests,
+)
 from gzlite.verification_yaml import (
     HOOK_PATH,
     WORKFLOW_PATH,
@@ -113,7 +118,11 @@ def verify_project(project: Path) -> int:
         archived_markdown = declared_artifact_paths(
             settings.pop("archived_markdown", []), "archived_markdown", paths
         )
+        suite_settings = settings.pop("additional_suites", [])
         selection = discovery_selection(root, settings)
+        suites = additional_suites(
+            root, selection, suite_settings, project_table(metadata, "dependency-groups")
+        )
         if "workspace" in uv:
             raise ValueError("uv workspace is outside single-project verification support")
         validate_tool_configuration(root, tools, paths, fixture_pyprojects)
@@ -131,8 +140,16 @@ def verify_project(project: Path) -> int:
         triggers = set(inventory.triggers)
         triggers.update(entry_points(package, paths))
         triggers.update(_workflows(root, paths, pin, floor))
-        if hook_has_inline_tooling(validate_hook((root / HOOK_PATH).read_bytes())):
+        hook = validate_hook(
+            (root / HOOK_PATH).read_bytes(),
+            allow_direct_unittest=bool(triggers)
+            and Path(WORKFLOW_PATH) not in paths
+            and selection == DiscoverySelection(),
+        )
+        if hook_has_inline_tooling(hook):
             triggers.add(Path(HOOK_PATH))
+        if suites:
+            triggers.add(Path("pyproject.toml"))
         _check_lock(root)
         print(f"inspected {len(paths)} checkout paths", flush=True)
         for path in sorted(fixture_pyprojects):
@@ -144,7 +161,7 @@ def verify_project(project: Path) -> int:
                 "behavior required: " + ", ".join(path.as_posix() for path in sorted(triggers)),
                 flush=True,
             )
-            return run_adopter_tests(root, selection, inventory.paths)
+            return run_adopter_tests(root, selection, inventory.paths, suites)
         for path in sorted(paths):
             print(f"  {path.as_posix()}")
         print("bootstrap PASS; product tests not applicable: pre-implementation")

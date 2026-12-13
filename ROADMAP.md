@@ -1,5 +1,43 @@
 # Roadmap
 
+## Selected 0.24.0 scope — verify established adopters with independent unittest suites
+
+Published baseline **0.23.0** at `30427c5581e51d98cb6811907b911dd8a189d034`.
+Target **0.24.0 / minor** lets standalone verification accept an established
+adopter's standard direct unittest hook and run explicitly declared independent
+suites. `gz-mcp-lsp` supplies the observed case. Its routine hook runs `tests/`,
+and its separately owned engineering tests use the `hygiene` dependency group.
+Require the verifier to execute and account for both suites without changing the
+adopter's hook, hosted CI, or test selection. Keep bootstrap and the canonical CI
+recipe on the existing verifier hook. Verify both supported hook paths, exact
+ownership and failure propagation through the installed CLI and replay the adopter
+in a disposable checkout.
+
+This release also carries the publisher documentation repair. Restore current
+template update instructions, fix broken local links, and use historical sources
+for references to retired files or superseded text. Clarify when to use the
+existing ADR policy and bring verification cost into commit planning in the
+publisher and adopter instructions. Verify links, version mirrors and packaged
+catalogs. Development commits retain the published 0.23.0 mirrors until the
+authorized release commit sets 0.24.0. Publication remains pending.
+[Published baseline](https://github.com/tvproductions/gzlite/releases/tag/v0.23.0) ·
+[Changes](CHANGELOG.md#0240--unreleased)
+
+### 0.24.0 candidate evidence
+
+The Windows verifier suite ran 46 tests with two platform skips. The full
+publisher hooks and isolated distribution checks passed on managed CPython
+3.14.11 and uv 0.13.15. The subsequent planning guidance was checked through
+its links, resource mirror, and rendered instructions from the rebuilt wheel.
+
+The installed local 0.24.0 preview replayed `gz-mcp-lsp` at
+`90a643413867bdae4faa5f6e0827b76f12ddc012` with its direct hook. It ran 202
+product tests with 31 skips and passed 29 engineering tests. The disposable
+adopter patch declares the nine affected Markdown archives and the engineering
+suite. The archive index points to ten original sources matched by Git blob.
+The adopter's GitHub branch still carries its own gate and release scope.
+[Adopter revision](https://github.com/tvproductions/gz-mcp-lsp/tree/90a643413867bdae4faa5f6e0827b76f12ddc012)
+
 ## Selected 0.23.0 scope — verify adopters with fixtures and archived docs
 
 Published baseline **0.22.0** at `8a7790edbf4817882c60cf27e09591d3f33e50b5`.
@@ -524,7 +562,7 @@ release commit `c8ca6c40b5e12dc73d0a204b5d038623466a3b07`.
 Published baseline **0.17.0** at `1c8844eb8c7f092ffaf3a70dee0a565ed3051810`.
 Pending target **0.18.0** adds a compatible runner combination for ordinary
 single-project Python 3.14 adopters in both lanes. The Framewright migration
-report identified the gap. [ADR-0010 edition 1](docs/decisions/ADR-0010-001-support-a-posix-adopter-ci-recipe.md)
+report identified the gap. [ADR-0010 edition 1](https://github.com/tvproductions/gzlite/blob/30427c5581e51d98cb6811907b911dd8a189d034/docs/decisions/ADR-0010-001-support-a-posix-adopter-ci-recipe.md)
 governs the recipe, diagnostic and migration guidance.
 
 Acceptance requires both packaged recipes to pass the installed verifier,

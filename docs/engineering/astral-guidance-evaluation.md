@@ -27,7 +27,7 @@ remaining migration work. Stronger wording alone would not close that gap.
 
 The [alignment contract](astral-alignment.md), [Python policy](python.md) and
 [baseline policy](../baseline-policy.md) own requirements. The
-[adopter fragment](../../templates/AGENTS.skills-first.md) passes them through;
+[adopter fragment at the evaluated revision](https://github.com/tvproductions/gzlite/blob/1c107649154b9e62f87be6416f929b8c76234151/templates/AGENTS.skills-first.md) passes them through;
 it points to the reviewed starter checkout rather than copying the full policy.
 
 | Existing requirement | Written authority and adopter path | Concrete verification | Available evidence and limit |

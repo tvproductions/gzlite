@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.24.0 — Unreleased
+
+- Let an established adopter keep its direct unittest hook when running standalone
+  verification. Let it declare separately owned suites and their locked dependency
+  groups so verification runs and accounts for those tests as well.
+- Restore the current `gzl-update` and `.gzlite/` instructions in the update
+  runbook. Repair decision links and point historical references to their
+  original sources.
+- Route feature behavior and acceptance to the requirements or design in the
+  publisher instructions. Apply the existing ADR policy to consequential
+  delivery choices.
+- Check hook and final-gate costs while planning commits. Keep focused test
+  cycles and reuse applicable hook evidence at closeout.
+
 ## 0.23.0 — December 13, 2026
 
 - Let adopters identify independent fixture manifests and copied upstream

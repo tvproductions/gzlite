@@ -54,11 +54,13 @@ provenance and policy. Keep generic workflows and skills upstream.
 Use direct `git` and `gh` commands. Use Python for substantive processing through
 `uv run --locked python`, honoring the exact managed pin and supported uv.
 Follow SP verification-before-completion and
-`docs/engineering/verification-policy.md`. Run each selected check freshly for
-changed behavior and affected consumers. Use the full gate for broad or
-uncertain changes and integration/release checkpoints. Add tests for meaningful
-defects at the owning seam. Record decisions and results once in existing
-records. Link to them from handoffs and follow
+`docs/engineering/verification-policy.md`. Before planning commits, read
+`docs/engineering/verification-policy.md#control-test-cost-and-repetition` and
+check what the project's hooks and final gate run. Use focused checks for
+coherent changes and count overlapping results on the same inputs. Use the
+full gate for broad or uncertain changes and integration/release checkpoints.
+Add tests for meaningful defects at the owning seam. Record decisions and
+results once in existing records. Link to them from handoffs and follow
 `docs/engineering/verification-policy.md#record-decisions-and-evidence-once`
 when deciding whether a separate artifact is needed.
 

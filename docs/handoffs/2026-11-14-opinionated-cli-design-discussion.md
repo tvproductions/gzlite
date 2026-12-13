@@ -19,7 +19,7 @@ UNVERIFIED. Catalog refs stay on published 0.12.0; no tag/release or propagation
 Backplane `5904713f47fae21e94813327b4e2daa9878605e3` preserves partial prerequisite
 tooling/probe work and owner issue #37; ADR integration/0.3.0 remain pending.
 
-The [release record](../evidence/2026-11-15-0.10.0-release.md#reviewed-guidance-implementation-checkpoint--november-15)
+The [release record at this checkpoint](https://github.com/tvproductions/gzlite/blob/c83e472fa15cbfa3765204aaab249385c8af4c6f/docs/evidence/2026-11-15-0.10.0-release.md#reviewed-guidance-implementation-checkpoint--november-15)
 contains exact sources, actual results, remaining gates and registered worktree
 paths. Preserve originals and scratch. Starter 0.10.0 remains blocked under the
 approved scope; do not claim completion or start the planned CLI. Resume owning
@@ -30,7 +30,7 @@ plans from recorded checkpoints, not from the older pre-implementation note belo
 The maintainer said **“proceed with that design”** after main-thread review of
 the remote GZKit naming precedent. Both companion designs and actual separate
 ADR approvals are now captured with exact original proposal bytes/provenance.
-The [release assessment](../evidence/2026-11-15-0.10.0-release.md#approved-design-continuation-and-implementation-plan-review)
+The [release assessment at this checkpoint](https://github.com/tvproductions/gzlite/blob/c83e472fa15cbfa3765204aaab249385c8af4c6f/docs/evidence/2026-11-15-0.10.0-release.md#approved-design-continuation-and-implementation-plan-review)
 links immutable owner commits, Current decisions, reviewable implementation plans
 and the proposed Backplane native intake body. No new work item is posted and no
 product skill/integration is implemented yet. Review plans in the main conversation,
@@ -46,7 +46,7 @@ Review designs and architectural decisions in the main conversation; the
 maintainer rejected side-question prompts as the place for that review. The
 main thread accepted the responsibility split and original gz-skills design,
 then requested checking the remote GZKit drydock ADR naming plan. The
-[readiness assessment](../evidence/2026-11-15-0.10.0-release.md#main-conversation-review-and-naming-precedent)
+[readiness assessment at this checkpoint](https://github.com/tvproductions/gzlite/blob/c83e472fa15cbfa3765204aaab249385c8af4c6f/docs/evidence/2026-11-15-0.10.0-release.md#main-conversation-review-and-naming-precedent)
 records the exact source and comparison. GZKit's ratified H5 uses the same
 sequential decision/edition form with minimum-width numbers and its stated slug
 grammar. The companion drafts now cite this precedent and propose those precise

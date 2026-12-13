@@ -62,11 +62,13 @@ unrelated work and normal hooks. Editing grants no authority to install plugins,
 mutate GitHub issues, tag or publish.
 
 Follow SP verification-before-completion and the
-[verification policy](docs/engineering/verification-policy.md). Test the changed
-behavior and affected consumers once. Count hook results. Routine sync relies
-on exact-commit CI for integration. Use the full local gate for broad or
-uncertain changes and release acceptance. Add public regression tests for
-meaningful defects. [Record evidence once](docs/engineering/verification-policy.md#record-decisions-and-evidence-once).
+[verification policy](docs/engineering/verification-policy.md). Before planning
+commits, [check what the hooks and final gate run](docs/engineering/verification-policy.md#control-test-cost-and-repetition).
+Use focused checks for coherent changes and count overlapping hook results.
+Routine sync relies on exact-commit CI for integration. Use the full local
+gate for broad or uncertain changes and release acceptance. Add public
+regression tests for meaningful defects.
+[Record evidence once](docs/engineering/verification-policy.md#record-decisions-and-evidence-once).
 Keep Astral settings in the root `pyproject.toml`, including workspaces.
 
 - When a full local gate is needed, run the
@@ -80,10 +82,13 @@ Keep Astral settings in the root `pyproject.toml`, including workspaces.
 
 ## Decisions and release scope
 
-During design, execution or review, follow the [ADR policy](docs/engineering/architectural-decisions.md)
-in both lanes and reuse applicable approved `docs/decisions/` entries.
-Obtain separate explicit approval of the exact new or replacement edition
-before dependent implementation. Continue independent authorized work.
+Keep feature behavior and acceptance in its requirements or design. Reuse
+applicable approved `docs/decisions/` entries. Use the
+[ADR policy](docs/engineering/architectural-decisions.md) in both lanes when
+delivery requires a consequential choice about ownership, interfaces, persistence,
+trust or operation. When that choice requires a new or replacement decision,
+obtain separate explicit approval of the exact edition before dependent
+implementation. Continue independent authorized work.
 Keep approval evidence and edition history with the ADR. General spec, plan,
 test or release assent does not approve an ADR. Use the selected gz-skills
 procedure/template under the [exact-source qualification](docs/evidence/2026-11-15-adr-combination.md).

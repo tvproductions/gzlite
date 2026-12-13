@@ -1,22 +1,22 @@
 ---
 id: ADR-0010
 title: Support a POSIX adopter CI recipe
-revision: 1
+revision: 2
 state: Current
 decision_date: 2026-12-02
-revision_date: 2026-12-02
+revision_date: 2026-12-13
 approved_by: "project maintainer in this conversation"
 approved_revision: 1
 approval_ref: "#approval-evidence"
 ---
 
-# Support a POSIX adopter CI recipe — edition 1
+# Support a POSIX adopter CI recipe — edition 2
 
 ## Context and scope
 
-[ADR-0003 edition 1](../../decisions/ADR-0003-001-own-bootstrap-verification-in-the-starter.md)
+[ADR-0003 edition 1](ADR-0003-001-own-bootstrap-verification-in-the-starter.md)
 establishes GZ Lite's ownership of the installed verification command. The
-[current executable contract](2026-11-21-bootstrap-verification-design-edition-3.md#supported-github-actions-workflow)
+[executable contract at the time](../superpowers/specs/2026-11-21-bootstrap-verification-design-edition-3.md#supported-github-actions-workflow)
 accepts a single macOS and Windows recipe. A Python 3.14 adopter whose product
 uses Unix-only file locking can run its tests locally but cannot put a macOS
 and Linux workflow at the canonical path and pass that recipe check. A
@@ -76,6 +76,10 @@ runner combination, its migration guidance and qualification. Release scope
 and exact-source evidence remain separate from this decision.
 
 ## Edition history
+
+Edition 2, December 13, 2026. Codex repaired two reference paths as part of the
+[documentation correction](../../ROADMAP.md#selected-0240-scope--verify-established-adopters-with-independent-unittest-suites).
+The approval still applies to [edition 1 as recorded at 0.23.0](https://github.com/tvproductions/gzlite/blob/30427c5581e51d98cb6811907b911dd8a189d034/docs/decisions/ADR-0010-001-support-a-posix-adopter-ci-recipe.md).
 
 Edition 1, December 2, 2026. Drafted in response to the Framewright adoption
 report and approved the same day. Administrative capture updated the status,

@@ -113,7 +113,7 @@ bundle related changes; patches remain compatible fixes and clarifications.
 SP-BP is intended to help coordinate bundles but remains expected, deferred and
 disabled until readiness and explicit adoption. The binding rule is in
 [versioning](../versioning.md#version-contract), [baseline policy](../baseline-policy.md#release-planning)
-and [adopter instructions](../../templates/AGENTS.skills-first.md). Application,
+and [adopter instructions at the evaluated revision](https://github.com/tvproductions/gzlite/blob/1c107649154b9e62f87be6416f929b8c76234151/templates/AGENTS.skills-first.md). Application,
 template and plugin versions remain independent. The working changes are
 recorded under `Unreleased`; no next version or new release was selected.
 

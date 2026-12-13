@@ -703,7 +703,7 @@ installation/activation, companion/adopter mutation, tag or publication authorit
 ## Maintainer direction and discussion
 
 The discussion began with the saved
-[Addy Osmani overprompting article](<../You're probably overprompting Claude _ Addy Osmani (@addyosmani) on X.pdf>).
+[Addy Osmani overprompting article](https://github.com/tvproductions/gzlite/blob/30427c5581e51d98cb6811907b911dd8a189d034/docs/You%27re%20probably%20overprompting%20Claude%20_%20Addy%20Osmani%20%28%40addyosmani%29%20on%20X.pdf).
 The agent initially placed too much weight on increasing model competence as a
 substitute for explicit controls. The maintainer corrected that framing:
 

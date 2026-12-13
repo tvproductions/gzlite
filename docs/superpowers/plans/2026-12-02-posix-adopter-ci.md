@@ -9,7 +9,7 @@ the recipe and the verifier compares the normalized document against that recipe
 
 **Tech stack** Managed CPython 3.14.10, locked uv, unittest and GitHub Actions.
 
-[Approved decision](../../decisions/ADR-0010-001-support-a-posix-adopter-ci-recipe.md)
+[Approved decision](../../decisions/ADR-0010-002-support-a-posix-adopter-ci-recipe.md)
 
 - [x] Add the POSIX YAML resource with the official macOS ARM64 and Linux x64
   archive digests. Add a public CLI test accepting both recipes and rejecting

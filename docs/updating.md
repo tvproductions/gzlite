@@ -8,29 +8,21 @@ load the skill from the `gzlite` plugin on Claude and Codex or through
 guide directly.
 For Codex adopters, use [guarded apply](migrating-from-gz-starter.md#prepare-codex-during-a-reviewed-apply)
 when the approved migration includes native preparation.
-The sections below preserve procedures for historical starter releases.
-
-Version 0.6.0 adds the single template-owned `update-gz-template` skill to make
-this method discoverable inside an adopting project. Version 0.5.0 and earlier
-do not contain it; use the bootstrap below or follow the
-[adoption/upgrade runbook](adoption-0.5.md) directly.
 
 ## What an adopter invokes
 
-Accept **starter** and **starter template** as conversational references to the
-adopted `gz-starter` template. Resolve the source and recorded
-version/full SHA through `.gz-starter/bundle.lock.json` and project adoption
-context; require clarification only if another template makes the reference
-ambiguous. "Update the starter" selects template migration; "check the starter
-template" selects review without updates. Route either to `update-gz-template`
-when available, or this runbook otherwise. The shorthand does not broaden the
-requested scope to unrelated dependencies or plugins. Keep canonical identifiers
-in source records, commands and skill invocations.
+Accept **GZ Lite**, **GZ Starter**, **starter** and **starter template** as
+conversational references to the adopted `gzlite` template. Resolve its source,
+version and full SHA from `.gzlite/bundle.lock.json` and the project's adoption
+record. Use the adopter bridge for a legacy lock. “Update the starter” selects
+template migration. “Check the starter template” selects review. Route both to
+`gzl-update` when available. Keep canonical identifiers in source records,
+commands and skill invocations.
 
 After the skill is available in a fresh project session:
 
 ```text
-Use $update-gz-template to check this project's adopted starter against the
+Use $gzl-update to check this project's adopted starter against the
 latest published stable release. Explain policy and migration changes; apply
 no updates.
 ```
@@ -38,14 +30,13 @@ no updates.
 To perform a scoped migration instead:
 
 ```text
-Use $update-gz-template to upgrade this project's adopted starter to the reviewed
+Use $gzl-update to upgrade this project's adopted starter to the reviewed
 published target. Preserve project changes, reconcile managed files together,
 run the required verification, and report remaining conformance/readiness gaps.
 ```
 
-For this narrow template entry, the request establishes review versus update
-mode. Invoking `update-gz-template` alone does not authorize an upgrade, plugin
-activation, publication, or notifications.
+The request establishes review versus update mode. Review the proposed changes
+and use the approved fingerprint when applying them.
 Generic dependency work remains with `gzs-update-dependencies`, under the
 mandatory [completed-migration binding](baseline-policy.md#dependency-maintenance-means-completed-migration)
 for the starter and every adopter. Maintenance requests and bare dependency-skill
@@ -66,11 +57,11 @@ updates as pending instead of changing scope.
 
 ## Canonical sequence
 
-1. Read project authorities. Inspect the metadata of both state directories
-   and recognized entries before opening a record. If legacy, linked, or dual
-   state is present, follow the relocation procedure below. Record current
-   starter version/full SHA, component pins, explicit lane and local changes.
-   Unknown provenance requires investigation, not a guessed version.
+1. Read project authorities. Inspect `.gzlite/` and any legacy state before
+   opening a record. Follow the [adopter bridge](migrating-from-gz-starter.md)
+   for legacy, linked or dual state. Record the starter version and full SHA,
+   component pins, explicit lane and local changes. Resolve unknown provenance
+   before applying a change.
 2. Query canonical published releases. Respect the requested release or select
    the latest stable; resolve the tag's full commit in a separate clean checkout.
    Match tag, HEAD and manifest. Neither main nor a matching version label proves
@@ -104,13 +95,17 @@ The skill is a compact entry to this method, not a resolver, automatic file
 merger or conformance engine. Use the installed upstream maintenance skill when
 available; its absence does not prevent following the published runbook directly.
 
-If the reviewed release delivers `gz-starter verify`, follow the
+When the adopter uses `gzlite verify`, follow the
 [existing-adopter migration](adoption-workflow.md#migrate-existing-adopters-from-090-or-later).
 Review the hook, CI, independent verifier pin, lock and stale project instructions
 together. Keep the original coverage and runtime-design obligations and record
 the exact adopter result separately from the producer or native discovery result.
 
 ## Versioned native marketplace name
+
+The sections below preserve procedures for historical starter releases. For
+current releases use the [adopter bridge](migrating-from-gz-starter.md) and the
+[canonical sequence](#canonical-sequence) above.
 
 Releases through 0.12.1 publish one shared catalog name, `skills-first-starter`.
 Codex caches one checkout per marketplace name, so projects pinned to different

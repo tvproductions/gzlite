@@ -360,9 +360,11 @@ someone asks to publish a release.
    existing pending target. If new work exceeds it, revise the target and scope
    together; do not increment once per pending task. Update metadata/runtime
    mirrors, affected lock metadata and the unreleased changelog in the same
-   change. Routine classification and version-file reconciliation are part of
-   authorized work; do not ask the maintainer to choose a number agents can
-   derive from this policy.
+   change. In the GZ Lite publisher, record the pending target in the scope and
+   the unreleased changelog. Set the mirrors and lock metadata in the authorized
+   [release commit](#preparing-and-publishing-a-release). Routine classification
+   and version-file reconciliation are part of authorized work. Derive the
+   version from this policy.
 5. **Keep the bundle bounded.** State the release outcome, included requirement
    IDs, exclusions and measurable completion gate. An initial 0.1.0 needs that
    finite scope too. Assign unrelated/new future requirements to later minor

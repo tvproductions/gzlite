@@ -25,8 +25,8 @@ project-owned verification. Prefer the existing deptry tool plus a bounded
 unittest declaration check over a new dependency-management service. Keep
 Ruff check/format, ty and unittest as the four routine checks. Keep the other
 engineering analyzers on demand. No ledger, new skill or maintenance framework
-is introduced. Generic engineering and maintenance remain owned by gz-skills;
-the starter currently owns only `update-gz-template`.
+is introduced. Generic engineering and maintenance remain owned by gz-skills.
+GZ Lite supplies its template-update skill, `gzl-update`.
 
 The alternative of retaining the tools' varied defaults would not express the
 operator's selected consistency standard. Per-member copied tool configurations
@@ -65,8 +65,8 @@ and hyphens with underscores, and permits explicit overrides. The house rule
 selects that default over PEP 8's discouragement of underscores in package names;
 it is not a claim that PEP 8 forbids them. Ruff N999 checks Python module naming.
 Existing public import overrides require a reviewed compatibility migration.
-The starter's retained `skills_first_starter` import is such an existing
-interface; this draft does not rename it to `gz_starter`.
+GZ Lite uses the `gzlite` import. See the [adopter migration guide](../migrating-from-gz-starter.md)
+for supported bridges from earlier releases.
 
 Canonical: [uv build-backend modules](https://docs.astral.sh/uv/concepts/build-backend/#modules) — checked 2026-11-14.
 Canonical: [PEP 8 naming](https://peps.python.org/pep-0008/#naming-conventions) — checked 2026-11-14.

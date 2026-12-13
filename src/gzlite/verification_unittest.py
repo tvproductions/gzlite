@@ -23,6 +23,15 @@ class DiscoverySelection:
     top_level: str | None = None
 
 
+@dataclass(frozen=True)
+class AdditionalSuite:
+    """An independently owned suite and its locked dependency groups."""
+
+    selection: DiscoverySelection
+    directory: Path
+    groups: tuple[str, ...]
+
+
 def _directory(root: Path, raw: str, label: str) -> Path:
     relative = Path(raw)
     destination = (root / relative).resolve()
@@ -53,6 +62,44 @@ def discovery_selection(root: Path, data: dict[str, Any]) -> DiscoverySelection:
     if not selection.pattern or any(sep in selection.pattern for sep in ("/", "\\")):
         raise ValueError("unittest pattern must be a filename glob")
     return selection
+
+
+def additional_suites(
+    root: Path, primary: DiscoverySelection, data: object, dependency_groups: dict[str, Any]
+) -> tuple[AdditionalSuite, ...]:
+    """Validate ownership of additional suites without narrowing the primary suite."""
+    label = "additional_suites"
+    if not isinstance(data, list):
+        raise ValueError(f"{label}: expected an array of unittest selections")
+    directories = [_directory(root, primary.start, "start")]
+    suites = []
+    for entry in data:
+        if not isinstance(entry, dict) or "start" not in entry:
+            raise ValueError(f"{label}: each suite needs an explicit start directory")
+        options = cast("dict[str, Any]", entry.copy())
+        groups = options.pop("groups", [])
+        if not isinstance(groups, list) or any(
+            not isinstance(group, str) or group not in dependency_groups for group in groups
+        ):
+            raise ValueError(f"{label}: groups must name declared dependency groups")
+        if len(groups) != len(set(groups)):
+            raise ValueError(f"{label}: duplicate dependency group")
+        group_names = cast("list[str]", groups)
+        try:
+            selection = discovery_selection(root, options)
+        except ValueError as error:
+            raise ValueError(f"{label}: {error}") from error
+        directory = (root / selection.start).resolve()
+        if any(
+            directory.is_relative_to(other) or other.is_relative_to(directory)
+            for other in directories
+        ):
+            raise ValueError(f"{label}: overlapping unittest start directory {selection.start}")
+        if not directory.is_dir():
+            raise ValueError(f"{label}: missing unittest start directory {selection.start}")
+        directories.append(directory)
+        suites.append(AdditionalSuite(selection, directory.relative_to(root), tuple(group_names)))
+    return tuple(suites)
 
 
 def _suite_cases(suite):
@@ -209,11 +256,36 @@ def _missing_tests(
     return candidates - accounted
 
 
-def run_adopter_tests(root: Path, selection: DiscoverySelection, paths: tuple[Path, ...]) -> int:
+def run_adopter_tests(
+    root: Path,
+    selection: DiscoverySelection,
+    paths: tuple[Path, ...],
+    suites: tuple[AdditionalSuite, ...],
+) -> int:
+    """Run and account for each suite without assigning any file to two owners."""
+    primary = {path for path in paths if path.suffix == ".py"}
+    additional = []
+    for suite in suites:
+        owned = {path for path in primary if path.is_relative_to(suite.directory)}
+        primary.difference_update(owned)
+        additional.append((suite, owned))
+    if suites:
+        print(f"unittest suite: {selection.start}", flush=True)
+    failed = _run_locked_suite(root, selection, primary) != 0
+    for suite, owned in additional:
+        print(f"unittest suite: {suite.selection.start}", flush=True)
+        if _run_locked_suite(root, suite.selection, owned, suite.groups):
+            failed = True
+    return int(failed)
+
+
+def _run_locked_suite(
+    root: Path, selection: DiscoverySelection, paths: set[Path], groups: tuple[str, ...] = ()
+) -> int:
     """Launch the discovery process with the target project's actual locked Python."""
     request = {
         "selection": {key: value for key, value in asdict(selection).items() if value is not None},
-        "paths": [path.as_posix() for path in paths if path.suffix == ".py"],
+        "paths": sorted(path.as_posix() for path in paths),
     }
     # A same-size edit at the cached timestamp can otherwise execute stale tests.
     with tempfile.TemporaryDirectory(prefix="gz-verifier-bytecode-") as cache:
@@ -225,6 +297,7 @@ def run_adopter_tests(root: Path, selection: DiscoverySelection, paths: tuple[Pa
                 "--project",
                 str(root),
                 "--managed-python",
+                *(f"--group={group}" for group in groups),
                 "python",
                 "-I",
                 "-B",
