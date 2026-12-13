@@ -1,0 +1,155 @@
+"""Coordinate reviewed Codex activation and one-time checkout conversion."""
+
+import argparse
+import hashlib
+import json
+import subprocess
+from pathlib import Path
+
+from gzlite import codex_activation as activation
+from gzlite import codex_candidate as candidate
+from gzlite import codex_recovery as recovery
+from gzlite.gitenv import clean_git_env
+from gzlite.releases import SHA
+
+
+def _git(root: Path, *args: str) -> bytes:
+    return subprocess.run(
+        ["git", "--no-optional-locks", "--no-replace-objects", *args],
+        cwd=root,
+        env={**clean_git_env(), "GIT_NO_LAZY_FETCH": "1"},
+        capture_output=True,
+        check=True,
+        timeout=20,
+    ).stdout
+
+
+def _prior(root: Path, commit: str) -> bytes:
+    """Only recover an explicit, ancestral, ordinary tracked file."""
+    if not SHA.fullmatch(commit):
+        raise ValueError("use the full prior commit SHA")
+    _git(root, "merge-base", "--is-ancestor", commit, "HEAD")
+    entry = _git(root, "ls-tree", commit, "--", activation.EFFECTIVE)
+    if not entry.startswith((b"100644 blob ", b"100755 blob ")):
+        raise ValueError("prior commit lacks a regular tracked Codex configuration")
+    return _git(root, "show", f"{commit}:{activation.EFFECTIVE}")
+
+
+def _conversion(view: activation.Checkout, args: argparse.Namespace) -> bytes:
+    if args.save_prior:
+        if view.source is not None or view.local is None or not view.head:
+            raise ValueError("save the tracked configuration before conversion")
+        prior = _prior(view.root, view.head)
+        if view.local != prior or _git(view.root, "show", f":{activation.EFFECTIVE}") != prior:
+            raise ValueError("preserve and review edited configuration before saving")
+        return prior
+    if view.source is None or view.local is not None:
+        raise ValueError("restore only an absent local configuration after conversion")
+    prior = _prior(view.root, args.recover_from)
+    saved = recovery.read_optional(recovery.state_dir(view.root) / "prior.json")
+    if saved is not None and json.loads(saved) != {
+        "commit": args.recover_from,
+        "config": prior.decode(),
+    }:
+        raise ValueError("prior backup disagrees with the requested commit")
+    return candidate.bootstrap(prior)
+
+
+def _review(view: activation.Checkout, args: argparse.Namespace) -> tuple[str, bytes | None]:
+    if not (args.save_prior or args.recover_from is not None):
+        return view.fingerprint, None
+    data = _conversion(view, args)
+    action = args.recover_from or "save-prior"
+    return hashlib.sha256((view.fingerprint + action).encode() + data).hexdigest(), data
+
+
+def _replacement(view: activation.Checkout, prior: bytes | None) -> tuple[bytes, bytes]:
+    if prior is not None:
+        return prior, prior
+    if view.source is None:
+        raise ValueError("convert the tracked project selection before applying")
+    if view.local is None:
+        return view.source, candidate.bootstrap(view.source)
+    if view.base is None and view.local != view.source:
+        raise ValueError("no verified base for existing local edits, reconcile separately")
+    return view.source, candidate.candidate(view.base or view.source, view.local, view.source)
+
+
+def _apply(root: Path, args: argparse.Namespace) -> dict[str, object]:
+    def checked() -> tuple[activation.Checkout, bytes | None]:
+        view = activation.inspect_checkout(root)
+        fingerprint, prior = _review(view, args)
+        if fingerprint != args.fingerprint:
+            raise ValueError("stale activation fingerprint, review again")
+        if view.trusted is not True:
+            raise ValueError("Codex project trust unverified")
+        return view, prior
+
+    def recheck() -> None:
+        checked()
+
+    checked()
+    with recovery.apply_lock(root) as directory:
+        view, prior = checked()
+        desired, content = _replacement(view, prior)
+        with candidate.prepared(root, content, verify_only=args.save_prior) as verify:
+            if args.save_prior:
+                verify()
+                recheck()
+                backup = json.dumps({"commit": view.head, "config": content.decode()}).encode()
+                saved = directory / "prior.json"
+                if recovery.read_optional(saved) not in (None, backup):
+                    raise ValueError("preserve existing prior backup before replacing it")
+                recovery.write_private(saved, backup)
+                return {"status": "saved", "commit": view.head}
+
+            def confirm() -> None:
+                verify()
+                if activation.inspect_checkout(root).profile_digest != view.profile_digest:
+                    raise ValueError("Codex user configuration changed during verification")
+
+            recovery.replace_verified(root, content, confirm, recheck=recheck, source=desired)
+    return {
+        "status": "restored" if prior is not None else "verified",
+        "desired_current": desired == view.source,
+    }
+
+
+def run(args: argparse.Namespace) -> dict[str, object]:
+    """Never infer activation permission from a status or recovery request."""
+    from gzlite.cli import AdoptionError
+
+    root = args.project.resolve(strict=True)
+    if sum((args.save_prior, args.recover_from is not None, args.recover)) > 1:
+        raise ValueError("select one activation operation")
+    if args.recover:
+        if not args.apply or args.prepare_native or args.fingerprint:
+            raise ValueError("use --recover --apply alone for an interrupted transaction")
+        return {"status": recovery.recover(root)}
+    if args.apply:
+        if not args.fingerprint or args.prepare_native != "codex":
+            raise ValueError("apply requires --fingerprint HASH --prepare-native codex")
+        return _apply(root, args)
+    if args.fingerprint or args.prepare_native:
+        raise ValueError("fingerprint and native preparation require --apply")
+    report = activation.preview(root)
+    if args.save_prior or args.recover_from is not None or report["mode"] == "converted":
+        view = activation.inspect_checkout(root)
+        if report["fingerprint"] != view.fingerprint:
+            raise ValueError("checkout changed during preview")
+        fingerprint, prior = _review(view, args)
+        if prior is not None:
+            binding = activation.binding(root, prior)
+            if binding is None:
+                raise ValueError("missing prior Codex marketplace")
+            report.update(
+                fingerprint=fingerprint,
+                prior=binding.report(),
+                prior_commit=args.recover_from or view.head,
+            )
+        else:
+            try:
+                _replacement(view, None)
+            except (AdoptionError, ValueError) as error:
+                report["conflict"] = str(error)
+    return report

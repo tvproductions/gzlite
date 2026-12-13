@@ -79,7 +79,11 @@ def starter_plugins() -> list[dict[str, Any]]:
 
 def template_version() -> str:
     """Read the starter-owned version independently of adopter app metadata."""
-    version = bundle().get("template_version")
+    return _version(bundle())
+
+
+def _version(data: dict[str, Any]) -> str:
+    version = data.get("template_version")
     if not isinstance(version, str) or not re.fullmatch(
         r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)", version
     ):
@@ -109,8 +113,12 @@ def marketplace() -> str:
 
 def validate_bundle() -> None:
     """Require matching plugin sources, manifest versions and upstream pins."""
-    version = template_version()
-    data = bundle()
+    validate_documents(bundle(), _bundle_document)
+
+
+def validate_documents(data: dict[str, Any], read: Callable[[str], dict[str, Any]]) -> None:
+    """Check one release's own bundle and catalogs independently of the running helper."""
+    version = _version(data)
     if data.get("schema_version") != 1:
         raise AdoptionError("unsupported bundle schema")
     expected = _component_pins(data.get("components", []))
@@ -125,17 +133,19 @@ def validate_bundle() -> None:
     for host, catalog, pin, local in (
         (
             "codex",
-            ".agents/plugins/marketplace.json",
+            catalog_commands.MARKETPLACES[1],
             "ref",
             {"source": "local", "path": plugin_source},
         ),
-        ("claude", ".claude-plugin/marketplace.json", "sha", plugin_source),
+        ("claude", catalog_commands.MARKETPLACES[0], "sha", plugin_source),
     ):
         sources = {
             name: {"source": "url", "url": url, pin: ref} for name, (url, ref) in expected.items()
         }
-        _validate_marketplace(catalog, marketplace_name(version), {**sources, "gzlite": local})
-        manifest = _bundle_document(f"{plugin_source}/.{host}-plugin/plugin.json")
+        _validate_marketplace(
+            read(catalog), catalog, marketplace_name(version), {**sources, "gzlite": local}
+        )
+        manifest = read(f"{plugin_source.removeprefix('./')}/.{host}-plugin/plugin.json")
         if manifest.get("name") != "gzlite" or manifest.get("version") != version:
             raise AdoptionError(
                 f"{host} gzlite plugin manifest name or version does not match bundle"
@@ -182,9 +192,10 @@ def _bundle_document(relative: str) -> dict[str, Any]:
     return data
 
 
-def _validate_marketplace(relative: str, catalog: str, expected: dict[str, Any]) -> None:
+def _validate_marketplace(
+    data: dict[str, Any], relative: str, catalog: str, expected: dict[str, Any]
+) -> None:
     """Require one entry for each expected plugin with its declared source."""
-    data = _bundle_document(relative)
     entries = data.get("plugins")
     if (
         data.get("name") != catalog
@@ -1337,6 +1348,14 @@ def main(argv: list[str] | None = None) -> int:
         "status", help="inspect configuration without claiming runtime installation"
     )
     status_parser.add_argument("--project", type=Path, required=True)
+    activation = sub.add_parser("codex-activation", help="review checkout-local Codex activation")
+    activation.add_argument("--project", type=Path, required=True)
+    activation.add_argument("--apply", action="store_true")
+    activation.add_argument("--fingerprint")
+    activation.add_argument("--prepare-native", choices=("codex",))
+    activation.add_argument("--save-prior", action="store_true")
+    activation.add_argument("--recover-from", metavar="COMMIT")
+    activation.add_argument("--recover", action="store_true")
     backport_parser = sub.add_parser("backport", help="read-only preferred-structure assessment")
     backport_parser.add_argument("--project", type=Path, required=True)
     verify_parser = sub.add_parser("verify", help="check adopter artifacts and run required tests")
@@ -1428,6 +1447,10 @@ def main(argv: list[str] | None = None) -> int:
             result = backport(args.project)
         elif args.command == "status":
             result = status(args.project)
+        elif args.command == "codex-activation":
+            from gzlite.codex_operations import run
+
+            result = run(args)
         elif args.command == "project-settings":
             result = _settings_command(args, parser)
         elif args.command == "version":

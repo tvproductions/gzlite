@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
+import tomllib
 from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
@@ -16,6 +18,7 @@ from typing import Any, TextIO
 
 from gzlite import cli
 from gzlite.gitenv import clean_git_env
+from gzlite.paths import is_link
 
 SKILL_NAME = re.compile(r"^name:[ \t]+([a-zA-Z0-9_-]+)[ \t]*$", re.MULTILINE)
 type Skill = tuple[str, Path]
@@ -153,12 +156,11 @@ def _run(binary: str, args: list[str], cwd: Path) -> str:
             timeout=90,
             check=False,
         )
-    except subprocess.SubprocessError as error:
-        raise cli.AdoptionError(f"native {Path(binary).name} command failed: {error}") from error
+    except subprocess.SubprocessError:
+        raise cli.AdoptionError(f"native {Path(binary).name} command failed") from None
     if result.returncode != 0:
-        raise cli.AdoptionError(
-            result.stderr.strip() or f"native {Path(binary).name} command failed"
-        )
+        # Native diagnostics may quote config lines including private settings.
+        raise cli.AdoptionError(f"native {Path(binary).name} command failed")
     return result.stdout
 
 
@@ -206,7 +208,14 @@ def _sources(skills: frozenset[Skill]) -> list[dict[str, str]]:
 class Preparation:
     """Keep the outside baseline and the plan's exact identities through apply."""
 
-    def __init__(self, binding: Binding, outside: Path) -> None:
+    def __init__(
+        self,
+        binding: Binding,
+        outside: Path,
+        *,
+        release: dict[str, Any] | None = None,
+        suppressions: tuple[str, ...] = (),
+    ) -> None:
         """Capture outside state before any candidate preparation can affect it."""
         self.binding = binding
         self.outside = outside
@@ -217,9 +226,14 @@ class Preparation:
             raise cli.AdoptionError(
                 "Codex CLI is unavailable; no native preparation or files changed"
             )
-        self.parts = cli.bundle()["components"] + cli.starter_plugins()
+        self.release = release
+        if release is not None:
+            self._nested()
+        bundle = release if release is not None else cli.bundle()
+        self.parts = bundle["components"] + bundle["starter_plugins"]
         self.catalog = self.binding.setting
         self.plugins = {f"{p['name']}@{binding.name}": p["enabled_by_default"] for p in self.parts}
+        self.plugins.update(dict.fromkeys(suppressions, False))
         self.baseline = _inspect(self.binary, outside)
         self.cache = self.baseline.home / "plugins" / "cache" / binding.name
         self.snapshot = self.baseline.home / ".tmp" / "marketplaces" / binding.name
@@ -242,6 +256,18 @@ class Preparation:
 
     def _in_project(self, output: Discovery) -> None:
         """Require Codex to report the intended trusted project in the same profile."""
+        if (
+            self.release is not None
+            and output.home == self.baseline.home
+            and not (self.binding.root / ".codex/config.toml").exists()
+            and not any(layer["name"].get("type") == "project" for layer in output.layers)
+        ):
+            # No project layer exists on first bootstrap. Require explicit trust
+            # in this exact native profile until ordinary discovery can prove it.
+            with (output.home / "config.toml").open("rb") as stream:
+                projects = tomllib.load(stream).get("projects", {})
+            if projects.get(str(self.binding.root), {}).get("trust_level") == "trusted":
+                return
         if output.home != self.baseline.home or not any(
             layer["name"].get("type") == "project"
             and Path(layer["name"]["dotCodexFolder"]).resolve() == self.binding.root / ".codex"
@@ -274,14 +300,32 @@ class Preparation:
         ):
             return True
         plugins = config.get("plugins") or {}
-        return any((plugins.get(name) or {}).get("enabled") for name in self.plugins)
+        return any(
+            (plugins.get(name) or {}).get("enabled")
+            for name in self.plugins
+            if name.endswith("@" + self.binding.name)
+        )
 
-    def prepare(self) -> None:
+    def prepare(self, *, verify_only: bool = False) -> None:
         """Verify the candidate through invocation-only settings before file apply."""
         target = self.binding.root
         ordinary = _inspect(self.binary, target)
         self._in_project(ordinary)
+        if verify_only:
+            self._check_binding(ordinary)
+            self.observed = self._installed(target)
+            self._check_skills(ordinary, unique=True)
+            return
         project_plugins = {p["name"] for p in self.parts}
+        if self.release is not None:
+            # Temporary overrides retire only the previously selected project
+            # identities. A duplicate from any other source must still fail.
+            from gzlite.codex_activation import binding
+
+            path = target / ".codex/config.toml"
+            old = binding(target, path.read_bytes()) if path.exists() else None
+            if old and old.name != self.binding.name:
+                self._retire_prior(old.name)
         self.prior = frozenset(
             (n, path)
             for n, path in ordinary.skills
@@ -321,7 +365,26 @@ class Preparation:
         candidate = _inspect(self.binary, target, self.overrides)
         self._check_binding(candidate)
         self.observed = self._installed(target, self.overrides)
-        self._check_skills(candidate, unique=False)
+        self._check_skills(candidate, unique=self.release is not None)
+        if self.release is not None:
+            nested = _inspect(self.binary, self._nested(), self.overrides)
+            self._check_binding(nested)
+            self._check_skills(nested, unique=True)
+            if _inspect(self.binary, self.outside) != self.baseline:
+                raise cli.AdoptionError("Codex discovery outside the project changed")
+            self._in_project(_inspect(self.binary, target))
+
+    def _retire_prior(self, name: str) -> None:
+        """Never mask inherited activations that would return after switching."""
+        inherited = self.baseline.config.get("plugins") or {}
+        for part in self.parts:
+            identity = f"{part['name']}@{name}"
+            if identity in self.plugins:
+                # The candidate itself already suppresses this identity.
+                continue
+            if (inherited.get(identity) or {}).get("enabled"):
+                raise cli.AdoptionError("reconcile inherited prior Codex activation first")
+            self.overrides += ("-c", f"plugins.{identity}.enabled=false")
 
     def _refresh(self, extra: tuple[str, ...] = ()) -> bool:
         """Refresh only the named marketplace and report whether Codex rebuilt it."""
@@ -357,10 +420,20 @@ class Preparation:
         """Verify native installation and derive the expected skills from the pinned trees."""
         name = self.binding.name
         _git_pin(self.snapshot, self.binding.revision)
+        if self.release is not None:
+
+            def read(relative: str) -> dict[str, Any]:
+                return json.loads((self.snapshot / relative).read_bytes())
+
+            if read("bundle.json") != self.release:
+                raise cli.AdoptionError("Codex snapshot differs from the annotated release")
+            cli.validate_documents(self.release, read)
         data = json.loads(
             _run(self.binary, ["plugin", "list", "--marketplace", name, "--json", *overrides], cwd)
         )
         installed = {entry["name"]: entry for entry in data["installed"]}
+        if len(installed) != len(data["installed"]):
+            raise cli.AdoptionError("Codex reported duplicate installed plugins")
         skills: set[Skill] = set()
         for part in self.parts:
             plugin = part["name"]
@@ -422,16 +495,26 @@ class Preparation:
                 raise cli.AdoptionError(
                     "Codex discovered duplicate skills: " + ", ".join(sorted(duplicates))
                 )
-        if unique and any(n.startswith("superpowers-backplane:") for n, _ in output.skills):
-            raise cli.AdoptionError("Codex unexpectedly discovered enabled Backplane skills")
+            namespaces = {part["name"] for part in self.parts}
+            if any(n.partition(":")[0] in namespaces for n, _ in output.skills - self.observed):
+                raise cli.AdoptionError("Codex discovered unexpected skills from another source")
+
+    def _nested(self) -> Path:
+        target = self.binding.root
+        nested = target / "src"
+        if os.path.lexists(nested) and is_link(nested):
+            raise cli.AdoptionError("refusing a linked Codex probe directory")
+        if not nested.is_dir(follow_symlinks=False):
+            nested = target / ".codex"
+        relative = f"{nested.name}/.codex/config.toml"
+        if cli.check_path(target, relative).exists():
+            raise cli.AdoptionError("reconcile competing nested Codex settings before discovery")
+        return nested
 
     def verify(self) -> None:
         """Check the effective binding and outside control before closing rollback."""
         target = self.binding.root
-        nested = target / "src"
-        if not nested.is_dir(follow_symlinks=False):
-            nested = target / ".codex"
-        for cwd in (target, nested):
+        for cwd in (target, self._nested()):
             observed = _inspect(self.binary, cwd)
             self._check_binding(observed)
             self._check_skills(observed, unique=True)
