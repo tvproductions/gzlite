@@ -112,7 +112,7 @@ It covers incoming Git operations, not a remote push or hosted CI.
 
 ## Local verification
 
-All 57 Codex unittest cases passed, including the public command replay,
+All 60 Codex unittest cases passed at `db4bceb`, including the public command replay,
 both adopter lanes, trust changes, competing edits and interruption.
 The repository hooks passed on the implementation commits. Both catalog
 checks, packaged resource comparison, build from source and isolated wheel
@@ -121,3 +121,16 @@ the installed implementation. An extra unfiltered Ruff format scan also
 checked Markdown and flagged an unchanged historical example in
 `docs/superpowers/plans/2026-11-16-application-foundations.md`. The normal
 Python format gate passed.
+
+Final review found two gaps. A converted adopter could select a catalog
+that disagreed with its lock, and file-only repair could copy inherited
+marketplace names into Git. The fixes bind the reviewed input to adopter
+provenance and restrict inherited duplicate suppression to the local file.
+The scoped re-review cleared both findings. The installed wheel passed
+the updated operation tests.
+
+On that commit, a fresh disposable checkout with both snapshots available
+verified 0.18.2. A direct fast-forward preserved the exact effective file
+and reported the desired 0.20.0 selection as stale. Reviewed apply then
+verified 0.20.0. The disposable profile checksum stayed unchanged through
+both operations. This was another checkout on the same Mac.
