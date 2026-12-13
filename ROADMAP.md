@@ -4,9 +4,9 @@
 
 The pending minor also covers opt-in [checkout-local Codex activation tooling](docs/superpowers/plans/2026-12-13-codex-local-activation.md).
 The [approved design](docs/superpowers/specs/2026-12-13-codex-local-activation-design.md)
-preserves existing interfaces. The [local trials](docs/evidence/2026-12-13-codex-sync-replay.md#checkout-local-activation-trial) cover one Mac.
-Publisher conversion is deferred until two-machine qualification and
-coordinated recovery. The handoff requirement below remains independent.
+preserves existing interfaces. [Two-machine CLI qualification](docs/evidence/2026-12-13-codex-sync-replay.md#two-machine-cli-qualification) passed.
+Publisher conversion awaits a separately approved, coordinated first pull.
+The handoff requirement below remains independent.
 
 Published baseline **0.21.2** at `09f211ca16354ea1c6b74d6b650c30bbaffd90f7`.
 Target **0.22.0 / minor** makes bare `handoff` request the same save, commit,

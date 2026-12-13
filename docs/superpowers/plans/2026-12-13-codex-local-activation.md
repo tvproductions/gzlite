@@ -54,5 +54,5 @@ Keep legacy defaults, both adopter lanes, publisher independence, project trust 
 
 - [x] Update `AGENTS.md`, `docs/structure.md`, `docs/adoption.md`, `docs/engineering/verification-policy.md` and managed guidance. Check drift even when old skills load. Preserve status and recovery access. Regenerate affected mirrors and test installed artifacts.
 - [x] Run [checkout gates](../../engineering/verification-policy.md#starter-checkout-gates), including resource parity and both catalog checks. Verify no implicit activation in the legacy path.
-- [ ] On two independent machines compare empty, old-only and prepared profiles before and after direct and managed pulls. Record fresh root, nested and outside skill paths, installed revisions, user settings and retry outcomes. Keep Desktop evidence separate.
+- [x] On two independent machines compare empty, old-only and prepared profiles before and after direct and managed pulls. Record fresh root, nested and outside skill paths, installed revisions, user settings and retry outcomes. Keep Desktop evidence separate.
 - [x] Report unverified hosts and failures. Keep publisher conversion blocked until qualification and coordinated recovery are complete. Tooling delivery and live cutover are separate decisions.

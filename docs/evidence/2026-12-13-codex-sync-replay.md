@@ -134,3 +134,30 @@ verified 0.18.2. A direct fast-forward preserved the exact effective file
 and reported the desired 0.20.0 selection as stale. Reviewed apply then
 verified 0.20.0. The disposable profile checksum stayed unchanged through
 both operations. This was another checkout on the same Mac.
+
+## Two-machine CLI qualification
+
+The [same replay](../../tools/verify_codex_activation.py) passed on this
+macOS ARM64 host and a separate [GitHub-hosted Ubuntu runner](https://github.com/tvproductions/gzlite/actions/runs/49113337299)
+with Codex CLI 0.177.3. The runner tested commit
+`0ae746c7e745703e0ea51d1f717d3ba4e1279a04`. Run the manual
+[qualification workflow](../../.github/workflows/codex-qualification.yml)
+on a trusted revision to repeat it.
+
+Each run bootstrapped an empty profile, verified a legacy checkout,
+recovered after Git removed its tracked settings, and exercised both
+direct pull and fetch followed by reviewed fast-forward. Both checkouts
+kept the old effective bytes until explicit activation. The first apply
+prepared the replacement and the other reused that prepared snapshot.
+The four required skills resolved under the 0.18.2 cache before and after
+each pull and under 0.20.0 after activation, at the root and in `src/`.
+The native verifier checked installed revisions against the release pins.
+The outside inventory and profile bytes were unchanged. Both worktrees
+were clean. Failed preparation and retry are covered by
+[fixture tests](../../tests/test_codex_operations.py), separately from
+the successful native runs.
+
+This qualifies the tested CLI transition. Desktop reload and Windows
+remain unverified. The live publisher still uses its tracked binding.
+A coordinated first pull and maintainer approval remain prerequisites
+to conversion.
