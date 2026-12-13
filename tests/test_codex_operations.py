@@ -5,6 +5,7 @@ import io
 import json
 import os
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 from typing import Any
@@ -27,6 +28,9 @@ class Operations(unittest.TestCase):
         self.upstream = base / "upstream"
         self.upstream.mkdir()
         self.enterContext(patch.dict(os.environ, CODEX_HOME=str(self.home)))
+        self.resources = cli.HERE
+        self.release = cli.bundle()
+        self.release["template_version"] = "0.18.0"
         self.enterContext(patch.object(cli, "HERE", base))
         (self.home / "config.toml").write_text(
             f'[projects.{json.dumps(str(self.root))}]\ntrust_level = "trusted"\n'
@@ -63,6 +67,69 @@ class Operations(unittest.TestCase):
         return self.invoke(
             *mode, "--apply", "--prepare-native", "codex", "--fingerprint", fingerprint, error=error
         )
+
+    def record(self, **overrides):
+        lock = self.root / ".gzlite/bundle.lock.json"
+        lock.parent.mkdir(exist_ok=True)
+        starter = {"repository": cli.ORIGIN, "version": "0.18.0", "revision": "a" * 40}
+        record = dict(schema_version=1, starter=starter, components=self.release["components"])
+        lock.write_text(json.dumps(record | overrides))
+
+    def test_adopter_pin_must_match_except_for_prior_recovery(self):
+        self.convert()
+        self.record(starter={"repository": cli.ORIGIN, "version": "0.19.0", "revision": "b" * 40})
+        self.assertIn("lock", self.invoke(error=True))
+        with (
+            patch.object(cli, "require_tagged_release", return_value=self.release),
+            patch("gzlite.codex_native.Preparation"),
+        ):
+            self.apply("--recover-from", self.old)
+        self.assertEqual(self.local.read_bytes(), OLD)
+
+    def test_review_includes_adopter_lock_and_checks_components_when_online(self):
+        self.convert()
+        self.record()
+        reviewed = self.invoke()["fingerprint"]
+        self.record(project="changed")
+        with (
+            patch.object(cli, "require_tagged_release", return_value=self.release),
+            patch("gzlite.codex_native.Preparation"),
+        ):
+            self.assertIn("stale", self.apply(error=True, reviewed=reviewed))
+            first, *rest = self.release["components"]
+            self.record(components=[first | {"revision": "f" * 40}, *rest])
+            self.assertIn("lock", self.apply(error=True))
+        self.assertFalse(self.local.exists())
+
+    def test_localize_keeps_inherited_duplicates_private_until_activation(self):
+        self.convert()
+        self.record()
+        profile = self.home / "config.toml"
+        inherited = profile.read_bytes() + (
+            b'[plugins."superpowers@private-profile"]\nenabled=true\n'
+            b'[plugins."gzlite@gzlite-0-18-0"]\nenabled=true\n'
+            b'[plugins."other@private-profile"]\nenabled=true\n'
+        )
+        profile.write_bytes(inherited)
+        self.source.write_bytes(OLD.replace(b"true", b"false", 1))
+        with (
+            patch.object(cli, "HERE", self.resources),
+            patch.object(cli, "require_tagged_release", return_value=self.release),
+        ):
+            cli.localize(self.root, "a" * 40, host="codex", apply=True)
+        self.assertNotIn(b"private-profile", self.source.read_bytes())
+        git(self.root, "add", ".")
+        git(self.root, "commit", "-qm", "repair")
+        self.assertIn("suppress inherited duplicates", self.invoke()["changes"])
+        with patch("gzlite.codex_candidate.prepared"):
+            self.apply()
+        plugins = tomllib.loads(self.local.read_text())["plugins"]
+        self.assertIs(plugins["superpowers@private-profile"]["enabled"], False)
+        self.assertIs(plugins["gzlite@gzlite-0-18-0"]["enabled"], True)
+        self.assertNotIn("other@private-profile", plugins)
+        self.assertEqual(profile.read_bytes(), inherited)
+        self.assertFalse(self.invoke()["changes"])
+        self.assertFalse(git(self.root, "status", "--porcelain"))
 
     def test_conversion_and_offline_pull_preserve_previous_activation(self):
         self.convert()

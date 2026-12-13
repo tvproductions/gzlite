@@ -14,8 +14,8 @@ from gzlite import cli
 from gzlite.codex_native import Binding
 from gzlite.gitenv import clean_git_env
 from gzlite.native_identity import is_starter_marketplace
+from gzlite.paths import BUNDLE_LOCK, space_free
 from gzlite.paths import CODEX_SOURCE as SOURCE
-from gzlite.paths import space_free
 from gzlite.releases import SHA, TaggedRelease
 
 EFFECTIVE = ".codex/config.toml"
@@ -66,6 +66,8 @@ class Checkout:
     trusted: bool | None
     fingerprint: str
     profile_digest: bytes
+    adopter_lock: bytes | None
+    profile: bytes | None
 
 
 def _git(root: Path, *args: str, optional: bool = False) -> str:
@@ -186,6 +188,28 @@ def _trust(profile: bytes | None, root: Path) -> bool | None:
     return None
 
 
+def check_adopter(selected: Binding, lock: bytes | None, release: dict[str, Any] | None) -> None:
+    """Check recorded provenance even when the published catalog is unavailable offline."""
+    if lock is None:
+        return
+    record = json.loads(lock)
+    expected = {
+        "repository": cli.ORIGIN,
+        "version": selected.version,
+        "revision": selected.revision,
+    }
+    if (
+        not isinstance(record, dict)
+        or record.get("schema_version") != 1
+        or record.get("starter") != expected
+    ):
+        raise cli.AdoptionError("Codex selection differs from the adopter lock")
+    components = record.get("components")
+    cli._component_pins(components)
+    if release is not None and components != release["components"]:
+        raise cli.AdoptionError("Codex release components differ from the adopter lock")
+
+
 def inspect_checkout(root: Path, *, recovery_mode: bool = False) -> Checkout:
     """Capture all review inputs from this worktree and Codex profile."""
     from gzlite.codex_recovery import read_optional, state_dir
@@ -208,7 +232,11 @@ def inspect_checkout(root: Path, *, recovery_mode: bool = False) -> Checkout:
     if source is not None and desired is None and not recovery_mode:
         raise cli.AdoptionError("missing starter marketplace in Codex source")
     release = _release(desired) if desired and not recovery_mode else None
-    inputs = (root, head, source, local, base, prior, home, profile)
+    lock = None
+    if desired and not recovery_mode:
+        lock = read_optional(cli.check_path(root, BUNDLE_LOCK))
+        check_adopter(desired, lock, release.bundle if release else None)
+    inputs = (root, head, source, local, base, prior, home, profile, lock)
     digest = hashlib.sha256()
     for item in inputs:
         value = item if isinstance(item, bytes) else str(item).encode()
@@ -225,6 +253,8 @@ def inspect_checkout(root: Path, *, recovery_mode: bool = False) -> Checkout:
         _trust(profile, root),
         digest.hexdigest(),
         hashlib.sha256(str(home).encode() + b"\0" + (profile or b"")).digest(),
+        lock,
+        profile,
     )
 
 

@@ -59,6 +59,26 @@ def bootstrap(desired: bytes) -> bytes:
     return desired
 
 
+def suppress_duplicates(content: bytes, profile: bytes | None) -> bytes:
+    """Add local overrides for enabled, inherited alternatives only."""
+    plugins = tomllib.loads((profile or b"").decode()).get("plugins", {})
+    if not isinstance(plugins, dict):
+        raise cli.AdoptionError("invalid Codex profile plugins")
+    text = content.decode()
+    existing = tomllib.loads(text)["plugins"]
+    newline = "\r\n" if "\r\n" in text else "\n"
+    for identity, setting in plugins.items():
+        if (
+            identity not in existing
+            and identity.partition("@")[0] in _DEFAULTS
+            and re.fullmatch(r"[a-zA-Z0-9_-]+@[a-zA-Z0-9_-]+", identity)
+            and isinstance(setting, dict)
+            and setting.get("enabled") is True
+        ):
+            text += f'{newline}[plugins."{identity}"]{newline}enabled = false{newline}'
+    return text.encode()
+
+
 def _move(text: str, old: codex_native.Binding, new: codex_native.Binding) -> str:
     """Edit only explicit managed headers and the selected ref, retaining comments."""
     if old.name == new.name:
@@ -138,13 +158,14 @@ def _native_errors() -> Generator[None]:
 
 @contextmanager
 def prepared(
-    root: Path, desired: bytes, *, verify_only: bool = False
+    root: Path, desired: bytes, *, verify_only: bool = False, adopter_lock: bytes | None = None
 ) -> Generator[Callable[[], None]]:
     """Prepare the selected release and retain the outside control until verification."""
     selected, settings = _selection(root, desired)
     with tempfile.TemporaryDirectory(prefix="gzlite-control-") as outside:
         with _native_errors():
             release = cli.require_tagged_release(selected.revision, selected.version)
+            codex_activation.check_adopter(selected, adopter_lock, release)
             parts = release["components"] + release["starter_plugins"]
             if {part["name"]: part["enabled_by_default"] for part in parts} != _DEFAULTS:
                 raise cli.AdoptionError("unsupported Codex release activation")

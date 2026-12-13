@@ -502,7 +502,7 @@ def _configuration_candidates(
         if host == "codex"
         else project_json(old_config, host, ref, active, marketplace())
     )
-    config = _scoped_config(config, host, ref, active, marketplace())
+    config = _scoped_config(config, host, ref, active, marketplace(), config_path)
     candidates = {
         config_path: config,
         BUNDLE_LOCK: json.dumps(lock, indent=2) + "\n",
@@ -982,10 +982,10 @@ def _inherited_plugins(host: str) -> dict[str, Any]:
 
 
 def _scoped_config(
-    existing: str, host: str, ref: str, parts: list[dict[str, Any]], catalog: str
+    existing: str, host: str, ref: str, parts: list[dict[str, Any]], catalog: str, path: str
 ) -> str:
     """Apply native project precedence without invoking an installation command."""
-    inherited = _inherited_plugins(host)
+    inherited = {} if path == CODEX_SOURCE else _inherited_plugins(host)
     if host == "codex":
         return codex_scope(existing, inherited, ref, parts, catalog)
     if host == "claude":
@@ -1043,7 +1043,7 @@ def localize(project: Path, ref: str, *, host: str, apply: bool = False) -> dict
     for name, path in paths.items():
         before[name] = path.read_bytes() if path.exists() else None
         existing = before[name].decode("utf-8") if before[name] is not None else ""
-        payload = _scoped_config(existing, host, ref, parts, catalog)
+        payload = _scoped_config(existing, host, ref, parts, catalog, name)
         if before[name] != payload.encode("utf-8"):
             writes[name] = payload
     if apply:

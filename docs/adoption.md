@@ -335,6 +335,11 @@ gzlite codex-activation --project ROOT
 
 Compare desired and effective pins, changes, conflicts and pending checks.
 Even `current` leaves discovery unobserved. Review source changes privately.
+For adopters, reconcile the source with the recorded starter repository,
+version, commit and component selections before activation. Keep inherited
+marketplace names out of tracked settings. Suppress machine-specific
+duplicates in the local file during reviewed activation. Check the Git
+diff for any private settings already present before the conversion.
 Bootstrap from source or an ancestral blob accepts the managed selection,
 disabled duplicate sources and string settings `model`,
 `model_reasoning_effort` and `model_verbosity`. Automatic shared edits

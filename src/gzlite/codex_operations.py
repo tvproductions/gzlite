@@ -76,16 +76,19 @@ def _review(view: activation.Checkout, args: argparse.Namespace) -> tuple[str, b
     return hashlib.sha256((view.fingerprint + action).encode() + data).hexdigest(), data
 
 
-def _replacement(view: activation.Checkout, prior: bytes | None) -> tuple[bytes, bytes]:
+def _replacement(view: activation.Checkout, prior: bytes | None) -> tuple[bytes, bytes, bool]:
     if prior is not None:
-        return prior, prior
+        return prior, prior, False
     if view.source is None:
         raise ValueError("convert the tracked project selection before applying")
     if view.local is None:
-        return view.source, candidate.bootstrap(view.source)
-    if view.base is None and view.local != view.source:
+        content = candidate.bootstrap(view.source)
+    elif view.base is None and view.local != view.source:
         raise ValueError("no verified base for existing local edits, reconcile separately")
-    return view.source, candidate.candidate(view.base or view.source, view.local, view.source)
+    else:
+        content = candidate.candidate(view.base or view.source, view.local, view.source)
+    scoped = candidate.suppress_duplicates(content, view.profile)
+    return view.source, scoped, scoped != content
 
 
 def _apply(root: Path, args: argparse.Namespace) -> dict[str, object]:
@@ -104,8 +107,10 @@ def _apply(root: Path, args: argparse.Namespace) -> dict[str, object]:
     checked()
     with recovery.apply_lock(root) as directory:
         view, prior = checked()
-        desired, content = _replacement(view, prior)
-        with candidate.prepared(root, content, verify_only=args.save_prior) as verify:
+        desired, content, _ = _replacement(view, prior)
+        with candidate.prepared(
+            root, content, verify_only=args.save_prior, adopter_lock=view.adopter_lock
+        ) as verify:
             if args.save_prior:
                 verify()
                 recheck()
@@ -129,6 +134,8 @@ def _apply(root: Path, args: argparse.Namespace) -> dict[str, object]:
                 )
                 if final.profile_digest != view.profile_digest:
                     raise ValueError("Codex user configuration changed during verification")
+                if final.adopter_lock != view.adopter_lock:
+                    raise ValueError("adopter lock changed during verification")
 
             recovery.replace_verified(root, content, confirm, recheck=recheck, source=desired)
     return {
@@ -183,7 +190,13 @@ def run(args: argparse.Namespace) -> dict[str, object]:
             )
         else:
             try:
-                _replacement(view, None)
+                _, _, suppress = _replacement(view, None)
+                if suppress:
+                    changes = report["changes"]
+                    if isinstance(changes, list):
+                        report["changes"] = [*changes, "suppress inherited duplicates"]
+                    if report["status"] == "current":
+                        report["status"] = "stale"
             except (AdoptionError, ValueError) as error:
                 report["conflict"] = str(error)
     return report
