@@ -1,7 +1,9 @@
 # Cognitive engine consumer boundary
 
-Status: consumer preparation shipped in 0.7.1; the shared engine remains
-unselected/uninstalled. This starter contains no scorer or private fork.
+The publisher uses `gz-mindload` 0.1.1 in its standard Python hygiene group.
+The engine passed independent qualification on managed CPython 3.14.11.
+The publisher corpus exceeded ceiling 15, so strict cognitive acceptance
+remains conditional. [Integration evidence](../evidence/2026-12-14-gz-mindload-qualification.md)
 
 ## Starter-wide qualification deferral
 
@@ -35,17 +37,11 @@ qualification work; it does not itself establish conformance. End the deferral
 for a consumer only after the completion evidence below exists for its actual
 runtime, source scope and installed candidate.
 
-The maintainer also directed near-term design toward a separate, maintained
-Python project extracting the engine from gzkit, ultimately published on PyPI
-and installable with uv. Treat that as a planned shared dependency for gzkit,
-the starter and other consumers, not a dependency on the gzkit application.
-The maintainer selected **Python API plus CLI** as sufficient for the first
-release, with a small, maintainable extraction and **MCP/plugin integration
-deferred**. Keep that first release bounded independently of the broader starter
-CLI design. Package/repository identity, exact API/CLI contract, runtime support,
-maintenance/release contract and extraction details remain to be designed.
-No new project, dependency or publication is delivered merely by recording this
-direction.
+The maintainer selected a separately maintained extraction from gzkit with a
+**Python API plus CLI**. `gz-mindload` provides both and is independently
+released on PyPI. GZ Lite owns its source scope, acceptance evidence and ceiling.
+MCP and plugin integration remain deferred.
+[Engine release](https://github.com/tvproductions/gz-mindload/releases/tag/v0.1.1)
 
 ## Historical source observation
 
@@ -90,16 +86,14 @@ The fixture suite is scoped to CPython 3.14. It establishes neither Python 3.12
 nor embedded X-Plane compatibility. Those need applicable grammar fixtures and
 actual runtime/host evidence before an upstream selection is adopted there.
 
-## Commands after the upstream candidate is available
+## Run the publisher's on-demand checks
 
-First review the official release, ownership/license, API and supported runtimes.
-Select the exact engine in the applicable hygiene group through uv, regenerate
-its lock and verify its installed provenance. Replace `UPSTREAM_MODULE` below
-with that actual module; it is a placeholder, not a currently available package.
+Run on the standard managed CPython pin. Both commands select the scorer from
+the locked hygiene group and record its installed provenance.
 
 ```powershell
-uv run --locked --group hygiene python -m tools.engineering.cognitive_qualification --engine UPSTREAM_MODULE:score_cognitive --output QUALIFICATION_JSON
-uv run --locked --group hygiene python -m tools.engineering.cognitive_check --engine UPSTREAM_MODULE:score_cognitive --root . --paths src tests tools --output CORPUS_JSON
+uv run --locked --group hygiene python -m tools.engineering.cognitive_qualification --engine gz_mindload:score_cognitive --output QUALIFICATION_JSON
+uv run --locked --group hygiene python -m tools.engineering.cognitive_check --engine gz_mindload:score_cognitive --root . --paths src tests tools --output CORPUS_JSON
 ```
 
 The CLI requires installed distribution/version metadata and records the actual
@@ -117,22 +111,18 @@ qualification in the corpus gate, source/discovery/scope/output errors. Partial
 measurements cannot pass. Valid modules with no scored units have a null maximum;
 missing/empty source scopes fail. No synthetic zeros or baseline waivers.
 
-The 16 consumer regressions use explicit fixture-answer adapters to test
-comparison, discovery and failure handling. Their success is not a scorer
-qualification result. The real source corpus has not been cognitively measured
-with a new engine. Keep existing failed evidence and the documented deferral.
+The consumer regressions use fixture-answer adapters to exercise comparison,
+discovery and failure handling. Use the independent qualification command for
+the installed scorer and retain the exact corpus result separately.
 
 ## Completion still required
 
-Once the shared project delivers a candidate, pin/qualify it, run the actual corpus, compare
-qualified names/population/scores with the retained historical evidence, and
-review every violation without changing thresholds. Record exact engine version,
-source hashes, counting semantics, runtime, findings and owned legacy baselines.
-End the deferral only after genuine qualification and required checks pass.
+Use the [publisher baseline](../evidence/2026-12-14-gz-mindload-qualification.md)
+to review and reduce existing violations without raising the threshold. Retain
+the actual failed result alongside any legacy baseline and compare identities
+and scores on the same metric and source scope. End the acceptance deferral
+for a consumer after its required checks pass.
 
-Run the full repository gate plus explicit analyzer regressions and verify CI
-for the eventual engine implementation commit. Keep deeper analysis outside the
-four routine hooks and routine CI. Engine implementation, gzkit migration,
-consumer adoption and publication remain separately scoped work. Record an exact
-released distribution/version, license/provenance, supported runtime proof and
-source-independent installed behavior before claiming the shared dependency ready.
+Keep deeper analysis outside the four routine hooks and routine CI. Adopters
+qualify their own installed version, runtime and corpus. The package's Python
+3.14 support leaves the standalone 3.12 and embedded XPPython3 lanes deferred.

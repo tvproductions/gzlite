@@ -287,20 +287,18 @@ shared-engine qualification requirement. See the historical
 [defect assessment](../evidence/2026-10-24-complexipy-assessment.md) and current
 [maintenance receipt](../evidence/2026-11-14-starter-maintenance.md).
 
-The maintainer selected a separately maintained Python project extracting the
-shared engine from gzkit, with eventual PyPI distribution and uv installation.
-The package/API and migration design remain pending. The
-starter's [consumer qualification boundary](cognitive-integration.md) prepares
-fixtures, independent corpus inventory and ceiling enforcement; it supplies no
-scoring implementation. The engine remains unselected/uninstalled, so these
-tools and their passing regression tests do not establish cognitive acceptance.
+The GZ Lite publisher pins the shared `gz-mindload` engine in the standard
+Python hygiene group. Use the [consumer qualification procedure](cognitive-integration.md)
+to qualify the installed scorer and measure the declared source scope. The
+publisher's qualified corpus run measured violations at ceiling 15. Keep that
+failure visible in its acceptance evidence. [Integration evidence](../evidence/2026-12-14-gz-mindload-qualification.md)
+
 Apply the [starter-wide qualification deferral](cognitive-integration.md#starter-wide-qualification-deferral)
-to the starter and both adopter lanes until delivery and successful consumer
-qualification/measurement. Record DEFERRED / measurement UNKNOWN with this policy
-as authority; no separate adopter waiver is required. Missing shared-engine
-delivery alone does not block adoption/release progression. Retain ceiling 15,
-existing findings and all other checks; report conditional acceptance and never
-strict cognitive or full strict conformance. Do not substitute a private scorer.
+to release and adoption acceptance until each affected consumer has successful
+qualification and measurement. Record **DEFERRED / measurement UNKNOWN** when
+the consumer lacks its own measurement. Record failed measurements as failed.
+Retain ceiling 15, existing findings and all other checks. Report conditional
+acceptance wherever this deferral applies.
 
 ### Adopter class cohesion requirement
 

@@ -94,16 +94,17 @@ any remaining root build-only coverage and embedded-host verification
 questions. Keep adopter schedules and approvals project-owned.
 [Dependabot scope](docs/engineering/dependabot.md)
 
+### Reduce measured cognitive complexity
+
+The starter maintainer owns the existing violations in the qualified
+`gz-mindload` publisher baseline. Select bounded fixes by component, compare
+each affected scope with the baseline, and keep the measured ceiling at 15.
+Revisit the remaining failures at release preflight. Review a separately
+supported route for standalone Python 3.12 and embedded XPPython3 if required.
+[Publisher baseline](docs/evidence/2026-12-14-gz-mindload-qualification.md) ·
+[Acceptance policy](docs/engineering/cognitive-integration.md#completion-still-required)
+
 ## Unscheduled upstream dependencies
-
-### Cognitive engine integration
-
-When a shared engine candidate is available, qualify the selected CPython AST
-approach at ceiling 15 with independent corpus evidence, including keyword
-conditionals and functions under module-level loops and match statements.
-Revisit the current deferral at release preparation and candidate delivery.
-[Integration boundary](docs/engineering/cognitive-integration.md) ·
-[Tracking issue](https://github.com/tvproductions/gzlite/issues/1)
 
 ### Backplane readiness
 

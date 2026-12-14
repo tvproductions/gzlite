@@ -1,0 +1,741 @@
+{
+  "contract": "gzkit-cognitive-v1",
+  "python": "3.14.11",
+  "fixtures_sha256": "466c2d0836231335f0f9abe09cd6c73b509db113ae556952b62cf4a8fee00eee",
+  "status": "passed",
+  "cases": [
+    {
+      "case": "plain",
+      "expected": [
+        {
+          "name": "plain",
+          "line": 1,
+          "score": 0
+        }
+      ],
+      "observed": [
+        {
+          "name": "plain",
+          "line": 1,
+          "score": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "conditional_tuple",
+      "expected": [
+        {
+          "name": "choose",
+          "line": 1,
+          "score": 9
+        }
+      ],
+      "observed": [
+        {
+          "name": "choose",
+          "line": 1,
+          "score": 9
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "conditional_keywords",
+      "expected": [
+        {
+          "name": "choose",
+          "line": 1,
+          "score": 9
+        }
+      ],
+      "observed": [
+        {
+          "name": "choose",
+          "line": 1,
+          "score": 9
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "module_for",
+      "expected": [
+        {
+          "name": "inside",
+          "line": 2,
+          "score": 1
+        }
+      ],
+      "observed": [
+        {
+          "name": "inside",
+          "line": 2,
+          "score": 1
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "module_while",
+      "expected": [
+        {
+          "name": "inside",
+          "line": 2,
+          "score": 1
+        }
+      ],
+      "observed": [
+        {
+          "name": "inside",
+          "line": 2,
+          "score": 1
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "module_if",
+      "expected": [
+        {
+          "name": "inside",
+          "line": 2,
+          "score": 1
+        }
+      ],
+      "observed": [
+        {
+          "name": "inside",
+          "line": 2,
+          "score": 1
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "module_with",
+      "expected": [
+        {
+          "name": "inside",
+          "line": 2,
+          "score": 1
+        }
+      ],
+      "observed": [
+        {
+          "name": "inside",
+          "line": 2,
+          "score": 1
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "module_for_else",
+      "expected": [
+        {
+          "name": "fallback",
+          "line": 4,
+          "score": 0
+        }
+      ],
+      "observed": [
+        {
+          "name": "fallback",
+          "line": 4,
+          "score": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "module_match",
+      "expected": [
+        {
+          "name": "inside",
+          "line": 3,
+          "score": 1
+        }
+      ],
+      "observed": [
+        {
+          "name": "inside",
+          "line": 3,
+          "score": 1
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "class_under_module_loop",
+      "expected": [
+        {
+          "name": "Holder.method",
+          "line": 3,
+          "score": 1
+        }
+      ],
+      "observed": [
+        {
+          "name": "Holder.method",
+          "line": 3,
+          "score": 1
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "method_under_class_match",
+      "expected": [
+        {
+          "name": "Holder.method",
+          "line": 4,
+          "score": 1
+        }
+      ],
+      "observed": [
+        {
+          "name": "Holder.method",
+          "line": 4,
+          "score": 1
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "guarded_duplicate_names",
+      "expected": [
+        {
+          "name": "choose",
+          "line": 2,
+          "score": 0
+        },
+        {
+          "name": "choose",
+          "line": 4,
+          "score": 0
+        }
+      ],
+      "observed": [
+        {
+          "name": "choose",
+          "line": 2,
+          "score": 0
+        },
+        {
+          "name": "choose",
+          "line": 4,
+          "score": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "try_handler_finally",
+      "expected": [
+        {
+          "name": "handled",
+          "line": 4,
+          "score": 0
+        },
+        {
+          "name": "finalized",
+          "line": 6,
+          "score": 0
+        }
+      ],
+      "observed": [
+        {
+          "name": "handled",
+          "line": 4,
+          "score": 0
+        },
+        {
+          "name": "finalized",
+          "line": 6,
+          "score": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "nested_function_folds",
+      "expected": [
+        {
+          "name": "outer",
+          "line": 1,
+          "score": 2
+        }
+      ],
+      "observed": [
+        {
+          "name": "outer",
+          "line": 1,
+          "score": 2
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "nested_class_folds",
+      "expected": [
+        {
+          "name": "factory",
+          "line": 1,
+          "score": 3
+        }
+      ],
+      "observed": [
+        {
+          "name": "factory",
+          "line": 1,
+          "score": 3
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "nested_classes_qualified",
+      "expected": [
+        {
+          "name": "Outer.Inner.method",
+          "line": 3,
+          "score": 0
+        }
+      ],
+      "observed": [
+        {
+          "name": "Outer.Inner.method",
+          "line": 3,
+          "score": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "async_loops",
+      "expected": [
+        {
+          "name": "consume",
+          "line": 1,
+          "score": 3
+        }
+      ],
+      "observed": [
+        {
+          "name": "consume",
+          "line": 1,
+          "score": 3
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "async_context",
+      "expected": [
+        {
+          "name": "consume",
+          "line": 1,
+          "score": 1
+        }
+      ],
+      "observed": [
+        {
+          "name": "consume",
+          "line": 1,
+          "score": 1
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "elif_hybrid",
+      "expected": [
+        {
+          "name": "choose",
+          "line": 1,
+          "score": 3
+        }
+      ],
+      "observed": [
+        {
+          "name": "choose",
+          "line": 1,
+          "score": 3
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "else_nested_if",
+      "expected": [
+        {
+          "name": "choose",
+          "line": 1,
+          "score": 4
+        }
+      ],
+      "observed": [
+        {
+          "name": "choose",
+          "line": 1,
+          "score": 4
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "nested_conditional",
+      "expected": [
+        {
+          "name": "choose",
+          "line": 1,
+          "score": 3
+        }
+      ],
+      "observed": [
+        {
+          "name": "choose",
+          "line": 1,
+          "score": 3
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "like_boolean_sequence",
+      "expected": [
+        {
+          "name": "choose",
+          "line": 1,
+          "score": 1
+        }
+      ],
+      "observed": [
+        {
+          "name": "choose",
+          "line": 1,
+          "score": 1
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "mixed_boolean_sequences",
+      "expected": [
+        {
+          "name": "choose",
+          "line": 1,
+          "score": 4
+        }
+      ],
+      "observed": [
+        {
+          "name": "choose",
+          "line": 1,
+          "score": 4
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "negated_boolean_sequence",
+      "expected": [
+        {
+          "name": "choose",
+          "line": 1,
+          "score": 1
+        }
+      ],
+      "observed": [
+        {
+          "name": "choose",
+          "line": 1,
+          "score": 1
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "comprehension_filters",
+      "expected": [
+        {
+          "name": "select",
+          "line": 1,
+          "score": 3
+        }
+      ],
+      "observed": [
+        {
+          "name": "select",
+          "line": 1,
+          "score": 3
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "guard_and_case_body",
+      "expected": [
+        {
+          "name": "select",
+          "line": 1,
+          "score": 5
+        }
+      ],
+      "observed": [
+        {
+          "name": "select",
+          "line": 1,
+          "score": 5
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "defaults",
+      "expected": [
+        {
+          "name": "choose",
+          "line": 1,
+          "score": 2
+        }
+      ],
+      "observed": [
+        {
+          "name": "choose",
+          "line": 1,
+          "score": 2
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "nested_decorator",
+      "expected": [
+        {
+          "name": "outer",
+          "line": 1,
+          "score": 1
+        }
+      ],
+      "observed": [
+        {
+          "name": "outer",
+          "line": 1,
+          "score": 1
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "lambda_body",
+      "expected": [
+        {
+          "name": "choose",
+          "line": 1,
+          "score": 2
+        }
+      ],
+      "observed": [
+        {
+          "name": "choose",
+          "line": 1,
+          "score": 2
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "direct_recursion",
+      "expected": [
+        {
+          "name": "factorial",
+          "line": 1,
+          "score": 2
+        }
+      ],
+      "observed": [
+        {
+          "name": "factorial",
+          "line": 1,
+          "score": 2
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "method_recursion",
+      "expected": [
+        {
+          "name": "Tree.depth",
+          "line": 2,
+          "score": 1
+        }
+      ],
+      "observed": [
+        {
+          "name": "Tree.depth",
+          "line": 2,
+          "score": 1
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "loop_and_try_else",
+      "expected": [
+        {
+          "name": "consume",
+          "line": 1,
+          "score": 4
+        }
+      ],
+      "observed": [
+        {
+          "name": "consume",
+          "line": 1,
+          "score": 4
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "with_finally",
+      "expected": [
+        {
+          "name": "read",
+          "line": 1,
+          "score": 0
+        }
+      ],
+      "observed": [
+        {
+          "name": "read",
+          "line": 1,
+          "score": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "template_interpolation",
+      "expected": [
+        {
+          "name": "render",
+          "line": 1,
+          "score": 1
+        }
+      ],
+      "observed": [
+        {
+          "name": "render",
+          "line": 1,
+          "score": 1
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "generic_function",
+      "expected": [
+        {
+          "name": "identity",
+          "line": 1,
+          "score": 0
+        }
+      ],
+      "observed": [
+        {
+          "name": "identity",
+          "line": 1,
+          "score": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "assignment_expression",
+      "expected": [
+        {
+          "name": "choose",
+          "line": 1,
+          "score": 1
+        }
+      ],
+      "observed": [
+        {
+          "name": "choose",
+          "line": 1,
+          "score": 1
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "function_free_module",
+      "expected": [],
+      "observed": [],
+      "passed": true
+    },
+    {
+      "case": "ceiling_15",
+      "expected": [
+        {
+          "name": "boundary",
+          "line": 1,
+          "score": 15
+        }
+      ],
+      "observed": [
+        {
+          "name": "boundary",
+          "line": 1,
+          "score": 15
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "ceiling_16",
+      "expected": [
+        {
+          "name": "boundary",
+          "line": 1,
+          "score": 16
+        }
+      ],
+      "observed": [
+        {
+          "name": "boundary",
+          "line": 1,
+          "score": 16
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "syntax_error",
+      "expected": "SyntaxError",
+      "observed": "SyntaxError",
+      "passed": true
+    },
+    {
+      "case": "invalid_module_return",
+      "expected": "SyntaxError",
+      "observed": "SyntaxError",
+      "passed": true
+    },
+    {
+      "case": "invalid_module_break",
+      "expected": "SyntaxError",
+      "observed": "SyntaxError",
+      "passed": true
+    }
+  ],
+  "engine": "gz_mindload:score_cognitive",
+  "engine_source_sha256": "f1efe1db9215d6153a3afe91f5b095db790d9746126587da24f2aeeb31ad5380",
+  "engine_distributions": {
+    "gz-mindload": "0.1.1"
+  }
+}
