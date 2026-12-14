@@ -5,27 +5,6 @@ for individual work, the [changelog](CHANGELOG.md) for shipped changes, and
 [GZ Lite 0.24.0's tagged roadmap](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md)
 for earlier release scopes and verification evidence.
 
-## Selected 0.25.0 scope — clarify planning and shipped-change records
-
-The published baseline is **0.24.0** at
-`b8d7e65e68d18fed488c555f98b82aeece934f27`. The proposed **0.25.0 minor**
-introduces an adopter-facing artifact requirement. Keep planned changes in
-the roadmap or issue tracker and record only verified, committed changes
-in the changelog at publication. [Artifact boundaries](docs/versioning.md#roadmap-and-changelog)
-
-The [lite view decision](docs/decisions/ADR-0017-001-limit-lite-views-to-their-release-boundaries.md)
-governs generated views. Acceptance requires packaged adopter instructions,
-the publisher release-integrity check, and
-lite view checks for existing and new adopters. Exercise published and
-unpublished changelog entries, partial milestones, remaining deferrals,
-historical cutover, and repeat rendering. Use normal Git verification and
-keep the published version mirrors until the authorized release commit.
-
-Adopters reconcile the guidance through their normal template update process.
-Generated views use the existing sidecars and render command. Adopter
-repositories, native activation, and Backplane rollout have their own
-authority and fall outside this release scope.
-
 ## Next work, in recommended order
 
 ### House naming and layout — deferred enforcement

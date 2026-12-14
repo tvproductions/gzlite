@@ -4,6 +4,22 @@ This file records shipped changes. See the [roadmap](ROADMAP.md) for future
 milestones and the [release policy](docs/versioning.md#roadmap-and-changelog)
 for entry requirements.
 
+## 0.25.0 — December 14, 2026
+
+### Changed
+
+- Keep the roadmap focused on future milestones and deferrals. Use the changelog
+  for verified, committed changes when they ship. Earlier GZ Lite release scopes
+  and draft notes remain available through pinned historical links.
+- Generate lite changelogs from published releases. Legacy drafts retain their
+  sidecar records and archived provenance.
+- Hide shipped outcomes in generated lite roadmaps while retaining unfinished
+  outcomes and open deferrals. Existing lite adopters review and rerender the
+  views using their existing records and ownership.
+  [Adopter procedure](docs/adoption-workflow.md#adopt-the-lite-management-records)
+
+[Release scope and preflight](docs/evidence/2026-12-14-0.25.0-release.md)
+
 ## 0.24.0 — December 14, 2026
 
 ### Added
