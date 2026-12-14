@@ -18,10 +18,10 @@ template update instructions, fix broken local links, and use historical sources
 for references to retired files or superseded text. Clarify when to use the
 existing ADR policy and bring verification cost into commit planning in the
 publisher and adopter instructions. Verify links, version mirrors and packaged
-catalogs. Development commits retain the published 0.23.0 mirrors until the
-authorized release commit sets 0.24.0. Publication remains pending.
+catalogs. The release commit sets the bundle, package, lock, plugin manifests,
+and catalogs to 0.24.0.
 [Published baseline](https://github.com/tvproductions/gzlite/releases/tag/v0.23.0) ·
-[Changes](CHANGELOG.md#0240--unreleased)
+[Changes](CHANGELOG.md#0240--december-14-2026)
 
 ### 0.24.0 candidate evidence
 
@@ -37,6 +37,111 @@ adopter patch declares the nine affected Markdown archives and the engineering
 suite. The archive index points to ten original sources matched by Git blob.
 The adopter's GitHub branch still carries its own gate and release scope.
 [Adopter revision](https://github.com/tvproductions/gz-mcp-lsp/tree/90a643413867bdae4faa5f6e0827b76f12ddc012)
+
+### December 14 release preparation
+
+The local 0.24.0 rehearsal started from `190151f69e502a1010f551ecc797b020c1af1c4f`
+and included the verifier's document-validation extraction. The extraction
+reduced `verify_project` from complexity 22 to within the ceiling of 20.
+On macOS ARM64 with Astral-managed CPython 3.14.11 and uv 0.13.15, Ruff check,
+Ruff format, ty and unittest passed. The runtime, package and lock, both
+starter plugin manifests, both marketplace names, and wheel resources agreed
+on 0.24.0. `gzlite validate`, the source and wheel build, and isolated
+distribution checks passed. Local links passed across 221 tracked Markdown
+files, with the two unrendered instructions templates checked through the
+installed distribution. The publisher release guard passed against the
+existing version tags. The publisher kept its 0.23.0 mirrors during
+preparation. [Release procedure](docs/versioning.md#preparing-and-publishing-a-release)
+
+The installed 0.24.0 wheel ran both suites in a disposable adopter with a
+direct unittest hook. It surfaced an independent suite assertion failure and
+an unowned test file, and preserved the hook bytes. The distribution check
+also exercised the canonical verifier hook. The focused verifier suite ran
+32 tests with one platform skip and measured 64% combined statement and
+branch coverage across the three verifier modules. Coverage was lowest in
+`verification_unittest.py` at 38%. Ruff C901,
+Lizard C/C/C (1,373 functions, maximum 20), all 43 checker tests, deptry, and
+Import Linter passed. The Cosmic Ray fixture recorded two kills and two
+survivors with the expected worker outcomes.
+
+The [standard](uv.lock) and [standalone](baselines/xplane/uv.lock) inventories
+each matched the latest stable PyPI releases for 75 registry packages.
+OSV reported zero advisories and zero skips in each hashed export. The
+standalone checks passed on managed CPython 3.12.16. Official releases
+confirmed CPython 3.14.11 and 3.12.16, Astral build 20261211, uv and uv_build
+0.13.15, Superpowers 7.1.0, Backplane 0.4.0, checkout 7.0.1, and setup-uv
+10.4.2. The component and Action pins matched their tag commits.
+[CPython](https://www.python.org/ftp/python/) ·
+[Astral build](https://github.com/astral-sh/python-build-standalone/releases/tag/20261211) ·
+[uv](https://github.com/astral-sh/uv/releases/tag/0.13.15) ·
+[uv_build](https://pypi.org/project/uv-build/0.13.15/)
+
+The rehearsed bundle selected gz-skills 0.16.2. The verified 0.16.3 tag peels to
+`d61f9805e63b261508f5507802e07bb3b18d658b`, and its catalog check returned
+zero findings. The [subsequent maintenance](#december-14-dependency-maintenance)
+closed that freshness finding.
+Interrogate remains below the 80% threshold at 68.9%. Vulture retained 11
+candidates. Bandit reported 59 low findings and the previously reviewed B506
+finding at the SafeLoader-derived YAML parser. Complexipy results remain
+diagnostic. Cognitive scoring is **DEFERRED / measurement UNKNOWN** at
+ceiling 15. Candidate native discovery and embedded XPPython3 remain
+unverified at preflight. Backplane remains disabled. Strict acceptance
+remains open. [gz-skills 0.16.3](https://github.com/tvproductions/gz-skills/releases/tag/v0.16.3) ·
+[Cognitive deferral](docs/engineering/cognitive-integration.md#starter-wide-qualification-deferral)
+
+### Maintainer acceptance
+
+On December 14, 2026, the maintainer accepted the verified 0.24.0 candidate
+with the preflight findings above in view (`accept release`). Acceptance is
+conditional and covers the verifier and documentation scope. The gz-skills
+freshness finding was open at acceptance. The subsequent maintenance records
+the affected gates. Carry the documented analysis and native limits into
+publication review. On December 14 the maintainer separately authorized
+publication (`publish 0.24.0`). The GitHub release record and its annotated tag
+identify the published commit.
+[Release record](https://github.com/tvproductions/gzlite/releases/tag/v0.24.0)
+
+### December 14 dependency maintenance
+
+The maintainer invoked `gzs-update-dependencies` for the publisher. The bundle,
+both marketplace catalogs, OpenCode source pin, and packaged copies now select
+gz-skills 0.16.3 at `d61f9805e63b261508f5507802e07bb3b18d658b`. The tagged
+package passed the catalog check and both OpenCode adapter tests. Its OpenCode
+installation guide still lists 0.16.2. The publisher config selects the exact
+0.16.3 source SHA. [gz-skills release](https://github.com/tvproductions/gz-skills/releases/tag/v0.16.3)
+
+In a disposable OpenCode 2.5.1 profile, the scoped launcher reported the
+exact Superpowers and gz-skills source SHAs as active. Native discovery
+resolved `using-superpowers`, `gzs-update-dependencies`, and `gzl-update`
+from their selected sources. The outside project discovered none of those
+three skills. Backplane was absent from the project's active plugin inventory.
+
+The checkout-local activation qualification now provisions Codex CLI 0.177.4
+from npm, up from 0.177.3. The local macOS replay verified both conversion and
+recovery paths, the selected 0.18.2 and 0.20.0 skill sources at root and nested
+paths, and the outside discovery and profile controls. npm audit returned zero
+advisories. This replay qualifies the workflow's CLI patch with the published
+fixture catalogs. Hosted qualification of the new workflow pin and Codex and
+Claude discovery of the 0.24.0 catalog remain pending.
+[Codex CLI release](https://github.com/openai/codex/releases/tag/rust-v0.177.4)
+
+Both [standard](uv.lock) and [standalone](baselines/xplane/uv.lock) locks passed
+`uv lock --check`. A renewed PyPI comparison found all 75 registry packages per
+lock and uv_build 0.13.15 current, so both locks retain their existing versions.
+The earlier OSV result applies to those exact lock inventories. The managed
+Python, uv, GitHub Actions, Superpowers, and disabled Backplane selections
+continue to match their official stable releases. Retain the existing Python
+file APIs. A future `Path.copy()` migration would need evidence for symlink,
+metadata, and recovery behavior, and the XPPython3 baseline must use its
+separate 3.12 family. [Python 3.14 opportunities](docs/engineering/python314-opportunities.md)
+
+The updated disposable 0.24.0 candidate passed all four hooks, bundle and
+marketplace validation, resource parity, the source and wheel builds, and
+isolated distribution verification on managed CPython 3.14.11 and uv 0.13.15.
+The standalone X-Plane checks passed on managed CPython 3.12.16. The publisher
+release guard passed against the existing tags. Preflight analysis findings,
+embedded XPPython3 evidence, and the Backplane deferral retain their recorded
+status.
 
 ## Selected 0.23.0 scope — verify adopters with fixtures and archived docs
 

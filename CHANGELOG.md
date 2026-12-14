@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.24.0 — Unreleased
+## 0.24.0 — December 14, 2026
 
 - Let an established adopter keep its direct unittest hook when running standalone
   verification. Let it declare separately owned suites and their locked dependency
@@ -13,6 +13,18 @@
   delivery choices.
 - Check hook and final-gate costs while planning commits. Keep focused test
   cycles and reuse applicable hook evidence at closeout.
+- Select gz-skills 0.16.3 in the bundle, both catalogs, and the OpenCode source
+  pin. The update clarifies handoff fallback, review boundaries, and test-first
+  workflows. Existing adopters reconcile through the normal template update.
+  [gz-skills release](https://github.com/tvproductions/gz-skills/releases/tag/v0.16.3)
+- Run the publisher's checkout-local activation qualification with Codex CLI
+  0.177.4. [Codex CLI release](https://github.com/openai/codex/releases/tag/rust-v0.177.4)
+- Local release verification covered both verifier hook paths, isolated
+  distribution installation, and OpenCode discovery at the pinned sources.
+  Acceptance is conditional. The preflight records the analysis findings,
+  pending Codex and Claude discovery of the new catalog, and embedded
+  XPPython3 and Backplane limits.
+  [Release evidence](ROADMAP.md#december-14-release-preparation)
 
 ## 0.23.0 — December 13, 2026
 

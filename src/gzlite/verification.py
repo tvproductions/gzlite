@@ -87,6 +87,19 @@ def _check_lock(root: Path) -> None:
         raise ValueError(f"uv.lock: uv lock --check failed (exit {check.returncode})")
 
 
+def _validate_project_documents(
+    root: Path, paths: set[Path], readme: Path | None, archived_markdown: set[Path]
+) -> None:
+    """Check config and links after confirming the archive declarations."""
+    for path in sorted(archived_markdown):
+        if path == readme:
+            raise ValueError(f"archived_markdown: {path.as_posix()} is the package README")
+        if path.suffix.casefold() != ".md":
+            raise ValueError(f"archived_markdown: {path.as_posix()} must be a Markdown file")
+    validate_config_files(root, paths)
+    validate_markdown(root, paths, archived_markdown)
+
+
 def verify_project(project: Path) -> int:
     """Expose one fail-closed verification entry point for the adopter."""
     try:
@@ -129,14 +142,7 @@ def verify_project(project: Path) -> int:
         floor = uv.get("required-version", ">=0.13.5")
         if not isinstance(floor, str) or not re.fullmatch(r">=\d+\.\d+\.\d+", floor):
             raise ValueError("pyproject.toml: tool.uv.required-version must declare a minimum")
-        readme = declared_readme(package, paths)
-        for path in sorted(archived_markdown):
-            if path == readme:
-                raise ValueError(f"archived_markdown: {path.as_posix()} is the package README")
-            if path.suffix.casefold() != ".md":
-                raise ValueError(f"archived_markdown: {path.as_posix()} must be a Markdown file")
-        validate_config_files(root, paths)
-        validate_markdown(root, paths, archived_markdown)
+        _validate_project_documents(root, paths, declared_readme(package, paths), archived_markdown)
         triggers = set(inventory.triggers)
         triggers.update(entry_points(package, paths))
         triggers.update(_workflows(root, paths, pin, floor))
