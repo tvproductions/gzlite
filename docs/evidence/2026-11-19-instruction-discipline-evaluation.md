@@ -167,7 +167,7 @@ not tested.
 Version decision: published **0.11.3 -> pending 0.11.4 / patch** restores the
 existing duplicate-source requirement. Bundle/package/lock/resource versions
 are reconciled; no component, public interface, baseline policy or architecture
-changes. The [roadmap scope](../../ROADMAP.md#selected-0114-scope--codex-duplicate-source-repair-november-19-2026)
+changes. The [roadmap scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0114-scope--codex-duplicate-source-repair-november-19-2026)
 owns this correction. Research/evidence alone introduces no new requirement.
 
 Local verification passes on managed Python **3.14.10**, using supported uv

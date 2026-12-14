@@ -138,7 +138,7 @@ bootstrap deadlock: authoritative pre-runtime verification, a supported command/
 hook/CI pattern, real bootstrap validation, automatic meaningful-test requirements
 once code or tooling appears, preservation of discovery/coverage failures,
 Windows/macOS proof without Node, and concrete migration of stale requirements
-and handoffs. Keep the [roadmap](../../ROADMAP.md#selected-correction--pre-implementation-verification-november-17-2026)
+and handoffs. Keep the [roadmap](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-correction--pre-implementation-verification-november-17-2026)
 as the existing scope authority.
 
 The adopter's private November 17 verification section and earlier feedback were

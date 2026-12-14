@@ -3,7 +3,7 @@
 This pass advances the published `0.20.0` baseline at
 `f96c1af578ea826b1eb9cb60d5d136af9e44d00f` toward a compatible `0.20.1` patch.
 Preparatory commits retain the published version mirrors. Both Python support
-families and the public CLI stay the same. [Pending release scope](../../ROADMAP.md#pending-0201-scope--managed-runtime-and-lock-maintenance) ·
+families and the public CLI stay the same. [Pending release scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#pending-0201-scope--managed-runtime-and-lock-maintenance) ·
 [Published baseline](https://github.com/tvproductions/gzlite/releases/tag/v0.20.0)
 
 ## Selections and compatibility

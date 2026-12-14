@@ -5,7 +5,7 @@
 ### 0.12.2 dependency maintenance save point
 
 The maintainer requested this handoff and ordinary Git sync of the
-[0.12.2 maintenance patch](../../ROADMAP.md#selected-0122-patch-scope--dependency-maintenance-november-23-2026).
+[0.12.2 maintenance patch](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0122-patch-scope--dependency-maintenance-november-23-2026).
 Local `main` and fetched `origin/main` started at
 `93a5eeca112e1480dc8bb5fd09c3f69adb71282b`. The save point includes both
 Python manifests and locks, the starter version mirrors, changelog, roadmap,
@@ -323,7 +323,7 @@ The maintainer requested a fresh handoff, Git sync and publication of 0.11.6.
 The starting `main` and `origin/main` matched at
 `a2aa5f96c2621134d0670cf9c293576fa950b9e2`. The scoped changes to the eval,
 version mirrors and evidence were local before this checkpoint. See the
-[release scope](../../ROADMAP.md#selected-0116-scope--locked-python-eval-correction-november-21-2026)
+[release scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0116-scope--locked-python-eval-correction-november-21-2026)
 and [release receipt](../evidence/2026-11-21-0.11.6-release.md).
 
 The new `grade --trace` path grades the locked Python rule for each case.
@@ -349,7 +349,7 @@ The maintainer's `gzs-update-dependencies` invocation selected a compatible
 **0.11.5 / patch** over published **0.11.4**. Both Python baselines select
 coverage 7.17.4, certifi 2026.11.20, decorator 5.3.2, PyYAML 6.0.4 and
 virtualenv 21.15.11. See the
-[bounded roadmap scope](../../ROADMAP.md#selected-0115-scope--dependency-maintenance-november-21-2026)
+[bounded roadmap scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0115-scope--dependency-maintenance-november-21-2026)
 and [maintenance receipt](../evidence/2026-11-21-dependency-maintenance.md) for
 verification. The [starter 0.11.5 release](../evidence/2026-11-21-0.11.5-release.md)
 was published with gz-skills 0.14.0 after both exact-source CI jobs passed.
@@ -405,7 +405,7 @@ for the [immutable release commit](https://github.com/tvproductions/gz-starter/a
 
 The maintainer invoked `gzs-agent-context-diet` to shorten the root instructions
 and the adopter fragment. Include this compatible delivery cleanup in the
-[0.11.5 scope](../../ROADMAP.md#selected-0115-scope--dependency-maintenance-november-21-2026).
+[0.11.5 scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0115-scope--dependency-maintenance-november-21-2026).
 The source edit preserves the mandatory project policy and the managed-file
 conflict and preservation contract. Existing adopters receive the shorter
 fragment through the reviewed template-upgrade procedure.
@@ -463,7 +463,7 @@ separation and actual Windows/macOS acceptance obligations. The design and
 remain drafts requiring separate explicit approvals before dependent planning
 and implementation. The recommendation itself supplies neither approval.
 
-The [roadmap](../../ROADMAP.md#selected-correction--pre-implementation-verification-november-17-2026)
+The [roadmap](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-correction--pre-implementation-verification-november-17-2026)
 owns the selected correction; its
 [next-work section](../../ROADMAP.md#next-work-in-recommended-order) owns the
 remaining pilot, upgrade/rollback, native/platform, acceptance-reporting and
@@ -677,7 +677,7 @@ The maintainer then explicitly invoked `gzs-update-dependencies`. Its separate
 source/environment maintenance is locally complete: ty **0.0.107**, Import Linter
 **2.17** and virtualenv **21.15.9** in both locked Python baselines, now published
 as **0.11.3 / patch** over **0.11.2**. Use the
-[bounded roadmap scope](../../ROADMAP.md#selected-0113-scope--dependency-maintenance-november-19-2026)
+[bounded roadmap scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0113-scope--dependency-maintenance-november-19-2026)
 and [candidate receipt](../evidence/2026-11-19-dependency-maintenance.md) for exact
 inputs, all applicable gate results, changed-tool controls and remaining limits.
 The maintenance was initially uncommitted and is now included in the verified

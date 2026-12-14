@@ -7,7 +7,7 @@ design-intake history; use the newer handoff for current review/approval state.
 ## Resume point
 
 Latest selected work: correct the pre-implementation verification deadlock,
-as recorded in the [roadmap](../../ROADMAP.md#selected-correction--pre-implementation-verification-november-17-2026).
+as recorded in the [roadmap](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-correction--pre-implementation-verification-november-17-2026).
 The [initial design edition 1](../superpowers/specs/2026-11-17-bootstrap-verification-design-edition-1.md)
 and [ADR-0003 edition 1](../decisions/ADR-0003-001-own-bootstrap-verification-in-the-starter.md)
 are draft proposals, not approval or implementation. Preserve the completed
@@ -20,7 +20,7 @@ after sync verification of clean main `0667b3347bfc98cd26179fdc41f820ce67d2a2d2`
 The [post-release maintenance receipt](../evidence/2026-11-17-post-release-maintenance.md)
 records that update pass and its actual results. Pending **0.11.2 / patch** over
 published 0.11.1 is limited to compatible uv/backend and ty maintenance; the
-[roadmap](../../ROADMAP.md#selected-0112-scope--post-release-dependency-maintenance-november-17-2026)
+[roadmap](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0112-scope--post-release-dependency-maintenance-november-17-2026)
 owns the finite scope. No subsequent publication or native installation is
 authorized. The completed-release record below preserves the previous checkpoint;
 its no-next-target statements describe that earlier sync, not the new maintenance.

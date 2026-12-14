@@ -10,7 +10,8 @@ Starting with 0.16.0, GZ Lite supplies `gzl-update` through its own plugin on
 Claude Code and Codex, and through the scoped OpenCode launcher. Earlier
 managed copies retire through the reviewed adopter preview.
 
-See the [changelog](CHANGELOG.md) for release history and verification links.
+See shipped changes in the [changelog](CHANGELOG.md) and future milestones in
+the [roadmap](ROADMAP.md).
 
 A reusable, project-scoped starting point for **Superpowers + Superpowers Backplane + gz-skills**,
 with room for each application's own operational skills and supporting code. Built for work and personal projects under `tvproductions`.

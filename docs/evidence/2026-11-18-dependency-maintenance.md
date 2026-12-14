@@ -12,7 +12,7 @@ Published baseline **0.11.1**, immutable source
 `041c1989406c1b9c4978042661c2dd38ff1db160`, remains the latest nondraft stable
 [GitHub release](https://github.com/tvproductions/gz-starter/releases/tag/v0.11.1).
 Reuse pending **0.11.2 / patch** and its
-[bounded maintenance scope](../../ROADMAP.md#selected-0112-scope--post-release-dependency-maintenance-november-17-2026).
+[bounded maintenance scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0112-scope--post-release-dependency-maintenance-november-17-2026).
 These transitive fixes restore the existing latest-stable commitment; no new
 public capability, requirement or architectural choice is introduced. The
 bootstrap-verification design/ADR remain drafts with separate approval gates and

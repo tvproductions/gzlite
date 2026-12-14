@@ -2,7 +2,7 @@
 
 The maintainer invoked update mode on `main` at
 `21e53c0feab723caa53491aae08c79a5e6ff9064`.
-[Governing release scope](../../ROADMAP.md#selected-0210-scope--dependency-maintenance-and-handoff-routing)
+[Governing release scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0210-scope--dependency-maintenance-and-handoff-routing)
 
 ## Updated selections
 

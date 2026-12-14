@@ -8,7 +8,7 @@
 
 **Tech stack:** Installed `gzlite` CLI, managed CPython 3.14.11, standard library, Git and unittest.
 
-**Feature scope** [Verified lite continuation](../../../ROADMAP.md#selected-0210-addition--verified-lite-continuation)
+**Feature scope** [Verified lite continuation](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0210-addition--verified-lite-continuation)
 
 **Architectural decision** [ADR-0013 edition 2](../../decisions/ADR-0013-002-verify-the-live-lite-continuation.md) governs target selection, the local save transaction and recovery.
 
@@ -17,7 +17,7 @@
 - Keep the 12 managed paths, existing sidecar schema and existing behavior of `records check` for projects without a selector. Apply the approved [lite records authority](../../decisions/ADR-0005-003-own-lite-management-records-in-the-starter.md).
 - Use an explicitly selected lite project, invented fixtures and the existing safety, profile, provenance and recovery checks. Stop on competing authority, pending recovery and missing or ambiguous selection.
 - Keep bare handoff local. An explicitly named checkpoint is invocation-scoped. Adoption, Git sync, native activation and release publication follow their existing authorities.
-- Use the [selected minor scope](../../../ROADMAP.md#selected-0210-scope--dependency-maintenance-and-handoff-routing). Development mirrors stay on 0.20.2 until the release commit.
+- Use the [selected minor scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0210-scope--dependency-maintenance-and-handoff-routing). Development mirrors stay on 0.20.2 until the release commit.
 
 ## Review focus
 

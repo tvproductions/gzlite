@@ -167,7 +167,7 @@ Current artifacts:
 - [ADR-0002, draft edition 2](../decisions/ADR-0002-002-runtime-configuration-boundary.md):
   resolve runtime configuration at the application boundary.
   SHA-256: `94b414de72d191ab9d3cd7c7fcc968e6beb708eeb93e9d24fea09d341212758b`.
-- [0.11.0 scope](../../ROADMAP.md#selected-0110-scope--application-foundations-november-16-2026)
+- [0.11.0 scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0110-scope--application-foundations-november-16-2026)
   remains the release-planning authority. The earlier
   [release/design handoff](2026-11-15-adr-release-session-handoff.md) is history.
 

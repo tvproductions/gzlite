@@ -1,16 +1,16 @@
 ---
 id: ADR-0010
 title: Support a POSIX adopter CI recipe
-revision: 2
+revision: 3
 state: Current
 decision_date: 2026-12-02
-revision_date: 2026-12-13
+revision_date: 2026-12-14
 approved_by: "project maintainer in this conversation"
 approved_revision: 1
 approval_ref: "#approval-evidence"
 ---
 
-# Support a POSIX adopter CI recipe — edition 2
+# Support a POSIX adopter CI recipe — edition 3
 
 ## Context and scope
 
@@ -77,8 +77,13 @@ and exact-source evidence remain separate from this decision.
 
 ## Edition history
 
+Edition 3, December 14, 2026. Codex redirected the release-scope link to the
+tagged roadmap during the artifact-boundary cleanup. The decision and its
+edition 1 approval carry forward.
+[Edition 2 at 0.24.0](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/docs/decisions/ADR-0010-002-support-a-posix-adopter-ci-recipe.md)
+
 Edition 2, December 13, 2026. Codex repaired two reference paths as part of the
-[documentation correction](../../ROADMAP.md#selected-0240-scope--verify-established-adopters-with-independent-unittest-suites).
+[documentation correction](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0240-scope--verify-established-adopters-with-independent-unittest-suites).
 The approval still applies to [edition 1 as recorded at 0.23.0](https://github.com/tvproductions/gzlite/blob/30427c5581e51d98cb6811907b911dd8a189d034/docs/decisions/ADR-0010-001-support-a-posix-adopter-ci-recipe.md).
 
 Edition 1, December 2, 2026. Drafted in response to the Framewright adoption

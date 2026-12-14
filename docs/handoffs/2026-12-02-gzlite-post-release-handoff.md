@@ -18,14 +18,14 @@ as separate verification checkpoints.
   refreshed dependency evidence and focused preflight corrections. The
   maintainer separately authorized the release commit and publication.
   The GitHub release records exact-candidate acceptance and host limits.
-  [Selected scope](../../ROADMAP.md#selected-0190-scope--lite-management-records) ·
+  [Selected scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0190-scope--lite-management-records) ·
   [Release preflight](../evidence/2026-12-03-0.19.0-preparation.md)
 - Published **0.18.1 → 0.18.2 / patch**. The new Codex picker label is
   **GovZero Update GZ Lite**, with identifier `gzlite:gzl-update`. The wheel
   carries the picker metadata and the published 0.18.1 migration snapshot.
   The bundle, package, lock, plugin manifests and both catalogs agree.
   Dependency and component pins were verified against official releases.
-  [Release scope](../../ROADMAP.md#selected-0182-scope--codex-skill-picker-label) ·
+  [Release scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0182-scope--codex-skill-picker-label) ·
   [Release preflight](../evidence/2026-12-03-0.18.2-preparation.md)
 - All three CI jobs passed at `d0445f7a41153415d01c5f0b803117c3b1261546`.
   The published-release guard returned zero findings. The GitHub source archive
@@ -115,7 +115,7 @@ adopter's catalog.
   `gzlite freshen` explains the managed scope of `current`, and `gzl-update`
   requires fresh native discovery before reporting rollout complete. The
   release includes the published 0.18.0 snapshot for migrations.
-  [Release scope](../../ROADMAP.md#selected-0181-scope--adopter-update-verification) ·
+  [Release scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0181-scope--adopter-update-verification) ·
   [Release preflight](../evidence/2026-12-02-0.18.1-preparation.md)
 - All three publisher jobs passed on `c8ca6c40b5e12dc73d0a204b5d038623466a3b07`.
   The published-release guard returned zero findings, and all 369 file and
@@ -131,7 +131,7 @@ adopter's catalog.
   the absence of the canonical recipe from evidence of hosted checks.
   The bundle, package, lock, both plugin manifests and both catalogs were
   verified for the release.
-  [Approved decision](../decisions/ADR-0010-002-support-a-posix-adopter-ci-recipe.md) ·
+  [Approved decision](../decisions/ADR-0010-003-support-a-posix-adopter-ci-recipe.md) ·
   [Release preflight](../evidence/2026-12-02-0.18.0-preparation.md)
 - All three publisher jobs passed at the tagged SHA. The published-release
   guard returned zero findings. The downloaded GitHub source archive matched

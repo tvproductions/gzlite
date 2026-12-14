@@ -332,7 +332,7 @@ folder rename and coordination across all three projects/downstream adopters,
 and asked to get that work booked at least in the starter. **GZ Starter** is the
 display name; **starter** and **starter template** remain shorthand. Actual
 repository/package/command identities remain unchanged until migration executes.
-The [roadmap](../../ROADMAP.md#canonical-rename-selected-gz-starter) books the
+The [roadmap](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#canonical-rename-selected-gz-starter) books the
 required migration and compatibility proof as minor work in pending 0.10.0.
 The previously unnamed final item is now this canonical rename decision.
 

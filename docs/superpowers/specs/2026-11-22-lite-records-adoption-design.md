@@ -1,5 +1,11 @@
 # Lite records adoption — feature design for review
 
+[ADR-0017 edition 1](../../decisions/ADR-0017-001-limit-lite-views-to-their-release-boundaries.md)
+governs the current roadmap and changelog views. The original excerpts below
+record the initial cutover and `Unreleased` behavior. Use the
+[adoption workflow](../../adoption-workflow.md#adopt-the-lite-management-records)
+for current reconciliation and rendering.
+
 This proposed workflow implements
 [ADR-0005 edition 3](../../decisions/ADR-0005-003-own-lite-management-records-in-the-starter.md)
 for every lite adopter. GZ Lite supplies six tracked root Markdown files,

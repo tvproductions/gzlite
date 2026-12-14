@@ -1,13 +1,21 @@
 # Changelog
 
+This file records shipped changes. See the [roadmap](ROADMAP.md) for future
+milestones and the [release policy](docs/versioning.md#roadmap-and-changelog)
+for entry requirements.
+
 ## 0.24.0 — December 14, 2026
+
+### Added
 
 - Let an established adopter keep its direct unittest hook when running standalone
   verification. Let it declare separately owned suites and their locked dependency
   groups so verification runs and accounts for those tests as well.
+
+### Changed
+
 - Restore the current `gzl-update` and `.gzlite/` instructions in the update
-  runbook. Repair decision links and point historical references to their
-  original sources.
+  runbook.
 - Route feature behavior and acceptance to the requirements or design in the
   publisher instructions. Apply the existing ADR policy to consequential
   delivery choices.
@@ -19,12 +27,12 @@
   [gz-skills release](https://github.com/tvproductions/gz-skills/releases/tag/v0.16.3)
 - Run the publisher's checkout-local activation qualification with Codex CLI
   0.177.4. [Codex CLI release](https://github.com/openai/codex/releases/tag/rust-v0.177.4)
-- Local release verification covered both verifier hook paths, isolated
-  distribution installation, and OpenCode discovery at the pinned sources.
-  Acceptance is conditional. The preflight records the analysis findings,
-  pending Codex and Claude discovery of the new catalog, and embedded
-  XPPython3 and Backplane limits.
-  [Release evidence](ROADMAP.md#december-14-release-preparation)
+
+### Fixed
+
+- Repair decision links and point historical references to their original sources.
+
+[Release verification and limitations](https://github.com/tvproductions/gzlite/releases/tag/v0.24.0)
 
 ## 0.23.0 — December 13, 2026
 
@@ -45,7 +53,7 @@
 
 - Refresh filelock from 4.5.1 to 4.5.3 in both Python locks. Existing
   adopters should review the managed instructions and lock changes during
-  their normal update. [Acceptance evidence](ROADMAP.md#0220-release-preflight)
+  their normal update. [Acceptance evidence](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#0220-release-preflight)
 - Add opt-in [checkout-local Codex activation](docs/adoption.md#checkout-local-codex-activation)
   for both Python lanes. Check drift at startup and after Git sync. Keep
   the publisher's tracked binding and [missing snapshot recovery](docs/structure.md#native-development-skills)
@@ -66,9 +74,9 @@
   0.13.15 for builds. The built-in Astral catalog provisions the selected
   Python patches for both baselines. Adopters using the updated recipes can
   review and retire the previous download override.
-  [Maintenance evidence](ROADMAP.md#december-12-2026-uv-maintenance)
+  [Maintenance evidence](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#december-12-2026-uv-maintenance)
 - Refresh both locks to virtualenv 21.17.5 and python-discovery 1.9.12.
-  [Lock refresh evidence](ROADMAP.md#december-12-2026-lock-refresh)
+  [Lock refresh evidence](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#december-12-2026-lock-refresh)
 - Notify the maintainer when a publisher release is pending at session start.
   [Publisher instructions](AGENTS.md)
 
@@ -81,7 +89,7 @@
   source pin. Its streamlined design and branch workflows still operate
   under each project's instructions. Existing adopters review their own
   managed runtime and native bindings before applying the refresh.
-  [Maintenance scope](ROADMAP.md#selected-0211-scope--dependency-maintenance)
+  [Maintenance scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0211-scope--dependency-maintenance)
 - Include the published 0.20.x and 0.21.0 snapshots in the adopter migration
   history.
 
@@ -426,25 +434,12 @@ qualification limits. See the [release receipt](docs/evidence/2026-11-19-0.11.3-
   [November 19 maintenance receipt](docs/evidence/2026-11-19-dependency-maintenance.md)
   for exact candidate inputs, compatibility controls and remaining limits.
 
-- Save the November 18 starter-discipline evaluation discussion and proposed
-  method in a [fresh handoff](docs/handoffs/2026-11-18-discipline-evaluation-handoff.md).
-  Update continuation pointers; preserve current requirements and distinguish
-  the unexecuted evaluation proposal from observed qualification evidence.
-  Retain the saved overprompting article/reference and prior publication records;
-  no experiment, framework change or bootstrap implementation is delivered.
-
 ## 0.11.2 — November 18, 2026
 
 - Refresh both dependency locks to filelock 4.2.12, platformdirs 4.14.7,
   python-discovery 1.9.6 and virtualenv 21.15.8. Preserve existing direct tool
   pins and Python families; see the
   [November 18 maintenance receipt](docs/evidence/2026-11-18-dependency-maintenance.md).
-
-- Save the pre-implementation verification defect diagnosis and draft design/
-  ADR for review. Record the maintainer's installed-development-verifier
-  direction and mandatory starter/adopter testing distinction. The correction
-  remains unimplemented and separately approval-gated; preserve the
-  [continuation handoff](docs/handoffs/2026-11-17-bootstrap-verification-handoff.md).
 
 - Refresh execution pins to uv/uv_build 0.13.9 and ty 0.0.105 in both Python
   baselines and the packaged reference fixture. Preserve minimum-only uv
@@ -485,25 +480,10 @@ qualification limits. See the [release receipt](docs/evidence/2026-11-19-0.11.3-
   contract with unchanged Python corpus scores and passing checker regressions.
   Retain current runtime, tooling, CI action and component selections.
 
-- Select the next minor scope for application foundations and house-style
-  guidance. Prepare a [draft design](docs/superpowers/specs/2026-11-16-application-foundations-design.md)
-  and draft ADR-0002 edition 2 for separate runtime settings.json, explicit environment/
-  secret handling and boundary configuration. Compare GZKit's exact drydock
-  sources and selected gz-skills audit criteria. Capture right-sized architecture
-  as agent guidance with operator warnings and informed human overrides.
-  Preserve the specifically reaffirmed rejection of paths containing spaces,
-  including user-selected paths; keep the broader naming-tool patch deferred.
-  Require every adopter to identify deployment/configuration ownership and propose
-  file selection by deployment scope rather than a universal install-directory home.
-  Incorporate Astral's application/library, packaging and workspace guidance;
-  distinguish a web application's interface from service or portable deployment.
-  Record approval of design edition 3 and separate approval of ADR-0002 edition 2.
-  Deliver the reconciled guidance/instructions, API/CLI path rejection and an
-  invented CLI/library fixture with root-owned checks and extracted-source
-  installed/reinstall preservation proof. Correct the independent review's CLI
-  redaction, empty-root selection and inherited probe-environment defects; add
-  missing read/preservation/bounds controls. Final gate and 95 owning tests pass;
-  release acceptance/publication remain separate.
+- Deliver application foundations and house-style guidance, API and CLI
+  rejection of spaced paths, and a CLI/library reference fixture. The fixture
+  exercises root-owned checks, package installation and preservation on reinstall.
+  [Implementation evidence](docs/evidence/2026-11-17-application-foundations.md)
 
 ## 0.10.0 — November 15, 2026
 
@@ -524,21 +504,6 @@ qualification limits. See the [release receipt](docs/evidence/2026-11-19-0.11.3-
   See the [maintenance receipt](docs/evidence/2026-11-15-starter-maintenance.md)
   for verification and native-binding/qualification limits.
 
-- Prepare the source-backed [house naming/layout proposal](docs/engineering/naming-and-layout.md)
-  with an unapplied Ruff/ty settings patch, the maintainer's strict spaced-path
-  rejection choice, per-member declaration-check design and adopter migration
-  guidance. Measure rule coverage and disposable positive/negative controls;
-  retain 14 broader-lint findings and unimplemented enforcement as explicit gaps.
-  Keep the draft nonbinding and 0.10.0 implementation scope unchanged pending
-  selection; change no adopter, active tool configuration or skill ownership.
-
-- Verify the renamed desktop primary-folder/checkout binding and preserve the
-  supplied house naming/workspace-layout request as a
-  [nonbinding design intake](docs/superpowers/specs/2026-11-14-naming-layout-policy-intake.md).
-  Reconcile the final three-repository sync identities in the resume handoff.
-  No naming rules, Ruff settings, chores or adopter migrations are activated;
-  pending 0.10.0 and existing implementation scope remain unchanged.
-
 - Execute the canonical `gz-starter` repository/local-checkout and distribution/
   CLI migration in pending 0.10.0. Use the new source for helper output and the
   owned update skill; retain old origin recognition, command/import/native IDs
@@ -555,21 +520,6 @@ qualification limits. See the [release receipt](docs/evidence/2026-11-19-0.11.3-
   gates explicit. The execution follow-up above performs the canonical migration; downstream
   adopter propagation remains project-owned follow-up work.
 
-- Record the selected management-record design: JSON sidecars own structured
-  facts, Markdown owns narrative and generated views, and CHANGELOG remains
-  hand-written. Use Git history; exclude SQLite, Dolt and a permanent ledger.
-  Ground lite/heavy alignment in Backplane's existing contracts and record a
-  bounded interrupted-update recovery proposal without claiming implemented
-  transactions or qualified schema compatibility. Preserve one authority per fact and the pending schema,
-  update/recovery and ADR work in the
-  [design handoff](docs/handoffs/2026-11-14-opinionated-cli-design-discussion.md#selected-structured-record-and-narrative-split).
-  Record proposed field ownership, remaining Backplane mapping gaps and typed
-  Git commit metadata in a
-  [minimum-contract draft](docs/superpowers/specs/2026-11-14-lite-record-and-commit-contract-draft.md)
-  and a simultaneous Backplane-owned counterpart; no commit schema or hook is activated.
-  This is design documentation, not delivered record-management functionality or
-  an expansion of the pending 0.10.0 implementation scope.
-
 - Make cognitive qualification a starter-wide documented delivery deferral for
   both adopter lanes at the maintainer's November 14 direction. Retain ceiling
   15, eventual independent qualification, known findings and all other gates;
@@ -581,15 +531,6 @@ qualification limits. See the [release receipt](docs/evidence/2026-11-19-0.11.3-
   PyPI/uv distribution and the selected small API-plus-CLI first release, with
   MCP/plugin integration deferred; exact package design, implementation and
   publication remain pending. See the [policy](docs/engineering/cognitive-integration.md#starter-wide-qualification-deferral).
-
-- Preserve the November 14 adopter-audit and opinionated enforcement discussion
-  in a [voice-session handoff](docs/handoffs/2026-11-14-opinionated-cli-design-discussion.md).
-  Record selected component boundaries, six management artifacts, starter-owned
-  enforcement/migration direction, Python-only scope, Markdown/sidecar ruling,
-  proportionate QC and unresolved cognitive/schema/release questions. Route
-  continuation to design review before implementation. This is discussion and
-  routing documentation; no new CLI/schema, policy activation, upstream edit,
-  adopter migration, version bump or release publication is delivered.
 
 - Recheck the complete dependency surface after gz-skills 0.11.0 was published
   later on November 14. Select its immutable release in the bundle, both catalogs
@@ -646,33 +587,6 @@ qualification limits. See the [release receipt](docs/evidence/2026-11-19-0.11.3-
   upgrade or native installation is performed by this documentation correction.
   See [candidate evidence](docs/evidence/2026-11-13-dependency-maintenance-binding.md).
 
-Pending **0.10.0**, from published 0.9.0: the selected next feature bundle is
-mandatory ADR practice for both adoption lanes, first exercised by this starter,
-gz-skills and SP-BP before propagation to adopters. This is a new adoption/workflow
-requirement and therefore a minor increment. Scope, roadmap order and a draft
-detailed design are recorded; the starter specification is approved and its
-implementation plan and ADR-0001-001 are separately approved. Starter policy and
-link/local helper support are implemented locally; companion delivery and
-whole-feature qualification/acceptance remain pending. The maintainer-directed
-completed-dependency-migration binding above is included in this existing minor;
-its bounded local checks do not waive the ADR feature's remaining gates.
-See [the governing scope](docs/handoffs/2026-10-24-session-close.md#november-8-agreed-adr-practice-and-next-release-scope).
-
-- Draft the [starter ADR-practice design](docs/superpowers/specs/2026-11-08-adr-practice-design.md)
-  using the maintainer-selected exact-component qualification approach. Define
-  ownership, approval/edition provenance, adopter reconciliation and behavioral
-  evaluation requirements. Preserve the component-binding choice as a separate
-  unapproved ADR proposal; approach selection approves neither the specification
-  nor its architectural record. Subsequent section review and explicit direction
-  to proceed approve the revised starter specification for planning; the separate
-  ADR subsequently received its own explicit approval, preserved with exact
-  reviewed proposal bytes. Companion designs/delivery remain owner-scoped.
-  Section review adds both repository-local policy copies and immutable source
-  links, lightweight approval receipts, and a full shared behavioral matrix with
-  targeted binding checks and required stop/continue controls in every binding.
-  Prepare the bounded starter implementation plan and its alignment audit;
-  preserve separate ADR, execution and companion-delivery gates.
-
 - Implement mandatory project ADR routing and `configure --adr-policy link|local`.
   New projects default to immutable links; omission on repeat preserves the
   recorded choice. Local mode copies exact packaged policy bytes and records
@@ -690,14 +604,10 @@ See [the governing scope](docs/handoffs/2026-10-24-session-close.md#november-8-a
   the failed file. A deterministic identity-reuse case protects the concurrent
   replacement on every test host; retain the failed CI evidence in the handoff.
 
-- Prioritize ADR practice before the real-adopter pilot and remaining upgrade/
-  native-platform work. Place adoption-acceptance reporting last among the planned
-  features before 1.0.0; retain existing mandatory adoption checks throughout.
-  Preserve independent decision/requirement/work/evidence/release identities and
-  separate explicit approval of each new or replacement architectural decision.
-  Apply the practice to the three publishing repositories as well as adopters,
-  without requiring a central CLI or shared application core. The starter leads
-  its adopting stack and owns no policy or implementation on GZKit's behalf.
+- Apply ADR practice to the three publishing repositories and adopters. Preserve
+  independent decision, requirement, work, evidence and release identities, and
+  require separate explicit approval of each new or replacement architectural
+  decision.
 
 ## 0.9.0 — November 8, 2026
 
@@ -838,11 +748,6 @@ See the [release receipt](docs/evidence/2026-10-26-0.7.1-release.md).
   scorer or a completed cognitive fix. Engine selection, qualification, corpus
   measurements and removal of the release exception await a separately reviewed
   upstream candidate, without holding this patch release.
-
-- Book the deferred cognitive qualification correction as
-  [issue #1](https://github.com/tvproductions/gz-skills-first-starter/issues/1),
-  after verified 0.7.0 publication. No correction is implemented or released;
-  ceiling 15 and the existing ownership/qualification requirements remain.
 
 ## 0.7.0 — October 26, 2026
 
@@ -1119,68 +1024,6 @@ implementation commit passed the Ubuntu routine/artifact CI gate. The release
 metadata commit is verified with the same locked local gate before tagging.
 Native skill loading, macOS execution, Cosmic Ray compatibility and other
 deeper-tool proofs remain unverified; SP-BP stays deferred and disabled.
-
-## 0.3.2 — Unreleased
-
-- Fix generated provenance and Codex marketplace sources to use the canonical
-  renamed `tvproductions/gz-skills-first-starter` repository. An end-to-end
-  configure regression first reproduced the old alias in the generated files.
-  Existing adopters keep their files until explicitly reviewed reconciliation;
-  no force overwrite or automatic migration is introduced.
-
-- October 18 follow-up pin refresh: advance gz-skills from v0.7.0 to the latest
-  published v0.8.0 at `75bcd11ee9371ecff1a7b3432d2af29d4bdbb788` in the bundle
-  and both native catalogs. Refresh current guidance; preserve the historical
-  0.7.0 installation evidence. This adds upstream explicit-only release support,
-  without granting publication authority or enabling Backplane. The existing
-  0.3.2 development version remains unreleased; no published version is changed.
-  See [the scoped update receipt](docs/evidence/2026-10-18-gz-skills-0.8.0.md).
-
-- Pin refresh: update Superpowers from v6.4.1 to the latest stable v7.0.0,
-  published October 10, 2026, at full SHA
-  `bb92a77741419a4ab5f06e711a283343f1ada0c3`. Align the bundle and both native
-  catalogs. Retain gz-skills, Backplane and Python/tool pins.
-- Correct current SP guidance: Backplane's historical compatibility baseline
-  does not constrain active SP while Backplane remains deferred and disabled.
-  Prepare patch 0.3.2 as explicitly requested; no adopter baseline policy changes.
-
-Adopter impact: review SP 7's workflow changes and reconcile the recorded bundle,
-catalog source and native installation through the host manager when authorized.
-Preserve prior pins for rollback, project instructions and profile choices.
-Backplane enablement still requires separate readiness and compatibility review.
-No installed plugin cache or other project is changed by this update.
-
-See [the scoped update assessment](docs/evidence/2026-10-11-superpowers-7.0.0.md)
-for release/manifest evidence, compatibility limits and Python opportunity decisions.
-Fresh-session native loading and SP 7/Backplane compatibility remain unverified.
-
-Verification: 28 unittest tests, bundle/both-catalog validation, Ruff 0.15.18
-check/format and offline uv lock consistency passed on actual managed Python
-3.14.8. The lock refresh changed only template version metadata; no Python code
-or development-tool resolution changed.
-
-## 0.3.1 — Unreleased
-
-- Policy change: require cohesion in the adopter minimum on-demand Python tool
-  standard. Clarify that downstream tool requirements are independent of the
-  starter helper's own needs; adopters own tool pins, runtime verification and
-  interpretation of class scores. Pass the requirement through the generated
-  instructions fragment and linked baseline/engineering guidance.
-- Prepare patch version 0.3.1 as explicitly requested by the user for this
-  requirement clarification. Runtime, analyzer and upstream component pins are
-  retained; no cohesion dependency is added to the starter environment.
-
-Adopter impact: reconcile project instructions and the selected development tools
-against the reviewed policy. Verify cohesion on the selected runtime with invented
-class fixtures, preserve project thresholds and record inapplicable scopes or
-compatibility gaps. Keep the tool outside hooks and CI gates. Selection does not
-establish installation or Python 3.14 compatibility; this starter has no cohesion
-compatibility receipt. Existing adopters are not automatically migrated.
-
-Verification: 28 unittest tests, bundle/both-catalog validation and Ruff 0.15.18
-check/format passed on Python 3.14.8. The offline uv lock refresh changed only
-the starter's version metadata. This policy/documentation change requires no
-Python 3.14 API changes; no cohesion execution or compatibility claim is made.
 
 ## 0.3.0 — 2026-10-11
 

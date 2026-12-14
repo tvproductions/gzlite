@@ -461,7 +461,7 @@ command, verification dependency and adoption interface. Published maintenance
 and eval patches retain their own receipts and scope. Keep current development
 metadata at 0.11.6 until planning reconciles the proposed version, lock, packaged
 bundle and changelog against the accepted scope. See the
-[roadmap release record](../../../ROADMAP.md#selected-correction--pre-implementation-verification-november-17-2026).
+[roadmap release record](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-correction--pre-implementation-verification-november-17-2026).
 
 Included work is this executable bootstrap contract, tests, adopted examples,
 migration and actual Windows/macOS proof.

@@ -257,7 +257,7 @@ November 14 naming scope decision: the maintainer explicitly selected the
 canonical name **gz-starter** and required the GitHub repository/local-folder
 rename plus coordinated downstream migration to be booked. Classify it as
 minor-level work and reuse **0.9.0 -> pending 0.10.0**. The
-[roadmap completion scope](../../ROADMAP.md#canonical-rename-selected-gz-starter)
+[roadmap completion scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#canonical-rename-selected-gz-starter)
 is included remaining work; no rename, identifier compatibility, native
 activation or downstream migration is claimed implemented. Preserve existing
 ADR/policy gates and immutable history. No release publication is authorized.

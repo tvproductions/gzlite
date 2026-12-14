@@ -5,7 +5,7 @@ The maintainer invoked update mode on `main` at
 `300fdf596d9109bc78a12272b458358e31162a9f` is the baseline for the selected
 0.19.1 maintenance patch. The published version stays in the build and catalog
 mirrors until the release commit. The maintainer later included this work in
-0.20.0. [Current release scope](../../ROADMAP.md#selected-0200-scope--codex-migration-readiness) ·
+0.20.0. [Current release scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0200-scope--codex-migration-readiness) ·
 [Published baseline](https://github.com/tvproductions/gzlite/releases/tag/v0.19.0)
 
 ## Selections and compatibility

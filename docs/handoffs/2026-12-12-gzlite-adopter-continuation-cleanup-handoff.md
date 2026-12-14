@@ -28,5 +28,5 @@ points to `c532bf5915f307b0b1126bdd8f09da702b5dac84` and contains the old
 publisher pointers. The correction is on main. The PRD guard remains in
 the pending 0.21.2 scope.
 [Published release](https://github.com/tvproductions/gzlite/releases/tag/v0.21.1) ·
-[Pending patch](../../ROADMAP.md#selected-0212-scope--publisher-major-release-prd-guard) ·
+[Pending patch](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0212-scope--publisher-major-release-prd-guard) ·
 [Previous checkpoint](2026-12-12-gzlite-0.21.1-release-and-prd-guard-handoff.md)

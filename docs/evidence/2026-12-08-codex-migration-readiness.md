@@ -6,7 +6,7 @@ retains the 0.19.0 package, bundle and plugin mirrors pending release
 preparation. The release also includes the tooling updates first scoped for
 0.19.1. Those updates have their own verification receipt.
 [ADR-0011 edition 1](../decisions/ADR-0011-001-verify-codex-before-accepting-a-migrated-binding.md) ·
-[Release scope](../../ROADMAP.md#selected-0200-scope--codex-migration-readiness)
+[Release scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0200-scope--codex-migration-readiness)
 
 ## Native checks
 

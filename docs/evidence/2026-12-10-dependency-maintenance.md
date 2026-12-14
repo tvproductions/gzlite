@@ -6,7 +6,7 @@ The maintainer authorized the dependency refresh and acceptance for the
 CPython 3.14.11 upgrade and adopter CI checksum correction from `ce947fe`.
 Preparatory commits retain the 0.20.0 version mirrors and the Unreleased
 changelog. Publication requires separate authorization.
-[Pending scope](../../ROADMAP.md#pending-0201-scope--managed-runtime-and-lock-maintenance) ·
+[Pending scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#pending-0201-scope--managed-runtime-and-lock-maintenance) ·
 [December 9 maintenance](2026-12-09-dependency-maintenance.md)
 
 ## Selections and checks

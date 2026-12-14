@@ -8,7 +8,7 @@ baseline. The roadmap records the proposed `0.22.0` minor and its acceptance
 criteria. Resume with native prompt-routing qualification for `handoff`,
 `handoff + git sync`, and `handoff only`.
 [Published baseline](https://github.com/tvproductions/gzlite/releases/tag/v0.21.2) ·
-[0.22.0 scope](../../ROADMAP.md#selected-0220-scope--synchronize-handoffs-by-default)
+[0.22.0 scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0220-scope--synchronize-handoffs-by-default)
 
 The maintainer wants to complete SP-BP so its workflow distinguishes approved
 requirements, Superpowers feature design, architectural decisions and outcome

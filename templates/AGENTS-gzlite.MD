@@ -64,6 +64,15 @@ results once in existing records. Link to them from handoffs and follow
 `docs/engineering/verification-policy.md#record-decisions-and-evidence-once`
 when deciding whether a separate artifact is needed.
 
+Keep `ROADMAP.md` for future milestones and deferrals. Archive or remove a
+milestone from it when it ships. Record implementation and verification in
+their owning work or release records. Add only verified, committed changes to
+`CHANGELOG.md` as part of publication. Group them under the applicable headings
+Added, Changed, Deprecated, Removed, Fixed and Security. Keep planned work in
+`ROADMAP.md` or the issue tracker. Follow the reviewed starter's
+`docs/versioning.md#roadmap-and-changelog` and preserve the project's existing
+record owners and generated regions.
+
 For `handoff` or `handoff + git sync`, save and verify the continuation, then
 use the project's Git sync procedure to run checks, commit, push and verify
 remote alignment. `handoff only` requests a local save and readback. If Git

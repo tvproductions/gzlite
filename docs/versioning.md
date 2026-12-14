@@ -4,14 +4,14 @@
 at immutable source `7303deff043231d8bcbb789e52efdbdde6b7e2f0` adds the bootstrap
 verifier, its development extra, and a supported single-project adopter
 verification interface. The
-[selected scope](../ROADMAP.md#selected-correction--pre-implementation-verification-november-17-2026)
+[selected scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-correction--pre-implementation-verification-november-17-2026)
 and [release evidence](evidence/2026-11-21-0.12.0-release.md) record acceptance
 and exact-source verification.
 
 Release **0.11.6 / patch** at immutable source
 `6a44715f5fc40048c9767497a313a279dfc3a12a` corrects the project-owned eval's
 handling of the existing locked Python requirement. The
-[bounded scope](../ROADMAP.md#selected-0116-scope--locked-python-eval-correction-november-21-2026)
+[bounded scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0116-scope--locked-python-eval-correction-november-21-2026)
 records the governing defect. The
 [release receipt](evidence/2026-11-21-0.11.6-release.md) records exact-source CI,
 the annotated remote tag and archive verification.
@@ -24,7 +24,7 @@ covers the compatible instruction delivery cleanup and
 The maintainer authorized publication with the gz-skills 0.14.0 pin refresh.
 The [release receipt](evidence/2026-11-21-0.11.5-release.md) records the
 exact combination, completed CI, annotated tag and downloaded-source checks. The
-[roadmap scope](../ROADMAP.md#selected-0115-scope--dependency-maintenance-november-21-2026)
+[roadmap scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0115-scope--dependency-maintenance-november-21-2026)
 and [maintenance receipt](evidence/2026-11-21-dependency-maintenance.md) record
 the governing commitment, checks and publication status.
 
@@ -36,7 +36,7 @@ public interface or architecture is selected. The November 20 ownership
 clarification and selected instruction cleanup also belong
 to this patch: preserve requirements while consolidating maintenance guidance,
 aligning verification wording with SP and identifying current handoff authority.
-The [bounded scope](../ROADMAP.md#selected-0114-scope--codex-duplicate-source-repair-november-19-2026)
+The [bounded scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0114-scope--codex-duplicate-source-repair-november-19-2026)
 and [evaluation](evidence/2026-11-19-instruction-discipline-evaluation.md) record
 acceptance and remaining work. Release mirrors aligned at 0.11.4;
 published v0.11.3 is immutable. The maintainer subsequently requested “git sync
@@ -51,7 +51,7 @@ Release **0.11.3 / patch**, selected by the November 19 maintenance invocation,
 restores the existing latest-stable tooling commitment with ty 0.0.107, Import
 Linter 2.17 and virtualenv 21.15.9 in both Python baselines. Reconcile all version
 mirrors at 0.11.3 and preserve both immutable published sources. The
-[bounded roadmap scope](../ROADMAP.md#selected-0113-scope--dependency-maintenance-november-19-2026)
+[bounded roadmap scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0113-scope--dependency-maintenance-november-19-2026)
 and [candidate receipt](evidence/2026-11-19-dependency-maintenance.md) own its
 verification and remaining limits. The subsequent maintainer request **“release
 0.11.3”** authorizes preparation, ordinary main synchronization, immutable
@@ -60,7 +60,7 @@ The [release receipt](evidence/2026-11-19-0.11.3-release.md) records verified
 publication. Included release work remaining: **none**. The bootstrap
 correction still required design and architectural review at that checkpoint.
 
-The [bootstrap-verification correction](../ROADMAP.md#selected-correction--pre-implementation-verification-november-17-2026)
+The [bootstrap-verification correction](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-correction--pre-implementation-verification-november-17-2026)
 selects **0.12.0 / minor** over **0.11.6**. It adds a
 supported command, development dependency and adopter interface. The maintainer
 approved the design and separate ADR on November 21. Version mirrors and local
@@ -76,7 +76,7 @@ maintainer-invoked post-release dependency maintenance. New same-day uv/backend
 and ty releases require a compatible pin/lock refresh under the existing
 latest-stable commitment. No new requirement, runtime behavior, architectural
 decision or adopter migration is introduced. The
-[bounded roadmap scope](../ROADMAP.md#selected-0112-scope--post-release-dependency-maintenance-november-17-2026)
+[bounded roadmap scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0112-scope--post-release-dependency-maintenance-november-17-2026)
 and [maintenance receipt](evidence/2026-11-17-post-release-maintenance.md)
 own included work, acceptance evidence and remaining limits. The subsequent
 November 18 “publish 0.11.2” request authorizes publication; follow the
@@ -93,7 +93,7 @@ not select another per-task version bump.
 Previous status, November 17, 2026: published **0.11.1** at immutable source
 `041c1989406c1b9c4978042661c2dd38ff1db160` advances **0.11.0** by a compatible
 documentation patch for the bounded
-[roadmap reconciliation](../ROADMAP.md#selected-0111-scope--roadmap-reconciliation-november-17-2026).
+[roadmap reconciliation](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0111-scope--roadmap-reconciliation-november-17-2026).
 Its release mirrors agree; the subsequent maintenance target is recorded above.
 The [0.11.1 receipt](evidence/2026-11-17-0.11.1-release.md) records refreshed
 freshness/security evidence, retained conditional engineering limits and verified
@@ -102,7 +102,7 @@ exact-source CI, annotated tag, GitHub release and tagged-source contents.
 Previously published **0.11.0** at immutable source
 `ccac3b5e1ac03f2cf5642d7766aed6e68001997c` advances **0.10.0**
 (`6b236d87f301f689edae6934dabee9495df726d4`) by a minor release for the finite application-foundations/house-style
-scope in the [roadmap](../ROADMAP.md#selected-0110-scope--application-foundations-november-16-2026).
+scope in the [roadmap](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0110-scope--application-foundations-november-16-2026).
 Design edition 3 and ADR-0002 edition 2 are explicitly approved; implementation
 and independent-review corrections are complete. The maintainer requested Git
 sync and release publication on November 17. The
@@ -127,7 +127,7 @@ This changes acceptance policy, not the ceiling or qualification requirement;
 it does not implement or publish the planned independent engine.
 The maintainer's November 14 canonical **gz-starter** rename/migration decision
 is booked as additional minor-level work in this valid pending 0.10.0 target;
-see [the roadmap](../ROADMAP.md#canonical-rename-selected-gz-starter). The repository/local-folder and distribution/CLI rename are implemented in the
+see [the roadmap](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#canonical-rename-selected-gz-starter). The repository/local-folder and distribution/CLI rename are implemented in the
 candidate with compatibility interfaces retained; downstream propagation and
 remaining acceptance are explicit gates, not publication. Preserve the existing ADR/policy scope.
 The November 14 [naming/layout proposal](engineering/naming-and-layout.md)
@@ -274,6 +274,27 @@ alignment can be claimed; source bindings are not native installation evidence.
 
 ## Version contract
 
+### Roadmap and changelog
+
+- Use `ROADMAP.md` for future intent. Describe milestones, remaining outcomes
+  and deferrals. Keep planned work there or in the issue tracker. Record
+  completed implementation and verification in the existing work or release
+  authority. When a milestone ships, remove it from the roadmap and preserve
+  the earlier scope through the tagged revision or the project's archive.
+- Use `CHANGELOG.md` for verified changes delivered in published releases.
+  Group user-facing entries under the applicable headings Added, Changed,
+  Deprecated, Removed, Fixed and Security. Use one heading per published
+  release and date the publisher's entries.
+  Keep draft release notes in the existing release record until publication.
+  [Keep a Changelog categories](https://keepachangelog.com/en/1.1.0/#types-of-changes)
+- Before adding an entry, verify that its implementation is committed, that
+  the release includes that commit, and that applicable checks cover the change.
+  The publisher assembles the dated entry in the authorized release commit from
+  the already committed implementation. Adopters with generated views use their
+  existing record owner, retain archive provenance, and preserve narrative
+  outside the generated region. Report legacy view conflicts through that
+  workflow.
+
 ### Plan releases from their governing work
 
 Use this hierarchy for this starter, adopting projects and the bound companion
@@ -291,8 +312,8 @@ plan, and an individual task, commit or completed issue is not a release unit.
 Before implementation planning, identify which release scope the work serves.
 Before accepting a completed change, reconcile its disposition into that scope:
 included, deferred or excluded, with evidence. Keep a current release-scope record
-in the project's existing backlog, roadmap or release authority; do not create a
-parallel lifecycle. Record all of the following:
+in the project's existing backlog or release authority. Use the roadmap to
+identify the future milestone and link to that record. Record all of the following:
 
 1. The actual last published version/tag and exact revision, or explicit evidence
    that this is the first unpublished release. Distinguish that baseline from
@@ -307,12 +328,12 @@ parallel lifecycle. Record all of the following:
    the evidence needed to resolve them. Unresolved scope/version decisions remain
    explicit; agents MUST NOT silently shrink an approved release to publish sooner.
 
-Maintain the pending version, metadata/runtime mirrors, lock metadata where
-affected, and changelog together once the release scope is selected. Multiple
-changes in one planned release share its pending version; do not increment once
-per task. Before release preparation passes, verify that the selected work and
-actual diff agree, all required evidence exists, and the version matches that
-scope. Missing scope or classification evidence blocks that claim.
+Maintain the pending version in the release scope and reconcile metadata,
+runtime mirrors and affected lock metadata at the project's prescribed release
+step. Multiple changes in one planned release share its pending version.
+Before release preparation passes, verify that the selected work and actual
+diff agree, all required evidence exists, and the version matches that scope.
+Record shipped changes in the changelog at publication.
 
 For example, after released `0.4.2`, selected new reporting requirements drive
 `0.5.0`; a correction to an existing report drives `0.4.3`. After `1.4.2`, a
@@ -325,9 +346,8 @@ the first stable `1.0.0` still needs its own newly written PRD.
 
 An unpublished initial `0.1.0` may cover an explicitly selected first-release
 scope. It is not evidence of a versioning defect merely because many tasks are
-complete. Conversely, "unreleased" is not permission to accumulate unrelated
-requirements indefinitely: review scope growth and record whether it belongs
-in the first release or a later minor. Preserve existing approved release gates
+complete. Review scope growth and record whether new work belongs in the
+first release or a later minor. Preserve existing approved release gates
 until a scope change is approved. Published tags and release history stay immutable.
 
 These are planning and acceptance obligations, not publication authorization.
@@ -358,13 +378,12 @@ someone asks to publish a release.
 4. **Select one target and reconcile it now.** Calculate it from the last
    published baseline, resetting lower components as shown below. Reuse a valid
    existing pending target. If new work exceeds it, revise the target and scope
-   together; do not increment once per pending task. Update metadata/runtime
-   mirrors, affected lock metadata and the unreleased changelog in the same
-   change. In the GZ Lite publisher, record the pending target in the scope and
-   the unreleased changelog. Set the mirrors and lock metadata in the authorized
-   [release commit](#preparing-and-publishing-a-release). Routine classification
-   and version-file reconciliation are part of authorized work. Derive the
-   version from this policy.
+   together. Reconcile metadata, runtime mirrors, and affected lock metadata at
+   the release step. In the GZ Lite publisher, record the pending target in the
+   scope and set the mirrors, lock metadata, and dated changelog entry in the
+   authorized [release commit](#preparing-and-publishing-a-release). Routine
+   classification and version-file reconciliation are part of authorized work.
+   Derive the version from this policy.
 5. **Keep the bundle bounded.** State the release outcome, included requirement
    IDs, exclusions and measurable completion gate. An initial 0.1.0 needs that
    finite scope too. Assign unrelated/new future requirements to later minor
@@ -477,10 +496,10 @@ obligations. These release-planning rules supplement the version classification
 above and do not retroactively relabel published releases.
 
 The user explicitly selected patch versions 0.3.1 for the adopter cohesion
-requirement clarification and 0.3.2 for the independent SP update. Their changelog
-entries distinguish policy from pin changes; these scoped choices do not change
-the general rule above. SP's upstream major version is independent of the
-template version.
+requirement clarification and 0.3.2 for the independent SP update. The historical
+drafts distinguish policy from pin changes. SP's upstream major version is
+independent of the template version.
+[Archived draft notes](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/CHANGELOG.md#031--unreleased)
 
 Release notes distinguish changes to [adopter range/selection policy](baseline-policy.md)
 from refreshes of tested exact pins within that policy. Adopters review constraints
@@ -530,13 +549,15 @@ repository or prove fresh-session skill discovery.
    SP-BP may assist only after readiness and explicit adoption. Keep the
    published version in preparatory commits and verify each independent plugin
    pin and package dependency against the approved release scope.
-2. Add a changelog entry describing behavior, baseline/pin changes, adopter
-   reconciliation steps, verification evidence and remaining limitations. Mark
-   the entry unreleased while preparing it. Preserve historical evidence as-is.
-3. With publication authorized, finish the edits, date the changelog entry and
-   set the version mirrors, including both plugin manifests, along with the
-   catalogs and lock in one release commit. Use the normal commit hooks for the
-   local checks they execute. Review the clean commit and run the remaining
+2. Implement, verify and commit the selected work first. Prepare release notes
+   in the existing release authority. Describe user-facing behavior, baseline
+   policy and pin changes, adopter reconciliation, and relevant verification
+   limits. Preserve historical evidence.
+3. With publication authorized, add the dated, categorized changelog entry
+   for the verified, committed changes and set the version mirrors, including
+   both plugin manifests, along with the catalogs and lock in one release
+   commit. Use the normal commit hooks for the local checks they execute.
+   Review the clean commit and run the remaining
    [checkout gates](engineering/verification-policy.md#starter-checkout-gates)
    on the pinned Python. If an input changes, review its affected checks
    before retrying. For bundle changes, validate both native catalogs. Record
@@ -547,7 +568,9 @@ repository or prove fresh-session skill discovery.
    publishing the GitHub release, pass `--verify-tag` and
    `--target "$release_sha"` to `gh release create` so the record names the
    exact commit. Include the remaining host and Backplane gaps in the release
-   notes. Run `gzlite release check --published` after publication.
+   notes. Run `gzlite release check --published` after publication. Archive or
+   remove the shipped milestone from the active roadmap. For a major, keep its
+   selected scope and PRD link in the tagged commit for the release guard.
    [Release safeguards](engineering/release-guards.md)
 
 The template's GitHub release is the adopter-facing distribution record. No

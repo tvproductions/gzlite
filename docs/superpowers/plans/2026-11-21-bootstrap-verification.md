@@ -22,7 +22,7 @@ identifies the approved design bytes and ADR-0003 edition 1.
 
 ## Global constraints
 
-- Governing [0.12.0 scope](../../../ROADMAP.md#selected-correction--pre-implementation-verification-november-17-2026)
+- Governing [0.12.0 scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-correction--pre-implementation-verification-november-17-2026)
   advances published `v0.11.6` at `6a44715f5fc40048c9767497a313a279dfc3a12a`.
   Reconcile `bundle.json`, `pyproject.toml`, `uv.lock`, packaged bundle and
   unreleased changelog together. Keep component pins and both catalogs aligned.
@@ -227,7 +227,7 @@ The candidate remains unpublished.
 ## Plan audit
 
 The audit compares [approved intent](../specs/2026-11-21-bootstrap-verification-design-edition-3.md),
-the [selected roadmap scope](../../../ROADMAP.md#selected-correction--pre-implementation-verification-november-17-2026),
+the [selected roadmap scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-correction--pre-implementation-verification-november-17-2026),
 and the tasks above. Line references below identify the approved spec.
 
 | Intent to release scope | Result |

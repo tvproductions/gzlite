@@ -211,6 +211,17 @@ The six root Markdown files and their six JSON sidecars under
 and the Markdown outside the generated regions for narrative.
 [Ownership and recovery decision](decisions/ADR-0005-003-own-lite-management-records-in-the-starter.md)
 
+Use `ROADMAP.md` to plan future milestones and record remaining deferrals.
+The generated view uses published release membership to omit shipped outcomes.
+Use `CHANGELOG.md` for verified changes in published releases. The generator
+omits entries without a published release association. Keep planned changes in
+the roadmap or issue tracker. After upgrading an existing lite checkout, review
+`gzlite records render --project .`, apply the reviewed update with `--apply`,
+and verify the result with `gzlite records check --project .`. Review any
+adopter-authored text outside the generated regions through its existing owner.
+[Artifact boundaries](versioning.md#roadmap-and-changelog) ·
+[Generated-view decision](decisions/ADR-0017-001-limit-lite-views-to-their-release-boundaries.md)
+
 Use `WORK.md` for the active continuation in this layout. See
 [handoff and resume](engineering/verification-policy.md#handoff-and-resume) for
 separate checkpoints and Git sync authorization.
@@ -229,7 +240,9 @@ use `--inspect-dir` with a new directory outside the live checkout. Verify
 every published entry appears once under its original release, retains its
 wording and has an archive-backed source reference. Keep an immutable,
 byte-exact copy of the old changelog retrievable using the project's normal
-access. The live changelog governs until verified apply finalizes. Refresh
+access. Reconcile legacy unreleased entries against the roadmap or issue
+tracker and retain their provenance during transfer. The live changelog
+governs until verified apply finalizes. Refresh
 the archive, transfer map and plan if someone edits a governing source while
 the candidate is under review. Use the project's normal review to retire
 other transferred authorities and record their dispositions.

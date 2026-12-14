@@ -14,7 +14,7 @@ The governing correction restores the existing latest-stable tooling commitment
 after new same-day releases. Reuse ADR-0001 edition 1: component sources and ADR
 procedure/bindings are unchanged, so its source-bound qualification retains only
 the previously observed scope. No new ADR or major PRD applies. The
-[roadmap scope](../../ROADMAP.md#selected-0112-scope--post-release-dependency-maintenance-november-17-2026)
+[roadmap scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0112-scope--post-release-dependency-maintenance-november-17-2026)
 excludes all unrelated backlog work. Published tags and earlier evidence remain
 immutable; these development version mirrors do not establish publication.
 

@@ -7,7 +7,7 @@ discovery explicit during each adopter rollout.
 
 **Architecture** `gzlite freshen` continues to inspect repository files. The
 update skill uses the existing host procedures and reports their actual results.
-The maintainer approved this bounded correction for the [0.18.1 scope](../../../ROADMAP.md#selected-0181-scope--adopter-update-verification).
+The maintainer approved this bounded correction for the [0.18.1 scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0181-scope--adopter-update-verification).
 
 **Tech stack** Managed CPython 3.14.10, locked uv, unittest, packaged skill text.
 

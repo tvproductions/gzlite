@@ -4,7 +4,7 @@ The maintainer invoked `gzs-update-dependencies` in update mode. The rollback
 reference is clean `main` at `93a5eeca112e1480dc8bb5fd09c3f69adb71282b`.
 [Published 0.12.1](https://github.com/tvproductions/gz-starter/releases/tag/v0.12.1)
 at `a1c3550eac441b0a7beaddc66fb00c58ce0f1e6a` advances to **0.12.2 / patch**
-under the [selected maintenance scope](../../ROADMAP.md#selected-0122-patch-scope--dependency-maintenance-november-23-2026).
+under the [selected maintenance scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0122-patch-scope--dependency-maintenance-november-23-2026).
 The five compatible upgrades restore the existing latest-stable tooling
 commitment. The 0.13.0 skill rename has its own scope and qualification.
 

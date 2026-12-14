@@ -87,15 +87,26 @@ class RecordsCliTests(unittest.TestCase):
                 }
             )
             sidecar.write_bytes(json_bytes(document))
+            checked = command("check")
+            self.assertEqual(checked.returncode, 0, checked.stderr)
+            self.assertNotIn(b"Keep the reading list", (root / "CHANGELOG.md").read_bytes())
+
+            from gzlite.records.views import region
+
+            legacy = b"## Unreleased\n\n### Fixed\n\n- Keep the reading list\n"
+            path = root / "CHANGELOG.md"
+            narrative = b"# Changelog\n\nRelease notes are maintained here.\n\n"
+            path.write_bytes(narrative + region("changelog", legacy))
             stale = command("check")
             self.assertEqual(stale.returncode, 1)
             self.assertIn("STALE VIEW CHANGELOG.md", stale.stderr)
             rendered = command("render", "--apply")
             self.assertEqual(rendered.returncode, 0, rendered.stderr)
             self.assertIn("APPLIED 1 path", rendered.stdout)
-            self.assertIn(
-                "Keep the reading list", (root / "CHANGELOG.md").read_text(encoding="utf-8")
-            )
+            self.assertTrue(path.read_bytes().startswith(narrative))
+            self.assertNotIn(b"## Unreleased", path.read_bytes())
+            self.assertNotIn(b"Keep the reading list", path.read_bytes())
+            self.assertEqual(read_json(sidecar.read_bytes()), document)
 
     def test_brownfield_cutover_retrieves_archive_after_inspection_cleanup(self):
         from gzlite.records.project import SIDECARS
@@ -110,7 +121,13 @@ class RecordsCliTests(unittest.TestCase):
             (root / PROFILE).parent.mkdir()
             (root / PROFILE).write_bytes(b'{"schema_version":1,"profile":"lite"}')
             note = b"### Compatibility for 0.1.0\n\nPlain text remains supported.\n"
-            original = b"# Changelog\n\n## 0.1.0\n\n- Add plain-text export\n" + note
+            draft = b"- Plan JSON import\n"
+            original = (
+                b"# Changelog\n\n## 0.1.0\n\n- Add plain-text export\n"
+                + note
+                + b"\n## Unreleased\n\n"
+                + draft
+            )
             (root / "CHANGELOG.md").write_bytes(original)
             project = open_project(root)
 
@@ -136,8 +153,11 @@ class RecordsCliTests(unittest.TestCase):
             bound = original.index(b"## 0.1.0")
             item_start = original.index(b"- Add")
             note_start = original.index(note)
+            draft_heading = note_start + len(note)
+            draft_start = original.index(draft)
             entry = dict(archive, record_id=f"bytes:{item_start}-{note_start}")
-            group = dict(archive, record_id=f"bytes:{bound}-{len(original)}")
+            draft_entry = dict(archive, record_id=f"bytes:{draft_start}-{len(original)}")
+            group = dict(archive, record_id=f"bytes:{bound}-{draft_heading}")
             release = dict(namespace="finch", id="V-OLD")
             seed = parent / "seed"
             seed.mkdir()
@@ -171,6 +191,16 @@ class RecordsCliTests(unittest.TestCase):
                 path = SIDECARS[name]
                 document = read_json(files[path])
                 document["records"].append(row)
+                if name == "changelog":
+                    document["records"].append(
+                        dict(
+                            row,
+                            id="C-DRAFT",
+                            summary=draft.decode().rstrip(),
+                            release=None,
+                            origin=draft_entry,
+                        )
+                    )
                 files[path] = json_bytes(document)
             for path, raw in files.items():
                 (seed / path.name).write_bytes(raw)
@@ -189,13 +219,21 @@ class RecordsCliTests(unittest.TestCase):
                                     "entry": entry,
                                     "destination": {"namespace": "finch", "id": "C-TEXT"},
                                     "release": release,
-                                }
+                                },
+                                {
+                                    "entry": draft_entry,
+                                    "destination": {"namespace": "finch", "id": "C-DRAFT"},
+                                    "release": None,
+                                },
                             ],
-                            "headings": [f"bytes:{bound}-{item_start}"],
+                            "headings": [
+                                f"bytes:{bound}-{item_start}",
+                                f"bytes:{draft_heading}-{draft_start}",
+                            ],
                             "retained": [
                                 {"range": f"bytes:0-{bound}", "scope": "general", "context": None},
                                 {
-                                    "range": f"bytes:{note_start}-{len(original)}",
+                                    "range": f"bytes:{note_start}-{draft_heading}",
                                     "scope": release,
                                     "context": f"bytes:{bound}-{item_start}",
                                 },
@@ -253,6 +291,7 @@ class RecordsCliTests(unittest.TestCase):
                 (inspection / "CHANGELOG.md").read_bytes().count(b"- Add plain-text export"), 1
             )
             self.assertTrue((inspection / "CHANGELOG.md").read_bytes().endswith(note))
+            self.assertNotIn(draft, (inspection / "CHANGELOG.md").read_bytes())
             digest = next(
                 line.removeprefix("PLAN    ")
                 for line in preview.stdout.splitlines()

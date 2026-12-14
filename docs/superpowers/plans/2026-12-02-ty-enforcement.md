@@ -8,7 +8,7 @@
 
 **Tech stack** ty 1.0.0, uv, Ruff, unittest, Python 3.14.10 and standalone Python 3.12.16.
 
-**Governing scope** [Roadmap release scope](../../../ROADMAP.md#ty-10-enforcement)
+**Governing scope** [Roadmap release scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#ty-10-enforcement)
 
 ## First increment
 

@@ -26,7 +26,7 @@ At 17:47 CST on December 11, local `main` was at `4b18747`, one commit
 ahead of `origin/main` at the published 0.21.0 commit `aff97bc`. The
 outgoing scope includes the publisher verification correction, this handoff,
 the entry link, and the consultation. Use the commit containing this handoff
-to look up its own hosted CI. The [roadmap](../../ROADMAP.md#selected-0210-scope--dependency-maintenance-and-handoff-routing)
+to look up its own hosted CI. The [roadmap](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0210-scope--dependency-maintenance-and-handoff-routing)
 owns release status and links exact release evidence. This is a documentation
 save point and 0.21.0 remains the published version.
 
@@ -40,7 +40,7 @@ item is local to that adopter.
 
 Fresh Codex discovery in the publisher found the project-selected
 `gzs-session-handoff`, `gzs-git-sync`, and Superpowers verification skill.
-The [0.21.0 continuation evidence](../../ROADMAP.md#selected-0210-addition--verified-lite-continuation)
+The [0.21.0 continuation evidence](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0210-addition--verified-lite-continuation)
 owns the scoped Codex journal result. The
 [December 11 maintenance record](../evidence/2026-12-11-dependency-maintenance.md)
 owns dependency freshness evidence. The

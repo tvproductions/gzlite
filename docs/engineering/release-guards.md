@@ -24,6 +24,8 @@ version for future majors. The guard blocks a missing, ambiguous or
 version-mismatched reference. The maintainer reviews and accepts the newly
 written PRD's outcomes, requirements, exclusions and measurable acceptance
 criteria under the [versioning policy](../versioning.md#plan-releases-from-their-governing-work).
+After publication, remove the shipped milestone from the active roadmap. The
+tagged roadmap retains the scope and PRD link for later checks.
 
 Adoption commands that select a new bundle compare the running bundle with the
 bundle at the target tag. Run the helper from the same published revision you

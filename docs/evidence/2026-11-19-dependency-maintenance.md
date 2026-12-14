@@ -13,7 +13,7 @@ Published baseline **0.11.2**, immutable source
 [GitHub release](https://github.com/tvproductions/gz-starter/releases/tag/v0.11.2).
 Select **0.11.3 / patch** to restore the existing latest-stable tooling commitment
 following new upstream releases. The
-[bounded roadmap scope](../../ROADMAP.md#selected-0113-scope--dependency-maintenance-november-19-2026)
+[bounded roadmap scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0113-scope--dependency-maintenance-november-19-2026)
 owns included work and acceptance. No new policy, product requirement, public
 interface or architectural choice is introduced. Reuse approved ADR-0001 edition 1;
 component sources and the binding/qualification procedure do not change.

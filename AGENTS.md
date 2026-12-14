@@ -102,7 +102,14 @@ acceptance evidence. PRDs guide majors, including a newly written PRD for
 Compatible fixes drive patches. Derive routine bumps, reuse a valid pending
 target and require a finite first release. Missing required PRD, scope or
 version evidence blocks the applicable claim. Report baseline → target,
-governing work and verified mirrors. Keep `CHANGELOG.md` current.
+governing work and verified mirrors.
+
+Keep `ROADMAP.md` for future milestones and deferrals. Archive or remove a
+milestone from it when it ships. Record implementation and verification in
+their owning work or release records. Add only verified, committed changes to
+`CHANGELOG.md` as part of publication, grouped under the applicable Keep a
+Changelog categories. Keep planned work in `ROADMAP.md` or the issue tracker.
+Follow [artifact boundaries](docs/versioning.md#roadmap-and-changelog).
 
 `bundle.json` owns the starter's `template_version`. `pyproject.toml` and
 both starter plugin manifests mirror it. Record version and exact SHA in

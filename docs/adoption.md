@@ -458,7 +458,7 @@ starter skill leakage outside. See
 Check the bundle at the adopter's published GZ Lite revision, then compare
 its exact pins with live upstream releases. Backplane remains disabled.
 Review its readiness and compatibility before any future enablement.
-[Bundle](../bundle.json) · [Publisher maintenance scope](../ROADMAP.md#selected-0211-scope--dependency-maintenance)
+[Bundle](../bundle.json) · [Publisher maintenance scope](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0211-scope--dependency-maintenance)
 
 From a shell with authenticated GitHub CLI, obtain each latest published release
 and resolve its tag to a full commit SHA:

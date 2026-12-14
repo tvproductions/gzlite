@@ -166,11 +166,12 @@ Do not rerun the suite to write a handoff or record a passing run.
 ## Record decisions and evidence once
 
 Use the project's existing records. Put requirements and release scope in
-their governing record, approval evidence with its decision, and user-visible
+their governing record and approval evidence with its decision. Keep the roadmap
+for future outcomes. At publication, record verified, committed user-visible
 changes in the changelog. A handoff gives the next action and links to the
 decision or evidence that supports it. Keep live progress out of standing
 instructions and landing pages. Update another record only when its own
-content changes.
+content changes. [Artifact boundaries](../versioning.md#roadmap-and-changelog)
 
 Record the scope, checks, results and material limits once. Link to retained
 CI, a lockfile diff, or an existing evidence entry when it proves the claim.

@@ -32,7 +32,7 @@ Use invented adopters under the supported managed Python baseline. Exercise the 
 - A retry with the matching cache avoids a redundant refresh. A repeated preview after success reports no file changes. A file-only apply, disabled Backplane and unrelated customization retain their existing behavior.
 - Verify the installed CLI and the publisher binding-change procedure from a disposable checkout. Record what the tested CLI supports. Keep desktop, Claude Code, OpenCode and embedded XPPython3 evidence separate.
 
-The checkout retains the published version mirrors while this scope is a proposal. The [roadmap](../../../ROADMAP.md#selected-0200-scope--codex-migration-readiness) owns the bounded scope.
+The checkout retains the published version mirrors while this scope is a proposal. The [roadmap](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0200-scope--codex-migration-readiness) owns the bounded scope.
 
 ## Feasibility evidence
 

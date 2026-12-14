@@ -3,7 +3,7 @@
 The maintainer invoked `gzs-update-dependencies` in update mode from clean
 `main` at `ec5b2f1379c0bcfe46d8850c0b02dcf4ef297dad`, the rollback reference.
 Published **0.11.4** (`75f0d83d1b7f4b073d31b06c85cdb20c6ef0cd63`) → pending
-**0.11.5 / patch**. The [roadmap](../../ROADMAP.md#selected-0115-scope--dependency-maintenance-november-21-2026)
+**0.11.5 / patch**. The [roadmap](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0115-scope--dependency-maintenance-november-21-2026)
 records the bounded refresh of the existing latest-stable tooling commitment.
 The helper and example still declare no runtime dependencies. Both baselines
 keep their supported Python ranges, dependency groups, routine checks and

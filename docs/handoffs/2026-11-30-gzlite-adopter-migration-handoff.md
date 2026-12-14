@@ -6,7 +6,7 @@ Fetch `origin/main`, compare it with the checkpoint commit, and check the
 CI run for that exact SHA. Verify the published release and peeled tag. The
 published baseline is [0.14.1](https://github.com/tvproductions/gzlite/releases/tag/v0.14.1)
 at `a1992c659d15ee5b5c7f97ec0cb5989a216c5c58`. The selected next minor is
-**0.15.0** for [adopter migration completion](../../ROADMAP.md#selected-0150-adopter-migration-scope--november-30-2026)
+**0.15.0** for [adopter migration completion](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md#selected-0150-adopter-migration-scope--november-30-2026)
 under [issue #19](https://github.com/tvproductions/gzlite/issues/19). Follow
 the [session-start freshness check](../engineering/verification-policy.md#session-start-freshness-is-a-check).
 

@@ -3,7 +3,7 @@
 import hashlib
 import html
 import re
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -66,7 +66,8 @@ def _display(value: Any) -> str:
 
 def _ordinary_body(snapshot: Snapshot, artifact: str) -> bytes:
     rows = []
-    for entry in sorted(snapshot.groups[artifact], key=lambda row: row["id"]):
+    entries = _roadmap_entries(snapshot) if artifact == "roadmap" else snapshot.groups[artifact]
+    for entry in sorted(entries, key=lambda row: row["id"]):
         title = entry.get("title", entry.get("version", entry.get("outcome")))
         label = f" — {_display(title)}" if title else ""
         rows.append(f"- {entry['id']}{label}")
@@ -76,6 +77,24 @@ def _ordinary_body(snapshot: Snapshot, artifact: str) -> bytes:
                 text = _display_continuation(value) if key == "continuation" else _display(value)
                 rows.append(f"  - {key.replace('_', ' ').capitalize()}: {text}")
     return ("\n".join(rows or ["No records yet."]) + "\n").encode()
+
+
+def _roadmap_entries(snapshot: Snapshot) -> Iterator[dict[str, Any]]:
+    """Project pending milestone work and retain the full source records."""
+    shipped = {
+        outcome["id"]
+        for release in snapshot.groups["releases"]
+        if release["state"] == "published"
+        for outcome in release["members"]
+    }
+    for milestone in snapshot.groups["roadmap"]:
+        outcomes = [outcome for outcome in milestone["outcomes"] if outcome["id"] not in shipped]
+        if milestone["outcomes"] and not outcomes and not milestone["deferrals"]:
+            continue
+        forecast = milestone["forecast"]
+        if forecast is not None and snapshot.records[forecast["id"]]["state"] != "selected":
+            forecast = None
+        yield dict(milestone, outcomes=outcomes, forecast=forecast)
 
 
 def _display_continuation(value: str) -> str:
@@ -98,21 +117,27 @@ def _entries(rows: list[dict[str, Any]]) -> str:
 
 
 def _grouped(rows: list[dict[str, Any]]) -> list[str]:
-    groups = []
-    for category in CATEGORIES:
-        entries = [row for row in rows if row["category"] == category]
-        if entries:
-            groups.append(f"### {category.capitalize()}\n\n{_entries(entries)}")
-    return groups
+    groups: dict[str, list[dict[str, Any]]] = {
+        category: [] for category in CATEGORIES if category != "other"
+    }
+    for row in rows:
+        category = row["category"]
+        # Earlier records could use an unclassified category.
+        groups["changed" if category == "other" else category].append(row)
+    return [
+        f"### {category.capitalize()}\n\n{_entries(entries)}"
+        for category, entries in groups.items()
+        if entries
+    ]
 
 
 def changelog_body(snapshot: Snapshot) -> bytes:
-    """Render user-facing history and unreleased entries in approved order."""
-    by_release: dict[str | None, list[dict[str, Any]]] = {}
+    """Render user-facing entries for published releases in approved order."""
+    by_release: dict[str, list[dict[str, Any]]] = {}
     for item in snapshot.groups["changelog"]:
-        key = None if item["release"] is None else item["release"]["id"]
-        by_release.setdefault(key, []).append(item)
-    sections = ["## Unreleased", *_grouped(by_release.get(None, []))]
+        if item["release"] is not None:
+            by_release.setdefault(item["release"]["id"], []).append(item)
+    sections = []
     releases = snapshot.groups["releases"]
     recent = sorted(
         (row for row in releases if row["state"] == "published" and row["history"] is None),
@@ -132,7 +157,7 @@ def changelog_body(snapshot: Snapshot) -> bytes:
             sections.extend(
                 _grouped(entries) if release["history"] is None else [_entries(entries)]
             )
-    return ("\n\n".join(sections) + "\n").encode()
+    return ("\n\n".join(sections) + "\n").encode() if sections else b""
 
 
 def region(artifact: str, body: bytes) -> bytes:
