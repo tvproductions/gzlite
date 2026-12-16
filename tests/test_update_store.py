@@ -4,6 +4,7 @@ import argparse
 import errno
 import os
 import shutil
+import stat
 import subprocess
 import unittest
 from unittest.mock import patch
@@ -38,6 +39,39 @@ class StoreCase(FreshenCase):
 
     def tree(self, root=None):
         return {k: v for k, v in super().tree(root).items() if not k.startswith(".git/")}
+
+    def test_interrupted_initialization(self):
+        self.directory.mkdir(mode=0o700)
+        scratch = self.directory / ".gzlite-5u5g_4ht.tmp"
+        scratch.touch(mode=0o600)
+        scratch.write_bytes(b"incomplete")
+        with store.guard(self.root):
+            saved = store.begin(self.plan)
+            self.assertEqual(store.pending(self.root), saved)
+        (self.directory / "state.json").unlink()
+        for recovery in (True, False):
+            with self.assertRaises(cli.AdoptionError), store.guard(self.root, recovery=recovery):
+                self.fail()
+
+    def test_unsupported_directory_sync(self):
+        before = self.tree()
+        sync = os.fsync
+
+        def unsupported(fd):
+            if stat.S_ISDIR(os.fstat(fd).st_mode):
+                raise OSError(code, "unsupported")
+            sync(fd)
+
+        for code in (errno.EINVAL, errno.ENOTSUP):
+            with (
+                store.guard(self.root),
+                patch("os.fsync", unsupported),
+                self.assertRaises(OSError) as failure,
+            ):
+                store.begin(self.plan)
+            self.assertEqual(failure.exception.errno, code)
+            self.assertFalse((self.directory / "state.json").exists())
+        self.assertEqual(self.tree(), before)
 
     def test_snapshot_round_trip(self):
         self.git(
@@ -109,9 +143,7 @@ class StoreCase(FreshenCase):
             with self.assertRaisesRegex(cli.AdoptionError, "busy"), store.guard(self.root):
                 self.fail()
             with (
-                patch.object(
-                    codex_recovery, "write_private", side_effect=OSError(errno.ENOSPC, "full")
-                ),
+                patch.object(codex_recovery, "_staged", side_effect=OSError(errno.ENOSPC, "full")),
                 self.assertRaises(OSError),
             ):
                 store.begin(self.plan)

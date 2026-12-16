@@ -81,12 +81,22 @@ def _read(path: Path) -> dict[str, Any]:
         raise cli.AdoptionError("damaged recovery evidence") from exc
 
 
+def sync_directory(directory: Path) -> None:
+    """Reviewed writes require durable directory entries, even after a rename."""
+    fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
 def _write(path: Path, data: dict[str, Any]) -> None:
     if os.path.lexists(path):
         _secure(path, directory=False)
-    private.write_private(
-        path, _encode({"data": data, "sha256": hashlib.sha256(_encode(data)).hexdigest()})
-    )
+    payload = _encode({"data": data, "sha256": hashlib.sha256(_encode(data)).hexdigest()})
+    with private._staged(path, payload, 0o600) as temp:
+        os.replace(temp, path)
+    sync_directory(path.parent)
     if _read(path) != data:
         raise cli.AdoptionError("failed to verify recovery evidence")
 
@@ -95,11 +105,17 @@ def _state(root: Path) -> dict[str, Any]:
     folder = location(root)
     if os.path.lexists(folder):
         _secure(folder)
-        if any(folder.iterdir()):
+        if os.path.lexists(folder / "state.json"):
             state = _read(folder / "state.json")
             if state.get("checkout") != _identity(root, folder.parent):
                 raise cli.AdoptionError("wrong checkout for recovery")
             return state
+        # Initial state precedes every update ID. A killed first write may
+        # leave only private staging files. Never infer state from their bytes.
+        for item in folder.iterdir():
+            if not re.fullmatch(r"\.gzlite-[a-z0-9_]{8}\.tmp", item.name):
+                raise cli.AdoptionError("missing update state alongside recovery evidence")
+            _secure(item, directory=False)
     return {"checkout": _identity(root, folder.parent), "latest": None, "pending": None}
 
 
@@ -231,12 +247,12 @@ def begin(plan: FreshenPlan) -> Snapshot:
     folder = location(root)
     folder.mkdir(mode=0o700, exist_ok=True)
     _secure(folder)
-    private._sync(folder.parent)
+    sync_directory(folder.parent)
     if not (folder / "state.json").exists():
         _write(folder / "state.json", state)
     update_id = secrets.token_hex(16)
     (folder / update_id).mkdir(mode=0o700)
-    private._sync(folder)
+    sync_directory(folder)
     return _start(
         Snapshot(
             root, update_id, "starting", "apply", entries, plan.prepare_native, plan.fingerprint
