@@ -180,28 +180,33 @@ def _preview(root: Path, args: argparse.Namespace) -> dict[str, object]:
 def run(args: argparse.Namespace) -> dict[str, object]:
     """Never infer activation permission from a status or recovery request."""
     root = args.project.resolve(strict=True)
-    if sum((args.save_prior, args.recover_from is not None, args.recover)) > 1:
-        raise ValueError("select one activation operation")
-    if args.recover:
-        if not args.apply or args.prepare_native or args.fingerprint:
-            raise ValueError("use --recover --apply alone for an interrupted transaction")
-        return {"status": recovery.recover(root)}
-    if args.apply:
-        if not args.fingerprint or args.prepare_native != "codex":
-            raise ValueError("apply requires --fingerprint HASH --prepare-native codex")
-        return _apply(root, args)
-    if args.fingerprint or args.prepare_native:
-        raise ValueError("fingerprint and native preparation require --apply")
-    if args.recover_from is not None:
-        view = activation.inspect_checkout(root, recovery_mode=True)
-        fingerprint, prior = _review(view, args)
-        binding = activation.binding(root, prior or b"")
-        if binding is None:
-            raise ValueError("missing prior Codex marketplace")
-        return {
-            "status": "restore-preview",
-            "prior": binding.report(),
-            "prior_commit": args.recover_from,
-            "fingerprint": fingerprint,
-        }
-    return _preview(root, args)
+    from contextlib import nullcontext
+
+    from gzlite.update_store import guard
+
+    with guard(root) if args.apply else nullcontext():
+        if sum((args.save_prior, args.recover_from is not None, args.recover)) > 1:
+            raise ValueError("select one activation operation")
+        if args.recover:
+            if not args.apply or args.prepare_native or args.fingerprint:
+                raise ValueError("use --recover --apply alone for an interrupted transaction")
+            return {"status": recovery.recover(root)}
+        if args.apply:
+            if not args.fingerprint or args.prepare_native != "codex":
+                raise ValueError("apply requires --fingerprint HASH --prepare-native codex")
+            return _apply(root, args)
+        if args.fingerprint or args.prepare_native:
+            raise ValueError("fingerprint and native preparation require --apply")
+        if args.recover_from is not None:
+            view = activation.inspect_checkout(root, recovery_mode=True)
+            fingerprint, prior = _review(view, args)
+            binding = activation.binding(root, prior or b"")
+            if binding is None:
+                raise ValueError("missing prior Codex marketplace")
+            return {
+                "status": "restore-preview",
+                "prior": binding.report(),
+                "prior_commit": args.recover_from,
+                "fingerprint": fingerprint,
+            }
+        return _preview(root, args)

@@ -10,6 +10,7 @@ target, retargeting each configured host and retiring old update-skill copies.
 
 from __future__ import annotations
 
+import contextlib
 import os
 import re
 import tempfile
@@ -148,46 +149,49 @@ def apply_plan(
     allow_legacy: bool = False,
 ) -> dict[str, Any]:
     """Preview or apply, optionally holding rollback through fresh Codex discovery."""
-    binding = _codex_binding(plan)
-    report = binding.report() if binding else None
-    if SOURCE in plan.before:
-        if prepare_native:
-            raise cli.AdoptionError(
-                "commit the reviewed source update first, then run gzlite codex-activation "
-                "separately; no files changed"
-            )
-        if report:
-            report.update(status="pending", path=SOURCE, follow_up="gzlite codex-activation")
-    if prepare_native and not apply:
-        raise cli.AdoptionError(
-            "--prepare-native codex requires --apply and a reviewed fingerprint"
-        )
-    if prepare_native and not binding:
-        raise cli.AdoptionError("the reviewed plan has no Codex binding; no files changed")
-    if not apply or plan.fingerprint is None:
-        if prepare_native:
-            raise cli.AdoptionError(
-                "the project has no pending migration to apply; no files changed"
-            )
-        return {**plan.result(), "codex_native": report}
-    _match_fingerprint(plan, fingerprint)
-    if not prepare_native or binding is None:
-        return {
-            **_write_plan(plan, failed, done, allow_legacy),
-            "codex_native": report,
-        }
+    from gzlite.update_store import guard
 
-    with tempfile.TemporaryDirectory(prefix="gzlite-codex-outside-") as outside:
-        session = codex_native.Preparation(binding, Path(outside).resolve())
-        session.prepare()
-        refreshed = replan()
-        _match_fingerprint(refreshed, fingerprint)
-        result = _write_plan(refreshed, failed, done, allow_legacy, verify=session.verify)
-        result["next"] = [note for note in result["next"] if note != NATIVE_FOLLOW_UP]
-        result["next"].append(
-            "Verify pending hosts and the interactive desktop picker if used. See docs/adoption.md."
-        )
-        return {**result, "codex_native": session.report()}
+    with guard(plan.root) if apply else contextlib.nullcontext():
+        binding = _codex_binding(plan)
+        report = binding.report() if binding else None
+        if SOURCE in plan.before:
+            if prepare_native:
+                raise cli.AdoptionError(
+                    "commit the reviewed source update first, then run gzlite codex-activation "
+                    "separately; no files changed"
+                )
+            if report:
+                report.update(status="pending", path=SOURCE, follow_up="gzlite codex-activation")
+        if prepare_native and not apply:
+            raise cli.AdoptionError(
+                "--prepare-native codex requires --apply and a reviewed fingerprint"
+            )
+        if prepare_native and not binding:
+            raise cli.AdoptionError("the reviewed plan has no Codex binding; no files changed")
+        if not apply or plan.fingerprint is None:
+            if prepare_native:
+                raise cli.AdoptionError(
+                    "the project has no pending migration to apply; no files changed"
+                )
+            return {**plan.result(), "codex_native": report}
+        _match_fingerprint(plan, fingerprint)
+        if not prepare_native or binding is None:
+            return {
+                **_write_plan(plan, failed, done, allow_legacy),
+                "codex_native": report,
+            }
+
+        with tempfile.TemporaryDirectory(prefix="gzlite-codex-outside-") as outside:
+            session = codex_native.Preparation(binding, Path(outside).resolve())
+            session.prepare()
+            refreshed = replan()
+            _match_fingerprint(refreshed, fingerprint)
+            result = _write_plan(refreshed, failed, done, allow_legacy, verify=session.verify)
+            result["next"] = [note for note in result["next"] if note != NATIVE_FOLLOW_UP]
+            result["next"].append(
+                "Verify pending hosts and the interactive desktop picker if used. See docs/adoption.md."
+            )
+            return {**result, "codex_native": session.report()}
 
 
 def _codex_binding(plan: Plan) -> codex_native.Binding | None:

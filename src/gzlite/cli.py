@@ -838,7 +838,10 @@ def configure(
     root = _adoption_root(project)
     validate_state_directory(root)
     require_tagged_release(ref, template_version(), match_bundle=True)
-    return _configure(root, ref, apply=apply, host=host, adr_policy=adr_policy)
+    from gzlite.update_store import guard
+
+    with guard(root) if apply else contextlib.nullcontext():
+        return _configure(root, ref, apply=apply, host=host, adr_policy=adr_policy)
 
 
 def _activation_guidance(converted: bool) -> dict[str, str]:
@@ -1034,30 +1037,33 @@ def localize(project: Path, ref: str, *, host: str, apply: bool = False) -> dict
     if host not in HOST_PATHS or not SHA.fullmatch(ref):
         raise AdoptionError("select a supported host and a full reviewed starter SHA")
     root = _adoption_root(project)
-    catalog, parts = _localize_selection(root, ref, host)
-    names = [configuration_path(root, host)]
-    if host == "claude" and (root / ".claude/settings.local.json").exists():
-        names.append(".claude/settings.local.json")
-    paths = {name: check_path(root, name) for name in names}
-    writes, before = {}, {}
-    for name, path in paths.items():
-        before[name] = path.read_bytes() if path.exists() else None
-        existing = before[name].decode("utf-8") if before[name] is not None else ""
-        payload = _scoped_config(existing, host, ref, parts, catalog, name)
-        if before[name] != payload.encode("utf-8"):
-            writes[name] = payload
-    if apply:
-        _apply_writes(root, paths, writes, before)
-    return {
-        "status": "localized" if apply else "preview",
-        **_activation_guidance(CODEX_SOURCE in paths),
-        "project": str(root),
-        "host": host,
-        "writes": list(writes),
-        "runtime_readiness": "unverified",
-        "user_settings": "read only; global installations preserved",
-        "adoption_record": "unchanged",
-    }
+    from gzlite.update_store import guard
+
+    with guard(root) if apply else contextlib.nullcontext():
+        catalog, parts = _localize_selection(root, ref, host)
+        names = [configuration_path(root, host)]
+        if host == "claude" and (root / ".claude/settings.local.json").exists():
+            names.append(".claude/settings.local.json")
+        paths = {name: check_path(root, name) for name in names}
+        writes, before = {}, {}
+        for name, path in paths.items():
+            before[name] = path.read_bytes() if path.exists() else None
+            existing = before[name].decode("utf-8") if before[name] is not None else ""
+            payload = _scoped_config(existing, host, ref, parts, catalog, name)
+            if before[name] != payload.encode("utf-8"):
+                writes[name] = payload
+        if apply:
+            _apply_writes(root, paths, writes, before)
+        return {
+            "status": "localized" if apply else "preview",
+            **_activation_guidance(CODEX_SOURCE in paths),
+            "project": str(root),
+            "host": host,
+            "writes": list(writes),
+            "runtime_readiness": "unverified",
+            "user_settings": "read only; global installations preserved",
+            "adoption_record": "unchanged",
+        }
 
 
 def backport(project: Path) -> dict[str, Any]:
