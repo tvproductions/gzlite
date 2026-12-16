@@ -4,6 +4,7 @@ import os
 import subprocess
 import sys
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -168,3 +169,40 @@ with store.guard(root, recovery=True):
             extra.write_bytes(b"unrelated")
             self.undo(uid, self.undo(uid))
             self.assertEqual(extra.read_bytes(), b"unrelated")
+
+    def test_deleted_directory_mode(self):
+        obsolete = self.root / "old"
+        obsolete.mkdir()
+        obsolete.chmod(0o755)
+        self.plan.directories.append("old")
+        self.plan.modes["old"] = 0o755
+        with store.guard(self.root):
+            uid = tx.execute(self.plan, passed)
+            self.assertFalse(obsolete.exists())
+            previous = os.umask(0o077)
+            try:
+                self.undo(uid, self.undo(uid))
+            finally:
+                os.umask(previous)
+            self.assertEqual(obsolete.stat().st_mode & 0o777, 0o755)
+
+    def test_only_latest_update(self):
+        with store.guard(self.root):
+            first = tx.execute(self.plan, passed)
+            digest = self.undo(first)
+            second = replace(
+                self.plan,
+                inputs={},
+                missing=set(),
+                before={"other": None},
+                modes={"other": None},
+                writes={"other": "latest"},
+                directories=[],
+                deletes=[],
+                fingerprint="b" * 64,
+            )
+            latest = tx.execute(second, passed)
+            with self.assertRaisesRegex(cli.AdoptionError, "latest"):
+                self.undo(first, digest)
+            self.assertEqual((self.root / "other").read_text(), "latest")
+            self.undo(latest, self.undo(latest))

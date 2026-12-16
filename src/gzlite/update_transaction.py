@@ -6,15 +6,17 @@ import hashlib
 import json
 import os
 import stat
+import tempfile
+from contextlib import contextmanager
 from dataclasses import replace
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from gzlite import cli, codex_recovery
 from gzlite import update_store as store
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
-    from pathlib import Path
+    from collections.abc import Callable, Generator
 
     from gzlite.freshen import FreshenPlan
 
@@ -76,19 +78,34 @@ def _destination(saved: store.Snapshot, updated: bool, current: Tree) -> Tree:
     return goal
 
 
+@contextmanager
+def _stage(folder: Path, data: bytes | None, mode: int) -> Generator[Path]:
+    if data is not None:
+        with codex_recovery._staged(folder / "stage", data, mode) as temp:
+            yield temp
+        return
+    # Set the exact mode before exposing the directory to recovery. mkdir
+    # alone would leave an unknown intermediate state under a strict umask.
+    temp = Path(tempfile.mkdtemp(dir=folder))
+    temp.chmod(mode)
+    store.sync_directory(temp)
+    yield temp
+
+
 def _change(saved: store.Snapshot, name: str, current: Tree, goal: Image) -> None:
     path = saved.root / name
     data, mode = goal
-    if data is not None and mode is not None:
+    if mode is not None:
         # Stage inside the private update directory. Even a process death
         # between creation and fsync leaves no stageable project files.
         folder = store.location(saved.root) / saved.update_id
         store.journal(saved, f"stage {name}")
-        with codex_recovery._staged(folder / "stage", data, mode) as temp:
+        with _stage(folder, data, mode) as temp:
             store.sync_directory(folder)
             store.journal(saved, f"replace {name} {temp.name}")
-            codex_recovery._check(temp)
-            if temp.read_bytes() != data or stat.S_IMODE(temp.lstat().st_mode) != mode:
+            codex_recovery._check(temp, directory=data is None)
+            changed = any(temp.iterdir()) if data is None else temp.read_bytes() != data
+            if changed or stat.S_IMODE(temp.lstat().st_mode) != mode:
                 raise cli.AdoptionError("update staging changed")
             _inspect(saved, current)
             if _read(saved, name) != current[name]:
@@ -98,9 +115,7 @@ def _change(saved: store.Snapshot, name: str, current: Tree, goal: Image) -> Non
     else:
         store.journal(saved, f"change {name}")
         _inspect(saved, current)
-        if mode is not None:
-            path.mkdir(mode=mode)
-        elif saved.entries[name].directory:
+        if saved.entries[name].directory:
             path.rmdir()
         else:
             path.unlink()
