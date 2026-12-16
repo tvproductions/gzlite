@@ -156,19 +156,28 @@ def _native_errors() -> Generator[None]:
         raise cli.AdoptionError("could not verify Codex release, trust or installation") from None
 
 
+def validated_release(
+    root: Path, desired: bytes, lock: bytes | None
+) -> tuple[codex_native.Binding, dict[str, Any], dict[str, Any]]:
+    """Validate a reversible selection without touching the native installation."""
+    with _native_errors():
+        selected, settings = _selection(root, desired)
+        release = cli.require_tagged_release(selected.revision, selected.version)
+        codex_activation.check_adopter(selected, lock, release)
+        parts = release["components"] + release["starter_plugins"]
+        if {part["name"]: part["enabled_by_default"] for part in parts} != _DEFAULTS:
+            raise cli.AdoptionError("unsupported Codex release activation")
+        return selected, settings, release
+
+
 @contextmanager
 def prepared(
     root: Path, desired: bytes, *, verify_only: bool = False, adopter_lock: bytes | None = None
 ) -> Generator[Callable[[], None]]:
     """Prepare the selected release and retain the outside control until verification."""
-    selected, settings = _selection(root, desired)
+    selected, settings, release = validated_release(root, desired, adopter_lock)
     with tempfile.TemporaryDirectory(prefix="gzlite-control-") as outside:
         with _native_errors():
-            release = cli.require_tagged_release(selected.revision, selected.version)
-            codex_activation.check_adopter(selected, adopter_lock, release)
-            parts = release["components"] + release["starter_plugins"]
-            if {part["name"]: part["enabled_by_default"] for part in parts} != _DEFAULTS:
-                raise cli.AdoptionError("unsupported Codex release activation")
             suppressions = tuple(
                 identity
                 for identity in settings["plugins"]

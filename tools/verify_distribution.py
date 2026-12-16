@@ -870,7 +870,9 @@ def check_reviewed_updates(
     def invoke(*args: str, refused: bool = False) -> dict[str, Any]:
         result = subprocess.run([str(command), *args], cwd=directory, env=env, capture_output=True)
         if result.returncode != (2 if refused else 0):
-            raise ValueError(f"Unexpected installed {args[0]} exit {result.returncode}")
+            phases = {"--apply": "apply", "--candidate": "export", "--review": "review"}
+            phase = next((label for flag, label in phases.items() if flag in args), "preview")
+            raise ValueError(f"Unexpected installed {args[0]} {phase} exit {result.returncode}")
         return {} if refused else json.loads(result.stdout)
 
     if os.name != "posix":

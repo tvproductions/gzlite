@@ -147,6 +147,28 @@ class CandidateCase(FreshenCase):
         with self.assertRaises(cli.AdoptionError):
             review_candidate(another, REF, self.directory, prepare_native=False)
 
+    def test_other_repository(self):
+        render_adopter(self.root, self.release, "claude")
+        other, admin = self.base / "other", self.base / "admin"
+        subprocess.run(
+            ["git", "init", "-q", "--separate-git-dir", str(admin), str(other)],
+            check=True,
+            env=clean_git_env(),
+        )
+        for parent in (other, admin / "objects"):
+            with self.subTest(parent=parent), self.assertRaises(cli.AdoptionError):
+                export_candidate(self.root, REF, parent / "private")
+            self.assertFalse((parent / "private").exists())
+
+    def test_inactive_policy(self):
+        render_adopter(self.root, self.release, "claude")
+        export_candidate(self.root, REF, self.directory)
+        proposal = self.proposal.read_bytes()
+        for delimiter in (b"<!--", b"~~~", b"```"):
+            self.proposal.write_bytes(delimiter + b"\n\n" + proposal)
+            with self.subTest(delimiter=delimiter), self.assertRaises(cli.AdoptionError):
+                self.review()
+
     def test_replacement_at_open(self):
         render_adopter(self.root, self.release, "codex")
         export_candidate(self.root, REF, self.directory)

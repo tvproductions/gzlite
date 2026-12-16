@@ -48,8 +48,14 @@ def _checks(
     if not native:
         yield _noop, _noop
         return
-    if not destination or not original:
+    if not destination or not original or not original_lock or not lock:
         raise cli.AdoptionError("missing reviewed Codex binding")
+    try:
+        codex_candidate.validated_release(root, original, original_lock)
+    except cli.AdoptionError:
+        raise cli.AdoptionError(
+            "verify the original Codex selection, release and lock before switching"
+        ) from None
 
     def revert() -> None:
         with codex_candidate.prepared(
@@ -86,7 +92,15 @@ def _freshen(root: Path, args: argparse.Namespace) -> dict[str, Any]:
     if native and not required:
         raise cli.AdoptionError("no tracked Codex binding switch, keep codex-activation separate")
     result = {
-        **plan.result(),
+        "status": plan.status,
+        "from_version": plan.from_version,
+        "from_revision": plan.from_revision,
+        "to_version": plan.to_version,
+        "hosts": plan.hosts,
+        "writes": sorted(plan.writes),
+        "deletes": plan.deletes,
+        "directories": plan.directories,
+        "fingerprint": plan.fingerprint,
         **_report(native, False),
         "retained_fragment": plan.retained_fragment,
         "requires_native": "codex" if required else None,

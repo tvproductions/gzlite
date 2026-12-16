@@ -123,7 +123,9 @@ gzlite freshen --project ROOT --starter-ref SHA --review DIR
 Inspect `manifest.json`, including absences, backups, deletions and host
 changes. Compare `original/`, `local/`, `target/` and `proposed/`. Edit only
 `proposed/AGENTS-gzlite.MD` in UTF-8. Replace each conflict block with the
-agreed text, preserving project rules and target ADR policy links. Keep
+agreed text, preserving project rules and the entire target ADR policy
+paragraph as a visible, separate paragraph. Keep HTML, less-than signs
+and code fences after that paragraph so review can verify visibility. Keep
 directories at 0700 and files at 0600. Remove editor scratch files and
 avoid links. Run review again and inspect the entire proposed diff.
 Unresolved conflicts block apply. Export to a new directory if inputs change.
@@ -131,7 +133,9 @@ Unresolved conflicts block apply. Export to a new directory if inputs change.
 If review reports `requires_native: codex`, obtain separate authority for
 [guarded preparation](migrating-from-gz-starter.md#prepare-codex-during-a-reviewed-apply)
 and add `--prepare-native codex` to **both** review and apply. Use only the
-approved final review fingerprint for HASH.
+approved final review fingerprint for HASH. Before switching, apply verifies
+the original managed selection and its lock against the published release
+so rollback can use that selection.
 
 ```console
 gzlite freshen --project ROOT --starter-ref SHA --review DIR --apply --fingerprint HASH

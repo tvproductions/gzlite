@@ -84,7 +84,24 @@ class TransactionCase(FreshenCase):
 
     def test_interruption(self):
         before = self.files()
+        obsolete = self.root / "empty"
+        obsolete.mkdir(mode=0o700)
+        self.plan.directories.append("empty")
+        self.plan.modes["empty"] = 0o700
+        created = [
+            path.relative_to(self.root).as_posix()
+            for path in cli._missing_parents(self.root, self.plan.writes)
+        ]
+        self.assertTrue(created)
         rename = os.replace
+        remove = os.rmdir
+
+        def interrupt_removal(path, *args, **kwargs):
+            if Path(path) == self.root / name:
+                if after:
+                    remove(path, *args, **kwargs)
+                raise SystemExit
+            remove(path, *args, **kwargs)
 
         def interrupt(src, dst):
             if Path(dst) == self.root / name:
@@ -105,12 +122,13 @@ class TransactionCase(FreshenCase):
                 if undo
                 else list(self.plan.writes)
             )
-            for name in names:
+            for name in [*names, *created, *self.plan.directories]:
                 for after in (False, True):
                     with (
                         self.subTest(name=name, after=after, undo=undo),
                         store.guard(self.root),
                         patch("os.replace", interrupt),
+                        patch("os.rmdir", interrupt_removal),
                         self.assertRaises(SystemExit),
                     ):
                         if uid:
@@ -136,6 +154,9 @@ with store.guard(root, recovery=True):
                         check=True,
                     )
                     self.assertEqual(self.files(), expected)
+                    self.assertEqual(obsolete.exists(), not undo)
+                    for folder in created:
+                        self.assertEqual((self.root / folder).is_dir(), undo)
 
     def test_failed_verification(self):
         before = self.files()

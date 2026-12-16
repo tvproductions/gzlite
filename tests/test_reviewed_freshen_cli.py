@@ -101,6 +101,39 @@ class ReviewedCLI(FreshenCase):
                 "update_id", self.command(*self.review, "--apply", "--fingerprint", digest)
             )
 
+    def test_private_pin(self):
+        render_adopter(self.root, self.release, "claude")
+        lock = self.lock()
+        lock["components"][0]["revision"] = "private green"
+        (self.root / ".gzlite/bundle.lock.json").write_text(json.dumps(lock))
+        self.command(*self.export)
+        self.command(*self.review)
+        with mock.patch(
+            "gzlite.update_review.plan_freshen", side_effect=cli.AdoptionError("private green")
+        ):
+            self.command(*self.review, code=2, error="cannot plan review")
+
+    def test_missing_original_selection(self):
+        render_adopter(
+            self.root, self.release, "codex", components=tuple(cli.bundle()["components"])
+        )
+        (self.root / EFFECTIVE).write_text('model = "example"\n')
+        self.refuse_switch()
+
+    def test_mismatched_original_components(self):
+        render_adopter(self.root, self.release, "codex")
+        self.refuse_switch()
+
+    def refuse_switch(self):
+        self.command(*self.export)
+        review = (*self.review, *NATIVE)
+        digest = self.command(*review)["fingerprint"]
+        before = (self.root / EFFECTIVE).read_bytes()
+        with mock.patch.object(codex_native, "Preparation") as host:
+            self.command(*review, "--apply", "--fingerprint", digest, code=2)
+            host.assert_not_called()
+        self.assertEqual(before, (self.root / EFFECTIVE).read_bytes())
+
     def test_guarded_discovery(self):
         render_adopter(
             self.root, self.release, "codex", components=tuple(cli.bundle()["components"])

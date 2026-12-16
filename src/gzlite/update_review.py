@@ -25,6 +25,14 @@ def _digest(data: bytes | None) -> str | None:
     return hashlib.sha256(data).hexdigest() if data is not None else None
 
 
+def _git_ancestor(path: Path) -> bool:
+    # Include gitfiles, bare repositories and separate administrative directories.
+    return (path / ".git").exists(follow_symlinks=False) or (
+        (path / "HEAD").is_file()
+        and ((path / "objects").is_dir() or (path / "commondir").is_file())
+    )
+
+
 def _location(root: Path, directory: Path) -> Path:
     if os.name != "posix":
         raise cli.AdoptionError("candidate requires private POSIX storage")
@@ -33,7 +41,8 @@ def _location(root: Path, directory: Path) -> Path:
     parent = directory.parent.resolve(strict=True)
     protected = (root, admin, common)
     if directory.name in ("", "..") or any(
-        path.samefile(ancestor) for path in protected for ancestor in (parent, *parent.parents)
+        _git_ancestor(ancestor) or any(path.samefile(ancestor) for path in protected)
+        for ancestor in (parent, *parent.parents)
     ):
         raise cli.AdoptionError("choose a new directory outside the project and Git metadata")
     return admin
@@ -81,7 +90,12 @@ def _set_fragment(plan: FreshenPlan, content: bytes) -> None:
 
 
 def _candidate(root: Path, ref: str, directory: Path):
-    plan = plan_freshen(root, ref, reviewed=True)
+    try:
+        plan = plan_freshen(root, ref, reviewed=True)
+    except cli.AdoptionError, ValueError, KeyError, TypeError, AttributeError, OSError:
+        raise cli.AdoptionError(
+            "cannot plan review, verify adoption history, lock and managed files"
+        ) from None
     admin = _location(plan.root, directory)
     _fixed(plan)
     _observe(plan)
@@ -209,6 +223,18 @@ def _read(directory: Path, expected: dict[str, bytes]) -> bytes:
     return content
 
 
+def _protect_policy(stock: bytes, content: bytes) -> None:
+    links = _LINKS.findall(stock)
+    paragraphs = [part for part in stock.split(b"\n\n") if _LINKS.search(part)]
+    if len(links) == 2 and len(paragraphs) == 1 and _LINKS.findall(content) == links:
+        parts = content.replace(b"\r\n", b"\n").split(b"\n\n")
+        if paragraphs[0] in parts:
+            prefix = b"\n\n".join(parts[: parts.index(paragraphs[0])])
+            if not re.search(rb"<|```|~~~", prefix):
+                return
+    raise cli.AdoptionError("preserve the visible target ADR policy paragraph")
+
+
 def review_candidate(root: Path, ref: str, directory: Path, *, prepare_native: bool) -> FreshenPlan:
     """Reconstruct fixed outputs and bind the reviewed fragment and native intent."""
     try:
@@ -219,9 +245,7 @@ def review_candidate(root: Path, ref: str, directory: Path, *, prepare_native: b
             plan.fingerprint = None
             return plan
         validate_fragment(content)
-        links = _LINKS.findall(plan.stock[FRAGMENT])
-        if len(links) != 2 or _LINKS.findall(content) != links:
-            raise cli.AdoptionError("preserve the target ADR policy references")
+        _protect_policy(plan.stock[FRAGMENT], content)
         _set_fragment(plan, content)
         plan.prepare_native = prepare_native
         plan.fingerprint = fingerprint(
