@@ -816,6 +816,99 @@ def assert_existing_coverage_failure(project: Path, env: dict[str, str]) -> None
         raise ValueError("Installed adopter coverage gate lost its failing outcome")
 
 
+def _review_tree(root: Path) -> dict[Path, tuple[int, bytes | None]]:
+    """Compare the complete fixture tree outside Git's private storage."""
+    return {
+        item.relative_to(root): (
+            item.lstat().st_mode,
+            item.read_bytes() if item.is_file() else None,
+        )
+        for item in root.rglob("*")
+        if item.relative_to(root).parts[0] != ".git"
+    }
+
+
+def check_reviewed_updates(
+    command: Path, python: Path, directory: Path, pin: str, env: dict[str, str]
+) -> None:
+    """Exercise the installed CLI with a historical adopter and a tagged fixture."""
+    env = {k: v for k, v in env.items() if k not in {"PYTHONPATH", "PYTHONHOME"}}
+    for name, options in (
+        ("freshen", ("--candidate", "--review")),
+        ("rollback", ("--update", "--pending")),
+    ):
+        help_text = run(str(command), name, "--help", cwd=directory, env=env).stdout
+        if not all(option in help_text for option in options):
+            raise ValueError(f"Installed {name} lacks reviewed update options")
+    project = directory / "reviewed"
+    run("git", "init", "-q", str(project), cwd=directory, env=env)
+    run(
+        str(python),
+        "-I",
+        "-c",
+        dedent("""
+            import sys
+            from pathlib import Path
+            from gzlite.history import load_history
+            sys.path.insert(0, sys.argv[1])
+            from fixtures_adopters import render_adopter
+            base = next(item for item in load_history().releases if item.tag == "v0.21.0")
+            render_adopter(Path(sys.argv[2]), base, "claude")
+        """),
+        str(ROOT / "tests"),
+        str(project),
+        cwd=directory,
+        env=env,
+    )
+    fragment = "AGENTS-gzlite.MD"
+    (project / fragment).write_bytes(b"Local fixture guidance.\n")
+    (project / "unrelated").write_bytes(b"Keep this.\n")
+    before = _review_tree(project)
+    freshen = ("freshen", "--project", str(project), "--starter-ref", pin)
+    candidate = directory / "candidate"
+
+    def invoke(*args: str, refused: bool = False) -> dict[str, Any]:
+        result = subprocess.run([str(command), *args], cwd=directory, env=env, capture_output=True)
+        if result.returncode != (2 if refused else 0):
+            raise ValueError(f"Unexpected installed {args[0]} exit {result.returncode}")
+        return {} if refused else json.loads(result.stdout)
+
+    if os.name != "posix":
+        invoke(*freshen, "--candidate", str(candidate), refused=True)
+        if candidate.exists() or before != _review_tree(project):
+            raise ValueError("Installed export wrote without private storage")
+        return
+    other = directory / "repeat"
+    for folder in (candidate, other):
+        if not invoke(*freshen, "--candidate", str(folder))["conflicts"]:
+            raise ValueError("Installed export missed conflicting instructions")
+    if _review_tree(candidate) != _review_tree(other):
+        raise ValueError("Installed exports disagree")
+    review = (*freshen, "--review", str(candidate))
+    if invoke(*review)["fingerprint"] is not None:
+        raise ValueError("Installed review approved unresolved conflicts")
+    invoke(*review, "--apply", "--fingerprint", "0" * 64, refused=True)
+    if before != _review_tree(project):
+        raise ValueError("Installed unresolved review changed adopter files")
+    resolved = (candidate / "target" / fragment).read_bytes() + b"\nLocal fixture guidance.\n"
+    (candidate / "proposed" / fragment).write_bytes(resolved)
+    digest = invoke(*review)["fingerprint"]
+    applied = invoke(*review, "--apply", "--fingerprint", digest)
+    if (project / fragment).read_bytes() != resolved or not applied["retained_fragment"]:
+        raise ValueError("Installed apply lost reviewed guidance")
+    undo = ("rollback", "--project", str(project), "--update", applied["update_id"])
+    invoke(*undo, "--apply", "--fingerprint", invoke(*undo)["fingerprint"])
+    if before != _review_tree(project):
+        raise ValueError("Installed undo did not restore the adopter exactly")
+    ordinary = invoke(*freshen)
+    if (
+        ordinary["status"] != "preview"
+        or not ordinary["fingerprint"]
+        or before != _review_tree(project)
+    ):
+        raise ValueError("Ordinary installed freshen preview changed after rollback")
+
+
 def main() -> None:
     """Inspect archives and exercise the installed helper outside the checkout."""
     metadata = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
@@ -873,6 +966,7 @@ def main() -> None:
         if json.loads(result.stdout)["template_version"] != version:
             raise ValueError("Installed version differs from project metadata")
         pin, untagged, release_env = release_fixture(directory, version)
+        check_reviewed_updates(command, python, directory, pin, release_env)
         target = directory / "adopter"
         target.mkdir()
         unpublished = subprocess.run(

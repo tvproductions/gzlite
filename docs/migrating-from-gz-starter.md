@@ -50,6 +50,12 @@ If the adopter already has `.gzlite/` state, start here after
 verifying the release. Review any renamed skill references listed in the
 findings and update project-owned guidance separately.
 
+For a known historical lock and an existing `AGENTS-gzlite.MD`, check
+the verified target's `gzlite freshen --help`. If it offers `--candidate`,
+you can [review a private merge and retain undo](updating.md#review-and-undo-an-update)
+before changing live instructions. Choose this path before applying.
+The ordinary preview below uses its own fingerprint and provides no update ID.
+
 ```console
 uvx --managed-python --python 3.14 --from "gzlite @ git+https://github.com/tvproductions/gzlite.git@FULL_RELEASE_SHA" gzlite freshen --project . --starter-ref FULL_RELEASE_SHA
 ```

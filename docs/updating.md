@@ -101,6 +101,80 @@ Review the hook, CI, independent verifier pin, lock and stale project instructio
 together. Keep the original coverage and runtime-design obligations and record
 the exact adopter result separately from the producer or native discovery result.
 
+## Review and undo an update
+
+Use this optional path at step 4 when the verified target CLI offers
+`freshen --candidate` and `rollback`. It requires a local POSIX Git
+worktree with owner-only private storage, locking and directory sync,
+a known historical lock in `.gzlite/` and an existing `AGENTS-gzlite.MD`.
+Keep Git administration and managed files on the same filesystem for
+atomic renames. Pause other writers, including editors, during apply or undo.
+Resolve missing history or adapted policy files before proceeding. Use
+the [pinned target command](migrating-from-gz-starter.md#verify-the-release-and-preview-the-move)
+throughout. Replace ROOT with the same checkout, SHA with the full published
+revision and DIR with a new directory under a private parent outside all
+worktrees and Git metadata.
+
+```console
+gzlite freshen --project ROOT --starter-ref SHA --candidate DIR
+gzlite freshen --project ROOT --starter-ref SHA --review DIR
+```
+
+Inspect `manifest.json`, including absences, backups, deletions and host
+changes. Compare `original/`, `local/`, `target/` and `proposed/`. Edit only
+`proposed/AGENTS-gzlite.MD` in UTF-8. Replace each conflict block with the
+agreed text, preserving project rules and target ADR policy links. Keep
+directories at 0700 and files at 0600. Remove editor scratch files and
+avoid links. Run review again and inspect the entire proposed diff.
+Unresolved conflicts block apply. Export to a new directory if inputs change.
+
+If review reports `requires_native: codex`, obtain separate authority for
+[guarded preparation](migrating-from-gz-starter.md#prepare-codex-during-a-reviewed-apply)
+and add `--prepare-native codex` to **both** review and apply. Use only the
+approved final review fingerprint for HASH.
+
+```console
+gzlite freshen --project ROOT --starter-ref SHA --review DIR --apply --fingerprint HASH
+```
+
+Record the returned update ID and recovery location privately. A no-op
+has no ID. Check the active instructions and retained local differences,
+then complete step 5. Verify installation and fresh discovery separately
+for each host. Checkout-local Codex activation remains a
+[separate operation](adoption.md#checkout-local-codex-activation).
+
+### Undo or recover
+
+Preview undo of the latest successful reviewed update by ID. Verify the
+paths and direction. Use the new fingerprint only after approval.
+
+```console
+gzlite rollback --project ROOT --update ID
+gzlite rollback --project ROOT --update ID --apply --fingerprint UNDO_HASH
+```
+
+If interrupted with recovery pending, stay on this CLI. Older versions
+cannot enforce the write guard. Preview and approve recovery separately.
+
+```console
+gzlite rollback --project ROOT --pending
+gzlite rollback --project ROOT --pending --apply --fingerprint RECOVERY_HASH
+```
+
+Recovery restores the start of the interrupted operation. An interrupted
+undo returns to the updated installation. For either preview reporting
+`prepare_native: codex`, add the separately authorized `--prepare-native codex`
+to its apply command. Preserve unexpected edits and reconcile manually
+before previewing again. Check restored files and host discovery.
+
+Treat both stores as sensitive. Never stage, upload or log their contents.
+Retire DIR after review and verification. Recovery survives undo under
+`gzlite-updates` in this worktree's private Git directory. Retain it until
+the owner explicitly retires recovery. With no pending operation or active
+writer, the owner can remove that entire private store to relinquish all
+local undo history. Never remove individual records to bypass a refusal.
+Losing the worktree's Git storage loses recovery.
+
 ## Versioned native marketplace name
 
 The sections below preserve procedures for historical starter releases. For
