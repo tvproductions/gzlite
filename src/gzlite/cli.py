@@ -1361,7 +1361,21 @@ def main(argv: list[str] | None = None) -> int:
     )
     freshen_parser.add_argument("--apply", action="store_true")
     freshen_parser.add_argument("--fingerprint", help="the fingerprint of the reviewed preview")
-    for adoption_parser in (migrate_parser, freshen_parser):
+    review = freshen_parser.add_mutually_exclusive_group()
+    review.add_argument("--candidate", type=Path, help="export a new private review directory")
+    review.add_argument("--review", type=Path, help="review the edited private candidate")
+    rollback = sub.add_parser(
+        "rollback",
+        help="preview or restore a reviewed update",
+        description="Use a CLI supporting the pending guard throughout recovery. Older versions cannot enforce it.",
+    )
+    rollback.add_argument("--project", type=Path, required=True)
+    recovery = rollback.add_mutually_exclusive_group(required=True)
+    recovery.add_argument("--update", help="latest completed update ID")
+    recovery.add_argument("--pending", action="store_true", help="recover an interrupted operation")
+    rollback.add_argument("--apply", action="store_true")
+    rollback.add_argument("--fingerprint", help="the fingerprint of the rollback preview")
+    for adoption_parser in (migrate_parser, freshen_parser, rollback):
         adoption_parser.add_argument(
             "--prepare-native", choices=("codex",), help="prepare and verify Codex during apply"
         )
@@ -1463,6 +1477,12 @@ def _dispatch(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
                 ref=args.starter_ref or source_revision(),
                 prepare_native=args.prepare_native == "codex",
             )
+        elif args.command == "rollback" or (
+            args.command == "freshen" and (args.candidate or args.review)
+        ):
+            from gzlite.update_cli import run
+
+            result = run(args)
         elif args.command == "freshen":
             # Imported here: freshen builds on this module's configure machinery.
             from gzlite.freshen import freshen
