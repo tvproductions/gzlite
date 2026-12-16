@@ -16,7 +16,9 @@ from gzlite.paths import ADOPTER_FRAGMENT as FRAGMENT
 from gzlite.paths import BUNDLE_LOCK, MIGRATED_DIRECTORY
 
 _EDITABLE = f"proposed/{FRAGMENT}"
-_LINKS = re.compile(rb"\[(?:identified ADR policy|immutable canonical source)\]\([^)]*\)")
+_LINKS = re.compile(
+    rb"(?<!!)(?<!\\)\[(?:identified ADR policy|immutable canonical source)\]\([^)]*\)"
+)
 
 
 def _digest(data: bytes | None) -> str | None:
@@ -134,11 +136,25 @@ def _candidate(root: Path, ref: str, directory: Path):
     return stock_plan, files, manifest
 
 
-def _private(path: Path, *, folder: bool) -> None:
-    codex_recovery._check(path, directory=folder)
-    info = path.lstat()
+def _private(info: os.stat_result) -> None:
     if info.st_uid != os.getuid() or info.st_mode & 0o077:
         raise cli.AdoptionError("candidate must remain owner-only")
+
+
+def _private_folder(path: Path) -> None:
+    codex_recovery._check(path, directory=True)
+    _private(path.lstat())
+
+
+def _private_bytes(path: Path) -> bytes:
+    # A save-by-rename may replace the entry after directory enumeration.
+    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+    with os.fdopen(os.open(path, flags), "rb") as stream:
+        info = os.fstat(stream.fileno())
+        _private(info)
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise cli.AdoptionError("candidate requires unlinked regular files")
+        return stream.read()
 
 
 def export_candidate(root: Path, ref: str, directory: Path) -> dict[str, object]:
@@ -146,13 +162,13 @@ def export_candidate(root: Path, ref: str, directory: Path) -> dict[str, object]
     try:
         plan, files, manifest = _candidate(root, ref, directory)
         directory.mkdir(mode=0o700)
-        _private(directory, folder=True)
+        _private_folder(directory)
         for name, content in files.items():
             path = directory / name
             for parent in reversed(Path(name).parents):
                 folder = directory / parent
                 folder.mkdir(mode=0o700, exist_ok=True)
-                _private(folder, folder=True)
+                _private_folder(folder)
             with os.fdopen(
                 os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "wb"
             ) as stream:
@@ -178,16 +194,14 @@ def _read(directory: Path, expected: dict[str, bytes]) -> bytes:
     paths = folders | {Path(name) for name in expected}
     for folder in sorted(folders):
         parent = directory / folder
-        _private(parent, folder=True)
+        _private_folder(parent)
         if {entry.name for entry in parent.iterdir()} != {
             path.name for path in paths if path.parent == folder and path != folder
         }:
             raise cli.AdoptionError("candidate membership changed")
     content = b""
     for name, trusted in expected.items():
-        path = directory / name
-        _private(path, folder=False)
-        data = path.read_bytes()
+        data = _private_bytes(directory / name)
         if name == _EDITABLE:
             content = data
         elif data != trusted:

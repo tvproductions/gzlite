@@ -95,6 +95,12 @@ class CandidateCase(FreshenCase):
         extra = self.directory / "extra"
         for change in (
             lambda: self.proposal.write_bytes(proposal.replace(REF.encode(), b"wrong")),
+            lambda: self.proposal.write_bytes(
+                proposal.replace(b"[identified ADR", b"![identified ADR")
+            ),
+            lambda: self.proposal.write_bytes(
+                proposal.replace(b"[immutable canonical", rb"\[immutable canonical")
+            ),
             lambda: self.proposal.unlink(),
             lambda: self.proposal.rename(self.proposal.with_name(FRAGMENT.lower())),
             lambda: extra.write_bytes(b""),
@@ -140,6 +146,23 @@ class CandidateCase(FreshenCase):
             export_candidate(another, REF, self.root / ".git" / "inside")
         with self.assertRaises(cli.AdoptionError):
             review_candidate(another, REF, self.directory, prepare_native=False)
+
+    def test_replacement_at_open(self):
+        render_adopter(self.root, self.release, "codex")
+        export_candidate(self.root, REF, self.directory)
+        other = self.base / "other"
+        shutil.copy2(self.proposal, other)
+        real_open = os.open
+
+        def replace_at_open(path, flags, *args, **kwargs):
+            if path == self.proposal:
+                self.proposal.unlink()
+                self.proposal.symlink_to(other)
+            return real_open(path, flags, *args, **kwargs)
+
+        with mock.patch.object(os, "open", replace_at_open), self.assertRaises(cli.AdoptionError):
+            self.review()
+        self.assertTrue(self.proposal.is_symlink())
 
     def test_unknown(self):
         self.configure()
