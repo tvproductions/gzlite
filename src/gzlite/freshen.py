@@ -23,6 +23,7 @@ default; ``--apply`` writes only when the recomputed fingerprint matches.
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -123,6 +124,12 @@ class FreshenPlan(Plan):
     from_revision: str = ""
     hosts: list[str] = field(default_factory=list)
     doctrine: list[dict[str, str]] = field(default_factory=list)
+    prepare_native: bool = False
+    modes: dict[str, int | None] = field(default_factory=dict)
+    missing: set[str] = field(default_factory=set)
+    retained_fragment: bool = False
+    original: dict[str, bytes] = field(default_factory=dict, repr=False)
+    stock: dict[str, bytes] = field(default_factory=dict, repr=False)
 
     def finding(self, text: str) -> dict[str, str]:
         return {"finding": text, "source": SPEC}
@@ -263,6 +270,9 @@ class _Builder(DriftBuilder[FreshenPlan]):
         plan = self.plan
         # A file equal to its target apart from line endings is present, not written.
         candidates = {**self.saved, **self.targets}
+        if plan.original:
+            plan.stock = {name: payload.encode() for name, payload in candidates.items()}
+            plan.missing = set(self.reader.missing)
         paths = {name: cli.check_path(self.root, name) for name in candidates}
         observed = dict.fromkeys(self.reader.missing) | self.reader.inputs
         plan.writes, plan.before, _ = cli._plan_writes(
@@ -299,7 +309,22 @@ def _doctrine(root: Path, ref: str) -> list[dict[str, str]]:
     ]
 
 
-def plan_freshen(project: Path, ref: str) -> FreshenPlan:
+def _check_provenance(data: bytes, release: Release, mode: str) -> None:
+    lock = json.loads(data)
+    if lock["starter"]["repository"] != release.origin or not release.adr_policy_template:
+        raise cli.AdoptionError("recorded starter source or historical policy is uncertain")
+    expected = {
+        "mode": mode,
+        "source_path": release.adr_policy_source,
+        "source_sha256": hashlib.sha256(release.adr_policy_template.encode()).hexdigest(),
+    }
+    if mode == "local":
+        expected["local_path"] = cli.ADR_POLICY_DESTINATION
+    if lock.get("adr_policy") != expected:
+        raise cli.AdoptionError("reconcile recorded ADR policy provenance before review")
+
+
+def plan_freshen(project: Path, ref: str, *, reviewed: bool = False) -> FreshenPlan:
     """Read the adopter and plan the whole freshen, refusing what cannot be read safely."""
     cli.validate_bundle()
     if not cli.SHA.fullmatch(ref):
@@ -333,6 +358,17 @@ def plan_freshen(project: Path, ref: str) -> FreshenPlan:
     policy, copies, working = cli._policy_candidates(root, ref, mode, check_recorded=False)
     _, _, recorded = cli._policy_candidates(root, lock.revision, mode, check_recorded=False)
     builder = _Builder(plan, reader, lock, release, cli.render_fragment(lock.revision, recorded))
+    if reviewed:
+        if release is None or release.version != lock.version or builder.recorded_legacy:
+            raise cli.AdoptionError("review requires exact history for the current fragment path")
+        _check_provenance(data, release, mode)
+        if reader.read(ADOPTER_FRAGMENT) is None or reader.read(LEGACY_FRAGMENT) is not None:
+            raise cli.AdoptionError("review requires only the current managed fragment")
+        # Never infer an original from today's template in reviewed mode.
+        builder.proofs[ADOPTER_FRAGMENT] = builder.proofs[ADOPTER_FRAGMENT][1:]
+        plan.original = {name: texts[0].encode() for name, texts in builder.proofs.items()}
+        reader.read(WORKFLOW)
+        reader.read("pyproject.toml")
     # Read only to refuse an unsupported profile; it is never written or invented.
     cli.profile_check(cli.check_path(root, PROFILE))
     reader.read(PROFILE)
