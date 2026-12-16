@@ -194,6 +194,9 @@ Use the location the user names. Otherwise use the project's existing
 continuation record. If there is no such record or the user asks for a separate
 checkpoint, use the project's handoff location, with `docs/handoffs/` as the
 fallback. Keep session state and resume pointers in the continuation records.
+Lead with the next action or blocker and link to the record that governs it.
+When an issue closes with checks outstanding, point to the owner and the
+next review in the follow-up work. Recheck release and backlog status at resume.
 Reserve `README.md` and `AGENTS.md` for durable project documentation and
 instructions. On `resume`, use the named record or the active project continuation.
 If neither applies, use the owning workflow to select an applicable checkpoint.

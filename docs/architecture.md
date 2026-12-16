@@ -139,8 +139,9 @@ checkout or reconcile it into project-owned documentation with provenance.
 Shared-versus-local utility ownership has not been established. Existing-project
 adoption remains a preservation-first design task, not an automatic rewrite.
 
-Strong Python and tool preferences are starter-owned: Ruff + complexipy +
-Lizard, with periodic on-demand dependency freshness review. gz-skills and SP
+The starter owns its Python tool choices, including Ruff, Lizard and
+[`gz-mindload` for the publisher](engineering/cognitive-integration.md),
+and its periodic dependency freshness review. gz-skills and SP
 remain portable and agnostic; SP-BP should be agnostic too. Backplane is still
 expected and deferred. No upstream plugin policy or pin changes follow from
 this preference. Each adopting project binds the portable workflows to its

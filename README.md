@@ -51,8 +51,10 @@ for the maintainer's gz-skills and Backplane repositories. Backplane owns
 requirements tracking, labeling and backlog and release monitoring.
 The template refers to those workflows; it does not implement them.
 
-The [cognitive qualification deferral](docs/engineering/cognitive-integration.md#starter-wide-qualification-deferral)
-applies to the publisher and both adopter lanes.
+The [publisher measurement](docs/evidence/2026-12-14-gz-mindload-qualification.md)
+found functions above the cognitive complexity ceiling of 15. Acceptance
+remains conditional. Each adopter qualifies its own runtime and source scope
+under the [cognitive policy](docs/engineering/cognitive-integration.md).
 
 **This is currently a Python-only template**, for both lite and full/heavy
 adoption. Other language baselines, likely including Go, are future work and
@@ -306,9 +308,9 @@ Import Linter, plus cohesion for adopter class cohesion analysis. These selectio
 form an adopter minimum standard, independent of the starter helper's own needs.
 Adopters own cohesion pins and runtime verification. These deeper checks stay
 outside routine hooks and routine CI. Complexipy is retained only to reproduce
-its qualification defect; the selected gzkit-derived shared scorer is deferred
-and not installed. Cognitive acceptance remains blocked. See the
-[assessment](docs/evidence/2026-10-24-gzkit-cognitive-extraction.md).
+its qualification defect. The publisher uses `gz-mindload` on managed
+Python 3.14. Standalone Python 3.12 and embedded XPPython3 qualification
+remain [deferred](docs/engineering/cognitive-integration.md#completion-still-required).
 
 The starter packages its helper under `src/gzlite/`, uses uv_build,
 and pins Ruff, ty and pre-commit in its dev group. The approved four routine hooks

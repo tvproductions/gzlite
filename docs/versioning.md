@@ -277,11 +277,17 @@ alignment can be claimed; source bindings are not native installation evidence.
 ### Roadmap and changelog
 
 - Use `ROADMAP.md` for future intent. Describe milestones, remaining outcomes
-  and deferrals. Keep planned work there or in the issue tracker. Record
+  and deferrals. Lead with what the adopter or maintainer will be able to do.
+  Distinguish prerequisites from priority and name the evidence that will
+  show the outcome is complete. Link to the issue or work record for scope,
+  ownership, status and outstanding checks. Keep planned work on the roadmap
+  or in the issue tracker. Record
   completed implementation and verification in the existing work or release
   authority. When a milestone ships, remove it from the roadmap and preserve
   the earlier scope through the tagged revision or the project's archive.
 - Use `CHANGELOG.md` for verified changes delivered in published releases.
+  Lead with the effect on the reader. State any action existing adopters
+  need to take and link to the procedure and release evidence.
   Group user-facing entries under the applicable headings Added, Changed,
   Deprecated, Removed, Fixed and Security. Use one heading per published
   release and date the publisher's entries.

@@ -54,7 +54,15 @@ findings and update project-owned guidance separately.
 uvx --managed-python --python 3.14 --from "gzlite @ git+https://github.com/tvproductions/gzlite.git@FULL_RELEASE_SHA" gzlite freshen --project . --starter-ref FULL_RELEASE_SHA
 ```
 
-Review this preview independently. When the preview includes changes, apply with
+Review this preview independently. If `replaced` lists `AGENTS-gzlite.MD`
+with `why` set to `edited`, apply will save the local file at `saved_to`
+and make the target instructions active. The preview does not show which
+lines conflict. [Compare the original, local and target instructions](updating.md#canonical-sequence)
+and decide how to retain project rules before accepting the fingerprint.
+If you edit the inputs, preview again. After applying, verify the retained
+rules in the project's active instructions before retiring any saved copy.
+
+When the preview includes changes, apply with
 `--apply --fingerprint REVIEWED_FRESHEN_FINGERPRINT` only if the maintainer
 accepts this fingerprint. When the result is `current`, skip apply. For an
 authorized update, review `.gzlite/bundle.lock.json`, the project diff and

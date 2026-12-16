@@ -7,6 +7,9 @@ for earlier release scopes and verification evidence.
 
 ## Next work, in recommended order
 
+The order reflects priority. Work on upgrade previews with invented fixtures
+can proceed while the adopter decides whether to authorize a pilot.
+
 ### House naming and layout — deferred enforcement
 
 Review the broader Ruff and ty enforcement proposal, majority-rule quota,
@@ -18,19 +21,36 @@ obtain approval for any new architectural choice.
 
 ### Complete an authorized real-adopter pilot
 
-Use xplane-fdau as the proposed pilot, subject to that repository's authority.
-Exercise adoption and a later template update against real edits. Preserve
-domain code, project records, explicit lane, settings and activation scope.
-Record exact source and target versions and revisions. Require Python/Astral
-acceptance, fresh native discovery, preservation and rollback evidence.
+**Checkpoint 1 — Test the current procedure.** With the adopter's approval,
+use the [adoption workflow](docs/adoption-workflow.md) and then the
+[current update procedure](docs/updating.md#canonical-sequence) after the
+project has made real edits. The proposed pilot is xplane-fdau.
+
+Record the source and target versions and full commit SHAs in the pilot
+record. Show that the update preserves domain code, project records, the
+selected lane, settings and activation scope. Include Python/Astral acceptance,
+fresh native discovery and a demonstrated rollback. This establishes what
+the existing procedure can do before the new tooling is available.
 
 ### Provide reviewed template upgrade and rollback tooling
 
-Design deterministic three-way reconciliation with original, local and target
-previews and explicit conflict handling. Preserve adopter edits, managed
-records, guidance, host settings and plugin enablement. Verify rollback and
-installed behavior with invented fixtures and an independently authorized
-pilot. [Current update workflow](docs/updating.md)
+[Pending 0.26.0 scope and acceptance criteria](docs/evidence/2026-12-16-0.26.0-release.md)
+
+An adopter should be able to see which edits an update would affect and
+reverse the update if needed. Start with an invented fixture where the
+adopter and template change the same setting. The preview must consistently
+show the recorded original, local value and proposed target, identify the
+conflict and leave the file untouched until the adopter resolves it.
+
+**Checkpoint 2 — Verify the tooling on real edits.** Once the fixture passes
+an update and rollback, obtain authorization covering the tooling trial.
+The same project can host both checkpoints if its approval covers both.
+Repeat the reviewed update and rollback with the tool. Show that the update
+preserves local edits, managed records, guidance, host settings and plugin
+enablement. Verify that rollback restores the prior files, provenance and
+working installation. Link these results separately from the
+[current procedure pilot](#complete-an-authorized-real-adopter-pilot)
+in the work record before accepting the tooling.
 
 ### Close remaining native/platform proof gaps
 

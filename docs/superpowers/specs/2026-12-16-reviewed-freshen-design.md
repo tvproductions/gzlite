@@ -1,9 +1,10 @@
 # Review a merged template update and reverse it safely
 
-**Design for review · December 16, 2026.** The maintainer selected a merged
-candidate. The command names, limits and recovery model below are proposals.
-[ADR-0018 edition 1](ADR-0018-001-isolate-update-review-and-recovery.md)
-requires separate approval before implementation.
+**Approved December 16, 2026.** The maintainer approved the design at
+`4a075891f41733652aca35405deda447a6b1e648` and separately approved
+[ADR-0018 edition 1](../../decisions/ADR-0018-001-isolate-update-review-and-recovery.md#approval-evidence).
+[Implementation plan](../plans/2026-12-16-reviewed-freshen.md) ·
+[Pending release scope](../../evidence/2026-12-16-0.26.0-release.md)
 
 ## Outcome and scope
 

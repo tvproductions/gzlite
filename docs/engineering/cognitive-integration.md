@@ -15,8 +15,10 @@ instruction in the design-review continuation of the
 [current handoff](../handoffs/2026-11-14-opinionated-cli-design-discussion.md).
 It supersedes the earlier release-specific limitation for current starter policy.
 
-The starter and both lite/heavy adopter lanes MUST record shared-engine
-qualification as **DEFERRED / measurement UNKNOWN**, citing this policy and the
+For the starter and both adopter lanes, apply the deferral per runtime and
+source scope. Preserve any measured failure, including the publisher result
+above. Where shared-engine qualification and measurement remain unavailable,
+record **DEFERRED / measurement UNKNOWN**, citing this policy and the
 reviewed starter source. Missing delivery of the qualified engine alone MUST NOT
 block adoption or release progression; report any resulting acceptance as
 conditional and never claim strict cognitive or full strict conformance.

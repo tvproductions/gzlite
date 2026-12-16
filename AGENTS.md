@@ -182,10 +182,12 @@ routine hooks and CI. For adoption, release acceptance or on-demand analysis, fo
 [the deeper-tool requirements](docs/engineering/python.md#adoptionrelease-analysis-and-on-demand-hygiene)
 and the [complexity contract](docs/engineering/ccc-contract.md) when measuring
 C/C/C. Report required missing, failing or stale evidence explicitly. Keep
-cognitive **DEFERRED / measurement UNKNOWN**, ceiling 15 and conditional
-acceptance under the [starter-wide deferral](docs/engineering/cognitive-integration.md#starter-wide-qualification-deferral).
-Apply it to this starter and both adopter lanes. Missing delivery alone does
-not block progress. Adopters own cohesion pins and verification. For mutation work,
+the cognitive ceiling at 15. Report the [publisher's failed measurement](docs/evidence/2026-12-14-gz-mindload-qualification.md)
+and compare affected work with that baseline. For the starter and both adopter
+lanes, use **DEFERRED / measurement UNKNOWN** only where qualification and
+measurement remain unavailable under the [starter-wide deferral](docs/engineering/cognitive-integration.md#starter-wide-qualification-deferral).
+Acceptance remains conditional. Missing delivery alone does not block progress.
+Adopters own cohesion pins and verification. For mutation work,
 inspect structured worker/test outcomes
 under [the Python policy](docs/engineering/python.md#complexity-policy-ruff-complexipy-and-lizard).
 
