@@ -24,6 +24,10 @@ class FragmentMergeTests(unittest.TestCase):
 
     def test_prose_boundaries(self):
         self.assertEqual(
+            merge_fragment(b"T\nP\nR\nA\nA\nQ\nX\n", b"T\nP\nR\nA\nQ\nX\n", b"T\nP\nR\nA\nQ\nY\n"),
+            Merge(b"T\nP\nR\nA\nQ\nY\n", ()),
+        )
+        self.assertEqual(
             merge_fragment(b"a\nb\nc", b"A\r\nb\r\nc", b"a\nb\nC"),
             Merge(b"A\r\nb\r\nC", ()),
         )
@@ -32,6 +36,8 @@ class FragmentMergeTests(unittest.TestCase):
             (b"a\n", b"x\na\n", b"y\na\n"),
             (b"a\nb\n", b"a\n", b"a\nB\n"),
             (b"a\na\nb\n", b"a\nb\n", b"A\na\nb\n"),
+            (b"P\nR\nA\nA\nQ\n", b"P\nR\nA\nQ\n", b"P\nR\nB\nA\nQ\n"),
+            (b"P\nA\nA\nR\nQ\n", b"P\nA\nB\nR\nQ\n", b"P\nA\nR\nQ\n"),
         ):
             with self.subTest(base=base):
                 self.assertEqual(len(merge_fragment(base, local, target).conflicts), 1)
