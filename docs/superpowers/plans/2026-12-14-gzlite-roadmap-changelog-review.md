@@ -40,7 +40,7 @@ into the roadmap or changelog. [Backplane governance design](https://github.com/
    differences through reconciliation to verified rollback. Identify which
    outcomes are prerequisites and which can proceed in parallel. Use existing
    work links and verified rollback evidence
-   as the completion test. [Current roadmap](../../../ROADMAP.md#provide-reviewed-template-upgrade-and-rollback-tooling)
+   as the completion test. [Current roadmap](https://github.com/tvproductions/gzlite/blob/v0.26.0/ROADMAP.md#provide-reviewed-template-upgrade-and-rollback-tooling)
 2. **Published capability.** Use GZ Lite 0.25.0 as a writing sample. Its
    changelog describes the generated views and the adopter's rerender step.
    Check whether a reader can quickly find the benefit, any action they need
@@ -119,7 +119,7 @@ history. Neither sample changes the published entry or selects new scope.
 
 ### Decision
 
-The [roadmap](../../../ROADMAP.md#complete-an-authorized-real-adopter-pilot)
+The [roadmap](https://github.com/tvproductions/gzlite/blob/v0.26.0/ROADMAP.md#complete-an-authorized-real-adopter-pilot)
 separates evidence for the current procedure from acceptance of future
 tooling. One project may host both trials if its authorization covers both.
 The editorial decision grants no permission to run either pilot.

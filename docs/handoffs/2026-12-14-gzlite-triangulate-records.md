@@ -12,7 +12,7 @@ and fresh host discovery in the existing pilot evidence.
 The roadmap distinguishes the trial of today's procedure from the tooling
 acceptance trial. One adopter can supply both sets of evidence if its
 authorization covers both. Both checkpoints remain open.
-[Pilot checkpoints](../../ROADMAP.md#complete-an-authorized-real-adopter-pilot) ·
+[Pilot checkpoints](https://github.com/tvproductions/gzlite/blob/v0.26.0/ROADMAP.md#complete-an-authorized-real-adopter-pilot) ·
 [Release scope and verification](../evidence/2026-12-16-0.26.0-release.md)
 
 The records review led to approved editorial changes and the opt-in merged

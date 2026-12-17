@@ -157,8 +157,8 @@ Check clean installed CLI behavior, prior CLI compatibility and preservation
 of unrelated files. Reuse existing freshen, fingerprint and write boundaries.
 Leave internal decomposition and test organization to the builder.
 
-Fixture results can precede the [current procedure pilot](../../../ROADMAP.md#complete-an-authorized-real-adopter-pilot).
-[Tooling acceptance](../../../ROADMAP.md#provide-reviewed-template-upgrade-and-rollback-tooling)
+Fixture results can precede the [current procedure pilot](https://github.com/tvproductions/gzlite/blob/v0.26.0/ROADMAP.md#complete-an-authorized-real-adopter-pilot).
+[Tooling acceptance](https://github.com/tvproductions/gzlite/blob/v0.26.0/ROADMAP.md#provide-reviewed-template-upgrade-and-rollback-tooling)
 still requires a separately authorized real update, rollback and working
 installation evidence. No pilot or release is selected by this document.
 The compatible new CLI would be minor work from 0.25.0 if selected.
