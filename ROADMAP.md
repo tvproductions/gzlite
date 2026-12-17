@@ -29,7 +29,8 @@ repository scope and skill materialization, and the outstanding discovery
 paths on other hosts. Record exact host and source versions, fresh root and
 outside controls, and user-setting preservation. Verify XPPython3 in the
 actual embedded host. [Native discovery](docs/structure.md#native-development-skills) ·
-[Desktop qualification](docs/structure.md#codex-desktop-qualification)
+[Desktop qualification](docs/structure.md#codex-desktop-qualification) ·
+[macOS host results](docs/evidence/2026-12-17-native-platform-discovery.md)
 
 ### Qualify Google Antigravity CLI workspace compatibility
 
