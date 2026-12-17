@@ -1,5 +1,35 @@
 # TRIANGULATE between SP-BP and xplane-fdau
 
+## Resume here — December 16, 2026
+
+Obtain xplane-fdau's authorization for the real-adopter trial of the reviewed
+update tooling. Before applying anything, identify the adopter's exact
+starter version and revision, local edits, host and selected lane. Resolve
+how the adopter will review a pinned candidate before the 0.26.0 tag exists.
+Record the approved scope, reviewed apply, rollback, installed behavior
+and fresh host discovery in the existing pilot evidence.
+
+The roadmap distinguishes the trial of today's procedure from the tooling
+acceptance trial. One adopter can supply both sets of evidence if its
+authorization covers both. Both checkpoints remain open.
+[Pilot checkpoints](../../ROADMAP.md#complete-an-authorized-real-adopter-pilot) ·
+[Release scope and verification](../evidence/2026-12-16-0.26.0-release.md)
+
+The records review led to approved editorial changes and the opt-in merged
+candidate, reviewed apply and rollback workflow under ADR-0018 edition 1.
+Implementation and publisher fixture verification are complete. The last
+implementation sync at `f75df12` passed all three GitHub jobs. Fetch
+`origin/main` on resume and use CI for the live tip when assessing Git state.
+Published **0.25.0** remains the baseline. **0.26.0** is pending pilot
+acceptance and release preflight, including the open native evidence.
+[Implementation plan](../superpowers/plans/2026-12-16-reviewed-freshen.md) ·
+[CI at f75df12](https://github.com/tvproductions/gzlite/actions/runs/49952500061)
+
+Pydantic Settings and the separate Go tier remain backlog items.
+[Open issues](https://github.com/tvproductions/gzlite/issues)
+
+## December 14 checkpoint
+
 Study the many things SP-BP and xplane-fdau get right and bring the lessons into
 **GZ Lite's own concepts and records**. Both repositories are reference examples
 for the review. The maintainer highlighted FDAU's roadmap and changelog as
