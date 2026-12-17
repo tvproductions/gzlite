@@ -11,26 +11,26 @@ update and rollback milestones are in the
 
 The order reflects priority.
 
-### House naming and layout — deferred enforcement
+### Mandatory Python adopter naming and layout
 
-Review the broader Ruff and ty enforcement proposal, majority-rule quota,
-and remediation scope using the verified workspace pilot. Select any wider
-adopter rollout and its acceptance criteria. Reuse applicable decisions and
-obtain approval for any new architectural choice.
+Promote the verified Python naming and layout pilot to mandatory adopter
+policy in 0.27.0. The rollout design is pending approval. The broader Ruff
+and ty proposal, majority-rule quota, and wider remediation remain deferred.
+[Rollout design](docs/superpowers/specs/2026-12-17-mandatory-adopter-naming-layout-design.md) ·
 [Worked workspace pilot](examples/field-workspace/README.md) ·
 [Proposal evidence](docs/evidence/2026-11-14-naming-layout-proposal.md) ·
 [House policy](docs/engineering/naming-and-layout.md)
 
 ### Close remaining native/platform proof gaps
 
-Prioritize Codex, Claude Code, OpenCode v2, Google Antigravity CLI, then Muse
-Code. Verify the Codex Desktop picker and model-visible invocation, Windows
-repository scope and skill materialization, and the outstanding discovery
-paths on other hosts. Record exact host and source versions, fresh root and
-outside controls, and user-setting preservation. Verify XPPython3 in the
-actual embedded host. [Native discovery](docs/structure.md#native-development-skills) ·
-[Desktop qualification](docs/structure.md#codex-desktop-qualification) ·
-[macOS host results](docs/evidence/2026-12-17-native-platform-discovery.md)
+Qualify CLI harnesses and tools. Verify Windows CLI repository scope and
+skill materialization and the remaining CLI discovery and invocation gaps.
+Record exact host and source versions, fresh root and outside controls, and
+user-setting preservation. Verify XPPython3 in the actual embedded host.
+[Native discovery](docs/structure.md#native-development-skills) ·
+[macOS host results](docs/evidence/2026-12-17-native-platform-discovery.md) ·
+[Claude Code](docs/evidence/2026-12-17-claude-code-project-discovery.md) ·
+[OpenCode nested server](docs/evidence/2026-12-17-opencode-nested-discovery.md)
 
 ### Qualify Google Antigravity CLI workspace compatibility
 

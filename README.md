@@ -267,14 +267,15 @@ over upstream profile defaults, including Python 3.14 and retired-tool choices.
 - Implemented: immutable bundle catalogs, Codex/Claude/OpenCode v2 project configuration, preview,
   idempotent adoption, conflict preservation, status, project instructions,
   read-only backport assessment, and automated tests.
-- Claude Code: explicit project installation and inside/outside activation checks
-  pass on CLI 2.1.316; desktop invocation remains separate acceptance work.
+- Native qualification covers CLI harnesses and tools.
+- Claude Code: project-scoped installation and fresh-session discovery pass
+  on macOS CLI 2.1.351, with `--add-dir` for discovery from a nested directory.
+  [Qualification](docs/evidence/2026-12-17-claude-code-project-discovery.md)
 - OpenCode v2: pinned SP/gz-skills package adapters load from project configuration
   on 2.2.0. Backplane remains disabled/deferred; no combined-stack claim follows.
 - Fresh-session Windows Codex CLI discovery has a [v0.4.0 acceptance receipt](docs/evidence/2026-10-18-codex-discovery-verified.md),
-  including pinned skill bytes and an outside-project control. Desktop UI,
-  other harnesses and Backplane conformance remain separate operator-run checks;
-  configuration or a manifest version is never treated as proof.
+  including pinned skill bytes and an outside-project control. Other CLI
+  harnesses and Backplane conformance require their own runtime evidence.
 - No GitHub issue mutation, app migration, global installation, scheduling,
   autonomous jobs, or release publication occurs through `starter.py`.
 

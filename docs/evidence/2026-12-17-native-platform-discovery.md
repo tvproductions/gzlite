@@ -34,7 +34,7 @@ contained a tool call. The normal Codex configuration checksum was unchanged.
 
 Codex Desktop control was denied before the app opened. Desktop picker,
 Desktop model-visible invocation, Desktop outside scope, Windows, and
-existing conversation reload remain unverified. [Desktop protocol](../structure.md#codex-desktop-qualification)
+existing conversation reload remain unverified. [Historical Desktop protocol](https://github.com/tvproductions/gzlite/blob/e6d01035694eb9b374d52a6f46dd0c8012558519/docs/structure.md#codex-desktop-qualification)
 
 ## OpenCode 2.5.1 passed at the workspace root
 

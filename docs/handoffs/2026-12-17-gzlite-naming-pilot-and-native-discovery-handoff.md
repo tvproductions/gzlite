@@ -1,6 +1,8 @@
 # GZ Lite naming pilot and native discovery handoff — December 17, 2026
 
-## Resume here
+Continue with the [mandatory adopter naming and layout handoff](2026-12-17-mandatory-adopter-naming-layout-handoff.md).
+
+## Earlier resume point
 
 Complete the Codex Desktop check on a host where the app can be operated.
 The available automation denied access before the app opened. Capture picker
@@ -9,7 +11,7 @@ in fresh Desktop sessions. The terminal client already passed discovery and
 the model invocation control. If Desktop access is still unavailable at
 resume, the next actionable host gap is Claude Code’s missing project-scoped
 catalog and plugins. Resolve registration and installation with the project
-owner before retrying discovery. [Desktop procedure](../structure.md#codex-desktop-qualification) ·
+owner before retrying discovery. [Historical Desktop procedure](https://github.com/tvproductions/gzlite/blob/e6d01035694eb9b374d52a6f46dd0c8012558519/docs/structure.md#codex-desktop-qualification) ·
 [Native results and limits](../evidence/2026-12-17-native-platform-discovery.md)
 
 The naming and layout pilot is complete. Broader adopter enforcement, the
