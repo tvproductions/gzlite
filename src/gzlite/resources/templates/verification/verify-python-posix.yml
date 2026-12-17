@@ -8,7 +8,7 @@ permissions:
 env:
   GIT_TERMINAL_PROMPT: '0'
   SKIP: ''
-  UV_VERSION: '0.13.15'
+  UV_VERSION: '0.13.17'
   PYTHON_VERSION: '3.14.11'
 jobs:
   macos:

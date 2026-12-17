@@ -107,7 +107,7 @@ def verify_extra_metadata(archive: zipfile.ZipFile) -> None:
     if metadata.get_all("Provides-Extra", []) != ["verification"] or len(dependencies) != 1:
         raise ValueError("Wheel has the wrong dependency/extra boundary")
     requirement, _, marker = dependencies[0].lower().replace("'", '"').partition(";")
-    if requirement.strip() != "pyyaml==6.0.4" or marker.strip() != 'extra == "verification"':
+    if requirement.strip() != "pyyaml==6.0.5" or marker.strip() != 'extra == "verification"':
         raise ValueError("Wheel does not declare the exact optional YAML parser")
 
 

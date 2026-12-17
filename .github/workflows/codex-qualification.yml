@@ -14,12 +14,12 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: '0.13.15'
+          version: '0.13.17'
           python-version: '3.14.11'
           enable-cache: false
       - name: Replay the first conversion and subsequent pulls in a disposable profile
         run: |
-          npm install --prefix "$RUNNER_TEMP/cli" --ignore-scripts --no-audit --no-fund @openai/codex@0.177.4
+          npm install --prefix "$RUNNER_TEMP/cli" --ignore-scripts --no-audit --no-fund @openai/codex@0.178.0
           export PATH="$RUNNER_TEMP/cli/node_modules/.bin:$PATH"
           codex --version
           uv run --locked python tools/verify_codex_activation.py

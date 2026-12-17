@@ -194,7 +194,7 @@ support range. Adopters may add bounded requirements and retain exact resolution
 in their own lock; shared baseline changes do not automatically migrate them.
 
 The uv executable is explicitly different: use a minimum-only compatibility
-requirement, currently `>=0.13.5` here, with CI's selected 0.13.15 recorded separately.
+requirement, currently `>=0.13.5` here, with CI's selected 0.13.17 recorded separately.
 Do not force supported local or hosted uv to match CI. The minimum and tested
 patches have compatibility evidence; admission of newer versions is a policy
 choice, not a claim that every future release was tested. See the
@@ -237,10 +237,10 @@ and retain the exact starter SHA.
 
 ### Provision managed CPython 3.14.11
 
-The adopter recipes pair uv 0.13.15 with CPython 3.14.11. This uv release
-provisions Astral build 20261211 from its built-in catalog. Remove the
-download override after confirming that the selected uv provisions the same
-build from an empty managed Python directory.
+The adopter recipes pair uv 0.13.17 with CPython 3.14.11. This uv release
+provisions Astral build 20261215 from its built-in catalog. Remove the
+download override once the selected uv provisions CPython 3.14.11 from an
+empty managed Python directory.
 
 Older supported uv releases can use an already provisioned interpreter.
 If a clean runner uses a uv release that lacks the matching download, add
@@ -250,9 +250,9 @@ this key to the project's existing `[tool.uv]` table.
 python-downloads-json-url = "https://raw.githubusercontent.com/astral-sh/uv/842fd50e899158d2430aecbea1e4801f0c8d1c24/crates/uv-python-managed/download-metadata.json"
 ```
 
-The pinned Astral metadata identifies build 20261211 and its checksums.
-[uv 0.13.15 release](https://github.com/astral-sh/uv/releases/tag/0.13.15) ·
-[Managed build release](https://github.com/astral-sh/python-build-standalone/releases/tag/20261211)
+The fallback metadata identifies build 20261211 and its checksums.
+[uv 0.13.17 release](https://github.com/astral-sh/uv/releases/tag/0.13.17) ·
+[Managed build release](https://github.com/astral-sh/python-build-standalone/releases/tag/20261215)
 
 ## What is resilient today
 
