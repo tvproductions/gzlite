@@ -13,6 +13,11 @@ reproduction pins, not an evergreen freshness claim or permanent adopter patch.
 At real adoption verify current stable selections within approved families
 through the existing maintenance workflow before recording project pins.
 
+For the newer Python 3.14.11 workspace qualification, see the
+[worked house naming and layout migration](../../examples/field-workspace/README.md).
+It exercises role folders, Ruff and ty discovery, per-member runtime
+declarations, and verified installed wheels.
+
 ## Shared configuration for every after tree
 
 Append this block to each **root** after `pyproject.toml` below. Member metadata

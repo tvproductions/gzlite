@@ -14,9 +14,10 @@ The order reflects priority.
 ### House naming and layout — deferred enforcement
 
 Review the broader Ruff and ty enforcement proposal, majority-rule quota,
-and remediation scope. Select a bounded adopter migration and demonstrate
-its declaration, artifact, and hook behavior. Reuse applicable decisions and
+and remediation scope using the verified workspace pilot. Select any wider
+adopter rollout and its acceptance criteria. Reuse applicable decisions and
 obtain approval for any new architectural choice.
+[Worked workspace pilot](examples/field-workspace/README.md) ·
 [Proposal evidence](docs/evidence/2026-11-14-naming-layout-proposal.md) ·
 [House policy](docs/engineering/naming-and-layout.md)
 
