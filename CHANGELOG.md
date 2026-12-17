@@ -4,6 +4,27 @@ This file records shipped changes. See the [roadmap](ROADMAP.md) for future
 milestones and the [release policy](docs/versioning.md#roadmap-and-changelog)
 for entry requirements.
 
+## 0.26.0 — December 17, 2026
+
+### Added
+
+- Preview a three-way template update, apply the approved candidate, and roll
+  back the latest reviewed update on supported POSIX Git worktrees. Reviewed
+  apply and rollback can verify the Codex installation and fresh discovery.
+
+### Fixed
+
+- Include the exact managed instructions and policy history through v0.25.0
+  so recent adopters can review an update against their recorded release.
+
+### Changed
+
+- Refresh both Python locks and select uv and uv_build 0.13.17 and Codex CLI
+  0.178.0 for qualification. The supported Python families and minimum uv
+  requirement remain unchanged.
+
+[Release scope and preflight](docs/evidence/2026-12-16-0.26.0-release.md)
+
 ## 0.25.0 — December 14, 2026
 
 ### Changed
