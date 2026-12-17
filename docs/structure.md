@@ -176,6 +176,34 @@ the later Claude/OpenCode installations and brownfield repair. Existing global
 copies remain installed; project configuration owns effective selection and
 activation. Use `localize --host` for scope repair, not a global uninstall.
 
+### Codex Desktop qualification
+
+Record the Desktop version, operating system, checkout SHA, selected
+marketplace revision and installed component revisions. Use a trusted test
+checkout with the reviewed binding and capture the user configuration checksum
+before and after the check. Keep real adopter data out of the test sessions.
+
+1. In a fresh Desktop session at the checkout root, open the skill picker.
+   Verify that `gzlite:gzl-update` appears once and that Superpowers and
+   gz-skills resolve from the selected catalog. Capture the picker result.
+2. Select `gzlite:gzl-update` through the picker and ask a read-only question.
+   “Explain which target revision a GZ Lite version review uses and when a
+   changed preview fingerprint requires a new review. Report the procedure
+   only.” Record the visible skill attachment or invocation trace and the
+   response. Expect the command package and preview target to use the same
+   full release SHA, with a new review for a changed fingerprint. A response
+   alone is insufficient to establish invocation.
+3. Repeat picker discovery in a fresh session whose working directory is
+   `src/`. Verify the effective working directory. Record subdirectory
+   selection as unverified if Desktop opens the workspace root instead.
+4. Start a fresh Desktop session in an unrelated directory with no project
+   binding. Check that it does not expose skills from the test checkout’s
+   catalog. Compare the user configuration checksum and record any change.
+
+Record picker discovery, model-visible invocation, and outside scope as
+separate observations. The existing CLI root, nested, and outside evidence
+is available for comparison. [CLI release evidence](evidence/2026-12-16-0.26.0-release.md#december-17-resume-checks)
+
 ## Maintenance ownership
 
 The starter maintainer publishes reviewed baseline changes and describes their

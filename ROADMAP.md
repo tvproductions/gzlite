@@ -28,7 +28,8 @@ Code. Verify the Codex Desktop picker and model-visible invocation, Windows
 repository scope and skill materialization, and the outstanding discovery
 paths on other hosts. Record exact host and source versions, fresh root and
 outside controls, and user-setting preservation. Verify XPPython3 in the
-actual embedded host. [Native discovery](docs/structure.md#native-development-skills)
+actual embedded host. [Native discovery](docs/structure.md#native-development-skills) ·
+[Desktop qualification](docs/structure.md#codex-desktop-qualification)
 
 ### Qualify Google Antigravity CLI workspace compatibility
 
