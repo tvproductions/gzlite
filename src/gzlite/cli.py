@@ -1443,6 +1443,25 @@ def main(argv: list[str] | None = None) -> int:
     return _dispatch(args, parser)
 
 
+def _run_template_update(args: argparse.Namespace) -> dict[str, Any]:
+    """Route ordinary freshen and reviewed updates through their own handlers."""
+    if args.command == "rollback" or args.candidate or args.review:
+        from gzlite.update_cli import run
+
+        return run(args)
+
+    # Freshen builds on this module's configure machinery.
+    from gzlite.freshen import freshen
+
+    return freshen(
+        args.project,
+        apply=args.apply,
+        fingerprint=args.fingerprint,
+        ref=args.starter_ref or source_revision(),
+        prepare_native=args.prepare_native == "codex",
+    )
+
+
 def _dispatch(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     """Execute the parsed publisher or adopter command."""
     if args.command in {"verify", "portability", "catalog", "release"}:
@@ -1477,23 +1496,8 @@ def _dispatch(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
                 ref=args.starter_ref or source_revision(),
                 prepare_native=args.prepare_native == "codex",
             )
-        elif args.command == "rollback" or (
-            args.command == "freshen" and (args.candidate or args.review)
-        ):
-            from gzlite.update_cli import run
-
-            result = run(args)
-        elif args.command == "freshen":
-            # Imported here: freshen builds on this module's configure machinery.
-            from gzlite.freshen import freshen
-
-            result = freshen(
-                args.project,
-                apply=args.apply,
-                fingerprint=args.fingerprint,
-                ref=args.starter_ref or source_revision(),
-                prepare_native=args.prepare_native == "codex",
-            )
+        elif args.command in {"freshen", "rollback"}:
+            result = _run_template_update(args)
         elif args.command == "backport":
             result = backport(args.project)
         elif args.command == "status":
