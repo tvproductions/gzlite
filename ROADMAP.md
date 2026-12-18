@@ -28,7 +28,8 @@ remediation remain deferred.
 Qualify CLI harnesses and tools. Verify Windows CLI repository scope and
 skill materialization and the remaining CLI discovery and invocation gaps.
 Record exact host and source versions, fresh root and outside controls, and
-user-setting preservation. Verify XPPython3 in the actual embedded host.
+user-setting preservation. Verify XPPython3 after 0.27.0 when an embedded host
+is available.
 [Native discovery](docs/structure.md#native-development-skills) ·
 [macOS host results](docs/evidence/2026-12-17-native-platform-discovery.md) ·
 [Claude Code](docs/evidence/2026-12-17-claude-code-project-discovery.md) ·
@@ -89,11 +90,11 @@ questions. Keep adopter schedules and approvals project-owned.
 
 ### Reduce measured cognitive complexity
 
-The starter maintainer owns the existing violations in the qualified
-`gz-mindload` publisher baseline. Select bounded fixes by component, compare
-each affected scope with the baseline, and keep the measured ceiling at 15.
-Revisit the remaining failures at release preflight. Review a separately
-supported route for standalone Python 3.12 and embedded XPPython3 if required.
+The 0.27.0 candidate resolves the publisher's measured violations. Recheck
+the candidate at release preflight, compare affected scope with the baseline,
+and keep the ceiling at 15. Review a separately supported route for standalone
+Python 3.12 and embedded XPPython3 if required.
+[Candidate evidence](docs/handoffs/2026-12-17-mandatory-adopter-naming-layout-handoff.md#0270-acceptance-follow-up) ·
 [Publisher baseline](docs/evidence/2026-12-14-gz-mindload-qualification.md) ·
 [Acceptance policy](docs/engineering/cognitive-integration.md#completion-still-required)
 

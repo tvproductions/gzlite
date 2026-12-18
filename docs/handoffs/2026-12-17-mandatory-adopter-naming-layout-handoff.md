@@ -4,12 +4,15 @@
 
 At the December 18 continuation checkpoint, the naming and layout rollout,
 publisher cognitive remediation, and dependency refresh are ready to carry
-forward into 0.27.0 release preparation. Start with the live `origin/main`
-tip and its exact `Check starter` run. Then reconcile the
+forward into 0.27.0 release preparation. The candidate passed the local
+preflight and exact-commit CI recorded below. The maintainer deferred
+embedded XPPython3 verification past 0.27.0. Backplane adoption and
+combined-stack verification remain outside the release scope. Carry both
+limitations into the release notes. Live Codex and Claude catalog activation
+requires separate project-scoped authority. The disposable 0.27.0 rehearsal
+passed as recorded below. Repeat the applicable
 [release acceptance gates](../versioning.md#preparing-and-publishing-a-release)
-against the candidate. The maintainer confirmed embedded XPPython3 cannot be
-tested on this machine and directed that Backplane remain deferred. Live
-Codex and Claude catalog activation requires separate project-scoped authority.
+on the release commit when publication is authorized.
 
 The maintainer selected mandatory rollout of the completed naming and layout
 pilot for both Python adopter lanes. The selected minor target is **0.27.0**.
@@ -66,29 +69,75 @@ and zero violations. Ruff C901 passed. Reproduce with the
 [cognitive commands](../engineering/cognitive-integration.md#run-the-publishers-on-demand-checks)
 and the [C/C/C contract](../engineering/ccc-contract.md).
 
-All four publisher hooks and all 43 checker tests passed. Catalog validation,
-packaged-resource parity, the source-independent build, isolated installed
-distribution checks, release-history byte parity, deptry and the import
-boundary check passed. Independent review found a reduction in supported
+December 18 preflight at `a1c6a923cf638c610fff33b7d290dc127f4268f9`
+reproduced the 60 violations on the prior commit and zero on `main`, with
+the same scorer, runtime family and source scope. The local checkout gate
+passed all four hooks, bundle validation, the source-independent build and
+the isolated distribution verifier. The exact-commit workflow passed the
+publisher gate, release integrity and standalone X-Plane jobs.
+[Check starter](https://github.com/tvproductions/gzlite/actions/runs/50240870621)
+
+All 43 checker tests passed again at preflight. The remediation also verified
+packaged-resource parity, release-history byte parity, deptry and the import
+boundary. Independent review found a reduction in supported
 inventory traversal depth. A regression test reproduced it, then passed
 after restoring one traversal frame per directory. The publisher gate and
 installed artifact checks passed after that fix.
 
-The standalone X-Plane baseline passed again on managed Python 3.12.16.
-The maintainer confirmed this machine has no X-Plane/XPPython3 host. The
-embedded runtime and behavior remain unverified and require a working host.
+The standalone X-Plane baseline passed at preflight on managed Python 3.12.16.
+The embedded runtime and behavior remain unverified. The maintainer will
+revisit embedded qualification after 0.27.0 when a working X-Plane/XPPython3
+host is available. The standalone baseline remains in the 0.27.0 gate.
 
 The maintainer kept Backplane deferred. The pinned v0.4.0 revision,
 `0963ecd460cce3219bbb7100bab9c068025871b6`, passed its upstream Windows, macOS
-and Ubuntu CI, nine local OpenCode adapter tests and checks of both skill
-structures and their linked files. GitHub CLI 2.108.0 returned all 15 required
+and Ubuntu CI and checks of both skill structures and their linked files.
+All nine OpenCode adapter tests passed again at preflight from a detached
+checkout of the pin. GitHub CLI 2.108.0 returned all 15 required
 fields for a read-only issue intake and exposed the required label and
-closure-reason flags. Combined-stack discovery and behavioral
-conformance remain unverified. Release acceptance remains conditional on the
-open host and Backplane evidence.
+closure-reason flags. Combined-stack discovery and behavioral conformance
+remain unverified. The pinned plugin stays disabled in 0.27.0. Revisit
+conformance at an explicitly authorized adoption after upstream readiness
+review.
 [Pinned Backplane release](https://github.com/tvproductions/superpowers-backplane/releases/tag/v0.4.0) ·
 [Exact-revision CI](https://github.com/tvproductions/superpowers-backplane/actions/runs/46256856055) ·
 [Conformance contract](../adoption.md#repository-owned-installation-and-brownfield-repair)
+
+### 0.27.0 release rehearsal
+
+The published baseline is v0.26.0 at `e262de8495a8c1e75c03095137ad286bb2988f84`.
+The A19 naming, layout and direct-declaration rollout governs the 0.27.0
+minor. Preflight found that reviewed updates from v0.26.0 required a
+snapshot beyond the embedded history's v0.25.0 boundary. The history test
+reproduced the missing revision. The rebuilt history includes the exact
+v0.26.0 snapshot and passed all 26 history tests. The installed CLI verifier
+uses that snapshot to exercise export, conflict resolution, apply and undo.
+
+Disposable commit `28bded23179470c2bc08a8d1aef8655328377627` used uv 0.14.0
+and managed CPython 3.14.11. It passed the annotated-tag release guard, the
+version and resource mirror checks, all four publisher hooks, both catalog
+checks, the source-independent build and the installed CLI gate. The
+standalone X-Plane gate passed on managed CPython 3.12.16. The worked
+workspace passed its four hooks and CLI smoke test. Its deliberate invalid
+names, bad return type and missing direct declaration failed as expected.
+
+The 43 analyzer tests, Ruff C901, Lizard C/C/C, cognitive check, deptry and
+the import contract passed. Cognitive and Lizard reported zero violations
+at maxima 15 and 20. Focused branch coverage of history and update modules
+was 86%. Interrogate reported 59.9% publisher source docstring coverage.
+Vulture flagged two unused context-manager protocol arguments in a test
+fixture. Bandit reported no high-severity findings. Its one medium finding
+flagged a YAML load that uses a `SafeLoader` subclass and rejects explicit
+tags. The low findings cover expected subprocess dispatch, assertions and a
+boolean hook setting. The synthetic Cosmic Ray qualification passed with two
+killed and two surviving mutants and the expected baseline error controls.
+
+The three locked inventories reported no newer registry versions. Official
+sources confirmed the pinned CI tools, managed CPython patches and exact
+component release revisions. OSV returned zero advisories for 81 unique
+registry-backed pins. The rehearsal used a fixture tag in the disposable
+clone. Canonical version mirrors remain at 0.26.0. Exact-commit hosted CI
+and the published release guard still belong to the canonical release.
 
 ## Dependency maintenance
 
@@ -177,10 +226,8 @@ until an authorized release commit. The rollout work is based on synchronized
 all four required sync and development skill identities and 37 selected
 skills at the root and in `src/`, with zero from the catalog outside.
 
-On resume, fetch `origin/main`, verify the published tag, and check `Check
-starter` for the exact tip. Known publisher cognitive findings are retained
-in the release acceptance record. The earlier overlapping roadmap review is
-preserved in a local stash, and the superseded December 16 preview drafts
-remain local.
+On resume, fetch `origin/main` and recheck the exact tip and published tag if
+the candidate changes. The earlier overlapping roadmap review is preserved
+in a local stash, and the superseded December 16 preview drafts remain local.
 [Published release evidence](../evidence/2026-12-16-0.26.0-release.md) ·
 [Version procedure](../versioning.md#required-version-decision-procedure)

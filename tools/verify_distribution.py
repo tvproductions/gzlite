@@ -873,7 +873,7 @@ def check_reviewed_updates(
             from gzlite.history import load_history
             sys.path.insert(0, sys.argv[1])
             from fixtures_adopters import render_adopter
-            base = next(item for item in load_history().releases if item.tag == "v0.24.0")
+            base = next(item for item in load_history().releases if item.tag == "v0.26.0")
             render_adopter(Path(sys.argv[2]), base, "claude")
         """),
         str(ROOT / "tests"),
