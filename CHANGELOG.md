@@ -4,6 +4,24 @@ This file records shipped changes. See the [roadmap](ROADMAP.md) for future
 milestones and the [release policy](docs/versioning.md#roadmap-and-changelog)
 for entry requirements.
 
+## 0.27.0 — December 18, 2026
+
+### Changed
+
+- Require Python naming, package layout and direct runtime dependency
+  declaration checks for both adopter lanes. Existing projects reconcile
+  these requirements when adopting the release.
+- Refresh the publisher, standalone X-Plane and worked workspace tooling.
+  Select uv and uv_build 0.14.0, Ruff 0.17.8, ty 1.5.0 and Codex CLI
+  0.179.0 for qualification.
+
+### Fixed
+
+- Embed the exact v0.26.0 adoption history so projects on that release can
+  prepare and apply a reviewed update and roll it back.
+
+[Release scope and verification](docs/handoffs/2026-12-17-mandatory-adopter-naming-layout-handoff.md)
+
 ## 0.26.0 — December 17, 2026
 
 ### Added
