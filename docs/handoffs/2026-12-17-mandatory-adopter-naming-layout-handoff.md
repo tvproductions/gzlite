@@ -2,32 +2,38 @@
 
 ## Resume here — December 18, 2026
 
-Pick up Windows CLI qualification when a Windows host is available. Verify
-repository-scoped skill materialization, discovery and invocation against
-the selected catalog and exact component revisions. Record the Windows and
-CLI versions, root and nested results, an outside-project control, and
-evidence that user settings were preserved. Use the older v0.4.0 Windows
-result as a historical control and the current macOS CLI receipt as a protocol
-reference.
+Start with OpenCode skill invocation on this Mac. Repeat the isolated
+profile and disposable checkout setup from the discovery receipt. Use
+`uv run --locked gzlite run-opencode --project ROOT` to invoke `gzl-update`
+for a read-only check against an invented adopter. Capture evidence at the
+model request boundary that the selected skill text reached the request.
+Run an outside-project control and verify that project and user settings
+retain their original bytes. Record the OpenCode version, exact sources
+and outcome alongside the discovery evidence. Duplicate handling with an
+existing OpenCode user profile remains a separate open check.
+[OpenCode discovery receipt](../evidence/2026-12-17-opencode-nested-discovery.md) ·
+[Scoped launcher](../adoption.md#opencode)
+
+Windows CLI qualification awaits a Windows host. Verify repository-scoped
+skill materialization, discovery and invocation against the selected catalog
+when a host is available. Use the v0.4.0 result as a historical control.
 [Roadmap](../../ROADMAP.md#close-remaining-nativeplatform-proof-gaps) ·
-[Native discovery](../structure.md#native-development-skills) ·
-[Windows control](../evidence/2026-10-18-codex-discovery-verified.md) ·
-[macOS CLI receipt](../evidence/2026-12-17-native-platform-discovery.md#codex-cli-01780-passed)
+[Windows control](../evidence/2026-10-18-codex-discovery-verified.md)
 
 GZ Lite 0.27.0 is published at `6d6b8bedf0e09e62d25f59578e495f25b7ba2727`.
 The release and roadmap archive are complete. The verified `main` baseline
-before this handoff was `22db4d2bdf36c4572f0a81f3d186fb0b627e3d46`. No
+before this handoff was `e3cabe257013718bacc1ef460090c059056ceded`. No
 subsequent release target is selected. Revisit embedded XPPython3 when a
 simulator host is available. Backplane remains disabled pending upstream
 readiness and explicit adoption. Live catalog activation requires separate
 project-scoped authority.
 [Release verification](#release-and-checkout) ·
-[Post-publication CI](https://github.com/tvproductions/gzlite/actions/runs/50259404657)
+[Prior handoff CI](https://github.com/tvproductions/gzlite/actions/runs/50261511567)
 
 ## Published rollout scope
 
-The maintainer selected mandatory rollout of the completed naming and layout
-pilot for both Python adopter lanes for **0.27.0**.
+The maintainer selected the completed naming and layout pilot for mandatory
+rollout in both Python adopter lanes in **0.27.0**.
 The maintainer approved proceeding with the
 [rollout design](../superpowers/specs/2026-12-17-mandatory-adopter-naming-layout-design.md)
 and its [implementation plan](../superpowers/plans/2026-12-17-mandatory-adopter-naming-layout.md)
