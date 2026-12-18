@@ -408,6 +408,78 @@ def expand(
     return [key]
 
 
+def _front_door_skill(
+    tree: Tree,
+    keys: list[str],
+    values: list[ast.expr],
+    update_skill: str | None,
+    env: dict[str, str],
+) -> tuple[str | None, str | None]:
+    front_door = front_template = None
+    for key, value in zip(keys, values, strict=True):
+        skill = key.removeprefix(".agents/skills/").removesuffix("/SKILL.md")
+        if key.startswith(".agents/skills/") and "/" not in skill and skill != update_skill:
+            if front_door is not None:
+                raise BuildError(f"{tree.commit} writes more than one starter skill")
+            front_door = skill
+            front_template = as_read_text(
+                tree.source(only(here_sources(value, env), "skill source"))
+            )
+    return front_door, front_template
+
+
+def _managed_paths(
+    keys: list[str],
+    hosts: dict[str, str],
+    native: ast.Module | None,
+    env: dict[str, str],
+    conditional: list[str],
+    update_skill: str | None,
+    commit: str,
+) -> dict[str, list[str]]:
+    managed = {}
+    for host in sorted(hosts):
+        entries = [entry for key in keys for entry in expand(key, host, hosts, native, env)]
+        entries += conditional
+        if update_skill is not None and not any(
+            entry.endswith(f"/skills/{update_skill}/SKILL.md") for entry in entries
+        ):
+            raise BuildError(f"{commit} does not write {update_skill} for {host}")
+        managed[host] = entries
+    return managed
+
+
+def _check_native_origin(tree: Tree, native: ast.Module | None, origin: str) -> None:
+    if native is None:
+        return
+    urls = {text for text in strings(native) if text.startswith(REPOSITORY_URL)}
+    if urls - {origin}:
+        raise BuildError(f"{tree.commit} native.py names another starter origin: {urls}")
+
+
+def _managed_update_skill(
+    tree: Tree, keys: list[str], env: dict[str, str]
+) -> tuple[str | None, str | None]:
+    skill = env.get("UPDATE_SKILL")
+    if skill is None or not any(
+        key == UPDATE_SKILL_KEY or key.endswith(f"/skills/{skill}/SKILL.md") for key in keys
+    ):
+        return None, None
+    return skill, as_read_text(tree.source(env["UPDATE_SKILL_SOURCE"]))
+
+
+def _configured_fragment_source(
+    tree: Tree, cli: ast.Module, keys: list[str], env: dict[str, str]
+) -> str:
+    source = (
+        f"templates/{env['ADOPTER_FRAGMENT']}" if "ADOPTER_FRAGMENT" in env else FRAGMENT_SOURCE
+    )
+    renderer = function(cli, "render_fragment") if tree.package == "src/gzlite" else cli
+    if source not in here_sources(renderer, env) or Path(source).name not in keys:
+        raise BuildError(f"{tree.commit} does not write the fragment from {source}")
+    return source
+
+
 def snapshot(repo: Path, commit: str) -> dict[str, Any]:
     """Derive what ``configure`` at commit ``commit`` wrote, from its code alone."""
     tree = Tree(repo, commit)
@@ -419,10 +491,7 @@ def snapshot(repo: Path, commit: str) -> dict[str, Any]:
     env = constants(cli, constants(paths, {}) if paths else {})
     version = json.loads(tree.read("bundle.json"))["template_version"]
     origin = env["ORIGIN"]
-    if native is not None:
-        urls = {text for text in strings(native) if text.startswith(REPOSITORY_URL)}
-        if urls - {origin}:
-            raise BuildError(f"{commit} native.py names another starter origin: {urls}")
+    _check_native_origin(tree, native, origin)
 
     gzlite = tree.package == "src/gzlite"
     configuration = ast.Module(body=[function(cli, "_configuration_candidates")]) if gzlite else cli
@@ -434,45 +503,11 @@ def snapshot(repo: Path, commit: str) -> dict[str, Any]:
         raise BuildError(f"{commit} configure does not write the Codex configuration")
     absent = conditional_candidates(configuration, env)
     local = adr_local_copies(cli, env)
-    fragment_source = (
-        f"templates/{env['ADOPTER_FRAGMENT']}" if "ADOPTER_FRAGMENT" in env else FRAGMENT_SOURCE
-    )
-    fragment_renderer = function(cli, "render_fragment") if gzlite else cli
-    if (
-        fragment_source not in here_sources(fragment_renderer, env)
-        or Path(fragment_source).name not in keys
-    ):
-        raise BuildError(f"{commit} does not write the fragment from {fragment_source}")
-
-    update_skill = env.get("UPDATE_SKILL")
-    if not any(
-        key == UPDATE_SKILL_KEY or key.endswith(f"/skills/{update_skill}/SKILL.md") for key in keys
-    ):
-        update_skill = None
-    update_template = None
-    if update_skill is not None:
-        update_template = as_read_text(tree.source(env["UPDATE_SKILL_SOURCE"]))
-    front_door = front_template = None
-    for key, value in zip(keys, table.values, strict=True):
-        skill = key.removeprefix(".agents/skills/").removesuffix("/SKILL.md")
-        if key.startswith(".agents/skills/") and "/" not in skill and skill != update_skill:
-            if front_door is not None:
-                raise BuildError(f"{commit} writes more than one starter skill")
-            front_door = skill
-            front_template = as_read_text(
-                tree.source(only(here_sources(value, env), "skill source"))
-            )
-
-    managed = {}
-    for host in sorted(hosts):
-        entries = [entry for key in keys for entry in expand(key, host, hosts, native, env)]
-        entries += ["if-absent:" + path for path in absent]
-        entries += ["adr-local:" + path for path in local]
-        if update_skill is not None and not any(
-            entry.endswith(f"/skills/{update_skill}/SKILL.md") for entry in entries
-        ):
-            raise BuildError(f"{commit} does not write {update_skill} for {host}")
-        managed[host] = entries
+    fragment_source = _configured_fragment_source(tree, cli, keys, env)
+    update_skill, update_template = _managed_update_skill(tree, keys, env)
+    front_door, front_template = _front_door_skill(tree, keys, table.values, update_skill, env)
+    conditional = ["if-absent:" + path for path in absent] + ["adr-local:" + path for path in local]
+    managed = _managed_paths(keys, hosts, native, env, conditional, update_skill, commit)
     locks = [entry for entry in managed[sorted(hosts)[0]] if entry.endswith("/bundle.lock.json")]
     state_directory = only(locks, "bundle lock path").rpartition("/")[0]
 

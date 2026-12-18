@@ -23,6 +23,17 @@ def _merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
+def _reject_distinct_update_skills(root: Path, directories: list[Path], source: Path) -> None:
+    for directory in directories:
+        for name in UPDATE_SKILL_NAMES:
+            copy = directory / name
+            if os.path.lexists(copy) and copy.resolve() != (source / name).resolve():
+                raise ValueError(
+                    f"existing update skill at {copy.relative_to(root).as_posix()}; "
+                    "use gzlite freshen or gzlite migrate to reconcile the copy"
+                )
+
+
 def _skill_paths(root: Path, skills: list[str]) -> list[str]:
     """Collect project and packaged skills while rejecting a distinct update-skill copy."""
     surfaces = (".claude/skills", ".agents/skills", ".opencode/skills")
@@ -35,18 +46,11 @@ def _skill_paths(root: Path, skills: list[str]) -> list[str]:
         source = space_free(source)
     except ValueError as error:
         print(f"OpenCode will skip the packaged gzl-update skill: {error}", file=sys.stderr)
-    else:
-        if source.is_dir():
-            for directory in project_skills:
-                for name in UPDATE_SKILL_NAMES:
-                    copy = directory / name
-                    if os.path.lexists(copy) and copy.resolve() != (source / name).resolve():
-                        raise ValueError(
-                            f"existing update skill at {copy.relative_to(root).as_posix()}; "
-                            "use gzlite freshen or gzlite migrate to reconcile the copy"
-                        )
-            if str(source) not in skills:
-                skills.append(str(source))
+        return skills
+    if source.is_dir():
+        _reject_distinct_update_skills(root, project_skills, source)
+        if str(source) not in skills:
+            skills.append(str(source))
     return skills
 
 

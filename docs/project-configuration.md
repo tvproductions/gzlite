@@ -194,7 +194,7 @@ support range. Adopters may add bounded requirements and retain exact resolution
 in their own lock; shared baseline changes do not automatically migrate them.
 
 The uv executable is explicitly different: use a minimum-only compatibility
-requirement, currently `>=0.13.5` here, with CI's selected 0.13.17 recorded separately.
+requirement, currently `>=0.13.5` here, with CI's selected 0.14.0 recorded separately.
 Do not force supported local or hosted uv to match CI. The minimum and tested
 patches have compatibility evidence; admission of newer versions is a policy
 choice, not a claim that every future release was tested. See the
@@ -237,7 +237,7 @@ and retain the exact starter SHA.
 
 ### Provision managed CPython 3.14.11
 
-The adopter recipes pair uv 0.13.17 with CPython 3.14.11. This uv release
+The adopter recipes pair uv 0.14.0 with CPython 3.14.11. This uv release
 provisions Astral build 20261215 from its built-in catalog. Remove the
 download override once the selected uv provisions CPython 3.14.11 from an
 empty managed Python directory.
@@ -251,7 +251,7 @@ python-downloads-json-url = "https://raw.githubusercontent.com/astral-sh/uv/842f
 ```
 
 The fallback metadata identifies build 20261211 and its checksums.
-[uv 0.13.17 release](https://github.com/astral-sh/uv/releases/tag/0.13.17) ·
+[uv 0.14.0 release](https://github.com/astral-sh/uv/releases/tag/0.14.0) ·
 [Managed build release](https://github.com/astral-sh/python-build-standalone/releases/tag/20261215)
 
 ## What is resilient today

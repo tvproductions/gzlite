@@ -393,9 +393,8 @@ upload does not follow from a build or Git sync.
 uv documents its own versioning scheme: minor changes may break compatibility;
 patches include enhancements as well as fixes.
 [uv versioning](https://docs.astral.sh/uv/reference/policies/versioning/).
-Keep the approved 0.13.x family and exact tested execution selection until
-authorized maintenance. Do not import uv's release scheme into this template's
-separate SemVer/PRD rules.
+Keep the exact tested execution selection between authorized maintenance passes.
+Apply the template's own SemVer and PRD rules to template releases.
 
 Preview status requires checking feature by feature. The reviewed docs label
 audit, on-sync malware checks, native authentication, some build-hash controls,

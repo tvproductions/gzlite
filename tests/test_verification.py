@@ -538,6 +538,22 @@ class VerificationCliTests(VerificationProject):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(path.read_bytes(), before)
 
+    def test_inventory_classifies_deeply_nested_source(self):
+        source = self.write("a/" * 40 + "report.py", "count = 1\n").relative_to(self.root)
+        probe = dedent("""
+            import sys
+            from pathlib import Path
+            from gzlite.verification_inventory import inventory_project
+
+            # Leave room for one traversal frame per directory and path handling.
+            sys.setrecursionlimit(65)
+            inventory = inventory_project(Path.cwd())
+            source = Path(sys.argv[1])
+            assert source in inventory.paths and source in inventory.triggers
+            """)
+        result = run(self.root, sys.executable, "-c", probe, source.as_posix())
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_symlinked_source_and_excluded_directory_fail(self):
         try:
             (self.root / "linked.py").symlink_to(self.root / "README.md")

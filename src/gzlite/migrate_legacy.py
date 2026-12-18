@@ -246,16 +246,14 @@ def parse_lock(name: str, data: bytes, sources: frozenset[str] = HISTORICAL_SOUR
         raise unreadable(f"unsupported host {host!r}")
     policy = lock.get("adr_policy")
     if policy is None:
-        mode = "link"
-    elif isinstance(policy, dict) and policy.get("mode") in ("link", "local"):
-        mode = policy["mode"]
-    else:
+        policy = {"mode": "link"}
+    if not isinstance(policy, dict) or policy.get("mode") not in ("link", "local"):
         raise unreadable("adr_policy.mode must be link or local")
     return LegacyLock(
         version=version,
         revision=revision.lower(),
         host=host,
-        adr_mode=mode,
+        adr_mode=policy["mode"],
         components=tuple(components),
         extras=lock_extras(lock),
         notes=tuple(notes),

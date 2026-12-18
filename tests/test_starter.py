@@ -524,6 +524,23 @@ class AdoptionTests(unittest.TestCase):
                 ):
                     starter.validate_bundle()
 
+    def _damage_starter_catalog(self, root, market, manifest, label):
+        catalog = json.loads((root / market).read_bytes())
+        entry = {"name": "gzlite", "source": "./plugins/gzlite"}
+        other = [p for p in catalog["plugins"] if p["name"] != "gzlite"]
+        if label == "wrong path":
+            entry["source"] = "./plugins/other"
+        if label == "url":
+            entry["source"] = {"source": "url", "url": "https://example.invalid/plugin"}
+        if label == "manifest missing":
+            (root / manifest).unlink()
+        if label == "version":
+            (root / manifest).write_text('{"name":"gzlite","version":"1.0.0"}')
+        if label == "unknown":
+            other.append({"name": "other", "source": "./plugins/other"})
+        catalog["plugins"] = other if label == "missing" else [entry, *other]
+        (root / market).write_text(json.dumps(catalog))
+
     def test_validate_rejects_missing_or_malformed_starter_plugin(self):
         market = ".claude-plugin/marketplace.json"
         manifest = "plugins/gzlite/.claude-plugin/plugin.json"
@@ -540,21 +557,7 @@ class AdoptionTests(unittest.TestCase):
                     dest = root / name
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     dest.write_bytes((MODULE.parent / name).read_bytes())
-                catalog = json.loads((root / market).read_bytes())
-                entry = {"name": "gzlite", "source": "./plugins/gzlite"}
-                other = [p for p in catalog["plugins"] if p["name"] != "gzlite"]
-                if label == "wrong path":
-                    entry["source"] = "./plugins/other"
-                if label == "url":
-                    entry["source"] = {"source": "url", "url": "https://example.invalid/plugin"}
-                if label == "manifest missing":
-                    (root / manifest).unlink()
-                if label == "version":
-                    (root / manifest).write_text('{"name":"gzlite","version":"1.0.0"}')
-                if label == "unknown":
-                    other.append({"name": "other", "source": "./plugins/other"})
-                catalog["plugins"] = other if label == "missing" else [entry, *other]
-                (root / market).write_text(json.dumps(catalog))
+                self._damage_starter_catalog(root, market, manifest, label)
                 with (
                     mock.patch.object(starter, "HERE", root),
                     self.assertRaisesRegex(starter.AdoptionError, "marketplace|manifest"),

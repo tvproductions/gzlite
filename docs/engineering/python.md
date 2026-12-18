@@ -61,7 +61,7 @@ every invocation. A check-only request reports a stale pin without upgrading it.
 
 For the uv executable, the [minimum-only policy](../baseline-policy.md#uv-executable-compatibility)
 supersedes exact-runtime matching: this checkout accepts `>=0.13.5` without an
-upper bound. CI selects 0.13.17 as its reference. Use any supported uv without
+upper bound. CI selects 0.14.0 as its reference. Use any supported uv without
 switching it solely to match CI; record actual versions and let behavioral checks
 establish compatibility. This is an execution-compatibility rule, not permission
 to describe an old tool as latest. Keep exact Python, package/backend locks and
@@ -353,7 +353,7 @@ no known advisories is not proof of absence of vulnerabilities. Do not run
 ### Complexity policy: Ruff, complexipy and Lizard
 
 Historically, Ruff 0.15.18 and complexipy 8.0.1 passed focused Python 3.14.8
-syntax, threshold-boundary and invalid-syntax checks. The current cyclomatic toolchain selects Lizard 1.26.1 and retires both Xenon and
+syntax, threshold-boundary and invalid-syntax checks. The current cyclomatic toolchain selects Lizard 1.26.2 and retires both Xenon and
 Radon. The saved two-tool receipt is historical; use the new three-tool receipt
 for Lizard evidence. Ruff measures cyclomatic branching;
 complexipy adds cognitive costs such as nesting. Use cyclomatic 20 and cognitive

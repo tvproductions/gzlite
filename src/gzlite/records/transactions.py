@@ -449,17 +449,23 @@ def inspect_recovery(project: RecordsProject) -> RecoveryReport:
     return _inspect(project, change, scratch, digest)[0]
 
 
+def _remove_verified_staging(
+    root: Path, scratch: dict[Path, Path], staged: dict[Path, bytes | None]
+) -> None:
+    for relative, raw in staged.items():
+        if raw is not None:
+            path = root / scratch[relative]
+            require(read_optional(path) == raw, f"RECOVERY CONFLICT {path} changed")
+            path.unlink()
+            _flush(path.parent)
+
+
 def recover(project: RecordsProject, expected_sha256: str) -> RecoveryReport:
     """Execute only the recovery action tied to the reviewed state digest."""
     change, scratch, parents, digest = _load(project)
     report, observed, staged = _inspect(project, change, scratch, digest)
     require(report.digest == expected_sha256.removeprefix("sha256:"), "STALE recovery preview")
-    for relative, raw in staged.items():
-        if raw is not None:
-            path = project.root / scratch[relative]
-            require(read_optional(path) == raw, f"RECOVERY CONFLICT {path} changed")
-            path.unlink()
-            _flush(path.parent)
+    _remove_verified_staging(project.root, scratch, staged)
     if report.action == "mixed":
         for relative in reversed(report.paths):
             if observed[relative] != change.starting[relative]:

@@ -158,6 +158,19 @@ def _snapshot(ident: str, data: object) -> Mapping[str, Any]:
     return MappingProxyType(frozen)
 
 
+def _parse_revisions(
+    entries: dict[str, Any], snapshots: dict[str, Mapping[str, Any]]
+) -> dict[str, Revision]:
+    revisions = {}
+    for commit, entry in entries.items():
+        if not isinstance(entry, dict) or set(entry) != {"snapshot", "tag"}:
+            raise HistoryError(f"revision {commit} has unexpected fields")
+        if entry["snapshot"] not in snapshots:
+            raise HistoryError(f"revision {commit} names an unknown snapshot")
+        revisions[commit] = Revision(entry["snapshot"], entry["tag"])
+    return revisions
+
+
 def parse_history(text: str) -> History:
     """Validate the history document's shape and build the lookup objects."""
     try:
@@ -170,13 +183,7 @@ def parse_history(text: str) -> History:
     if data["schema_version"] != SCHEMA_VERSION:
         raise HistoryError("unsupported release history schema")
     snapshots = {ident: _snapshot(ident, item) for ident, item in data["snapshots"].items()}
-    revisions = {}
-    for commit, entry in data["revisions"].items():
-        if not isinstance(entry, dict) or set(entry) != {"snapshot", "tag"}:
-            raise HistoryError(f"revision {commit} has unexpected fields")
-        if entry["snapshot"] not in snapshots:
-            raise HistoryError(f"revision {commit} names an unknown snapshot")
-        revisions[commit] = Revision(entry["snapshot"], entry["tag"])
+    revisions = _parse_revisions(data["revisions"], snapshots)
     releases = []
     for entry in data["releases"]:
         if not isinstance(entry, dict) or set(entry) != IDENTITY_FIELDS:

@@ -82,17 +82,7 @@ class TransactionCase(FreshenCase):
             with self.assertRaises(cli.AdoptionError):
                 self.undo(uid, digest)
 
-    def test_interruption(self):
-        before = self.files()
-        obsolete = self.root / "empty"
-        obsolete.mkdir(mode=0o700)
-        self.plan.directories.append("empty")
-        self.plan.modes["empty"] = 0o700
-        created = [
-            path.relative_to(self.root).as_posix()
-            for path in cli._missing_parents(self.root, self.plan.writes)
-        ]
-        self.assertTrue(created)
+    def _interrupt_operation(self, name, after, uid, *, undo):
         rename = os.replace
         remove = os.rmdir
 
@@ -110,6 +100,53 @@ class TransactionCase(FreshenCase):
                 raise SystemExit
             rename(src, dst)
 
+        with (
+            self.subTest(name=name, after=after, undo=undo),
+            store.guard(self.root),
+            patch("os.replace", interrupt),
+            patch("os.rmdir", interrupt_removal),
+            self.assertRaises(SystemExit),
+        ):
+            if uid:
+                self.undo(uid, self.undo(uid))
+            else:
+                tx.execute(self.plan, passed)
+        subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                """
+from pathlib import Path
+import sys
+from gzlite import update_store as store, update_transaction as tx
+root = Path(sys.argv[1])
+def restore(fp):
+    return tx.restore(root, None, pending=True, fingerprint=fp, verify=lambda: None)
+with store.guard(root, recovery=True):
+    restore(restore(None)['fingerprint'])
+""",
+                str(self.root),
+            ],
+            check=True,
+        )
+
+    def _assert_recovered_state(self, expected, obsolete, created, *, undo):
+        self.assertEqual(self.files(), expected)
+        self.assertEqual(obsolete.exists(), not undo)
+        for folder in created:
+            self.assertEqual((self.root / folder).is_dir(), undo)
+
+    def test_interruption(self):
+        before = self.files()
+        obsolete = self.root / "empty"
+        obsolete.mkdir(mode=0o700)
+        self.plan.directories.append("empty")
+        self.plan.modes["empty"] = 0o700
+        created = [
+            path.relative_to(self.root).as_posix()
+            for path in cli._missing_parents(self.root, self.plan.writes)
+        ]
+        self.assertTrue(created)
         for undo in (False, True):
             uid = tx.execute(self.plan, passed) if undo else None
             expected = self.files() if undo else before
@@ -124,39 +161,8 @@ class TransactionCase(FreshenCase):
             )
             for name in [*names, *created, *self.plan.directories]:
                 for after in (False, True):
-                    with (
-                        self.subTest(name=name, after=after, undo=undo),
-                        store.guard(self.root),
-                        patch("os.replace", interrupt),
-                        patch("os.rmdir", interrupt_removal),
-                        self.assertRaises(SystemExit),
-                    ):
-                        if uid:
-                            self.undo(uid, self.undo(uid))
-                        else:
-                            tx.execute(self.plan, passed)
-                    subprocess.run(
-                        [
-                            sys.executable,
-                            "-c",
-                            """
-from pathlib import Path
-import sys
-from gzlite import update_store as store, update_transaction as tx
-root = Path(sys.argv[1])
-def restore(fp):
-    return tx.restore(root, None, pending=True, fingerprint=fp, verify=lambda: None)
-with store.guard(root, recovery=True):
-    restore(restore(None)['fingerprint'])
-""",
-                            str(self.root),
-                        ],
-                        check=True,
-                    )
-                    self.assertEqual(self.files(), expected)
-                    self.assertEqual(obsolete.exists(), not undo)
-                    for folder in created:
-                        self.assertEqual((self.root / folder).is_dir(), undo)
+                    self._interrupt_operation(name, after, uid, undo=undo)
+                    self._assert_recovered_state(expected, obsolete, created, undo=undo)
 
     def test_failed_verification(self):
         before = self.files()

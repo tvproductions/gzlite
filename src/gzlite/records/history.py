@@ -146,27 +146,7 @@ def verify_cutover(project: RecordsProject, snapshot: Snapshot, governing_ref: s
     )
 
 
-def verify_sources(
-    project: RecordsProject,
-    snapshot: Snapshot,
-    observed: dict[str, bytes] | None = None,
-) -> dict[str, bytes]:
-    """Verify readable pinned references and locate imported archive ranges."""
-    cached = {} if observed is None else observed.copy()
-    # Issue origins preserve the observed historical intake. An authorized
-    # disposition can change the live issue after a transfer.
-    evidence = [
-        {key: value for key, value in row.items() if key != "origins"}
-        for row in snapshot.records.values()
-    ]
-    for source in _sources(evidence):
-        if source["availability"] == "available":
-            identity = source_key(source)
-            if identity not in cached:
-                cached[identity] = read_pinned_source(project, source)
-            record_id = source["record_id"]
-            if isinstance(record_id, str) and record_id.startswith("bytes:"):
-                byte_range(record_id, cached[identity])
+def _verify_imported_changelog(snapshot: Snapshot, cached: dict[str, bytes]) -> None:
     for row in snapshot.groups["changelog"]:
         release, origin = row["release"], row["origin"]
         if release is None or origin is None:
@@ -184,4 +164,29 @@ def verify_sources(
         )
         normalized = raw[start:end].replace(b"\r\n", b"\n").removesuffix(b"\n").decode()
         require(row["summary"] == normalized, f"{row['id']}: archived published wording differs")
+
+
+def verify_sources(
+    project: RecordsProject,
+    snapshot: Snapshot,
+    observed: dict[str, bytes] | None = None,
+) -> dict[str, bytes]:
+    """Verify readable pinned references and locate imported archive ranges."""
+    cached = {} if observed is None else observed.copy()
+    # Issue origins preserve the observed historical intake. An authorized
+    # disposition can change the live issue after a transfer.
+    evidence = [
+        {key: value for key, value in row.items() if key != "origins"}
+        for row in snapshot.records.values()
+    ]
+    for source in _sources(evidence):
+        if source["availability"] != "available":
+            continue
+        identity = source_key(source)
+        if identity not in cached:
+            cached[identity] = read_pinned_source(project, source)
+        record_id = source["record_id"]
+        if isinstance(record_id, str) and record_id.startswith("bytes:"):
+            byte_range(record_id, cached[identity])
+    _verify_imported_changelog(snapshot, cached)
     return cached

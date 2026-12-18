@@ -43,8 +43,7 @@ def add_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) 
         action.add_argument("--project", type=Path, required=True)
 
 
-def _preview(plan: plans.InitPlan) -> None:
-    """Show the reviewed path and authority differences."""
+def _preview_files(plan: plans.InitPlan) -> None:
     for name in plan.candidate:
         current, proposed = plan.starting[name], plan.candidate[name]
         if current == proposed:
@@ -59,6 +58,11 @@ def _preview(plan: plans.InitPlan) -> None:
                 lineterm="",
             ):
                 print(line)
+
+
+def _preview(plan: plans.InitPlan) -> None:
+    """Show the reviewed path and authority differences."""
+    _preview_files(plan)
     if plan.transfer is None:
         return
     for item in plan.transfer["mappings"]:

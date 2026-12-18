@@ -119,13 +119,12 @@ The uv executable retains its minimum-only compatibility rule; record its tested
 selection separately from the support floor.
 Do not adopt preview features solely to maximize the number of enabled options.
 
-This checkout selects uv/uv_build 0.13.x, Ruff 0.17.x, pre-commit 4.x,
+This checkout selects uv/uv_build 0.14.x, Ruff 0.17.x, ty 1.x, pre-commit 4.x,
 complexipy 9.x and Lizard 1.26.x. Exact tested selections live in configuration
 and locks. These execution selections do not exempt newer stable tool families
 from migration and verification during authorized maintenance under the
-latest-tooling requirement. Required ty uses its current 0.0.x beta family because
-no stable release exists; the starter maintainer owns this exception and must revisit it
-at stable release or the next scoped maintenance. See the
+latest-tooling requirement. The earlier ty beta exception is closed by the
+stable selection. See the historical
 [migration receipt](../evidence/2026-10-18-astral-alignment.md).
 
 Centralization applies where a tool supports it. AGENTS.md and project decisions

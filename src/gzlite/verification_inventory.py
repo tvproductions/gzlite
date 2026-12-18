@@ -80,26 +80,30 @@ def _generated_file(path: Path) -> bool:
     return False
 
 
+def _inventory_mode(root: Path, relative: Path, item: Path) -> int | None:
+    mode = _kind(item)
+    alias = _skill_alias(root, relative, mode)
+    if not alias and not (stat.S_ISDIR(mode) or stat.S_ISREG(mode)):
+        raise ValueError(f"unsupported linked or non-regular input: {relative.as_posix()}")
+    if relative == Path(".git"):
+        return None
+    if not stat.S_ISREG(mode) or relative.suffix.casefold() not in _OPAQUE_REFERENCES:
+        _verification_path(root, relative)
+    return 0 if alias else mode
+
+
 def _walk(root: Path, directory: Path = Path(".")):
     for item in sorted((root / directory).iterdir()):
         relative = directory / item.name
-        mode = _kind(item)
-        alias = _skill_alias(root, relative, mode)
-        if not alias and not (stat.S_ISDIR(mode) or stat.S_ISREG(mode)):
-            raise ValueError(f"unsupported linked or non-regular input: {relative.as_posix()}")
-        if relative == Path(".git"):
+        mode = _inventory_mode(root, relative, item)
+        if mode is None:
             continue
-        if not stat.S_ISREG(mode) or relative.suffix.casefold() not in _OPAQUE_REFERENCES:
-            _verification_path(root, relative)
-        if alias:
-            yield relative, 0
-        elif stat.S_ISDIR(mode):
-            if relative == Path(".venv"):
-                if not _managed_environment(item):
-                    raise ValueError(f"unrecognized managed environment: {relative.as_posix()}")
-            else:
+        if stat.S_ISDIR(mode):
+            if relative != Path(".venv"):
                 yield from _walk(root, relative)
-        elif not _generated_file(relative):
+            elif not _managed_environment(item):
+                raise ValueError(f"unrecognized managed environment: {relative.as_posix()}")
+        elif mode == 0 or not _generated_file(relative):
             yield relative, mode
 
 

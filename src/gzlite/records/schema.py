@@ -171,23 +171,20 @@ def validate_text(value: Any, *, multiline: bool, context: str) -> None:
     value.encode("utf-8")
 
 
-def _validate(value: Any, rule: str, snapshot: Snapshot, context: str) -> None:
-    """Apply the field rule and resolve nested records against the snapshot."""
-    prefix = rule[0]
-    if prefix == "?":
-        if value is not None:
-            _validate(value, rule[1:], snapshot, context)
-    elif prefix in "*+":
-        require(
-            isinstance(value, list) and (prefix == "*" or bool(value)), f"{context}: invalid array"
-        )
-        seen: set[bytes] = set()
-        for item in value:
-            key = json.dumps(item, sort_keys=True, allow_nan=False).encode()
-            require(key not in seen, f"{context}: duplicate array member")
-            seen.add(key)
-            _validate(item, rule[1:], snapshot, context)
-    elif rule in ENUMS:
+def _validate_array(value: Any, rule: str, snapshot: Snapshot, context: str) -> None:
+    require(
+        isinstance(value, list) and (rule[0] == "*" or bool(value)), f"{context}: invalid array"
+    )
+    seen: set[bytes] = set()
+    for item in value:
+        key = json.dumps(item, sort_keys=True, allow_nan=False).encode()
+        require(key not in seen, f"{context}: duplicate array member")
+        seen.add(key)
+        _validate(item, rule[1:], snapshot, context)
+
+
+def _validate_field(value: Any, rule: str, snapshot: Snapshot, context: str) -> None:
+    if rule in ENUMS:
         require(value in ENUMS[rule], f"{context}: invalid {rule}")
     elif rule in PATTERNS:
         require(
@@ -204,6 +201,18 @@ def _validate(value: Any, rule: str, snapshot: Snapshot, context: str) -> None:
         _fields(value, rule, snapshot, context)
         if rule == "s":
             _source(value, context)
+
+
+def _validate(value: Any, rule: str, snapshot: Snapshot, context: str) -> None:
+    """Apply the field rule and resolve nested records against the snapshot."""
+    prefix = rule[0]
+    if prefix == "?":
+        if value is not None:
+            _validate(value, rule[1:], snapshot, context)
+    elif prefix in "*+":
+        _validate_array(value, rule, snapshot, context)
+    else:
+        _validate_field(value, rule, snapshot, context)
 
 
 def _fields(
@@ -236,26 +245,31 @@ def _check_backlog_cycles(graph: dict[str, list[str]]) -> None:
         pending = {key: links - ready for key, links in pending.items() if key not in ready}
 
 
+def _backlog_lifecycle(item: dict[str, Any]) -> None:
+    key, state = item["id"], item["state"]
+    require((item["block"] is not None) == (state == "blocked"), f"{key}: invalid block")
+    if item["block"] is not None:
+        require(
+            item["block"]["resume_state"] not in ("blocked", "completed", "not-planned"),
+            f"{key}: invalid resume state",
+        )
+    terminal = state in ("completed", "not-planned")
+    require((item["closure_reason"] is not None) == terminal, f"{key}: invalid closure reason")
+    require(
+        not (terminal or state in ("ready", "active", "review"))
+        or bool(item["lifecycle_evidence"]),
+        f"{key}: missing lifecycle evidence",
+    )
+
+
 def _backlog(snapshot: Snapshot) -> None:
     """Validate lifecycle evidence, coverage owners, and both backlog graphs."""
     edges: dict[str, dict[str, list[str]]] = {"parent": {}, "depends_on": {}}
     coverage: dict[tuple[str, str], list[tuple[str, str | None]]] = defaultdict(list)
     for item in snapshot.groups["backlog"]:
-        key, state = item["id"], item["state"]
+        key = item["id"]
         _ids(item["criteria"], key)
-        require((item["block"] is not None) == (state == "blocked"), f"{key}: invalid block")
-        if item["block"] is not None:
-            require(
-                item["block"]["resume_state"] not in ("blocked", "completed", "not-planned"),
-                f"{key}: invalid resume state",
-            )
-        terminal = state in ("completed", "not-planned")
-        require((item["closure_reason"] is not None) == terminal, f"{key}: invalid closure reason")
-        require(
-            not (terminal or state in ("ready", "active", "review"))
-            or bool(item["lifecycle_evidence"]),
-            f"{key}: missing lifecycle evidence",
-        )
+        _backlog_lifecycle(item)
         edges["parent"][key] = [] if item["parent"] is None else [item["parent"]["id"]]
         edges["depends_on"][key] = [ref["id"] for ref in item["depends_on"]]
         seen: set[tuple[str, str]] = set()
@@ -345,6 +359,21 @@ def _release_baseline(item: dict[str, Any], base: dict[str, Any]) -> None:
     require(ordered, f"{item['id']}: invalid release baseline")
 
 
+def _release_gates(item: dict[str, Any]) -> None:
+    key = item["id"]
+    _ids(item["gates"], key)
+    for gate in item["gates"]:
+        if gate["verdict"] == "UNKNOWN":
+            require(gate["evaluation"] is None, f"{key}: UNKNOWN gate has evaluation")
+        else:
+            require(
+                bool(gate["inputs"])
+                and all(_available(ref) for ref in gate["inputs"])
+                and _available(gate["evaluation"]),
+                f"{key}: gate lacks pinned evidence",
+            )
+
+
 def _releases(snapshot: Snapshot) -> None:
     """Check release uniqueness, membership, history and exact-input gate claims."""
     versions: set[str] = set()
@@ -378,17 +407,7 @@ def _releases(snapshot: Snapshot) -> None:
             ids = {ref["id"] for ref in item["members"]}
             require(not (members & ids), f"{key}: duplicate release membership")
             members.update(ids)
-        _ids(item["gates"], key)
-        for gate in item["gates"]:
-            if gate["verdict"] == "UNKNOWN":
-                require(gate["evaluation"] is None, f"{key}: UNKNOWN gate has evaluation")
-            else:
-                require(
-                    bool(gate["inputs"])
-                    and all(_available(ref) for ref in gate["inputs"])
-                    and _available(gate["evaluation"]),
-                    f"{key}: gate lacks pinned evidence",
-                )
+        _release_gates(item)
 
 
 def _changelog(snapshot: Snapshot) -> None:

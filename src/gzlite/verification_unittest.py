@@ -64,6 +64,27 @@ def discovery_selection(root: Path, data: dict[str, Any]) -> DiscoverySelection:
     return selection
 
 
+def _additional_selection(
+    root: Path, entry: object, dependency_groups: dict[str, Any]
+) -> tuple[DiscoverySelection, tuple[str, ...]]:
+    label = "additional_suites"
+    if not isinstance(entry, dict) or "start" not in entry:
+        raise ValueError(f"{label}: each suite needs an explicit start directory")
+    options = cast("dict[str, Any]", entry.copy())
+    groups = options.pop("groups", [])
+    if not isinstance(groups, list) or any(
+        not isinstance(group, str) or group not in dependency_groups for group in groups
+    ):
+        raise ValueError(f"{label}: groups must name declared dependency groups")
+    if len(groups) != len(set(groups)):
+        raise ValueError(f"{label}: duplicate dependency group")
+    try:
+        selection = discovery_selection(root, options)
+    except ValueError as error:
+        raise ValueError(f"{label}: {error}") from error
+    return selection, tuple(cast("list[str]", groups))
+
+
 def additional_suites(
     root: Path, primary: DiscoverySelection, data: object, dependency_groups: dict[str, Any]
 ) -> tuple[AdditionalSuite, ...]:
@@ -74,21 +95,7 @@ def additional_suites(
     directories = [_directory(root, primary.start, "start")]
     suites = []
     for entry in data:
-        if not isinstance(entry, dict) or "start" not in entry:
-            raise ValueError(f"{label}: each suite needs an explicit start directory")
-        options = cast("dict[str, Any]", entry.copy())
-        groups = options.pop("groups", [])
-        if not isinstance(groups, list) or any(
-            not isinstance(group, str) or group not in dependency_groups for group in groups
-        ):
-            raise ValueError(f"{label}: groups must name declared dependency groups")
-        if len(groups) != len(set(groups)):
-            raise ValueError(f"{label}: duplicate dependency group")
-        group_names = cast("list[str]", groups)
-        try:
-            selection = discovery_selection(root, options)
-        except ValueError as error:
-            raise ValueError(f"{label}: {error}") from error
+        selection, group_names = _additional_selection(root, entry, dependency_groups)
         directory = (root / selection.start).resolve()
         if any(
             directory.is_relative_to(other) or other.is_relative_to(directory)
@@ -98,7 +105,7 @@ def additional_suites(
         if not directory.is_dir():
             raise ValueError(f"{label}: missing unittest start directory {selection.start}")
         directories.append(directory)
-        suites.append(AdditionalSuite(selection, directory.relative_to(root), tuple(group_names)))
+        suites.append(AdditionalSuite(selection, directory.relative_to(root), group_names))
     return tuple(suites)
 
 

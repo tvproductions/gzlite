@@ -45,19 +45,26 @@ def _edits(base: list[str], side: list[str], *, local: bool) -> list[_Edit]:
     ]
 
 
+def _deletion_span(base: list[str], edits: list[_Edit], index: int) -> tuple[int, int]:
+    """Find the span covered by every equivalent position of this deletion."""
+    edit = edits[index]
+    lower = edits[index - 1].stop if index else 0
+    upper = edits[index + 1].start if index + 1 < len(edits) else len(base)
+    start, stop = edit.start, edit.stop
+    width = stop - start
+    while start > lower and base[start - 1] == base[start + width - 1]:
+        start -= 1
+    while stop < upper and base[stop] == base[stop - width]:
+        stop += 1
+    return start, stop
+
+
 def _shifted_overlap(base: list[str], edits: list[_Edit], other: list[_Edit]) -> bool:
-    """Check all equivalent deletion positions within the surrounding equal runs."""
-    for i, edit in enumerate(edits):
+    """Check equivalent deletion positions against edits on the other side."""
+    for index, edit in enumerate(edits):
         if edit.lines:
             continue
-        lower = edits[i - 1].stop if i else 0
-        upper = edits[i + 1].start if i + 1 < len(edits) else len(base)
-        start, stop = edit.start, edit.stop
-        width = stop - start
-        while start > lower and base[start - 1] == base[start + width - 1]:
-            start -= 1
-        while stop < upper and base[stop] == base[stop - width]:
-            stop += 1
+        start, stop = _deletion_span(base, edits, index)
         identical = _Edit(edit.start, edit.stop, [], not edit.local)
         if (start, stop) != (edit.start, edit.stop) and any(
             start < change.stop and change.start < stop for change in other if change != identical

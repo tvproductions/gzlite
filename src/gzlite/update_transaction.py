@@ -214,14 +214,13 @@ def restore(
         json.dumps(payload, default=lambda data: hashlib.sha256(data).hexdigest()).encode()
     ).hexdigest()
     folder = store.location(root) / saved.update_id
-    if fingerprint is not None:
-        if digest != fingerprint:
-            raise cli.AdoptionError("stale rollback fingerprint")
-        if pending:
-            _move(saved, current, updated, verify)
-            store.finish(saved, "aborted")
-        else:
-            _run(store.begin_undo(saved), verify, verify_reversion)
+    if fingerprint is not None and digest != fingerprint:
+        raise cli.AdoptionError("stale rollback fingerprint")
+    if fingerprint is not None and pending:
+        _move(saved, current, updated, verify)
+        store.finish(saved, "aborted")
+    elif fingerprint is not None:
+        _run(store.begin_undo(saved), verify, verify_reversion)
     return {
         "status": "preview" if fingerprint is None else "applied",
         "fingerprint": digest,

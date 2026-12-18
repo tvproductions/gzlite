@@ -19,7 +19,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from gzlite import cli
-from gzlite.history import Release
+from gzlite.history import ManagedPath, Release
 
 
 def assume_published_release(test: TestCase) -> None:
@@ -155,6 +155,30 @@ def host_config(
     return '{\n  "plugins": ' + json.dumps(plugins, indent=2) + "\n}\n"
 
 
+def _regular_fixture_file(
+    release: Release,
+    entry: ManagedPath,
+    host: str,
+    ref: str,
+    mode: str,
+    components: tuple[dict[str, Any], ...],
+) -> str:
+    path = entry.path
+    if path == f"{release.state_directory}/bundle.lock.json":
+        return lock(release, host, ref, mode=mode, components=components)
+    if path in {"AGENTS.skills-first.md", "AGENTS-gzlite.MD"}:
+        return fragment(release, ref, mode)
+    if path == "AGENTS.md":
+        return release.agents_md_template
+    if release.update_skill and path.endswith(f"/skills/{release.update_skill}/SKILL.md"):
+        assert release.update_skill_template is not None
+        return release.update_skill_template
+    if release.front_door_skill and path.endswith(f"/skills/{release.front_door_skill}/SKILL.md"):
+        assert release.front_door_skill_template is not None
+        return release.front_door_skill_template
+    raise AssertionError(f"no fixture content rule for {entry}")
+
+
 def managed_files(
     release: Release,
     host: str,
@@ -176,22 +200,8 @@ def managed_files(
             if mode == "local":
                 assert release.adr_policy_template is not None
                 files[path] = release.adr_policy_template
-        elif path == f"{release.state_directory}/bundle.lock.json":
-            files[path] = lock(release, host, ref, mode=mode, components=components)
-        elif path in {"AGENTS.skills-first.md", "AGENTS-gzlite.MD"}:
-            files[path] = fragment(release, ref, mode)
-        elif path == "AGENTS.md":
-            files[path] = release.agents_md_template
-        elif release.update_skill and path.endswith(f"/skills/{release.update_skill}/SKILL.md"):
-            assert release.update_skill_template is not None
-            files[path] = release.update_skill_template
-        elif release.front_door_skill and path.endswith(
-            f"/skills/{release.front_door_skill}/SKILL.md"
-        ):
-            assert release.front_door_skill_template is not None
-            files[path] = release.front_door_skill_template
         else:
-            raise AssertionError(f"no fixture content rule for {entry}")
+            files[path] = _regular_fixture_file(release, entry, host, ref, mode, components)
     return files
 
 

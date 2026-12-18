@@ -313,25 +313,26 @@ class Preparation:
             for p in self.parts
             if p["enabled_by_default"] and not self.locations[p["name"]].is_dir()
         ]
-        if not self.snapshot.is_dir() or missing:
-            if self._outside_owns_target():
-                raise cli.AdoptionError(
-                    "the Codex target is configured outside this project; refresh refused"
-                )
-            if self.snapshot.is_dir():
-                _git_pin(self.snapshot, self.binding.revision)
-                for part in self.parts:
-                    if self.locations[part["name"]].is_dir():
-                        self._checkout_source(part, self.locations[part["name"]])
-            if not self._refresh() and missing:
-                # Codex 0.174.0 skips plugin refresh if the catalog metadata already
-                # matches. Change only the spelling of the same repository URL to
-                # trigger its named refresh, then restore the canonical binding.
-                source = self.catalog["source"].removesuffix(".git")
-                override = f"marketplaces.{self.binding.name}.source={json.dumps(source)}"
-                self._refresh(("-c", override))
-                self._refresh()
-            self.refreshed = True
+        if self.snapshot.is_dir() and not missing:
+            return
+        if self._outside_owns_target():
+            raise cli.AdoptionError(
+                "the Codex target is configured outside this project; refresh refused"
+            )
+        if self.snapshot.is_dir():
+            _git_pin(self.snapshot, self.binding.revision)
+            for part in self.parts:
+                if self.locations[part["name"]].is_dir():
+                    self._checkout_source(part, self.locations[part["name"]])
+        if not self._refresh() and missing:
+            # Codex 0.174.0 skips plugin refresh if the catalog metadata already
+            # matches. Change only the spelling of the same repository URL to
+            # trigger its named refresh, then restore the canonical binding.
+            source = self.catalog["source"].removesuffix(".git")
+            override = f"marketplaces.{self.binding.name}.source={json.dumps(source)}"
+            self._refresh(("-c", override))
+            self._refresh()
+        self.refreshed = True
 
     def prepare(self, *, verify_only: bool = False) -> None:
         """Verify the candidate through invocation-only settings before file apply."""
@@ -420,6 +421,25 @@ class Preparation:
         )
         return source
 
+    def _check_advertised_source(self, part: dict[str, Any], source: dict[str, Any]) -> None:
+        if "revision" in part:
+            matches = (
+                source.get("source") == "git"
+                and source.get("ref") == part["revision"]
+                and source.get("url", "").removesuffix(".git")
+                == part["repository"].removesuffix(".git")
+            )
+        else:
+            expected = self.snapshot / part["source"]
+            matches = (
+                source.get("source") == "local"
+                and Path(source["path"]).resolve() == expected.resolve()
+            )
+        if not matches:
+            raise cli.AdoptionError(
+                f"Codex advertised a different source for {part['name']}@{self.binding.name}"
+            )
+
     def _installed(self, cwd: Path, overrides: tuple[str, ...] = ()) -> frozenset[Skill]:
         """Verify native installation and derive the expected skills from the pinned trees."""
         name = self.binding.name
@@ -456,26 +476,7 @@ class Preparation:
                 raise cli.AdoptionError(
                     f"Codex did not report the reviewed installation of {plugin}@{name}"
                 )
-            source = entry["source"]
-            if "revision" in part:
-                if (
-                    source.get("source") != "git"
-                    or source.get("ref") != part["revision"]
-                    or source.get("url", "").removesuffix(".git")
-                    != part["repository"].removesuffix(".git")
-                ):
-                    raise cli.AdoptionError(
-                        f"Codex advertised a different source for {plugin}@{name}"
-                    )
-            else:
-                expected = self.snapshot / part["source"]
-                if (
-                    source.get("source") != "local"
-                    or Path(source["path"]).resolve() != expected.resolve()
-                ):
-                    raise cli.AdoptionError(
-                        f"Codex advertised a different source for {plugin}@{name}"
-                    )
+            self._check_advertised_source(part, entry["source"])
             checked = self._checkout_source(part, location)
             if enabled:
                 skills.update(_published_skills(plugin, checked, location))

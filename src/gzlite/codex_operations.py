@@ -144,37 +144,53 @@ def _apply(root: Path, args: argparse.Namespace) -> dict[str, object]:
     }
 
 
-def _preview(root: Path, args: argparse.Namespace) -> dict[str, object]:
-    """Inspect drift and optionally save the reviewed prior binding."""
+def _preview_duplicates(report: dict[str, object], view: activation.Checkout) -> None:
     from gzlite.cli import AdoptionError
 
+    try:
+        _, _, suppress = _replacement(view, None)
+    except (AdoptionError, ValueError) as error:
+        report["conflict"] = str(error)
+        return
+    if suppress:
+        changes = report["changes"]
+        if isinstance(changes, list):
+            report["changes"] = [*changes, "suppress inherited duplicates"]
+        if report["status"] == "current":
+            report["status"] = "stale"
+
+
+def _preview(root: Path, args: argparse.Namespace) -> dict[str, object]:
+    """Inspect drift and optionally save the reviewed prior binding."""
     report = activation.preview(root)
-    if args.save_prior or report["mode"] == "converted":
-        view = activation.inspect_checkout(root)
-        if report["fingerprint"] != view.fingerprint:
-            raise ValueError("checkout changed during preview")
-        fingerprint, prior = _review(view, args)
-        if prior is not None:
-            binding = activation.binding(root, prior)
-            if binding is None:
-                raise ValueError("missing prior Codex marketplace")
-            report.update(
-                fingerprint=fingerprint,
-                prior=binding.report(),
-                prior_commit=view.head,
-            )
-        else:
-            try:
-                _, _, suppress = _replacement(view, None)
-                if suppress:
-                    changes = report["changes"]
-                    if isinstance(changes, list):
-                        report["changes"] = [*changes, "suppress inherited duplicates"]
-                    if report["status"] == "current":
-                        report["status"] = "stale"
-            except (AdoptionError, ValueError) as error:
-                report["conflict"] = str(error)
+    if not args.save_prior and report["mode"] != "converted":
+        return report
+    view = activation.inspect_checkout(root)
+    if report["fingerprint"] != view.fingerprint:
+        raise ValueError("checkout changed during preview")
+    fingerprint, prior = _review(view, args)
+    if prior is None:
+        _preview_duplicates(report, view)
+        return report
+    binding = activation.binding(root, prior)
+    if binding is None:
+        raise ValueError("missing prior Codex marketplace")
+    report.update(fingerprint=fingerprint, prior=binding.report(), prior_commit=view.head)
     return report
+
+
+def _restore_preview(root: Path, args: argparse.Namespace) -> dict[str, object]:
+    view = activation.inspect_checkout(root, recovery_mode=True)
+    fingerprint, prior = _review(view, args)
+    binding = activation.binding(root, prior or b"")
+    if binding is None:
+        raise ValueError("missing prior Codex marketplace")
+    return {
+        "status": "restore-preview",
+        "prior": binding.report(),
+        "prior_commit": args.recover_from,
+        "fingerprint": fingerprint,
+    }
 
 
 def run(args: argparse.Namespace) -> dict[str, object]:
@@ -198,15 +214,5 @@ def run(args: argparse.Namespace) -> dict[str, object]:
         if args.fingerprint or args.prepare_native:
             raise ValueError("fingerprint and native preparation require --apply")
         if args.recover_from is not None:
-            view = activation.inspect_checkout(root, recovery_mode=True)
-            fingerprint, prior = _review(view, args)
-            binding = activation.binding(root, prior or b"")
-            if binding is None:
-                raise ValueError("missing prior Codex marketplace")
-            return {
-                "status": "restore-preview",
-                "prior": binding.report(),
-                "prior_commit": args.recover_from,
-                "fingerprint": fingerprint,
-            }
+            return _restore_preview(root, args)
         return _preview(root, args)

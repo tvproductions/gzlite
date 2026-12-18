@@ -306,6 +306,26 @@ def _pointer(value: Any, pointer: str) -> None:
             value = value[key]
 
 
+def _mapped_destination(
+    row: dict[str, Any], field: str, destinations: set[tuple[str, str]]
+) -> None:
+    key = (row["id"], field)
+    require(
+        key not in destinations
+        and not any(
+            other_id == row["id"]
+            and (other.startswith(field + "/") or field.startswith(other + "/"))
+            for other_id, other in destinations
+        ),
+        "conflicting transfer destination",
+    )
+    try:
+        _pointer(row, field)
+    except (KeyError, IndexError, TypeError) as error:
+        raise ValueError(f"unresolved destination pointer: {field}") from error
+    destinations.add(key)
+
+
 def validate_transfer(transfer: Any, snapshot: Snapshot) -> None:
     """Validate authority mapping shape and prevent competing field assignments."""
     exact(transfer, {"format", "mappings", "changelog"}, "transfer")
@@ -350,21 +370,7 @@ def validate_transfer(transfer: Any, snapshot: Snapshot) -> None:
             require(key not in sources, "duplicate transfer source fact")
             sources.add(key)
         for field in item["destination_fields"]:
-            key = (row["id"], field)
-            require(
-                key not in destinations
-                and not any(
-                    other_id == row["id"]
-                    and (other.startswith(field + "/") or field.startswith(other + "/"))
-                    for other_id, other in destinations
-                ),
-                "conflicting transfer destination",
-            )
-            try:
-                _pointer(row, field)
-            except (KeyError, IndexError, TypeError) as error:
-                raise ValueError(f"unresolved destination pointer: {field}") from error
-            destinations.add(key)
+            _mapped_destination(row, field, destinations)
     _validate_changelog_inventory(transfer["changelog"])
 
 

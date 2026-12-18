@@ -353,6 +353,32 @@ class InstallReport(TypedDict):
     lock: str
 
 
+def _check_install_target(
+    name: str,
+    destination: Path,
+    document: dict[str, Any],
+    lock_path: Path,
+    *,
+    force: bool,
+) -> None:
+    installed_path = (destination / name).resolve()
+    if installed_path.parent != destination:
+        raise VendorError(f"unsafe destination for {name}: {installed_path}")
+    entry = _entry_for(document, name, installed_path, lock_path)
+    if not installed_path.exists() or force:
+        return
+    if entry is None:
+        raise VendorError(
+            f"{installed_path} exists without a matching lock; use --force to replace it"
+        )
+    observed = tree_sha256(installed_path)
+    if observed != entry.get("sha256"):
+        raise VendorError(
+            f"{name} is locally modified ({observed} != {entry.get('sha256')}); "
+            "reconcile or use --force"
+        )
+
+
 def install(
     source: Path,
     names: Sequence[str],
@@ -375,21 +401,7 @@ def install(
     # Check the whole request before changing anything, so a blocked skill
     # cannot leave an earlier one partially installed.
     for name in selected:
-        installed_path = (destination / name).resolve()
-        if installed_path.parent != destination:
-            raise VendorError(f"unsafe destination for {name}: {installed_path}")
-        entry = _entry_for(document, name, installed_path, lock_path)
-        if installed_path.exists() and not force:
-            if entry is None:
-                raise VendorError(
-                    f"{installed_path} exists without a matching lock; use --force to replace it"
-                )
-            observed = tree_sha256(installed_path)
-            if observed != entry.get("sha256"):
-                raise VendorError(
-                    f"{name} is locally modified ({observed} != {entry.get('sha256')}); "
-                    "reconcile or use --force"
-                )
+        _check_install_target(name, destination, document, lock_path, force=force)
 
     installed: list[dict[str, str]] = []
     for name in selected:
@@ -454,29 +466,31 @@ class PropagateReport(TypedDict):
     blocked: bool
 
 
+def _skill_state(
+    entry: dict[str, Any], installed_path: Path, available: dict[str, str] | None, *, lookup: bool
+) -> str:
+    if not installed_path.exists():
+        return "missing"
+    if tree_sha256(installed_path) != entry.get("sha256"):
+        return "changed"
+    if not lookup:
+        return "current"
+    if available is None:
+        return "unavailable"
+    if available["sha256"] != entry.get("sha256") or available["version"] != entry.get("version"):
+        return "update-available"
+    return "current"
+
+
 def _states(lock_path: Path, catalog: dict[str, dict[str, str]] | None) -> list[SkillState]:
     rows: list[SkillState] = []
     for entry in _read_lock(lock_path)["skills"]:
         name = str(entry.get("name", ""))
         installed_path = _resolved_installed_path(str(entry.get("installed_path", "")), lock_path)
         available = catalog.get(name) if catalog is not None else None
-        if not installed_path.exists():
-            state = "missing"
-        elif tree_sha256(installed_path) != entry.get("sha256"):
-            state = "changed"
-        elif catalog is None:
-            state = "current"
-        elif available is None:
-            state = "unavailable"
-        elif available["sha256"] != entry.get("sha256") or available["version"] != entry.get(
-            "version"
-        ):
-            state = "update-available"
-        else:
-            state = "current"
         row: SkillState = {
             "name": name,
-            "state": state,
+            "state": _skill_state(entry, installed_path, available, lookup=catalog is not None),
             "installed_version": str(entry.get("version", "")),
             "installed_path": str(installed_path),
         }

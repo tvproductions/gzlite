@@ -14,10 +14,10 @@ python-preference = "only-managed"
 
 [dependency-groups]
 dev = [
-    "ruff==0.17.7",
-    "ty==1.4.0",
+    "ruff==0.17.8",
+    "ty==1.5.0",
     "pre-commit==4.7.0",
-    "uv_build==0.13.17",
+    "uv_build==0.14.0",
 ]
 hygiene = [
     "bandit==1.9.4",
@@ -26,9 +26,9 @@ hygiene = [
     "cosmic-ray==8.9.0",
     "coverage==7.18.0",
     "deptry==0.25.1",
-    "import-linter==2.17",
+    "import-linter==2.18",
     "interrogate==1.7.0",
-    "lizard==1.26.1",
+    "lizard==1.26.2",
     "pip-audit==2.10.1",
     "vulture==2.16",
 ]

@@ -71,6 +71,21 @@ def refuse_staging(root: Path) -> None:
     )
 
 
+def _legacy_state_files(root: Path) -> list[str]:
+    legacy = []
+    for directory in LEGACY_DIRECTORIES:
+        root_mode = _state_entry(root, directory)
+        if root_mode is None:
+            continue
+        if not stat.S_ISDIR(root_mode):
+            raise ValueError(f"starter state must be a directory: {directory}")
+        for name in _STATE_FILENAMES:
+            relative = f"{directory}/{name}"
+            if _state_entry(root, relative) is not None:
+                legacy.append(relative)
+    return legacy
+
+
 def validate_state_directory(
     root: Path, *, allow_legacy: bool = False, allow_staging: bool = False
 ) -> None:
@@ -85,17 +100,7 @@ def validate_state_directory(
     """
     if not allow_staging:
         refuse_staging(root)
-    legacy = []
-    for directory in LEGACY_DIRECTORIES:
-        root_mode = _state_entry(root, directory)
-        if root_mode is None:
-            continue
-        if not stat.S_ISDIR(root_mode):
-            raise ValueError(f"starter state must be a directory: {directory}")
-        for name in _STATE_FILENAMES:
-            relative = f"{directory}/{name}"
-            if _state_entry(root, relative) is not None:
-                legacy.append(relative)
+    legacy = _legacy_state_files(root)
     if legacy and not allow_legacy:
         raise ValueError(
             f"starter state migration required: {', '.join(legacy)}; "

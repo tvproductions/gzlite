@@ -6,7 +6,7 @@ requires-python = ">=3.14,<3.15"
 dependencies = []
 
 [build-system]
-requires = ["uv_build==0.13.17"]
+requires = ["uv_build==0.14.0"]
 build-backend = "uv_build"
 
 [tool.uv]
@@ -20,7 +20,7 @@ members = ["applications/*", "libraries/*"]
 field-units = { workspace = true }
 
 [dependency-groups]
-dev = ["packaging==26.4", "pre-commit==4.7.0", "ruff==0.17.7", "ty==1.4.0"]
+dev = ["packaging==26.4", "pre-commit==4.7.0", "ruff==0.17.8", "ty==1.5.0"]
 hygiene = ["deptry==0.25.1"]
 
 [tool.ruff]

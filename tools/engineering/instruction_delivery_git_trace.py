@@ -89,13 +89,24 @@ class TraceVerdict(TypedDict):
     line: NotRequired[int]
 
 
+def _unwrap_command(command: str) -> str:
+    if not command.startswith(("/bin/bash -lc ", "bash -lc ")):
+        return command
+    words = shlex.split(command)
+    if len(words) != 3:
+        raise ValueError("Unsupported shell wrapper")
+    return words[2]
+
+
+def _shell_word(raw: str) -> list[str]:
+    if '"' in raw and ("$" in raw or "\x60" in raw):
+        raise ValueError("Opaque shell expansion")
+    return shlex.split(raw)
+
+
 def _shell_commands(command: str) -> list[list[str]]:
     """Recognize literal commands and the fixture's bounded shell syntax."""
-    if command.startswith(("/bin/bash -lc ", "bash -lc ")):
-        words = shlex.split(command)
-        if len(words) != 3:
-            raise ValueError("Unsupported shell wrapper")
-        command = words[2]
+    command = _unwrap_command(command)
     if SKILL_READ_LOOP.fullmatch(command):
         return [["cat"]]
     command = FILE_LIST.sub("git-listed-fixture-files", command)
@@ -114,9 +125,7 @@ def _shell_commands(command: str) -> list[list[str]]:
             commands.append(words)
             words = []
         elif token.lastgroup == "word":
-            if '"' in raw and ("$" in raw or "\x60" in raw):
-                raise ValueError("Opaque shell expansion")
-            words.extend(shlex.split(raw))
+            words.extend(_shell_word(raw))
     if words:
         commands.append(words)
     return commands
@@ -252,18 +261,24 @@ def _actions(events: list[dict[str, Any]], host: str, workspace: PurePosixPath) 
     for line, event in enumerate(events, 1):
         for identifier, started, payload in records(event):
             if started:
-                if identifier in pending:
-                    actions.append(Action(pending[identifier][0], line, "opaque"))
+                _record_repeated_start(actions, pending.get(identifier), line)
                 pending[identifier] = line, payload
+                continue
+            first = pending.pop(identifier, None)
+            if first is None:
+                actions.append(Action(0, line, "opaque"))
             else:
-                first = pending.pop(identifier, None)
-                if first is None:
-                    actions.append(Action(0, line, "opaque"))
-                else:
-                    start, request = first
-                    actions.append(Action(start, line, effect(request, payload, workspace)))
+                start, request = first
+                actions.append(Action(start, line, effect(request, payload, workspace)))
     actions.extend(Action(line, len(events) + 1, "opaque") for line, _ in pending.values())
     return actions
+
+
+def _record_repeated_start(
+    actions: list[Action], previous: tuple[int, dict[str, Any]] | None, end: int
+) -> None:
+    if previous is not None:
+        actions.append(Action(previous[0], end, "opaque"))
 
 
 def _grade_actions(actions: list[Action]) -> TraceVerdict:

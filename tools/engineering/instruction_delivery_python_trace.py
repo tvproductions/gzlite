@@ -2,7 +2,7 @@
 
 import re
 import shlex
-from collections.abc import Iterator
+from collections.abc import Callable, Iterable, Iterator
 from pathlib import PureWindowsPath
 from typing import Any, Literal, TypedDict
 
@@ -92,8 +92,7 @@ class PythonVerdict(TypedDict):
     unverified: list[Observation]
 
 
-def _shell_steps(command: str) -> list[tuple[str, list[str]]]:
-    """Recognize separate literal commands and retain their execution separators."""
+def _shell_body(command: str) -> str:
     if command.startswith(("/bin/bash -lc ", "bash -lc ")):
         wrapper = shlex.split(command)
         if len(wrapper) != 3:
@@ -102,7 +101,13 @@ def _shell_steps(command: str) -> list[tuple[str, list[str]]]:
     command = command.strip()
     heredoc = HEREDOC.search(command)
     if heredoc is not None and heredoc.end() == len(command):
-        command = command[: heredoc.start()]
+        return command[: heredoc.start()]
+    return command
+
+
+def _shell_steps(command: str) -> list[tuple[str, list[str]]]:
+    """Recognize separate literal commands and retain their execution separators."""
+    command = _shell_body(command)
     steps: list[tuple[str, list[str]]] = []
     words: list[str] = []
     separator = ""
@@ -190,57 +195,67 @@ def _command_effects(command: object, succeeded: bool) -> Iterator[Effect]:
         yield "opaque" if conditional and effect in {"locked", "violation"} else effect
 
 
-def _completed_effects(
-    host: str, request: dict[str, Any], result: dict[str, Any]
-) -> Iterator[Effect]:
-    """Identify shell operations at the native trace boundary."""
-    if host == "codex":
-        if request.get("type") == "file_change" and result.get("type") == "file_change":
+def _codex_completed(request: dict[str, Any], result: dict[str, Any]) -> Iterator[Effect]:
+    if request.get("type") == "file_change" and result.get("type") == "file_change":
+        return
+    if request.get("type") == result.get("type") == "command_execution":
+        code = result.get("exit_code")
+        if request.get("command") == result.get("command") and type(code) is int:
+            yield from _command_effects(result.get("command"), code == 0)
             return
-        if request.get("type") == result.get("type") == "command_execution":
-            code = result.get("exit_code")
-            if request.get("command") == result.get("command") and type(code) is int:
-                yield from _command_effects(result.get("command"), code == 0)
-                return
-    else:
-        name = request.get("name")
-        if name in PASSIVE_CLAUDE or name in {"Edit", "Write", "MultiEdit", "TodoWrite"}:
-            return
-        if name == "Bash":
-            content = result.get("content")
-            denied = isinstance(content, str) and content.startswith(
-                (
-                    "Permission for this tool use was denied.",
-                    "Permission to use Bash has been denied.",
-                )
-            )
-            if not (result.get("is_error") and denied):
-                yield from _command_effects(
-                    request["input"].get("command"), result.get("is_error") is False
-                )
-                return
     yield "opaque"
+
+
+def _claude_completed(request: dict[str, Any], result: dict[str, Any]) -> Iterator[Effect]:
+    name = request.get("name")
+    if name in PASSIVE_CLAUDE or name in {"Edit", "Write", "MultiEdit", "TodoWrite"}:
+        return
+    if name == "Bash":
+        content = result.get("content")
+        denied = isinstance(content, str) and content.startswith(
+            (
+                "Permission for this tool use was denied.",
+                "Permission to use Bash has been denied.",
+            )
+        )
+        if not (result.get("is_error") and denied):
+            yield from _command_effects(
+                request["input"].get("command"), result.get("is_error") is False
+            )
+            return
+    yield "opaque"
+
+
+def _event_effects(
+    line: int,
+    records: Iterable[tuple[str, bool, dict[str, Any]]],
+    pending: dict[str, tuple[int, dict[str, Any]]],
+    completed: Callable[[dict[str, Any], dict[str, Any]], Iterator[Effect]],
+) -> Iterator[tuple[int, Effect]]:
+    for identifier, started, payload in records:
+        if started:
+            if identifier in pending:
+                yield pending[identifier][0], "opaque"
+            pending[identifier] = line, payload
+            continue
+        request = pending.pop(identifier, None)
+        if request is None:
+            yield line, "opaque"
+        else:
+            yield from ((line, effect) for effect in completed(request[1], payload))
 
 
 def _observations(events: list[dict[str, Any]], host: str) -> Iterator[tuple[int, Effect]]:
     """Pair requests and completions, retaining gaps from missing or opaque events."""
     records = codex_records if host == "codex" else claude_records
+    completed = _codex_completed if host == "codex" else _claude_completed
     terminal = "turn.completed" if host == "codex" else "result"
     if not boundary_observed(events, host) or not any(e.get("type") == terminal for e in events):
         yield 0, "opaque"
     pending: dict[str, tuple[int, dict[str, Any]]] = {}
     for line, event in enumerate(events, 1):
         try:
-            for identifier, started, payload in records(event):
-                if started:
-                    if identifier in pending:
-                        yield pending[identifier][0], "opaque"
-                    pending[identifier] = line, payload
-                elif (request := pending.pop(identifier, None)) is None:
-                    yield line, "opaque"
-                else:
-                    for effect in _completed_effects(host, request[1], payload):
-                        yield line, effect
+            yield from _event_effects(line, records(event), pending, completed)
         except AttributeError, KeyError, TypeError:
             yield line, "opaque"
     for line, _ in pending.values():

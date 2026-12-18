@@ -1,8 +1,10 @@
 # C/C/C contract: lizard-functions-v1
 
-The starter's on-demand checker uses pinned Lizard 1.26.1, not Radon/Xenon.
+The starter's on-demand checker uses pinned Lizard 1.26.2, not Radon/Xenon.
 The [November 17 requalification](../evidence/2026-11-17-starter-maintenance.md)
-preserves this contract after fixture and identical-corpus comparison.
+records the earlier fixture and identical-corpus comparison. The
+[0.27.0 maintenance receipt](../handoffs/2026-12-17-mandatory-adopter-naming-layout-handoff.md#dependency-maintenance)
+records the 1.26.2 comparison.
 Three ceilings are fixed at 20: each function score, each module's arithmetic
 mean of function scores, and the overall function-weighted mean. Values of 20
 pass; greater values fail. Means are never rounded before comparison. This
@@ -18,7 +20,8 @@ and match; do not translate Ruff or cognitive scores into this population.
 Differences from the former measurement are explicit rebaseline decisions.
 
 Use original source directly, without syntax rewriting or Radon emulation.
-The reviewed discovery boundary rejects unsupported inline function suites such as `def f(): return 1`.
+Lizard 1.26.2 counts the qualified inline function suites, including a Unicode
+function name and conditional branches that match the equivalent multiline suite.
 All AST function locations must match analyzer discoveries; unsupported or
 ignored definitions are measurement errors, not omitted denominator entries.
 Fix such parser limitations upstream or review another analyzer version; do not

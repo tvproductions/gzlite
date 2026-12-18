@@ -211,15 +211,17 @@ def _validate_marketplace(
         raise AdoptionError(f"marketplace {relative} does not match bundle plugin sources and pins")
 
 
+def _check_fragment_spelling(root: Path, name: str) -> None:
+    for entry in root.iterdir():
+        if entry.name.casefold() == name.casefold() and entry.name != name:
+            raise AdoptionError(f"{entry.name}: use the exact spelling {name} before retrying")
+
+
 def check_path(root: Path, relative: str) -> Path:
     """Resolve a managed destination while refusing linked files and parents."""
     path = space_free(root / relative)
     if relative == ADOPTER_FRAGMENT:
-        for entry in root.iterdir():
-            if entry.name.casefold() == relative.casefold() and entry.name != relative:
-                raise AdoptionError(
-                    f"{entry.name}: use the exact spelling {relative} before retrying"
-                )
+        _check_fragment_spelling(root, relative)
     for item in (path, *path.parents):
         if item == root:
             break
@@ -343,6 +345,19 @@ def _check_discovery_entry(surface: str, child: Path) -> None:
         )
 
 
+def _has_catalog(text: str, host: str, catalog: str, targets: set[str]) -> bool:
+    if not text:
+        return False
+    if host == "codex":
+        return catalog in tomllib.loads(text).get("marketplaces", {})
+    data, _ = project_document(text)
+    if host == "claude":
+        known = data.get("extraKnownMarketplaces")
+        return isinstance(known, dict) and catalog in known
+    plugins = data.get("plugins")
+    return isinstance(plugins, list) and bool(targets & set(plugins))
+
+
 def configured_hosts(root: Path, recorded: str) -> list[str]:
     """The recorded host, then every other host whose file holds this release's entries."""
     catalog = marketplace()
@@ -357,18 +372,7 @@ def configured_hosts(root: Path, recorded: str) -> list[str]:
             name = configuration_path(root, host)
             path = check_path(root, name)
             text = path.read_text(encoding="utf-8") if path.exists() else ""
-            if not text:
-                continue
-            if host == "codex":
-                present = catalog in tomllib.loads(text).get("marketplaces", {})
-            else:
-                data, _ = project_document(text)
-                if host == "claude":
-                    known = data.get("extraKnownMarketplaces")
-                    present = isinstance(known, dict) and catalog in known
-                else:
-                    plugins = data.get("plugins")
-                    present = isinstance(plugins, list) and bool(targets & set(plugins))
+            present = _has_catalog(text, host, catalog, targets)
         except AdoptionError, OSError, ValueError:
             # An unreadable file of another host is not this host's concern.
             continue
@@ -391,13 +395,24 @@ def _check_discovery(
         folder = space_free(root / surface)
         if folder.is_symlink():
             raise AdoptionError(f"inspect existing discovery link {surface} before adoption")
-        if folder.is_dir():
-            for child in folder.iterdir():
-                if only_update_skills and child.name not in UPDATE_SKILL_NAMES:
-                    continue
-                space_free(child)
-                if f"{surface}/{child.name}" not in skip:
-                    _check_discovery_entry(surface, child)
+        if not folder.is_dir():
+            continue
+        for child in folder.iterdir():
+            if only_update_skills and child.name not in UPDATE_SKILL_NAMES:
+                continue
+            space_free(child)
+            if f"{surface}/{child.name}" not in skip:
+                _check_discovery_entry(surface, child)
+
+
+def _recorded_policy(lock_path: Path) -> dict[str, str] | None:
+    if not lock_path.exists():
+        return None
+    lock = json.loads(lock_path.read_bytes())
+    recorded = lock.get("adr_policy") if isinstance(lock, dict) else None
+    if not isinstance(recorded, dict) or recorded.get("mode") not in ("link", "local"):
+        raise AdoptionError("ADR policy selection is missing or invalid; reconcile the lock")
+    return cast("dict[str, str]", recorded)
 
 
 def _policy_candidates(
@@ -408,13 +423,7 @@ def _policy_candidates(
     ``freshen`` passes ``check_recorded=False``: it moves a recorded policy
     from an earlier release to this one instead of refusing the difference.
     """
-    lock_path = check_path(root, BUNDLE_LOCK)
-    recorded = None
-    if lock_path.exists():
-        lock = json.loads(lock_path.read_bytes())
-        recorded = lock.get("adr_policy") if isinstance(lock, dict) else None
-        if not isinstance(recorded, dict) or recorded.get("mode") not in ("link", "local"):
-            raise AdoptionError("ADR policy selection is missing or invalid; reconcile the lock")
+    recorded = _recorded_policy(check_path(root, BUNDLE_LOCK))
     mode = requested if requested is not None else recorded["mode"] if recorded else "link"
     if not isinstance(mode, str) or mode not in ("link", "local"):
         raise AdoptionError("unsupported ADR policy mode; reconcile using link or local")
@@ -568,6 +577,17 @@ def _plan_writes(
     return writes, before, present
 
 
+def _discard_incomplete_candidate(path: Path, created: os.stat_result, encoded: bytes) -> None:
+    try:
+        remaining = path.stat(follow_symlinks=False)
+        matching_content = encoded.startswith(path.read_bytes())
+    except FileNotFoundError:
+        return
+    # Inodes can be reused after close; identity alone is not ownership.
+    if os.path.samestat(created, remaining) and matching_content:
+        path.unlink()
+
+
 def _write_candidate(path: Path, payload: str, current: bytes | None) -> None:
     """Create exclusively or replace through a sibling temporary file."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -580,15 +600,7 @@ def _write_candidate(path: Path, payload: str, current: bytes | None) -> None:
                 stream.write(encoded)
         except BaseException:
             if created is not None:
-                try:
-                    remaining = path.stat(follow_symlinks=False)
-                    matching_content = encoded.startswith(path.read_bytes())
-                except FileNotFoundError:
-                    pass
-                else:
-                    # Inodes can be reused after close; identity alone is not ownership.
-                    if os.path.samestat(created, remaining) and matching_content:
-                        path.unlink()
+                _discard_incomplete_candidate(path, created, encoded)
             raise
         return
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
@@ -610,6 +622,30 @@ def _missing_parents(root: Path, names: Collection[str]) -> list[Path]:
             if directory not in missing and not directory.exists():
                 missing.append(directory)
     return missing
+
+
+def _stage_removals(
+    root: Path,
+    before: dict[str, bytes | None],
+    deletes: Collection[str],
+    directories: Collection[str],
+    staged: list[tuple[str, Path]],
+    removed: list[str],
+) -> None:
+    for name in deletes:
+        path = check_path(root, name)
+        if not path.exists() or path.read_bytes() != before[name]:
+            raise AdoptionError(f"{name} changed during preview; retry after review")
+        target = check_path(root, f"{STAGING_DIRECTORY}/{name}")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(path, target)
+        staged.append((name, target))
+    for name in directories:
+        directory = space_free(root / name)
+        if directory.is_symlink():
+            raise AdoptionError(f"refusing symlinked directory: {name}")
+        os.rmdir(directory)
+        removed.append(name)
 
 
 def _apply_writes(
@@ -657,25 +693,8 @@ def _apply_writes(
                 raise AdoptionError(f"{name} changed during preview; retry after review")
             _write_candidate(path, payload, current)
             completed.append(name)
-        for name in deletes:
-            path = check_path(root, name)
-            if not path.exists() or path.read_bytes() != before[name]:
-                raise AdoptionError(f"{name} changed during preview; retry after review")
-            target = check_path(root, f"{STAGING_DIRECTORY}/{name}")
-            target.parent.mkdir(parents=True, exist_ok=True)
-            os.replace(path, target)
-            staged.append((name, target))
-        for name in directories:
-            directory = space_free(root / name)
-            if directory.is_symlink():
-                raise AdoptionError(f"refusing symlinked directory: {name}")
-            os.rmdir(directory)
-            removed.append(name)
-        for name in (*saved.values(), *confirm):
-            path = check_path(root, name)
-            expected = writes[name].encode() if name in writes else before[name]
-            if not path.is_file() or path.read_bytes() != expected:
-                raise AdoptionError(f"{name} changed during apply; retry after review")
+        _stage_removals(root, before, deletes, directories, staged, removed)
+        _confirm_planned_files(root, (*saved.values(), *confirm), writes, before)
         # This call's own staged originals are still there until cleanup below.
         validate_state_directory(root, allow_staging=True)
         if verify is not None:
@@ -692,6 +711,19 @@ def _apply_writes(
             ) from error
         raise
     return _clear_staging(root, staged)
+
+
+def _confirm_planned_files(
+    root: Path,
+    names: Collection[str],
+    writes: Mapping[str, str],
+    before: Mapping[str, bytes | None],
+) -> None:
+    for name in names:
+        path = check_path(root, name)
+        expected = writes[name].encode() if name in writes else before[name]
+        if not path.is_file() or path.read_bytes() != expected:
+            raise AdoptionError(f"{name} changed during apply; retry after review")
 
 
 def _confirm_native_writes(root: Path, writes: Mapping[str, str], deletes: Collection[str]) -> None:
@@ -728,19 +760,12 @@ def _restore_removed_directories(
     return []
 
 
-def _roll_back(
+def _restore_staged(
     root: Path,
-    writes: dict[str, str],
-    before: dict[str, bytes | None],
-    completed: list[str],
     staged: list[tuple[str, Path]],
-    created: list[Path],
-    removed: list[str],
-    keep: set[str],
+    remaining_writes: list[str],
     saved: Mapping[str, str],
 ) -> list[str]:
-    """Undo a failed change in reverse; on the first failure, stop and describe the rest."""
-
     def copies(name: str) -> str:
         return f" (saved copy at {saved[name]})" if name in saved else ""
 
@@ -758,12 +783,20 @@ def _roll_back(
                 f"{_relative(root, t)}{copies(n)}"
                 for n, t in reversed(staged[: index + 1])
             ]
-            left = [n for n in completed if n not in keep]
-            if left:
-                problems.append("new content was left in " + ", ".join(left))
+            if remaining_writes:
+                problems.append("new content was left in " + ", ".join(remaining_writes))
             return problems
-    if problems := _restore_removed_directories(root, removed, completed, keep):
-        return problems
+    return []
+
+
+def _undo_writes(
+    root: Path,
+    writes: dict[str, str],
+    before: dict[str, bytes | None],
+    completed: list[str],
+    keep: set[str],
+    saved: Mapping[str, str],
+) -> list[str]:
     for index in range(len(completed) - 1, -1, -1):
         name = completed[index]
         if name in keep:
@@ -784,6 +817,29 @@ def _roll_back(
                 "new content was left in " + ", ".join(left),
                 *(f"{n} is saved at {s}" for n, s in saved.items()),
             ]
+    return []
+
+
+def _roll_back(
+    root: Path,
+    writes: dict[str, str],
+    before: dict[str, bytes | None],
+    completed: list[str],
+    staged: list[tuple[str, Path]],
+    created: list[Path],
+    removed: list[str],
+    keep: set[str],
+    saved: Mapping[str, str],
+) -> list[str]:
+    """Undo a failed change in reverse; on the first failure, stop and describe the rest."""
+    if problems := _restore_staged(
+        root, staged, [name for name in completed if name not in keep], saved
+    ):
+        return problems
+    if problems := _restore_removed_directories(root, removed, completed, keep):
+        return problems
+    if problems := _undo_writes(root, writes, before, completed, keep, saved):
+        return problems
     for directory in reversed(created):
         try:
             directory.rmdir()
@@ -1248,17 +1304,41 @@ def _vendor(args: argparse.Namespace) -> tuple[object, int]:
     return vendor_commands.install(source, names, target, lock=lock, force=args.force), 0
 
 
+def _run_verification(args: argparse.Namespace) -> int:
+    try:
+        from gzlite.verification import verify_project
+    except ModuleNotFoundError as error:
+        if error.name != "yaml":
+            raise
+        print("verification blocked: install gzlite[verification]", file=sys.stderr)
+        return 1
+    return verify_project(args.project)
+
+
+def _run_release_check(args: argparse.Namespace) -> int:
+    from gzlite.release_check import check_release_integrity, local_tags, published_targets
+
+    try:
+        root = args.project.resolve(strict=True)
+        findings = check_release_integrity(
+            root,
+            published=args.published,
+            tags=local_tags(root),
+            releases=published_targets(root) if args.published else None,
+        )
+    except (OSError, ValueError, subprocess.SubprocessError, KeyError, TypeError) as error:
+        print(f"release check blocked: {error}", file=sys.stderr)
+        return 2
+    print(json.dumps(findings, indent=2))
+    return int(bool(findings))
+
+
 def _run_check_command(args: argparse.Namespace) -> int:
     """Run read-only check commands and retain their documented exit codes."""
     if args.command == "verify":
-        try:
-            from gzlite.verification import verify_project
-        except ModuleNotFoundError as error:
-            if error.name != "yaml":
-                raise
-            print("verification blocked: install gzlite[verification]", file=sys.stderr)
-            return 1
-        return verify_project(args.project)
+        return _run_verification(args)
+    if args.command == "release":
+        return _run_release_check(args)
     if args.command == "portability":
         # A check command, not adoption: findings exit 1, usage errors exit 2.
         try:
@@ -1270,36 +1350,16 @@ def _run_check_command(args: argparse.Namespace) -> int:
             return 2
         print(json.dumps(findings, indent=2))
         return 1 if findings else 0
-    if args.command == "catalog":
-        # A check command, not adoption: findings exit 1, usage errors exit 2.
-        try:
-            run = (
-                catalog_commands.check
-                if args.catalog_command == "check"
-                else catalog_commands.inventory
-            )
-            result = run(args.root)
-        except (OSError, ValueError) as error:
-            print(f"error: {error}", file=sys.stderr)
-            return 2
-        print(json.dumps(result, indent=2))
-        return 1 if result and args.catalog_command == "check" else 0
-    else:
-        from gzlite.release_check import check_release_integrity, local_tags, published_targets
-
-        try:
-            root = args.project.resolve(strict=True)
-            findings = check_release_integrity(
-                root,
-                published=args.published,
-                tags=local_tags(root),
-                releases=published_targets(root) if args.published else None,
-            )
-        except (OSError, ValueError, subprocess.SubprocessError, KeyError, TypeError) as error:
-            print(f"release check blocked: {error}", file=sys.stderr)
-            return 2
-        print(json.dumps(findings, indent=2))
-        return int(bool(findings))
+    # A catalog check, not adoption: findings exit 1, usage errors exit 2.
+    check = args.catalog_command == "check"
+    run = catalog_commands.check if check else catalog_commands.inventory
+    try:
+        result = run(args.root)
+    except (OSError, ValueError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
+    print(json.dumps(result, indent=2))
+    return int(bool(result) and check)
 
 
 def _settings_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> dict[str, Any]:
@@ -1462,6 +1522,52 @@ def _run_template_update(args: argparse.Namespace) -> dict[str, Any]:
     )
 
 
+def _adoption_result(args: argparse.Namespace, parser: argparse.ArgumentParser) -> object:
+    match args.command:
+        case "configure":
+            return configure(
+                args.project,
+                args.starter_ref or source_revision(),
+                apply=args.apply,
+                host=args.host,
+                adr_policy=args.adr_policy,
+            )
+        case "localize":
+            return localize(args.project, args.starter_ref, host=args.host, apply=args.apply)
+        case "migrate":
+            # Imported here: migrate builds on this module's configure machinery.
+            from gzlite.migrate import migrate
+
+            return migrate(
+                args.project,
+                apply=args.apply,
+                fingerprint=args.fingerprint,
+                ref=args.starter_ref or source_revision(),
+                prepare_native=args.prepare_native == "codex",
+            )
+        case "freshen" | "rollback":
+            return _run_template_update(args)
+        case "backport":
+            return backport(args.project)
+        case "status":
+            return status(args.project)
+        case "codex-activation":
+            from gzlite.codex_operations import run
+
+            return run(args)
+        case "project-settings":
+            return _settings_command(args, parser)
+        case "version":
+            return {"template_version": template_version()}
+        case _:
+            validate_bundle()
+            return {
+                "status": "valid",
+                "template_version": template_version(),
+                "components": bundle()["components"],
+            }
+
+
 def _dispatch(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     """Execute the parsed publisher or adopter command."""
     if args.command in {"verify", "portability", "catalog", "release"}:
@@ -1475,49 +1581,7 @@ def _dispatch(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
             root = _adoption_root(args.project)
             arguments = args.arguments[1:] if args.arguments[:1] == ["--"] else args.arguments
             return launch_opencode(root, arguments)
-        if args.command == "configure":
-            result = configure(
-                args.project,
-                args.starter_ref or source_revision(),
-                apply=args.apply,
-                host=args.host,
-                adr_policy=args.adr_policy,
-            )
-        elif args.command == "localize":
-            result = localize(args.project, args.starter_ref, host=args.host, apply=args.apply)
-        elif args.command == "migrate":
-            # Imported here: migrate builds on this module's configure machinery.
-            from gzlite.migrate import migrate
-
-            result = migrate(
-                args.project,
-                apply=args.apply,
-                fingerprint=args.fingerprint,
-                ref=args.starter_ref or source_revision(),
-                prepare_native=args.prepare_native == "codex",
-            )
-        elif args.command in {"freshen", "rollback"}:
-            result = _run_template_update(args)
-        elif args.command == "backport":
-            result = backport(args.project)
-        elif args.command == "status":
-            result = status(args.project)
-        elif args.command == "codex-activation":
-            from gzlite.codex_operations import run
-
-            result = run(args)
-        elif args.command == "project-settings":
-            result = _settings_command(args, parser)
-        elif args.command == "version":
-            result = {"template_version": template_version()}
-        else:
-            validate_bundle()
-            result = {
-                "status": "valid",
-                "template_version": template_version(),
-                "components": bundle()["components"],
-            }
-        print(json.dumps(result, indent=2))
+        print(json.dumps(_adoption_result(args, parser), indent=2))
         return 0
     except (AdoptionError, OSError, ValueError, subprocess.SubprocessError, KeyError) as error:
         print(f"adoption blocked: {error}", file=sys.stderr)

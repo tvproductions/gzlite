@@ -96,12 +96,7 @@ def _hook_is_eligible(
     )
 
 
-def validate_hook(data: bytes, *, allow_direct_unittest: bool = False) -> list[dict[str, Any]]:
-    """Require one eligible local unittest hook for the selected verification mode."""
-    config = read_yaml(data, HOOK_PATH)
-    repos = config.get("repos")
-    if not isinstance(repos, list):
-        raise ValueError(f"{HOOK_PATH}: expected a list of hook repositories")
+def _unittest_hooks(repos: list[dict[str, Any]]) -> list[tuple[Any, dict[str, Any]]]:
     matches = []
     for repo in repos:
         if not isinstance(repo, dict) or not isinstance(repo.get("hooks"), list):
@@ -111,6 +106,16 @@ def validate_hook(data: bytes, *, allow_direct_unittest: bool = False) -> list[d
                 raise ValueError(f"{HOOK_PATH}: hook entries require a string ID")
             if hook["id"] == "unittest":
                 matches.append((repo.get("repo"), hook))
+    return matches
+
+
+def validate_hook(data: bytes, *, allow_direct_unittest: bool = False) -> list[dict[str, Any]]:
+    """Require one eligible local unittest hook for the selected verification mode."""
+    config = read_yaml(data, HOOK_PATH)
+    repos = config.get("repos")
+    if not isinstance(repos, list):
+        raise ValueError(f"{HOOK_PATH}: expected a list of hook repositories")
+    matches = _unittest_hooks(repos)
     if len(matches) != 1 or matches[0][0] != "local":
         raise ValueError(f"{HOOK_PATH}: require one local unittest hook")
     if not _hook_is_eligible(matches[0][1], config, allow_direct_unittest=allow_direct_unittest):
@@ -146,24 +151,28 @@ def _remove_display_name(section: dict[str, Any]) -> None:
         raise ValueError("workflow display names must be strings")
 
 
+def _normalize_job(job: Any) -> None:
+    if not isinstance(job, dict) or not isinstance(job.get("steps"), list):
+        raise ValueError("expected job mapping and steps")
+    _remove_display_name(job)
+    for step in job["steps"]:
+        if not isinstance(step, dict):
+            raise ValueError("expected workflow step mapping")
+        _remove_display_name(step)
+        if isinstance(step.get("run"), str):
+            step["run"] = "\n".join(
+                VERIFY_ENTRY if line == LEGACY_VERIFY_ENTRY else line
+                for line in step["run"].removesuffix("\n").split("\n")
+            )
+
+
 def _normalized_recipe(value: dict[str, Any]) -> dict[str, Any]:
     recipe = deepcopy(value)
     _remove_display_name(recipe)
     if not isinstance(recipe["jobs"], dict):
         raise ValueError("expected workflow jobs")
     for job in recipe["jobs"].values():
-        if not isinstance(job, dict) or not isinstance(job.get("steps"), list):
-            raise ValueError("expected job mapping and steps")
-        _remove_display_name(job)
-        for step in job["steps"]:
-            if not isinstance(step, dict):
-                raise ValueError("expected workflow step mapping")
-            _remove_display_name(step)
-            if isinstance(step.get("run"), str):
-                step["run"] = "\n".join(
-                    VERIFY_ENTRY if line == LEGACY_VERIFY_ENTRY else line
-                    for line in step["run"].removesuffix("\n").split("\n")
-                )
+        _normalize_job(job)
     return recipe
 
 

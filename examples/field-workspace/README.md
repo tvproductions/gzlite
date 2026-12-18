@@ -22,7 +22,8 @@ inventory and reached-path checks. [House naming and layout policy](../../docs/e
 ## Reproduce the migration
 
 From this example’s directory, copy it into a disposable Git checkout. Use
-managed CPython 3.14.11 and uv 0.13.17 to reproduce the recorded run.
+managed CPython 3.14.11 and uv 0.14.0 with the current lock. The qualification
+history below records the earlier tool selections.
 
 ```sh
 work=$(mktemp -d)

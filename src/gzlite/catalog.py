@@ -118,6 +118,26 @@ def _declares_floor(text: str) -> bool:
     return bool(marker) and bool(rest.split("\n## ", 1)[0].strip())
 
 
+def _policy_value(raw: str, child_indent: str | None, found: bool | None) -> bool:
+    match = _POLICY_KEY.match(raw)
+    if match is None:
+        raise ValueError(f"unrecognised {_KEY} line {raw.strip()!r}")
+    if match["indent"] != child_indent:
+        raise ValueError(f"{_KEY} must be a direct child of a top-level policy block")
+    if found is not None:
+        raise ValueError(f"duplicate {_KEY}")
+    return bool(match["value"] == "true")
+
+
+def _starts_policy(raw: str) -> bool:
+    heading = raw.rstrip()
+    if raw.startswith("policy:") and heading != "policy:":
+        raise ValueError("policy must be a block, not flow style or an inline value")
+    if _KEY in raw:
+        raise ValueError(f"{_KEY} must be a child of a top-level policy block")
+    return heading == "policy:"
+
+
 def _implicit_policy(path: Path) -> bool | None:
     """Read ``policy.allow_implicit_invocation``: True, False, or None if absent.
 
@@ -134,26 +154,13 @@ def _implicit_policy(path: Path) -> bool | None:
         if not raw.strip() or raw.lstrip().startswith("#"):
             continue
         if not raw[0].isspace():
-            if raw.startswith("policy:") and raw.rstrip() != "policy:":
-                raise ValueError("policy must be a block, not flow style or an inline value")
-            in_policy, child_indent = raw.rstrip() == "policy:", None
-            if _KEY in raw:
-                raise ValueError(f"{_KEY} must be a child of a top-level policy block")
+            in_policy, child_indent = _starts_policy(raw), None
             continue
-        match = _POLICY_KEY.match(raw)
-        indent = raw[: len(raw) - len(raw.lstrip())]
         if in_policy and child_indent is None:
-            child_indent = indent
-        if _KEY not in raw:
-            continue
-        if match is None:
-            raise ValueError(f"unrecognised {_KEY} line {raw.strip()!r}")
-        if not in_policy or match["indent"] != child_indent:
-            raise ValueError(f"{_KEY} must be a direct child of a top-level policy block")
-        if found is not None:
-            raise ValueError(f"duplicate {_KEY}")
-        found = match.group("value") == "true"
-    return None if found is None else bool(found)
+            child_indent = raw[: len(raw) - len(raw.lstrip())]
+        if _KEY in raw:
+            found = _policy_value(raw, child_indent, found)
+    return found
 
 
 def _skill_dirs(root: Path) -> list[Path]:

@@ -131,14 +131,7 @@ def _grouped(rows: list[dict[str, Any]]) -> list[str]:
     ]
 
 
-def changelog_body(snapshot: Snapshot) -> bytes:
-    """Render user-facing entries for published releases in approved order."""
-    by_release: dict[str, list[dict[str, Any]]] = {}
-    for item in snapshot.groups["changelog"]:
-        if item["release"] is not None:
-            by_release.setdefault(item["release"]["id"], []).append(item)
-    sections = []
-    releases = snapshot.groups["releases"]
+def _changelog_releases(releases: list[dict[str, Any]]) -> list[dict[str, Any]]:
     recent = sorted(
         (row for row in releases if row["state"] == "published" and row["history"] is None),
         key=lambda row: tuple(map(int, row["version"].split("."))),
@@ -148,7 +141,17 @@ def changelog_body(snapshot: Snapshot) -> bytes:
         (row for row in releases if row["history"] is not None),
         key=lambda row: row["history"]["position"],
     )
-    for release in (*recent, *historical):
+    return recent + historical
+
+
+def changelog_body(snapshot: Snapshot) -> bytes:
+    """Render user-facing entries for published releases in approved order."""
+    by_release: dict[str, list[dict[str, Any]]] = {}
+    for item in snapshot.groups["changelog"]:
+        if item["release"] is not None:
+            by_release.setdefault(item["release"]["id"], []).append(item)
+    sections = []
+    for release in _changelog_releases(snapshot.groups["releases"]):
         entries = by_release.get(release["id"])
         if entries:
             version = release["version"]

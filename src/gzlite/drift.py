@@ -52,6 +52,29 @@ LEGACY_POINTER = re.compile(
 )
 
 
+def _markdown_reference_findings(name: str, text: str) -> list[str]:
+    findings = []
+    if name != "AGENTS.md" and LEGACY_FRAGMENT in text:
+        findings.append(f"{name}: review links from {LEGACY_FRAGMENT} to {ADOPTER_FRAGMENT}")
+    findings.extend(
+        f"{name}: update `{old}` to `{RENAMED_SKILLS[old]}` in project guidance"
+        for old in sorted(set(OLD_SKILL.findall(text)))
+    )
+    return findings
+
+
+def _markdown_paths(
+    root: Path, unlinked: Callable[[Path], bool], walk_error: Callable[[OSError], None]
+) -> list[Path]:
+    docs = root / "docs"
+    paths = [root / "AGENTS.md", root / "CLAUDE.md", root / "README.md"]
+    if unlinked(docs) and docs.is_dir(follow_symlinks=False):
+        for folder, directories, files in docs.walk(on_error=walk_error):
+            directories[:] = [name for name in directories if unlinked(folder / name)]
+            paths.extend(folder / name for name in files if name.lower().endswith(".md"))
+    return sorted(paths)
+
+
 def project_reference_findings(reader: legacy.Reader) -> list[str]:
     """Report stale references in project Markdown and fingerprint the inspected bytes."""
     root = reader.root
@@ -77,12 +100,7 @@ def project_reference_findings(reader: legacy.Reader) -> list[str]:
             unreadable(path, error)
             return False
 
-    paths = [root / "AGENTS.md", root / "CLAUDE.md", root / "README.md"]
-    if unlinked(docs) and docs.is_dir(follow_symlinks=False):
-        for folder, directories, files in docs.walk(on_error=walk_error):
-            directories[:] = [name for name in directories if unlinked(folder / name)]
-            paths.extend(folder / name for name in files if name.lower().endswith(".md"))
-    for path in sorted(paths):
+    for path in _markdown_paths(root, unlinked, walk_error):
         if not unlinked(path) or not path.is_file(follow_symlinks=False):
             continue
         name = path.relative_to(root).as_posix()
@@ -91,13 +109,7 @@ def project_reference_findings(reader: legacy.Reader) -> list[str]:
         except (OSError, ValueError, cli.AdoptionError) as error:
             unreadable(path, error)
             continue
-        text = (data or b"").decode("utf-8", errors="replace")
-        if name != "AGENTS.md" and LEGACY_FRAGMENT in text:
-            findings.append(f"{name}: review links from {LEGACY_FRAGMENT} to {ADOPTER_FRAGMENT}")
-        for old in sorted(set(OLD_SKILL.findall(text))):
-            findings.append(
-                f"{name}: update `{old}` to `{RENAMED_SKILLS[old]}` in project guidance"
-            )
+        findings.extend(_markdown_reference_findings(name, (data or b"").decode(errors="replace")))
     return sorted(findings)
 
 
@@ -137,6 +149,21 @@ def require_fingerprint(apply: bool, fingerprint: str | None) -> None:
         )
 
 
+def _planned_binding_report(
+    plan: Plan, binding: codex_native.Binding | None, *, prepare_native: bool
+) -> dict[str, Any] | None:
+    report = binding.report() if binding else None
+    if SOURCE in plan.before:
+        if prepare_native:
+            raise cli.AdoptionError(
+                "commit the reviewed source update first, then run gzlite codex-activation "
+                "separately; no files changed"
+            )
+        if report:
+            report.update(status="pending", path=SOURCE, follow_up="gzlite codex-activation")
+    return report
+
+
 def apply_plan(
     plan: Plan,
     fingerprint: str | None,
@@ -153,15 +180,7 @@ def apply_plan(
 
     with guard(plan.root) if apply else contextlib.nullcontext():
         binding = _codex_binding(plan)
-        report = binding.report() if binding else None
-        if SOURCE in plan.before:
-            if prepare_native:
-                raise cli.AdoptionError(
-                    "commit the reviewed source update first, then run gzlite codex-activation "
-                    "separately; no files changed"
-                )
-            if report:
-                report.update(status="pending", path=SOURCE, follow_up="gzlite codex-activation")
+        report = _planned_binding_report(plan, binding, prepare_native=prepare_native)
         if prepare_native and not apply:
             raise cli.AdoptionError(
                 "--prepare-native codex requires --apply and a reviewed fingerprint"
@@ -450,6 +469,26 @@ class DriftBuilder[P: Plan]:
                 found = candidates
         return found
 
+    def _retire_update_skill(self, folder: str, skill: str, proofs: set[tuple[str, str]]) -> None:
+        try:
+            cli.check_path(self.root, f"{folder}/SKILL.md")
+        except cli.AdoptionError as error:
+            raise cli.AdoptionError(f"{error}; reconcile {folder} before continuing") from error
+        if not (self.root / folder).is_dir():
+            raise cli.AdoptionError(f"{folder} is not a directory; reconcile it by hand")
+        names, directories = legacy.tree(self.root, folder)
+        for name in names:
+            text = self.reader.text(name)
+            expected = (
+                text
+                if name == f"{folder}/SKILL.md"
+                and text is not None
+                and (skill, legacy.normalized(text)) in proofs
+                else None
+            )
+            self.retire(name, expected, "gzl-update is now provided by the gzlite plugin")
+        self.plan.directories.extend(directories)
+
     def retire_update_skills(self, history: History) -> list[str]:
         """Remove previously managed trees on either surface and save local edits."""
         proofs = {
@@ -461,28 +500,8 @@ class DriftBuilder[P: Plan]:
         for surface in COPIED_SKILL_SURFACES:
             for skill in UPDATE_SKILL_NAMES:
                 folder = f"{surface}/{skill}"
-                path = self.root / folder
-                if not os.path.lexists(path):
+                if not os.path.lexists(self.root / folder):
                     continue
-                try:
-                    cli.check_path(self.root, f"{folder}/SKILL.md")
-                except cli.AdoptionError as error:
-                    raise cli.AdoptionError(
-                        f"{error}; reconcile {folder} before continuing"
-                    ) from error
-                if not path.is_dir():
-                    raise cli.AdoptionError(f"{folder} is not a directory; reconcile it by hand")
-                names, directories = legacy.tree(self.root, folder)
-                for name in names:
-                    text = self.reader.text(name)
-                    expected = (
-                        text
-                        if name == f"{folder}/SKILL.md"
-                        and text is not None
-                        and (skill, legacy.normalized(text)) in proofs
-                        else None
-                    )
-                    self.retire(name, expected, "gzl-update is now provided by the gzlite plugin")
-                self.plan.directories.extend(directories)
+                self._retire_update_skill(folder, skill, proofs)
                 retired.append(folder)
         return retired

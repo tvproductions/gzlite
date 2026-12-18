@@ -11,6 +11,7 @@ import tempfile
 from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from pathlib import Path
+from typing import cast
 
 from gzlite.gitenv import clean_git_env
 from gzlite.paths import is_link
@@ -202,6 +203,35 @@ def _restore_base(applied: Path, base: bytes | None) -> None:
             write_private(applied, base)
 
 
+def _restore_settings(
+    config: Path,
+    prior: bytes | None,
+    mode: int,
+    current: list[int | str | None],
+    journal: Path,
+    candidate: object,
+) -> list[int | str | None]:
+    if current != candidate:
+        if current[0] != _digest(prior) or (prior is not None and current[1] != mode):
+            raise ValueError("settings changed")
+        return current
+    if prior is None:
+        if _identity(config) != current:
+            raise ValueError("settings changed")
+        config.unlink()
+        return [None]
+    with _staged(config, prior, mode, journal=journal) as temp:
+        restored = cast("list[int | str | None]", json.loads(journal.read_bytes())["scratch"][1])
+        if (
+            restored[:2] != [_digest(prior), mode]
+            or _identity(temp) != restored
+            or _identity(config) != current
+        ):
+            raise ValueError("settings changed")
+        os.replace(temp, config)
+        return restored
+
+
 def _restore(directory: Path, config: Path) -> None:
     raw = read_optional(directory / _PENDING)
     if raw is None:
@@ -223,25 +253,9 @@ def _restore(directory: Path, config: Path) -> None:
         mode = journal["mode"]
         if type(mode) is not int or not 0 <= mode <= 0o777:
             raise ValueError("invalid permissions")
-        restored = current
-        if current != journal["candidate"]:
-            if current[0] != _digest(prior) or (prior is not None and current[1] != mode):
-                raise ValueError("settings changed")
-        elif prior is None:
-            if _identity(config) != current:
-                raise ValueError("settings changed")
-            config.unlink()
-            restored = [None]
-        else:
-            with _staged(config, prior, mode, journal=directory / _PENDING) as temp:
-                restored = json.loads((directory / _PENDING).read_bytes())["scratch"][1]
-                if (
-                    restored[:2] != [_digest(prior), mode]
-                    or _identity(temp) != restored
-                    or _identity(config) != current
-                ):
-                    raise ValueError("settings changed")
-                os.replace(temp, config)
+        restored = _restore_settings(
+            config, prior, mode, current, directory / _PENDING, journal["candidate"]
+        )
         _sync(config.parent)
         _sync(directory)
         applied = directory / "applied.toml"
@@ -265,6 +279,20 @@ def recover(root: Path) -> str:
         return "restored prior Codex configuration"
 
 
+def _save_optional(path: Path, content: bytes | None) -> None:
+    if content is None:
+        path.unlink(missing_ok=True)
+    else:
+        write_private(path, content)
+
+
+def _require_source(source: bytes | None, desired: bytes | None) -> bytes:
+    selected = desired if source is None else source
+    if selected is None:
+        raise ValueError("missing Codex source")
+    return selected
+
+
 def replace_verified(
     root: Path,
     candidate: bytes,
@@ -281,10 +309,7 @@ def replace_verified(
     tracked = config.with_name("config.source.toml")
     head = _git(root, "--verify", "HEAD")
     desired = read_optional(tracked)
-    if source is None:
-        source = desired
-    if source is None:
-        raise ValueError("missing Codex source")
+    source = _require_source(source, desired)
     start = _identity(config)
     prior = read_optional(config)
     applied = directory / "applied.toml"
@@ -303,11 +328,8 @@ def replace_verified(
 
     if _identity(config) != start:
         raise ValueError("stale Codex settings")
-    for name, content in (("before.toml", prior), ("before-base.toml", base)):
-        if content is None:
-            (directory / name).unlink(missing_ok=True)
-        else:
-            write_private(directory / name, content)
+    _save_optional(directory / "before.toml", prior)
+    _save_optional(directory / "before-base.toml", base)
     journal = directory / _PENDING
     snapshot = dict(
         head=head,
@@ -344,9 +366,13 @@ def replace_verified(
             raise ValueError("Codex settings changed during verification")
         write_private(applied, source)
     except Exception:
-        try:
-            _restore(directory, config)
-        except OSError as error:
-            raise ValueError(f"Codex rollback failed, {_RETRY}") from error
+        _restore_failed_replacement(directory, config)
         raise
     _finish(directory)
+
+
+def _restore_failed_replacement(directory: Path, config: Path) -> None:
+    try:
+        _restore(directory, config)
+    except OSError as error:
+        raise ValueError(f"Codex rollback failed, {_RETRY}") from error

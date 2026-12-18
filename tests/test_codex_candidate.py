@@ -89,26 +89,7 @@ class PreparationTests(unittest.TestCase):
             self.fail("unexpected switch")
         self.assertEqual(self.config.read_bytes(), OLD)
 
-    def profile(self, *, duplicate=False, inherited=False, prior=False, extra=False):
-        bundle = cli.bundle()
-        bundle["template_version"] = "0.19.0"
-        name = "gzlite-0-19-0"
-        snapshot = self.home / ".tmp/marketplaces" / name
-        snapshot.mkdir(parents=True)
-        for path in (
-            ".agents/plugins/marketplace.json",
-            ".claude-plugin/marketplace.json",
-            "plugins/gzlite/.codex-plugin/plugin.json",
-            "plugins/gzlite/.claude-plugin/plugin.json",
-        ):
-            data = cli._bundle_document(path)
-            if "marketplace" in path:
-                data["name"] = name
-            else:
-                data["version"] = "0.19.0"
-            (snapshot / path).parent.mkdir(parents=True)
-            (snapshot / path).write_text(json.dumps(data))
-        (snapshot / "bundle.json").write_text(json.dumps(bundle))
+    def _profile_installations(self, bundle, name, snapshot):
         cache = self.home / "plugins/cache" / name
         installed = []
         expected = set()
@@ -134,24 +115,58 @@ class PreparationTests(unittest.TestCase):
             )
             if enabled:
                 expected.add((f"{plugin}:check", location / "skills/check/SKILL.md"))
+        return installed, expected
+
+    def _profile_discovery(self, cwd, overrides, expected, *, duplicate, inherited, prior, extra):
+        if not cwd.is_relative_to(self.root):
+            external = {"plugins": {"gz-skills@other": {"enabled": True}}} if inherited else {}
+            if prior:
+                external = {"plugins": {"gzlite@gzlite-0-18-0": {"enabled": True}}}
+            return codex_native.Discovery(self.home, external, [], frozenset())
+        layer = {"name": {"type": "project", "dotCodexFolder": str(self.root / ".codex")}}
+        layers = [layer] if self.config.exists() else []
+        content = self.config.read_bytes() if layers else b""
+        desired = NEW + DISABLE if inherited else NEW
+        config = tomllib.loads((desired if overrides else content).decode())
+        skills = expected.copy()
+        if extra:
+            skills.add(("gz-skills:retired", self.home / "plugins/cache/old/SKILL.md"))
+        if duplicate and cwd != self.root:
+            skills.add(("gzlite:check", self.home / "extra/SKILL.md"))
+        return codex_native.Discovery(self.home, config, layers, frozenset(skills))
+
+    def profile(self, *, duplicate=False, inherited=False, prior=False, extra=False):
+        bundle = cli.bundle()
+        bundle["template_version"] = "0.19.0"
+        name = "gzlite-0-19-0"
+        snapshot = self.home / ".tmp/marketplaces" / name
+        snapshot.mkdir(parents=True)
+        for path in (
+            ".agents/plugins/marketplace.json",
+            ".claude-plugin/marketplace.json",
+            "plugins/gzlite/.codex-plugin/plugin.json",
+            "plugins/gzlite/.claude-plugin/plugin.json",
+        ):
+            data = cli._bundle_document(path)
+            if "marketplace" in path:
+                data["name"] = name
+            else:
+                data["version"] = "0.19.0"
+            (snapshot / path).parent.mkdir(parents=True)
+            (snapshot / path).write_text(json.dumps(data))
+        (snapshot / "bundle.json").write_text(json.dumps(bundle))
+        installed, expected = self._profile_installations(bundle, name, snapshot)
 
         def inspect(binary, cwd, overrides=()):
-            if not cwd.is_relative_to(self.root):
-                external = {"plugins": {"gz-skills@other": {"enabled": True}}} if inherited else {}
-                if prior:
-                    external = {"plugins": {"gzlite@gzlite-0-18-0": {"enabled": True}}}
-                return codex_native.Discovery(self.home, external, [], frozenset())
-            layer = {"name": {"type": "project", "dotCodexFolder": str(self.root / ".codex")}}
-            layers = [layer] if self.config.exists() else []
-            content = self.config.read_bytes() if layers else b""
-            desired = NEW + DISABLE if inherited else NEW
-            config = tomllib.loads((desired if overrides else content).decode())
-            skills = expected.copy()
-            if extra:
-                skills.add(("gz-skills:retired", self.home / "plugins/cache/old/SKILL.md"))
-            if duplicate and cwd != self.root:
-                skills.add(("gzlite:check", self.home / "extra/SKILL.md"))
-            return codex_native.Discovery(self.home, config, layers, frozenset(skills))
+            return self._profile_discovery(
+                cwd,
+                overrides,
+                expected,
+                duplicate=duplicate,
+                inherited=inherited,
+                prior=prior,
+                extra=extra,
+            )
 
         self.enterContext(mock.patch.object(cli, "require_tagged_release", return_value=bundle))
         self.enterContext(mock.patch.object(codex_native, "_inspect", side_effect=inspect))

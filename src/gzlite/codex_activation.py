@@ -142,6 +142,13 @@ def _reject_missing_source(root: Path) -> None:
         raise cli.AdoptionError("missing tracked Codex source; restore it before adoption")
 
 
+def _check_committed_conversion_file(root: Path, head: str, path: str, value: bytes) -> None:
+    if not cli.same_text(value, _git(root, "show", f"{head}:{path}")):
+        raise cli.AdoptionError("uncommitted Codex source or ignore rule")
+    if _git(root, "rev-parse", f":{path}") != _git(root, "rev-parse", f"{head}:{path}"):
+        raise cli.AdoptionError("staged Codex source or ignore rule")
+
+
 def _check_conversion(
     root: Path, head: str, source: bytes | None, *, editing: bool = False
 ) -> None:
@@ -168,10 +175,11 @@ def _check_conversion(
             continue
         file = cli.check_path(root, path)
         value = source if path == SOURCE else file.read_bytes()
-        if not cli.same_text(value, _git(root, "show", f"{head}:{path}")):
-            raise cli.AdoptionError("uncommitted Codex source or ignore rule")
-        if _git(root, "rev-parse", f":{path}") != _git(root, "rev-parse", f"{head}:{path}"):
-            raise cli.AdoptionError("staged Codex source or ignore rule")
+        _check_committed_conversion_file(root, head, path, value)
+    _check_conversion_ignore(root)
+
+
+def _check_conversion_ignore(root: Path) -> None:
     ignored = _git(root, "check-ignore", "-v", "--", EFFECTIVE, optional=True)
     if not ignored.startswith(".gitignore:") or ignored.partition("\t")[0].split(":")[-1] not in (
         EFFECTIVE,
@@ -210,6 +218,14 @@ def check_adopter(selected: Binding, lock: bytes | None, release: dict[str, Any]
         raise cli.AdoptionError("Codex release components differ from the adopter lock")
 
 
+def _checkout_fingerprint(*inputs: Path | str | bytes | None) -> str:
+    digest = hashlib.sha256()
+    for item in inputs:
+        value = item if isinstance(item, bytes) else str(item).encode()
+        digest.update(b"-" if item is None else hashlib.sha256(value).digest())
+    return digest.hexdigest()
+
+
 def inspect_checkout(root: Path, *, recovery_mode: bool = False) -> Checkout:
     """Capture all review inputs from this worktree and Codex profile."""
     from gzlite.codex_recovery import read_optional, state_dir
@@ -236,11 +252,6 @@ def inspect_checkout(root: Path, *, recovery_mode: bool = False) -> Checkout:
     if desired and not recovery_mode:
         lock = read_optional(cli.check_path(root, BUNDLE_LOCK))
         check_adopter(desired, lock, release.bundle if release else None)
-    inputs = (root, head, source, local, base, prior, home, profile, lock)
-    digest = hashlib.sha256()
-    for item in inputs:
-        value = item if isinstance(item, bytes) else str(item).encode()
-        digest.update(b"-" if item is None else hashlib.sha256(value).digest())
     return Checkout(
         root,
         head,
@@ -251,7 +262,7 @@ def inspect_checkout(root: Path, *, recovery_mode: bool = False) -> Checkout:
         effective,
         release,
         _trust(profile, root),
-        digest.hexdigest(),
+        _checkout_fingerprint(root, head, source, local, base, prior, home, profile, lock),
         hashlib.sha256(str(home).encode() + b"\0" + (profile or b"")).digest(),
         lock,
         profile,
@@ -289,6 +300,32 @@ def _shared_changes(base: bytes, source: bytes, local: bytes | None) -> list[str
     return changes
 
 
+def _binding_drift(
+    checkout: Checkout, desired: dict[str, object] | None, effective: dict[str, object] | None
+) -> tuple[str, str, list[str], list[str]]:
+    if checkout.source is None:
+        mode = "empty" if checkout.local is None else "legacy"
+        return mode, mode, ["no tracked activation source"], []
+    reasons = []
+    changes = []
+    status = "current"
+    if desired != effective:
+        status = "stale" if effective else "missing"
+        changes.append(
+            "replace marketplace and plugin bindings"
+            if effective
+            else "bootstrap local configuration"
+        )
+        reasons.append("local binding differs from source")
+    if checkout.base is not None and checkout.base != checkout.source:
+        shared = _shared_changes(checkout.base, checkout.source, checkout.local)
+        changes.extend(shared)
+        if shared and status == "current":
+            status = "stale"
+            reasons.append("shared settings differ from source")
+    return "converted", status, reasons, changes
+
+
 def preview(root: Path) -> dict[str, object]:
     """Report pin drift without refreshing snapshots or claiming discovery."""
     from gzlite.codex_recovery import pending
@@ -296,29 +333,7 @@ def preview(root: Path) -> dict[str, object]:
     checkout = inspect_checkout(root)
     desired = _pin(checkout.desired, checkout.source or checkout.local)
     effective = _pin(checkout.effective, checkout.local)
-    reasons = []
-    changes = []
-    if checkout.source is None:
-        mode = "empty" if checkout.local is None else "legacy"
-        status = mode
-        reasons.append("no tracked activation source")
-    else:
-        mode = "converted"
-        status = "current" if desired == effective else "stale" if effective else "missing"
-        if status != "current":
-            changes.append(
-                "replace marketplace and plugin bindings"
-                if effective
-                else "bootstrap local configuration"
-            )
-            reasons.append("local binding differs from source")
-        if checkout.base is not None and checkout.base != checkout.source:
-            shared = _shared_changes(checkout.base, checkout.source, checkout.local)
-            if shared:
-                changes.extend(shared)
-                if status == "current":
-                    status = "stale"
-                    reasons.append("shared settings differ from source")
+    mode, status, reasons, changes = _binding_drift(checkout, desired, effective)
     if pending(checkout.root):
         reasons.append("interrupted activation requires recovery")
     if desired and not checkout.release:

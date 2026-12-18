@@ -10,6 +10,7 @@ import tarfile
 import tempfile
 import tomllib
 import zipfile
+from collections.abc import Callable
 from email.parser import BytesParser
 from pathlib import Path
 from textwrap import dedent
@@ -73,6 +74,10 @@ def verify_archives(wheel: Path, sdist: Path) -> None:
             content = archive.read(f"gzlite/resources/{relative}")
             if content != (ROOT / relative).read_bytes():
                 raise ValueError(f"Wheel resource differs from authority: {relative}")
+    _verify_sdist_contents(sdist)
+
+
+def _verify_sdist_contents(sdist: Path) -> None:
     with tarfile.open(sdist) as archive:
         names = archive.getnames()
         if not any(name.endswith("/tests/test_starter.py") for name in names):
@@ -198,37 +203,49 @@ def verify_policy_modes(command: Path, directory: Path, pin: str, env: dict[str,
     source = (ROOT / "docs/engineering/architectural-decisions.md").read_bytes()
     for host in ("codex", "claude", "opencode"):
         for mode in ("link", "local"):
-            target = directory / f"policy-{host}-{mode}"
-            target.mkdir()
-            args = (
-                str(command),
-                "configure",
-                "--project",
-                str(target),
-                "--starter-ref",
-                pin,
-                "--host",
-                host,
-            )
-            run(*args, "--adr-policy", mode, cwd=directory, env=env)
-            if list(target.iterdir()):
-                raise ValueError("Installed policy preview wrote files")
-            run(*args, "--adr-policy", mode, "--apply", cwd=directory, env=env)
-            local = target / ".gzlite/architectural-decisions.md"
-            if mode == "local" and local.read_bytes() != source:
-                raise ValueError("Installed local policy differs from the canonical bytes")
-            if mode == "link" and local.exists():
-                raise ValueError("Installed link mode created a policy copy")
-            lock = json.loads((target / ".gzlite/bundle.lock.json").read_bytes())
-            if lock["adr_policy"]["source_sha256"] != hashlib.sha256(source).hexdigest():
-                raise ValueError("Installed policy provenance hash differs")
-            if json.loads(run(*args, "--apply", cwd=directory, env=env).stdout)["writes"]:
-                raise ValueError("Installed helper did not preserve policy selection")
-            status = json.loads(
-                run(str(command), "status", "--project", str(target), cwd=directory, env=env).stdout
-            )
-            if status["adr_policy"]["mode"] != mode or status["runtime_readiness"] != "unverified":
-                raise ValueError("Installed policy status changed selection or claimed readiness")
+            _verify_policy_mode(command, directory, pin, env, source, host, mode)
+
+
+def _verify_policy_mode(
+    command: Path,
+    directory: Path,
+    pin: str,
+    env: dict[str, str],
+    source: bytes,
+    host: str,
+    mode: str,
+) -> None:
+    target = directory / f"policy-{host}-{mode}"
+    target.mkdir()
+    args = (
+        str(command),
+        "configure",
+        "--project",
+        str(target),
+        "--starter-ref",
+        pin,
+        "--host",
+        host,
+    )
+    run(*args, "--adr-policy", mode, cwd=directory, env=env)
+    if list(target.iterdir()):
+        raise ValueError("Installed policy preview wrote files")
+    run(*args, "--adr-policy", mode, "--apply", cwd=directory, env=env)
+    local = target / ".gzlite/architectural-decisions.md"
+    if mode == "local" and local.read_bytes() != source:
+        raise ValueError("Installed local policy differs from the canonical bytes")
+    if mode == "link" and local.exists():
+        raise ValueError("Installed link mode created a policy copy")
+    lock = json.loads((target / ".gzlite/bundle.lock.json").read_bytes())
+    if lock["adr_policy"]["source_sha256"] != hashlib.sha256(source).hexdigest():
+        raise ValueError("Installed policy provenance hash differs")
+    if json.loads(run(*args, "--apply", cwd=directory, env=env).stdout)["writes"]:
+        raise ValueError("Installed helper did not preserve policy selection")
+    status = json.loads(
+        run(str(command), "status", "--project", str(target), cwd=directory, env=env).stdout
+    )
+    if status["adr_policy"]["mode"] != mode or status["runtime_readiness"] != "unverified":
+        raise ValueError("Installed policy status changed selection or claimed readiness")
 
 
 def verify_state_directory(command: Path, directory: Path, pin: str, env: dict[str, str]) -> None:
@@ -478,11 +495,7 @@ def verify_fixture(sdist: Path) -> None:
             env=clean,
         )
         wheel = artifacts / "example_foundations-0.1.0-py3-none-any.whl"
-        with zipfile.ZipFile(wheel) as archive:
-            if "example_foundations/py.typed" not in archive.namelist():
-                raise ValueError("Reference library is missing its typing marker")
-            if any(sentinel.encode() in archive.read(name) for name in archive.namelist()):
-                raise ValueError("Fixture distribution leaked a test credential")
+        _verify_fixture_archive(wheel, sentinel)
         environment = directory / "env"
         run("uv", "venv", "--python", sys.executable, str(environment), cwd=directory, env=clean)
         scripts = environment / ("Scripts" if os.name == "nt" else "bin")
@@ -604,6 +617,14 @@ def verify_fixture(sdist: Path) -> None:
         diagnostics = run(*arguments, "--check-config", cwd=outside, env=clean)
         if clean["EXAMPLE_FOUNDATIONS_TOKEN"] in diagnostics.stdout + diagnostics.stderr:
             raise ValueError("Installed reference leaked an injected credential")
+
+
+def _verify_fixture_archive(wheel: Path, sentinel: str) -> None:
+    with zipfile.ZipFile(wheel) as archive:
+        if "example_foundations/py.typed" not in archive.namelist():
+            raise ValueError("Reference library is missing its typing marker")
+        if any(sentinel.encode() in archive.read(name) for name in archive.namelist()):
+            raise ValueError("Fixture distribution leaked a test credential")
 
 
 def write_verification_fixture(project: Path, wheel: Path) -> dict[Path, bytes]:
@@ -880,7 +901,18 @@ def check_reviewed_updates(
         if candidate.exists() or before != _review_tree(project):
             raise ValueError("Installed export wrote without private storage")
         return
-    other = directory / "repeat"
+    _verify_reviewed_round_trip(project, candidate, freshen, before, fragment, invoke)
+
+
+def _verify_reviewed_round_trip(
+    project: Path,
+    candidate: Path,
+    freshen: tuple[str, ...],
+    before: dict[Path, tuple[int, bytes | None]],
+    fragment: str,
+    invoke: Callable[..., dict[str, Any]],
+) -> None:
+    other = candidate.with_name("repeat")
     for folder in (candidate, other):
         if not invoke(*freshen, "--candidate", str(folder))["conflicts"]:
             raise ValueError("Installed export missed conflicting instructions")
@@ -911,6 +943,40 @@ def check_reviewed_updates(
         raise ValueError("Ordinary installed freshen preview changed after rollback")
 
 
+def _verify_installed_entry_points(
+    python: Path, command: Path, directory: Path, version: str
+) -> None:
+    scripts = command.parent
+    records_env = clean_git_env()
+    for key in ("PYTHONPATH", "PYTHONHOME"):
+        records_env.pop(key, None)
+    for pattern in ("test_records*.py", "test_codex_operations.py"):
+        run(
+            str(python),
+            "-I",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            str(ROOT / "tests"),
+            "-p",
+            pattern,
+            "-v",
+            cwd=directory,
+            env=records_env,
+        )
+    for alias in ("gz-starter", "skills-first-starter"):
+        bridge = scripts / (f"{alias}.exe" if os.name == "nt" else alias)
+        if (
+            run(str(bridge), "version", cwd=directory).stdout
+            != run(str(command), "version", cwd=directory).stdout
+        ):
+            raise ValueError(f"Bridge alias {alias} differs from the canonical command")
+    result = run(str(python), "-I", "-m", "gzlite", "version", cwd=directory)
+    if json.loads(result.stdout)["template_version"] != version:
+        raise ValueError("Installed version differs from project metadata")
+
+
 def main() -> None:
     """Inspect archives and exercise the installed helper outside the checkout."""
     metadata = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
@@ -939,34 +1005,7 @@ def main() -> None:
             cwd=directory,
         )
         run(str(command), "validate", cwd=directory)
-        records_env = clean_git_env()
-        for key in ("PYTHONPATH", "PYTHONHOME"):
-            records_env.pop(key, None)
-        for pattern in ("test_records*.py", "test_codex_operations.py"):
-            run(
-                str(python),
-                "-I",
-                "-m",
-                "unittest",
-                "discover",
-                "-s",
-                str(ROOT / "tests"),
-                "-p",
-                pattern,
-                "-v",
-                cwd=directory,
-                env=records_env,
-            )
-        for alias in ("gz-starter", "skills-first-starter"):
-            bridge = scripts / (f"{alias}.exe" if os.name == "nt" else alias)
-            if (
-                run(str(bridge), "version", cwd=directory).stdout
-                != run(str(command), "version", cwd=directory).stdout
-            ):
-                raise ValueError(f"Bridge alias {alias} differs from the canonical command")
-        result = run(str(python), "-I", "-m", "gzlite", "version", cwd=directory)
-        if json.loads(result.stdout)["template_version"] != version:
-            raise ValueError("Installed version differs from project metadata")
+        _verify_installed_entry_points(python, command, directory, version)
         pin, untagged, release_env = release_fixture(directory, version)
         check_reviewed_updates(command, python, directory, pin, release_env)
         target = directory / "adopter"

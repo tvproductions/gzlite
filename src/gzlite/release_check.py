@@ -158,15 +158,7 @@ def _working_version(root: Path) -> str:
     return version
 
 
-def check_release_integrity(
-    root: Path,
-    *,
-    published: bool,
-    tags: Mapping[str, str],
-    releases: Mapping[str, str] | None,
-) -> list[dict[str, str]]:
-    """Return all observed version, tag, and optional publication discrepancies."""
-    current = _working_version(root)
+def _mirror_findings(root: Path, current: str) -> list[dict[str, str]]:
     project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
     mirrors = {"pyproject.toml": (project["project"].get("version"), current)}
     for path in _CATALOGS:
@@ -180,39 +172,62 @@ def check_release_integrity(
             else None
         )
         mirrors[path] = version, current
-    findings = [
+    return [
         _finding("version-mirror", path, f"expected {expected!r}, found {actual!r}")
         for path, (actual, expected) in mirrors.items()
         if actual != expected
     ]
+
+
+def _tag_findings(
+    root: Path,
+    version: str,
+    revision: str | None,
+    *,
+    published: bool,
+    releases: Mapping[str, str] | None,
+) -> list[dict[str, str]]:
+    tag = f"v{version}"
+    ref = f"refs/tags/{tag}"
+    if not revision:
+        return [_finding("missing-tag", tag, "dated release needs an annotated tag")]
+    if not git(root, "rev-parse", "--verify", f"{ref}^{{tag}}", check=False):
+        return [_finding("annotated-tag", tag, "the tag must be annotated")]
+    if (
+        git(root, "rev-parse", "--verify", f"{ref}^{{commit}}", check=False) != revision
+        or _version_at(root, revision, "bundle.json") != version
+    ):
+        return [_finding("tag-version", tag, f"{revision} does not declare {version}")]
+    findings = []
+    if version_key(version) >= _RELEASE_COMMIT_FLOOR:
+        findings.extend(_release_commit_findings(root, version, revision))
+    findings.extend(_major_prd_findings(root, version, revision))
+    if published and (releases is None or releases.get(tag) != revision):
+        findings.append(_finding("published-target", tag, f"expected a release at {revision}"))
+    return findings
+
+
+def check_release_integrity(
+    root: Path,
+    *,
+    published: bool,
+    tags: Mapping[str, str],
+    releases: Mapping[str, str] | None,
+) -> list[dict[str, str]]:
+    """Return all observed version, tag, and optional publication discrepancies."""
+    current = _working_version(root)
+    findings = _mirror_findings(root, current)
     versions = released_versions((root / "CHANGELOG.md").read_text(encoding="utf-8"))
     latest = max(versions, key=version_key, default=None)
     if latest is None or version_key(current) > version_key(latest):
         findings.append(_finding("version-ahead", "bundle.json", f"{current} is ahead of {latest}"))
     elif current != latest:
         findings.append(_finding("version-behind", "bundle.json", f"{current} is behind {latest}"))
-
     for version in sorted(versions, key=version_key):
         tag = f"v{version}"
-        ref = f"refs/tags/{tag}"
-        revision = tags.get(tag)
-        if not revision:
-            findings.append(_finding("missing-tag", tag, "dated release needs an annotated tag"))
-            continue
-        if not git(root, "rev-parse", "--verify", f"{ref}^{{tag}}", check=False):
-            findings.append(_finding("annotated-tag", tag, "the tag must be annotated"))
-            continue
-        if (
-            git(root, "rev-parse", "--verify", f"{ref}^{{commit}}", check=False) != revision
-            or _version_at(root, revision, "bundle.json") != version
-        ):
-            findings.append(_finding("tag-version", tag, f"{revision} does not declare {version}"))
-            continue
-        if version_key(version) >= _RELEASE_COMMIT_FLOOR:
-            findings.extend(_release_commit_findings(root, version, revision))
-        findings.extend(_major_prd_findings(root, version, revision))
-        if published and (releases is None or releases.get(tag) != revision):
-            findings.append(_finding("published-target", tag, f"expected a release at {revision}"))
+        findings.extend(
+            _tag_findings(root, version, tags.get(tag), published=published, releases=releases)
+        )
     return findings
 
 

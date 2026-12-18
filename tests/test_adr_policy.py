@@ -20,6 +20,34 @@ LOCAL = ".gzlite/architectural-decisions.md"
 URL = f"https://github.com/tvproductions/gzlite/blob/{REF}/{POLICY}"
 
 
+class _FailingPolicyStream:
+    def __init__(self, stream, failure, replacement, target):
+        self.stream = stream
+        self.failure = failure
+        self.replacement = replacement
+        self.target = target
+
+    def __enter__(self):
+        return self
+
+    def fileno(self):
+        return self.stream.fileno()
+
+    def write(self, data):
+        if self.failure == "write":
+            self.stream.write(data[:19])
+            raise OSError("fixture disk full during policy write")
+        return self.stream.write(data)
+
+    def __exit__(self, exc_type, exc, traceback):
+        self.stream.close()
+        if self.failure == "close":
+            if self.replacement:
+                self.target.unlink()
+                self.target.write_bytes(b"Concurrent replacement policy.\n")
+            raise OSError("fixture disk full during policy close")
+
+
 class ADRPolicyTests(unittest.TestCase):
     def setUp(self):
         assume_published_release(self)
@@ -204,39 +232,12 @@ class ADRPolicyTests(unittest.TestCase):
                 root = Path(directory).resolve()
                 target = root / LOCAL
 
-                class FailingPolicyStream:
-                    def __init__(self, stream, failure, replacement, target):
-                        self.stream = stream
-                        self.failure = failure
-                        self.replacement = replacement
-                        self.target = target
-
-                    def __enter__(self):
-                        return self
-
-                    def fileno(self):
-                        return self.stream.fileno()
-
-                    def write(self, data):
-                        if self.failure == "write":
-                            self.stream.write(data[:19])
-                            raise OSError("fixture disk full during policy write")
-                        return self.stream.write(data)
-
-                    def __exit__(self, exc_type, exc, traceback):
-                        self.stream.close()
-                        if self.failure == "close":
-                            if self.replacement:
-                                self.target.unlink()
-                                self.target.write_bytes(b"Concurrent replacement policy.\n")
-                            raise OSError("fixture disk full during policy close")
-
                 def open_policy(
                     path, *args, target=target, failure=failure, replacement=replacement, **kwargs
                 ):
                     stream = real_open(path, *args, **kwargs)
                     return (
-                        FailingPolicyStream(stream, failure, replacement, target)
+                        _FailingPolicyStream(stream, failure, replacement, target)
                         if path == target and args == ("xb",)
                         else stream
                     )

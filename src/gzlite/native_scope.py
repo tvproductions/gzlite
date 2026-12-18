@@ -34,11 +34,30 @@ def _table_identity(line: str) -> str | None:
     return identity if isinstance(identity, str) else None
 
 
+def _replace_enabled(
+    lines: list[str], start: int, setting: str, newline: str, expected: dict[str, Any]
+) -> str | None:
+    """Replace a table's enabled entry if the rendered change preserves TOML values."""
+    for index in range(start + 1, len(lines)):
+        line = lines[index]
+        if line.lstrip().startswith("["):
+            break
+        if not re.match(r"\s*enabled\s*=", line):
+            continue
+        comment = " #" + line.split("#", 1)[1].rstrip("\r\n") if "#" in line else ""
+        candidate = lines.copy()
+        candidate[index] = f"{setting}{comment}{newline}"
+        rendered = "".join(candidate)
+        if tomllib.loads(rendered) == expected:
+            return rendered
+    return None
+
+
 def _set_plugin_state(text: str, identity: str, active: bool) -> str:
     """Change one enabled boolean while retaining unrelated TOML bytes."""
     lines = text.splitlines(keepends=True)
     newline = "\r\n" if "\r\n" in text else "\n"
-    value = str(active).lower()
+    setting = f"enabled = {str(active).lower()}"
     expected = tomllib.loads(text)
     expected.setdefault("plugins", {}).setdefault(identity, {})["enabled"] = active
     for start, line in enumerate(lines):
@@ -46,21 +65,12 @@ def _set_plugin_state(text: str, identity: str, active: bool) -> str:
             continue
         if not lines[start].endswith("\n"):
             lines[start] += newline
-        end = next(
-            (i for i in range(start + 1, len(lines)) if lines[i].lstrip().startswith("[")),
-            len(lines),
-        )
-        for i in range(start + 1, end):
-            if re.match(r"\s*enabled\s*=", lines[i]):
-                comment = " #" + lines[i].split("#", 1)[1].rstrip("\r\n") if "#" in lines[i] else ""
-                candidate = lines.copy()
-                candidate[i] = f"enabled = {value}{comment}{newline}"
-                rendered = "".join(candidate)
-                if tomllib.loads(rendered) == expected:
-                    return rendered
-        lines.insert(start + 1, f"enabled = {value}{newline}")
+        rendered = _replace_enabled(lines, start, setting, newline, expected)
+        if rendered is not None:
+            return rendered
+        lines.insert(start + 1, f"{setting}{newline}")
         return "".join(lines)
-    return text + f"{newline}[plugins.{json.dumps(identity)}]{newline}enabled = {value}{newline}"
+    return text + f"{newline}[plugins.{json.dumps(identity)}]{newline}{setting}{newline}"
 
 
 def codex_scope(
