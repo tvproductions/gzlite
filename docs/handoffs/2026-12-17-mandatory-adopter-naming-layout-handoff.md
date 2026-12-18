@@ -1,16 +1,33 @@
 # GZ Lite mandatory adopter naming and layout handoff — December 17, 2026
 
-## Resume here
+## Resume here — December 18, 2026
 
-GZ Lite 0.27.0 shipped the naming and layout rollout, publisher cognitive
-remediation and dependency refresh on December 18. The release notes record
-the embedded XPPython3 deferral and disabled Backplane. Live Codex and Claude
-catalog activation requires separate project-scoped authority. The active
-roadmap carries the remaining native qualification work.
-[Release verification](#release-and-checkout) · [Roadmap](../../ROADMAP.md#close-remaining-nativeplatform-proof-gaps)
+Pick up Windows CLI qualification when a Windows host is available. Verify
+repository-scoped skill materialization, discovery and invocation against
+the selected catalog and exact component revisions. Record the Windows and
+CLI versions, root and nested results, an outside-project control, and
+evidence that user settings were preserved. Use the older v0.4.0 Windows
+result as a historical control and the current macOS CLI receipt as a protocol
+reference.
+[Roadmap](../../ROADMAP.md#close-remaining-nativeplatform-proof-gaps) ·
+[Native discovery](../structure.md#native-development-skills) ·
+[Windows control](../evidence/2026-10-18-codex-discovery-verified.md) ·
+[macOS CLI receipt](../evidence/2026-12-17-native-platform-discovery.md#codex-cli-01780-passed)
+
+GZ Lite 0.27.0 is published at `6d6b8bedf0e09e62d25f59578e495f25b7ba2727`.
+The release and roadmap archive are complete. The verified `main` baseline
+before this handoff was `22db4d2bdf36c4572f0a81f3d186fb0b627e3d46`. No
+subsequent release target is selected. Revisit embedded XPPython3 when a
+simulator host is available. Backplane remains disabled pending upstream
+readiness and explicit adoption. Live catalog activation requires separate
+project-scoped authority.
+[Release verification](#release-and-checkout) ·
+[Post-publication CI](https://github.com/tvproductions/gzlite/actions/runs/50259404657)
+
+## Published rollout scope
 
 The maintainer selected mandatory rollout of the completed naming and layout
-pilot for both Python adopter lanes. The selected minor target is **0.27.0**.
+pilot for both Python adopter lanes for **0.27.0**.
 The maintainer approved proceeding with the
 [rollout design](../superpowers/specs/2026-12-17-mandatory-adopter-naming-layout-design.md)
 and its [implementation plan](../superpowers/plans/2026-12-17-mandatory-adopter-naming-layout.md)
