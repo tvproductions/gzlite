@@ -175,8 +175,10 @@ The same required target baseline and acceptance apply to all three cases.
    This lists top-level responsibilities, not an exhaustive source audit. Read
    the actual code and make a migration mapping in the existing project backlog:
    requirement, current state, intended change, owner, behavior check and rollback.
-3. Choose a lane and assess all A01–A18 rows. Retain original dependency intent,
-   extras/groups/markers, source precedence, commands and persisted formats.
+3. Choose a lane and assess each row in the
+   [acceptance matrix](engineering/astral-acceptance.md#requirement-and-evidence-matrix).
+   Retain original dependency intent, extras/groups/markers, source precedence,
+   commands and persisted formats.
    Map flat imports to installed `src/` packaging where needed. Preserve public
    behavior through meaningful unittest checks before and after each slice.
 4. [Preview, apply, and check project configuration](adoption-workflow.md#apply-project-configuration).
@@ -253,7 +255,7 @@ Lane (lite/heavy), selection evidence and intended component stack:
 Old starter version/SHA -> target published version/SHA:
 Python/tool versions, verification date and supported environments:
 Configuration result:
-Python A01-A18 results and per-requirement evidence:
+Python acceptance matrix results and per-requirement evidence:
 Required analysis results, scope, findings and applicability:
 Native discovery result; deferred Backplane readiness:
 Migration tasks remaining, owner and rollback:

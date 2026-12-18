@@ -14,9 +14,11 @@ The order reflects priority.
 ### Mandatory Python adopter naming and layout
 
 Promote the verified Python naming and layout pilot to mandatory adopter
-policy in 0.27.0. The rollout design is pending approval. The broader Ruff
-and ty proposal, majority-rule quota, and wider remediation remain deferred.
+policy in 0.27.0. Follow the approved rollout design and its verification
+record. The broader Ruff and ty proposal, majority-rule quota, and wider
+remediation remain deferred.
 [Rollout design](docs/superpowers/specs/2026-12-17-mandatory-adopter-naming-layout-design.md) ·
+[Rollout handoff](docs/handoffs/2026-12-17-mandatory-adopter-naming-layout-handoff.md) ·
 [Worked workspace pilot](examples/field-workspace/README.md) ·
 [Proposal evidence](docs/evidence/2026-11-14-naming-layout-proposal.md) ·
 [House policy](docs/engineering/naming-and-layout.md)

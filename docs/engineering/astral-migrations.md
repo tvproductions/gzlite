@@ -15,8 +15,12 @@ through the existing maintenance workflow before recording project pins.
 
 For the newer Python 3.14.11 workspace qualification, see the
 [worked house naming and layout migration](../../examples/field-workspace/README.md).
-It exercises role folders, Ruff and ty discovery, per-member runtime
-declarations, and verified installed wheels.
+It exercises the A19 controls for role folders, stable Ruff `N`, ty discovery,
+per-distribution runtime declarations and installed wheels. Use it for the
+mandatory rollout. The October workspace below documents the earlier migration
+and does not establish A19 acceptance. When adapting the newer fixture, use
+the actual role folders and member count. Keep standalone projects standalone,
+and require a script entry point only when the application exposes a CLI.
 
 ## Shared configuration for every after tree
 
@@ -443,7 +447,7 @@ Rollback in a real project restores the reviewed source/configuration/lock
 revision together, recreates the prior environment and reruns the characterized
 behavior. It does not delete preserved operational inputs/products or overwrite
 unrelated work. In these examples, unchanged before trees are the rollback
-control. Record remaining host/platform/deployment work through A01–A18;
+control. Record remaining host/platform/deployment work through A01–A19;
 successful example execution is not a real adopter acceptance claim.
 
 ## Execution evidence

@@ -50,6 +50,7 @@ actual result or a reasoned applicability decision, not merely a command to run.
 | A16 | Deployment/dynamic/native builds have applicable verification | Alignment; uv build/container guidance | Non-editable deployment behavior, target runtime/ABI, build isolation/input/cache-key decisions and actual product evidence |
 | A17 | Exports and standalone script/tool environments have explicit consumers/contracts | uv project/export/script/tool guidance | Consumer, generation command/groups, separate lock/pins where used, artifact test; uv.lock remains project authority |
 | A18 | Exceptions and wider Python engineering obligations remain visible | Python policy; alignment; existing project authority | Owned evidence/revisit, on-demand tooling gaps, code-currency decisions and separate host runtime evidence |
+| A19 | Both Python lanes enforce naming and verify direct runtime declarations. Applicable pure-Python workspaces meet the house layout | [Naming and layout](naming-and-layout.md) | Effective Ruff `N` and ty settings, routine unittest results, deliberate failures, and clean installed artifacts |
 
 This matrix binds the existing policies together; it does not replace their full
 content. For example, A18 does not waive required on-demand selections simply
@@ -133,6 +134,27 @@ development environment. See [uv locking/syncing](https://docs.astral.sh/uv/conc
 
 ## Verify artifacts and applicable variants
 
+For A19, apply the policy at new adoption and reconcile when existing adopters
+take the policy. Check stable Ruff `N` in effective root settings and at
+representative source paths. Run ty for the selected family and verify that a
+deliberate naming violation fails Ruff. Keep the project's routine unittest
+entry point and verify its passing and deliberate-failure controls:
+
+- For workspaces in scope, check the packaged root, one root lock, role folders
+  and member names. Reject invalid member paths and normalized distribution
+  name collisions. Record layout applicability for standalone projects.
+- Check each distribution's own `[project.dependencies]`, including the root
+  and imports under `TYPE_CHECKING`. A missing direct requirement must fail
+  even if the distribution is present through the environment, an extra or a
+  development group. Exercise incomplete scans and ambiguous ownership. Record
+  the inventory and reached-path evidence for applicable dynamic imports.
+
+Use the [worked workspace controls](../../examples/field-workspace/README.md)
+as a reference. Verify direct requirements and public behavior in the installed
+artifacts. Preserve public spellings, settings and authorities. Record any
+demonstrated compatibility exception through the existing project process.
+An unresolved applicable gap blocks strict acceptance.
+
 Build using `uv build --no-sources` before accepting a distribution/release.
 Keep the default sdist-to-wheel path. Inspect both inventories and metadata,
 including package resources, licenses, typing data and runtime dependencies.
@@ -155,7 +177,7 @@ Do not treat a no-deps smoke check as general dependency resolution proof.
 | --- | --- |
 | Typed library | Include and inspect `py.typed`; test installed public API and the supported consumer typing surface. Pure stub packages use their documented stub layout instead of invented runtime modules. |
 | Intentional namespace | Use documented backend namespace configuration and wheel/import checks. Do not add `__init__.py` to a shared namespace parent just to match an ordinary-package example. |
-| Workspace | Identify packaged/project root versus non-project coordinator; select `--package`/`--all-packages` explicitly. A root without `[project]` installed all members by default in the pinned Windows proof. Verify each built member with only declared runtime dependencies, then the combined system. |
+| Workspace | Apply the packaged-root requirement to applicable pure-Python workspaces. Reconcile existing unpackaged coordinators or record a compatibility exception. Select `--package`/`--all-packages` explicitly. Verify each built member with only declared runtime dependencies, then the combined system. |
 | Incompatible environments/families | Use independent projects/environments and explicit dependency boundaries; a shared lock cannot make conflicting requirements compatible. |
 | Published dependency ranges | Exercise claimed lower bounds separately from current exact development pins, or record an evidenced limitation. Keep routine tool pins unchanged; run the project's unittest behavior against the intended runtime dependency selection. |
 | Private index, URL or Git dependency | Record source identity, named explicit-index/default/fallback decisions and immutable revision where required. Review unsafe index strategies; keep credentials outside committed metadata and evidence. |

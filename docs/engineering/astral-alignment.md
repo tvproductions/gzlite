@@ -142,9 +142,11 @@ uv dependencies by both pre-commit and CI. Select strict Ruff rules deliberately
 review each added family and fix findings rather than selecting every rule or
 adding blanket ignores. The starter selects errors/imports, modern Python,
 bugbear, simplification and Ruff-specific rules (`E4`, `E7`, `E9`, `F`, `I`,
-`UP`, `B`, `SIM`, `RUF`). The formatter controls formatting. C901 and deeper
-analysis run at adoption/release acceptance and on demand under the Python
-policy, outside the four routine hooks and routine CI. These selections
+`UP`, `B`, `SIM`, `RUF`). Both Python adopter lanes add stable Ruff `N`
+under the [naming and layout policy](naming-and-layout.md). The formatter
+controls formatting. C901 and deeper analysis run at adoption/release acceptance
+and on demand under the Python policy, outside the four routine hooks and
+routine CI. These selections
 are our reviewed baseline; Astral does not mandate this exact set. See
 [Ruff rule selection](https://docs.astral.sh/ruff/linter/#rule-selection).
 
@@ -172,7 +174,10 @@ verify built members independently at actual packaging/release boundaries.
 
 Use uv workspaces when interconnected packages in one repository can share a
 resolution and environment. Each runtime member owns its `pyproject.toml` and `src/`
-package; a coordinator without `[project]` need not invent a runtime package.
+package. Applicable pure-Python adopter workspaces use a real packaged root
+and distribution-named member folders under `applications/` or `libraries/`.
+Reconcile existing unpackaged coordinators or record an evidenced compatibility
+exception under the [house layout](naming-and-layout.md#12-packaged-root-and-role-folders).
 The root declares `[tool.uv.workspace]` membership and owns the shared
 lock. Declare member dependencies explicitly, using workspace sources where
 appropriate. Verify members independently as installed artifacts as well as
@@ -182,7 +187,7 @@ For an invented application, the root configuration declares membership:
 
 ```toml
 [tool.uv.workspace]
-members = ["services/api", "services/worker", "packages/shared_utils"]
+members = ["applications/example-api", "applications/example-worker", "libraries/example-shared-utils"]
 ```
 
 Each directory contains its own `pyproject.toml` and package under `src/`.

@@ -4,17 +4,47 @@
 
 The maintainer selected mandatory rollout of the completed naming and layout
 pilot for both Python adopter lanes. The selected minor target is **0.27.0**.
-The exact [rollout design](../superpowers/specs/2026-12-17-mandatory-adopter-naming-layout-design.md)
-was presented for approval. That approval remained pending at this checkpoint.
-Check the project conversation for the decision. Once approved, use
-`superpowers:writing-plans` to turn the design's adoption and verification
-requirements into an implementation plan. Use the existing adopter
-instructions, Python policy and acceptance guide as the delivery surfaces.
+The maintainer approved proceeding with the
+[rollout design](../superpowers/specs/2026-12-17-mandatory-adopter-naming-layout-design.md)
+and its [implementation plan](../superpowers/plans/2026-12-17-mandatory-adopter-naming-layout.md)
+in the project conversation. The rollout uses the existing adopter instructions,
+Python policy and Astral acceptance guide. A19 records the new verification
+obligations for both Python lanes.
 
 The [worked workspace](../../examples/field-workspace/README.md#observed-qualification)
 owns the pilot evidence. Publisher-wide lint changes, the broader Ruff and ty
-proposal and the rule quota remain deferred. This checkpoint saves scope and
-design. Implementation and the rollout acceptance checks are pending.
+proposal and the rule quota remain deferred.
+
+## Rollout verification
+
+The candidate delivers the mandatory naming, layout and direct runtime
+declaration guidance in the generated instructions, with A19 in the Astral
+acceptance matrix. The publisher's four hooks, bundle and both native catalog
+checks, packaged-resource parity, source-independent build and isolated
+distribution verifier passed. The prior publisher test run reported 556 tests
+with two skips. The final four-hook run passed after the reviewed files settled.
+A clean installed CLI wrote the revised guidance using an invented release
+fixture. The published 0.26.0 fragment failed the new-content control.
+
+The managed Python 3.14.11 worked workspace passed its four hooks and effective
+Ruff and ty checks at the root and in both member roles. Deliberate controls
+rejected invalid names and types, invalid member paths, normalized distribution
+collisions, missing runtime declarations for root and member imports,
+optional/dev-only and `TYPE_CHECKING` dependency omissions, ambiguous and
+missing ownership, malformed source and missing configured members. After
+restoration the suite passed. Independent and combined clean wheel installs
+verified public behavior and declared requirements.
+
+The standalone X-Plane baseline and the declaration check's syntax and
+standard-library API probe passed on managed Python 3.12.16. Embedded XPPython3
+and Backplane acceptance remain open. The publisher's locked cognitive
+measurement still reported 60 functions above 15, with zero measurement
+errors. The rollout changed no Python in that measured scope. Release
+acceptance remains conditional.
+[Implementation plan](../superpowers/plans/2026-12-17-mandatory-adopter-naming-layout.md) ·
+[Acceptance matrix](../engineering/astral-acceptance.md#requirement-and-evidence-matrix) ·
+[Worked controls](../../examples/field-workspace/README.md#exercise-the-enforcement) ·
+[Publisher preflight](../evidence/2026-12-16-0.26.0-release.md#december-17-release-analysis)
 
 ## CLI qualification
 
@@ -33,9 +63,9 @@ Windows CLI, embedded XPPython3 and Backplane evidence remain open.
 
 The published baseline is `v0.26.0` at
 `e262de8495a8c1e75c03095137ad286bb2988f84`. Version mirrors remain at 0.26.0
-until an authorized release commit. This checkpoint follows fetched `main`
-at `e6d01035694eb9b374d52a6f46dd0c8012558519`. An isolated Codex CLI 0.178.0
-profile verified the exact tracked catalog after the fast-forward. It found
+until an authorized release commit. The rollout work is based on synchronized
+`main` at `2678dd39e8c85b76cbf5d16a2cc1c58c646b938e`. An isolated Codex CLI
+0.178.0 profile verified the exact tracked catalog after that fast-forward. It found
 all four required sync and development skill identities and 37 selected
 skills at the root and in `src/`, with zero from the catalog outside.
 

@@ -157,7 +157,7 @@ For Python work read `docs/engineering/python.md`. Meet
 `docs/engineering/astral-alignment.md` and complete
 `docs/engineering/astral-acceptance.md` at adoption and affected reconciliation,
 using its worked migrations. Use `src/` packaging, uv_build for pure Python,
-installed imports, entry points for apps and `py.typed` for typed libraries.
+installed imports, entry points for CLI apps and `py.typed` for typed libraries.
 Centralize shared settings in root `pyproject.toml`, commit `uv.lock` and ignore
 `.venv`. For multi-package work, apply
 `docs/engineering/astral-alignment.md#workspaces` before changing workspace
@@ -168,6 +168,25 @@ Configuration-only work reports remaining refactoring. Verify effective
 configuration, tool/runtime provenance, exact environments, and source-independent
 builds and clean installed behavior. Record configuration, Python acceptance
 and native discovery separately. Evidenced departures need an owner and revisit.
+
+Apply `docs/engineering/naming-and-layout.md` in both Python adopter lanes.
+Enable stable Ruff `N` alongside the existing selection in root `pyproject.toml`
+and run ty for the selected Python family. Keep standalone projects standalone.
+For applicable pure-Python workspaces, use a packaged root, one root lock and
+`applications/` or `libraries/` role folders with member folder names matching
+their distribution names. Reject invalid member paths and normalized distribution
+name collisions through the project's routine unittest entry point.
+
+Through that same entry point, verify each distribution's direct runtime
+declarations in its own `[project.dependencies]`, including the root and imports
+under `TYPE_CHECKING`. Fail missing declarations, ambiguous import ownership and
+incomplete scans. Optional and development groups do not satisfy direct runtime
+declarations. Inventory dynamic imports and exercise their reachable paths.
+Record passing and deliberate-failure controls and clean installed-artifact
+results in `docs/engineering/astral-acceptance.md`'s project-owned record.
+Apply at new adoption and reconcile when existing adopters take this policy.
+Preserve public contracts, settings and project authorities. Resolve gaps or
+record an evidenced compatibility exception before claiming strict acceptance.
 
 At adoption and when defining or changing a product's deployment or
 configuration boundary, apply ADR-0002, `docs/project-configuration.md` and

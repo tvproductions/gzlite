@@ -1,13 +1,12 @@
 # House naming and Python workspace layout
 
-**0.11.0 implementation guidance — November 17, 2026.**
-Reconciled with approved application-foundations design edition 3 and
-[ADR-0002 edition 2](../decisions/ADR-0002-002-runtime-configuration-boundary.md).
-All 15 topics below are agent guidance with informed operator departures,
-except the explicitly selected runtime rejection of spaced paths and existing
-mandatory engineering requirements. Imperative style states the recommended
-action; it does not activate the deferred tool patch or a new architectural gate.
-Preserve public names and external schemas through reviewed migration.
+The 0.27.0 rollout requires stable Ruff `N`, the pure-Python workspace layout
+and project-owned layout and runtime declaration checks in both adopter lanes.
+The other conventions retain their existing guidance or mandatory status,
+including the runtime rejection of spaced paths. Preserve public names and
+external schemas through reviewed migration. Follow
+[ADR-0002 edition 2](../decisions/ADR-0002-002-runtime-configuration-boundary.md)
+for the runtime configuration boundary.
 
 This is GZ Starter's concrete interpretation of the cited documentation as read
 on **2026-11-14**. The uv workspace and init pages display **2026-11-12**;
@@ -20,19 +19,17 @@ Superpowers or unrelated Backplane consumers.
 
 ## Approach and boundaries
 
-Keep one policy page, root-owned configuration, explicit member metadata and
-project-owned verification. Prefer the existing deptry tool plus a bounded
-unittest declaration check over a new dependency-management service. Keep
+Keep root-owned configuration, explicit member metadata and project-owned
+verification. Run deptry at the applicable analysis gates and a bounded
+unittest declaration check at the routine gate. Keep
 Ruff check/format, ty and unittest as the four routine checks. Keep the other
 engineering analyzers on demand. No ledger, new skill or maintenance framework
 is introduced. Generic engineering and maintenance remain owned by gz-skills.
 GZ Lite supplies its template-update skill, `gzl-update`.
 
-The alternative of retaining the tools' varied defaults would not express the
-operator's selected consistency standard. Per-member copied tool configurations
-would create drift; root ownership with verified discovery avoids that. This
-proposal follows the operator's role-folder choice instead of imposing a
-`packages/` folder because it appears in an upstream example.
+Use role folders for applicable adopter workspaces and verify discovery from
+the root and member directories so copied tool configuration cannot mask
+drift.
 
 ## 1. Distribution and project folder names
 
@@ -78,9 +75,8 @@ Use snake_case for functions, methods, parameters, variables and ordinary
 attributes; CapWords for classes; SCREAMING_SNAKE_CASE for constants. Give
 project-defined error exceptions names ending in `Error`. Preserve Python's
 specified special methods and external API spellings at explicit boundaries.
-Review names using the stable pep8-naming N rules as a reference. The broader
-activation patch remains deferred; current root selections are authoritative.
-Preserve unittest method spellings and reviewed suppressions.
+Enforce names using stable Ruff `N` rules in both adopter lanes. Preserve
+unittest method spellings and reviewed compatibility exceptions.
 
 N801–N818 and N999 cover class/function/argument/local/module names, several
 mixed-case/import patterns, method parameters and error suffixes. They do not
@@ -204,9 +200,10 @@ Canonical: [uv module derivation](https://docs.astral.sh/uv/concepts/build-backe
 
 ## 10. Reviewed Ruff and ty selection
 
-Keep the routine Ruff E4/E7/E9/F/I/UP/B/SIM/RUF selection and the four hook
-categories. Apply the [reviewed ty enforcement](python.md#ty-enforcement) in
-both Python adopter lanes. The separate
+Add stable Ruff `N` alongside E4/E7/E9/F/I/UP/B/SIM/RUF in both adopter lanes.
+Keep the four hook categories and apply the [reviewed ty enforcement](python.md#ty-enforcement)
+for the selected interpreter family. Check effective Ruff settings from
+representative root and member source paths. The separate
 [November 14 rule proposal](../evidence/2026-11-14-naming-layout-proposal.md)
 remains deferred.
 
@@ -272,10 +269,13 @@ example-shared = { workspace = true }
 
 Select pure-Python packaged projects using uv_build; do not use extension
 modules or bare/no-package projects in this house layout. uv documents other
-options, including disabling packaging; they are excluded by this choice,
-not unsupported by uv. Existing non-project coordinators in the worked
-migrations require explicit reconciliation before policy activation. Preserve
-their old evidence as history, not as acceptance of this new contract.
+options, including disabling packaging. For an existing unpackaged coordinator,
+reconcile where the root represents a real distribution or document a
+compatibility exception. Select only the role folders and member paths the
+project uses. Test resolved membership, reject invalid member paths and
+normalized distribution name collisions, and validate intended package roots.
+The [worked workspace](../../examples/field-workspace/README.md) uses both
+roles and one CLI, so adapt its role and script assertions to the project.
 
 Canonical: [uv workspaces](https://docs.astral.sh/uv/concepts/projects/workspaces/) — checked 2026-11-14; page 2026-11-12.
 Canonical: [uv initialization choices](https://docs.astral.sh/uv/concepts/projects/init/) — checked 2026-11-14; page 2026-11-12.
@@ -325,18 +325,18 @@ uv run --locked python -m unittest discover -s tests -v
 Reconcile the selected dependency groups if the real project has incompatible
 ones; do not silently omit a required group. Include every member's test roots
 through explicit unittest discovery/aggregation; a root tests directory does
-not discover arbitrary member tests automatically. Prove a negative lint/type
-control inside an application and a library, including invocation from a member
-directory. Verify environment, source roots and installed imports rather than
-adding source-path hacks. Inspect Ruff --show-settings for both owners and
-observe ty's actual diagnostics; configuration presence alone is insufficient.
+not discover arbitrary member tests automatically. Check representative root
+sources and each present member role. For workspaces, also invoke the controls
+from representative member directories. Inspect Ruff `--show-settings`, run
+negative lint and type controls, and verify environment, source roots and
+installed imports.
 
 Canonical: [uv shared workspace behavior](https://docs.astral.sh/uv/concepts/projects/workspaces/) — checked 2026-11-14; page 2026-11-12.
 Canonical: [Ruff discovery/inheritance](https://docs.astral.sh/ruff/configuration/#config-file-discovery) — checked 2026-11-14.
 Canonical: [ty discovery/precedence](https://docs.astral.sh/ty/configuration/) — checked 2026-11-14; page 2026-11-13.
 Canonical: [ty command-line configuration](https://docs.astral.sh/ty/reference/cli/) — checked 2026-11-14.
 
-## 15. Check each member's declared imports
+## 15. Check each distribution's declared imports
 
 Every adopter must fail verification when its runtime source imports an external
 distribution or sibling member absent from its own `[project.dependencies]`.
@@ -355,16 +355,16 @@ uv run --locked --group hygiene deptry libraries/example-shared/src --config lib
 
 Keep deptry outside the four routine hooks as already required; run it at
 adoption/release acceptance and on demand. Add a project-owned unittest
-contract for per-member declarations to the existing routine unittest category,
-not a fifth hook. The test must discover root plus the two member globs, parse
-all member source imports with stdlib AST (including TYPE_CHECKING branches),
+contract for per-distribution declarations to the existing routine unittest
+entry point. Discover the root and all configured members, if any. Parse
+all applicable runtime source imports with stdlib AST (including TYPE_CHECKING branches),
 exclude only stdlib and that member's own import package, map external modules
 to distributions and sibling modules to their owning member, normalize names,
-and compare to that member's direct dependencies. Fail on unmapped/ambiguous
-modules, syntax/discovery errors or a zero-member scan; do not treat them as
-stdlib or first party. Validate installed metadata and explicit mappings against
-member metadata/uv_build overrides. Keep test-only dependencies in a separately
-identified test scope, not in runtime allowances. Reject undeclared sibling
+and compare to the importing distribution's direct dependencies. Fail on
+unknown or ambiguous ownership, syntax or discovery errors, missing expected
+source, and missing configured workspace members. Validate installed metadata
+and explicit mappings against member metadata and uv_build overrides. Keep
+test-only dependencies in a separately identified test scope. Reject undeclared sibling
 imports even when its distribution is installed. Ordinary relative imports
 stay within the owning package; cross-package absolute imports need declarations.
 
@@ -372,18 +372,14 @@ Deptry alone does not fully satisfy that literal rule: optional dependencies
 can count as declared, and its documented extraction skips some TYPE_CHECKING
 imports. Dynamic/plugin imports need an explicit inventory and reached-path
 checks. If that evidence is missing, record UNKNOWN and block acceptance of
-this declaration-isolation requirement; documenting a gap is not a waiver. Do
-not claim arbitrary dynamic-import proof from AST scanning. These are bounded test requirements, not a new CLI,
-service, ledger or generic maintenance helper. Their implementation remains
-pending in this proposal.
+this declaration-isolation requirement. Use the [worked workspace](../../examples/field-workspace/README.md#exercise-the-enforcement)
+to reproduce the static declaration controls.
 
-Required acceptance controls: declared external and sibling imports pass;
-omitting either fails despite shared installation; an optional/dev-only
-allowance cannot authorize a runtime direct dependency; TYPE_CHECKING imports,
-unknown mappings, malformed source and missed member discovery cannot silently
-pass. On 2026-11-14 the disposable deptry control passed with `packaging` and
-`example-shared` declared, and failed with DEP003/DEP001 respectively after
-removing both. That proves those two cases, not the additional unittest contract.
+Confirm that applicable declared external and sibling imports pass and that
+omitting a declaration fails even with the dependency installed. Exercise
+optional and development-only declarations, `TYPE_CHECKING` imports, unknown
+mappings and malformed source. Where members exist, also exercise missed member
+discovery.
 
 Canonical: [uv dependency-isolation limitation](https://docs.astral.sh/uv/concepts/projects/workspaces/#when-not-to-use-workspaces) — checked 2026-11-14; page 2026-11-12.
 Canonical: [deptry extraction/configuration](https://deptry.com/usage/) — checked 2026-11-14.
@@ -395,10 +391,13 @@ Canonical: [deptry declaration sources](https://deptry.com/supported-dependency-
 Inventory distributions, modules, commands, environment names, settings schemas,
 member roles, paths, automation and serialized contracts before changing them.
 Preview a mapping to guidance, including preserved compatibility spellings.
-Existing formats and layouts need reviewed migration or an informed operator
-departure; never rename files, rewrite data keys or migrate an adopter as an
-incidental starter update. Resolve old/new key conflicts explicitly and preserve
-external schemas, historical evidence, data and existing authorities.
+Apply mandatory checks at new adoption. Existing adopters review and reconcile
+when they take this policy. Preserve project settings, external schemas,
+historical evidence, data, public contracts and existing authorities. Resolve
+old/new key conflicts explicitly. When an established import, command spelling,
+framework override or layout requires a compatibility exception, record the
+constraint, evidence, owner and revisit condition in the existing project
+authority. Resolve applicable gaps before claiming strict acceptance.
 
 The starter retains its public skills_first_starter import, compatibility command,
 marketplace identities and provenance paths. The reference under examples is a
@@ -407,14 +406,11 @@ and is independently packaged solely for worked delivery verification.
 
 ## Version, acceptance and future maintenance
 
-Published baseline is 0.10.0; pending target is 0.11.0 / minor under the existing
-application-foundations scope. This work reconciles all 15 topics as guidance,
-implements the selected path rule and supplies bounded worked evidence. It
-does not activate the deferred Ruff/ty patch, impose a quota, publish a release,
-qualify all platforms or migrate real adopters. See the [approved design](../superpowers/specs/2026-11-16-application-foundations-design.md)
-for the complete GZKit disposition and exclusions. The
-[intake](../superpowers/specs/2026-11-14-naming-layout-policy-intake.md) preserves
-the original request and earlier proposals.
+The [0.27.0 rollout design](../superpowers/specs/2026-12-17-mandatory-adopter-naming-layout-design.md)
+defines the adoption and acceptance scope. The broader Ruff and ty proposal and
+rule quota remain deferred. The [application-foundations design](../superpowers/specs/2026-11-16-application-foundations-design.md)
+and [historical intake](../superpowers/specs/2026-11-14-naming-layout-policy-intake.md)
+record the original scope and GZKit disposition.
 
 During authorized maintenance, compare applicable official documentation,
 effective tool settings, actual runtime behavior and changed consumer evidence.
