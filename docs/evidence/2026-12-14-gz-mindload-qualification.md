@@ -50,4 +50,4 @@ preflight and after affected refactors, compare the same scope with this
 baseline. Keep new or increased violations visible and reduce existing ones
 through bounded work. The failed measurement retains conditional acceptance
 at the existing ceiling. Adopters need their own installed provenance and
-measurement. [Remediation scope](../../ROADMAP.md#reduce-measured-cognitive-complexity)
+measurement. [Remediation scope](https://github.com/tvproductions/gzlite/blob/v0.27.0/ROADMAP.md#reduce-measured-cognitive-complexity)

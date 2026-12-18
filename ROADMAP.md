@@ -5,23 +5,13 @@ for individual work, the [changelog](CHANGELOG.md) for shipped changes, and
 [GZ Lite 0.24.0's tagged roadmap](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md)
 for earlier release scopes and verification evidence. The completed template
 update and rollback milestones are in the
-[0.26.0 release evidence](docs/evidence/2026-12-16-0.26.0-release.md).
+[0.26.0 release evidence](docs/evidence/2026-12-16-0.26.0-release.md). The adopter
+naming and layout rollout and publisher cognitive remediation are in the
+[0.27.0 release record](docs/handoffs/2026-12-17-mandatory-adopter-naming-layout-handoff.md#release-and-checkout).
 
 ## Next work, in recommended order
 
 The order reflects priority.
-
-### Mandatory Python adopter naming and layout
-
-Promote the verified Python naming and layout pilot to mandatory adopter
-policy in 0.27.0. Follow the approved rollout design and its verification
-record. The broader Ruff and ty proposal, majority-rule quota, and wider
-remediation remain deferred.
-[Rollout design](docs/superpowers/specs/2026-12-17-mandatory-adopter-naming-layout-design.md) ·
-[Rollout handoff](docs/handoffs/2026-12-17-mandatory-adopter-naming-layout-handoff.md) ·
-[Worked workspace pilot](examples/field-workspace/README.md) ·
-[Proposal evidence](docs/evidence/2026-11-14-naming-layout-proposal.md) ·
-[House policy](docs/engineering/naming-and-layout.md)
 
 ### Close remaining native/platform proof gaps
 
@@ -88,16 +78,6 @@ any remaining root build-only coverage and embedded-host verification
 questions. Keep adopter schedules and approvals project-owned.
 [Dependabot scope](docs/engineering/dependabot.md)
 
-### Reduce measured cognitive complexity
-
-The 0.27.0 candidate resolves the publisher's measured violations. Recheck
-the candidate at release preflight, compare affected scope with the baseline,
-and keep the ceiling at 15. Review a separately supported route for standalone
-Python 3.12 and embedded XPPython3 if required.
-[Candidate evidence](docs/handoffs/2026-12-17-mandatory-adopter-naming-layout-handoff.md#0270-acceptance-follow-up) ·
-[Publisher baseline](docs/evidence/2026-12-14-gz-mindload-qualification.md) ·
-[Acceptance policy](docs/engineering/cognitive-integration.md#completion-still-required)
-
 ## Unscheduled upstream dependencies
 
 ### Backplane readiness
@@ -113,6 +93,12 @@ released coverage for Python-version idiom and standard-library review before
 adding workflow routing. Keep cohesion and its verification adopter-owned.
 Refresh applicable [on-demand evidence](docs/engineering/python.md#adoptionrelease-analysis-and-on-demand-hygiene)
 against the actual candidate at release preparation.
+
+The broader Ruff and ty proposal, majority-rule quota and wider naming
+remediation remain deferred. Review a separately supported cognitive
+measurement route for standalone Python 3.12 and embedded XPPython3 if needed.
+[Naming proposal](docs/evidence/2026-11-14-naming-layout-proposal.md) ·
+[Cognitive policy](docs/engineering/cognitive-integration.md#completion-still-required)
 
 ## Later extensions requiring separate design
 

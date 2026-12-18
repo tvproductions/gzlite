@@ -2,17 +2,12 @@
 
 ## Resume here
 
-At the December 18 continuation checkpoint, the naming and layout rollout,
-publisher cognitive remediation, and dependency refresh are ready to carry
-forward into 0.27.0 release preparation. The candidate passed the local
-preflight and exact-commit CI recorded below. The maintainer deferred
-embedded XPPython3 verification past 0.27.0. Backplane adoption and
-combined-stack verification remain outside the release scope. Carry both
-limitations into the release notes. Live Codex and Claude catalog activation
-requires separate project-scoped authority. The disposable 0.27.0 rehearsal
-passed as recorded below. Repeat the applicable
-[release acceptance gates](../versioning.md#preparing-and-publishing-a-release)
-on the release commit when publication is authorized.
+GZ Lite 0.27.0 shipped the naming and layout rollout, publisher cognitive
+remediation and dependency refresh on December 18. The release notes record
+the embedded XPPython3 deferral and disabled Backplane. Live Codex and Claude
+catalog activation requires separate project-scoped authority. The active
+roadmap carries the remaining native qualification work.
+[Release verification](#release-and-checkout) · [Roadmap](../../ROADMAP.md#close-remaining-nativeplatform-proof-gaps)
 
 The maintainer selected mandatory rollout of the completed naming and layout
 pilot for both Python adopter lanes. The selected minor target is **0.27.0**.
@@ -218,16 +213,27 @@ Windows CLI, embedded XPPython3 and Backplane evidence remain open.
 
 ## Release and checkout
 
-The published baseline is `v0.26.0` at
-`e262de8495a8c1e75c03095137ad286bb2988f84`. Version mirrors remain at 0.26.0
-until an authorized release commit. The rollout work is based on synchronized
+The previous published baseline was `v0.26.0` at
+`e262de8495a8c1e75c03095137ad286bb2988f84`. The rollout work started from synchronized
 `main` at `2678dd39e8c85b76cbf5d16a2cc1c58c646b938e`. An isolated Codex CLI
 0.178.0 profile verified the exact tracked catalog after that fast-forward. It found
 all four required sync and development skill identities and 37 selected
 skills at the root and in `src/`, with zero from the catalog outside.
 
-On resume, fetch `origin/main` and recheck the exact tip and published tag if
-the candidate changes. The earlier overlapping roadmap review is preserved
-in a local stash, and the superseded December 16 preview drafts remain local.
+The annotated `v0.27.0` tag and GitHub release identify
+`6d6b8bedf0e09e62d25f59578e495f25b7ba2727`. The version mirrors and installed
+CLI report 0.27.0. The local release gate passed with uv 0.14.0 and managed
+CPython 3.14.11. The publisher gate, release integrity and standalone X-Plane
+jobs passed on the exact tagged commit. The published release guard returned
+no findings. A separate read-only probe on Codex
+CLI 0.178.0 verified the publisher's tracked v0.20.0 binding in a disposable
+profile. Root and nested discovery found all 37 selected skills, the outside
+control stayed the same, and the profile and project settings matched their
+original checksums.
+[GitHub release](https://github.com/tvproductions/gzlite/releases/tag/v0.27.0) ·
+[Exact-commit CI](https://github.com/tvproductions/gzlite/actions/runs/50258792200)
+
+The earlier overlapping roadmap review is preserved in a local stash, and
+the superseded December 16 preview drafts remain local.
 [Published release evidence](../evidence/2026-12-16-0.26.0-release.md) ·
 [Version procedure](../versioning.md#required-version-decision-procedure)

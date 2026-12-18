@@ -9,7 +9,7 @@ qualification evidence leave the next release target open. A subsequent
 mandatory adopter policy would be minor work, targeting 0.27.0 over this
 baseline if selected. The pilot is complete when the checks below are
 reproducible and the findings are recorded beside the worked migration.
-[Roadmap](../../../ROADMAP.md#mandatory-python-adopter-naming-and-layout) ·
+[Roadmap](https://github.com/tvproductions/gzlite/blob/v0.27.0/ROADMAP.md#mandatory-python-adopter-naming-and-layout) ·
 [Published baseline](https://github.com/tvproductions/gzlite/releases/tag/v0.26.0)
 
 ## Approaches

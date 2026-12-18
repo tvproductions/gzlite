@@ -51,10 +51,10 @@ for the maintainer's gz-skills and Backplane repositories. Backplane owns
 requirements tracking, labeling and backlog and release monitoring.
 The template refers to those workflows; it does not implement them.
 
-The [publisher measurement](docs/evidence/2026-12-14-gz-mindload-qualification.md)
-found functions above the cognitive complexity ceiling of 15. Acceptance
-remains conditional. Each adopter qualifies its own runtime and source scope
-under the [cognitive policy](docs/engineering/cognitive-integration.md).
+The publisher's 0.27.0 measurement met the cognitive complexity ceiling of
+15. Each adopter qualifies its own runtime and source scope under the
+[cognitive policy](docs/engineering/cognitive-integration.md).
+[Publisher verification](docs/handoffs/2026-12-17-mandatory-adopter-naming-layout-handoff.md#0270-release-rehearsal)
 
 **This is currently a Python-only template**, for both lite and full/heavy
 adoption. Other language baselines, likely including Go, are future work and

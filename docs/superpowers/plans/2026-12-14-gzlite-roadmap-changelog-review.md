@@ -87,7 +87,7 @@ of access to a real project.
 - **GZ Lite already has a local example.** [Issue #1](https://github.com/tvproductions/gzlite/issues/1#issuecomment-7716164845)
   closed after scorer integration. The [measurement](../../evidence/2026-12-14-gz-mindload-qualification.md)
   found 55 functions over 15, with a maximum of 34. The
-  [follow-up](../../../ROADMAP.md#reduce-measured-cognitive-complexity)
+  [follow-up](https://github.com/tvproductions/gzlite/blob/v0.27.0/ROADMAP.md#reduce-measured-cognitive-complexity)
   assigns the maintainer the remaining work and a release-preflight review.
 
 ### Editorial examples
