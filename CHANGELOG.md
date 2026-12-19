@@ -4,7 +4,7 @@ This file records shipped changes. See the [roadmap](ROADMAP.md) for future
 milestones and the [release policy](docs/versioning.md#roadmap-and-changelog)
 for entry requirements.
 
-## 0.28.0 — December 19, 2026
+## 0.28.1 — December 19, 2026
 
 ### Changed
 
@@ -22,6 +22,7 @@ for entry requirements.
   rollback lock. Reject a replaced Git directory or changed worktree pointer
   during the operation.
 - Embed the exact v0.27.0 template history for reviewed adopter updates.
+- Resolve fixture dependencies from a fresh uv cache during CI setup.
 
 [Verification and migration evidence](docs/evidence/2026-12-19-verification-cadence.md)
 

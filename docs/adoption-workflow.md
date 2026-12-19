@@ -354,7 +354,7 @@ Set up the [supported unittest hook](engineering/verification-policy.md#bootstra
 before running the gate. Reuse the existing unittest hook category and
 configure discovery through `[tool.gzlite.verify]` if the project uses a
 supported non-default layout. Preserve the other three routine checks and
-existing coverage. For 0.28.0 and later, migrate the focused hook and canonical
+existing coverage. For 0.28.1 and later, migrate the focused hook and canonical
 workflow together. Exercise the focused hook on representative changed files
 and complete the full acceptance suite with the direct verifier:
 

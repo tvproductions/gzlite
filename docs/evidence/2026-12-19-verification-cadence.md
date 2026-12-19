@@ -93,3 +93,16 @@ independently with fresh empty caches. Product execution remains locked.
 
 The `v0.28.0` tag is retained as the candidate record. Its failed exact-commit
 CI blocks publication. The last published baseline remains v0.27.0.
+
+## v0.28.1 release scope
+
+The maintainer authorized the corrected candidate after the fixture failure.
+The change from published v0.27.0 remains a minor release in scope. Version
+0.28.1 carries that work and the fixture correction because the immutable
+v0.28.0 tag is already assigned to the failed candidate.
+
+The fixture correction at `5f47a79` passed the normal commit hooks and the
+three individual cold-cache checks above. The previous full local suite and
+installed-distribution check cover the shared implementation. Verify the new
+version mirrors and installed artifact locally, then require the full hosted
+gate on the exact v0.28.1 commit before publishing.
