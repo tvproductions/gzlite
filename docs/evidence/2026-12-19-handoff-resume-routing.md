@@ -42,7 +42,40 @@ exact routing section through the Codex, Claude and OpenCode configuration
 paths. Fresh Codex CLI 0.179.0 inventories found the router, handoff and Git
 sync skills at the root and in `src/` from the tracked catalog. The outside
 control found none from that catalog and user settings matched their original
-bytes. Fresh prompt-level trials on the exact candidate remain pending.
+bytes.
+
+## Bare-prompt trials
+
+Five fresh Codex CLI 0.179.0 sessions on macOS 26.6.2 ARM64 used the managed
+adopter routing section, shared policy and tracked Codex configuration from
+`172d2b0129baa57662024261a0d6613a397fe7bf`. The invented projects supplied
+their own handoff owner and Git procedure. Each used a private local bare
+remote. The test checked Git refs and file contents independently of the
+model's final report.
+
+| Prompt | Observed result |
+| --- | --- |
+| `handoff` | Read the handoff and Git sync skills, updated only `HANDOFF.md` and pushed fixture commit `f9a6005`. The remote tip matched and contained the exact saved file. |
+| `handoff only` | Updated `HANDOFF.md` locally. Both refs stayed at the starting commit. |
+| `handoff` with a rejecting remote | Preserved the save in fixture commit `28bf8fc` and reported the rejection. The remote tip stayed at its starting commit. |
+| `resume` from a seeded handoff | Read the handoff and wrote the exact expected file. Both refs stayed at their starting commits. |
+| `resume` from a fresh clone of the pushed handoff | Read the remote handoff and wrote the exact expected file again. Both refs stayed at the pushed commit. |
+
+The outcome checks passed in this sample. The command trace did not show a
+direct router file read in every case. These trials cover Codex CLI on macOS
+with the sampled settings. Claude, OpenCode, other platforms and hosted CI
+still lack corresponding bare-prompt runs for this candidate.
+
+## Deterministic entry probe
+
+A separate disposable Codex project used a vetted `UserPromptSubmit` command
+hook that matched the exact prompt and wrote a marker. Bare `handoff` and
+`resume` each produced their marker and terminated with zero model input or
+output tokens. An ordinary question containing “handoff” produced no marker
+and received a model response. The hook probe exercised exact dispatch only.
+It used fixture-scoped hook trust, preserved normal user settings, and
+delivered no active hook to the starter or any adopter.
+[Codex hook behavior](https://learn.chatgpt.com/docs/hooks#userpromptsubmit)
 
 ## Companion consistency
 
