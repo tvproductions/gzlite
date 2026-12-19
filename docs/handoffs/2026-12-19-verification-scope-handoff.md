@@ -2,26 +2,37 @@
 
 ## Resume here
 
-Review the bounded 0.28.0 candidate against the published v0.27.0 baseline.
-Check the handoff commit on `main` and its exact GitHub CI result before
-starting new verification. Use the smallest affected local checks for
-routine work. If release preparation is authorized, follow the release
-procedure and complete the release gate on the settled candidate.
-[Selected scope](../../ROADMAP.md#0280-verification-scope) ·
-[Verification policy](../engineering/verification-policy.md#verify-dependency-and-tool-updates) ·
-[Release procedure](../versioning.md#preparing-and-publishing-a-release)
-
-The candidate delivers focused local verification guidance to the publisher
-and both adopter lanes. The publisher's commit hook selects focused checks
-for bounded lockfile and instruction-resource changes. The three Python locks
-carry filelock 4.7.0 and python-discovery 1.9.15. The evidence record owns the lock, compatibility,
-advisory and installed-instruction checks, including limits on the results.
-The published version mirrors remain at 0.27.0 pending release preparation.
-[Maintenance evidence](../evidence/2026-12-19-dependency-maintenance.md) ·
-[Published v0.27.0](https://github.com/tvproductions/gzlite/releases/tag/v0.27.0)
-
-The prior native checkpoint remains the authority for OpenCode duplicate
-handling, Windows CLI and embedded XPPython3 work. Backplane remains deferred.
-The earlier roadmap stash and the two superseded preview drafts are local
-and outside this save point.
+Resume the native qualification work at the OpenCode duplicate-handling check.
+Use an isolated copy of an existing profile and verify repository scope and
+user-setting preservation. Windows CLI discovery and hosted Windows adopter
+verification still need a Windows host. Embedded XPPython3 still needs a
+simulator host. Backplane remains deferred.
+[Next work](../../ROADMAP.md#close-remaining-nativeplatform-proof-gaps) ·
 [Native checkpoint](2026-12-17-mandatory-adopter-naming-layout-handoff.md#resume-here--december-19-2026)
+
+## Published baseline
+
+GZ Lite v0.28.1 is published at `6b7e8b3532b1bf1a282a77cb2e0c748bf6d1d4c5`.
+It ships focused local hooks, one full parallel unittest run per migrated
+adopter CI job, and the guarded Git lookup fix. Apply the adopter hook and
+canonical workflow together during migration. All three publisher CI jobs
+passed on the tag commit and the published release guard returned no findings.
+The v0.28.0 candidate tag records the cold-cache fixture failure.
+[Published release](https://github.com/tvproductions/gzlite/releases/tag/v0.28.1) ·
+[Release CI](https://github.com/tvproductions/gzlite/actions/runs/50527135373) ·
+[Scope and evidence](../evidence/2026-12-19-verification-cadence.md) ·
+[Adopter procedure](../adoption-workflow.md#configure-the-adopter-verifier)
+
+No subsequent release target is selected. On resume, verify live `main` and
+reuse applicable CI results. Run the affected checks for new work.
+[Verification policy](../engineering/verification-policy.md#control-test-cost-and-repetition)
+
+## Publisher checkout
+
+Fresh Codex CLI 0.179.0 sessions found 37 skills from the tracked v0.20.0
+catalog at the root and in `src/`. Both found the Git sync, dependency
+maintenance, Superpowers routing, and GZ Lite update skills. The outside
+control found zero from that catalog. User settings matched before and after.
+
+The earlier policy and roadmap stash and both superseded December 16 preview
+drafts remain local.
