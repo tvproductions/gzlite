@@ -284,10 +284,13 @@ See [architecture](docs/architecture.md), [adoption](docs/adoption.md), and
 
 ## Checks
 
-For everyday work, commit with normal hooks. The unittest hook selects one
-affected area when it can. Shared or mixed changes run the full suite.
+For everyday work, commit with normal hooks. The unittest hook selects
+focused checks for known scopes. Mixed runtime or unknown changes and
+`--all-files` run the full suite.
+Use [focused checks for bounded dependency updates](docs/engineering/verification-policy.md#verify-dependency-and-tool-updates).
 Use the [full gate](docs/engineering/verification-policy.md#starter-checkout-gates)
-below for broad changes or release acceptance. CI runs it on integration.
+below for broad or uncertain changes or release acceptance. CI runs it on
+integration.
 
 ```bash
 uv sync --locked --all-groups --extra verification

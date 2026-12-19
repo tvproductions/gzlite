@@ -64,9 +64,11 @@ mutate GitHub issues, tag or publish.
 Follow SP verification-before-completion and the
 [verification policy](docs/engineering/verification-policy.md). Before planning
 commits, [check what the hooks and final gate run](docs/engineering/verification-policy.md#control-test-cost-and-repetition).
-Use focused checks for coherent changes and count overlapping hook results.
-Routine sync relies on exact-commit CI for integration. Use the full local
-gate for broad or uncertain changes and release acceptance. Add public
+Use focused checks for coherent changes, including
+[bounded dependency updates](docs/engineering/verification-policy.md#verify-dependency-and-tool-updates),
+and count overlapping hook results. Routine sync relies on exact-commit CI
+for integration. Use the full local gate for broad or uncertain changes and
+release acceptance. Add public
 regression tests for meaningful defects.
 [Record evidence once](docs/engineering/verification-policy.md#record-decisions-and-evidence-once).
 Keep Astral settings in the root `pyproject.toml`, including workspaces.

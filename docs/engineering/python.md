@@ -506,9 +506,10 @@ release/adoption acceptance; the starter maintainer owns that judgment.
 
 During authorized migration, reconcile affected metadata, locks, tool/CI pins,
 configuration and guidance through their owning tools. Plugin changes update
-both catalogs; regenerate changed wheel resources. Run the repository gate and
-changed-tool checks on the actual pinned interpreter, preserve rollback and
-record results before claiming verification. Keep exact pins between updates.
+both catalogs; regenerate changed wheel resources. Apply
+[dependency verification](verification-policy.md#verify-dependency-and-tool-updates)
+on the actual pinned interpreter. Preserve rollback and record the results
+before claiming verification. Keep exact pins between updates.
 Keep scheduled baseline scans separate; missing inputs remain coverage gaps.
 Require review/checks before merge. Do not automatically merge, publish or update
 native plugin/cache installations, and add no maintenance hook or competing

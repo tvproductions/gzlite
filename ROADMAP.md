@@ -25,6 +25,18 @@ is available.
 [Claude Code](docs/evidence/2026-12-17-claude-code-project-discovery.md) ·
 [OpenCode nested server](docs/evidence/2026-12-17-opencode-nested-discovery.md)
 
+### 0.28.0 verification scope
+
+Use focused local verification for bounded dependency and tool updates in the
+publisher and both Python adopter lanes. Count normal hook results and use
+exact-commit CI for routine integration where configured. Reserve the full
+local gate for broad or uncertain changes and first-adoption and release
+acceptance. Route bounded publisher commits to their lock and instruction
+checks. Verify the policy in the shipped adopter instructions. This minor
+includes the earlier 0.27.1 lock refresh. The published baseline is v0.27.0.
+[Verification policy](docs/engineering/verification-policy.md#verify-dependency-and-tool-updates) ·
+[Maintenance evidence](docs/evidence/2026-12-19-dependency-maintenance.md)
+
 ### Qualify Google Antigravity CLI workspace compatibility
 
 Qualify an opt-in `agy` workspace using the adopter's existing `AGENTS.md`

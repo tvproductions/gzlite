@@ -194,10 +194,10 @@ behavior. Existing ranges, old pins, an upstream major bump, untested compatibil
 or possible risk alone do not justify retaining an older family. Application
 contracts and support requirements remain project-owned: demonstrate an actual
 incompatibility before recording a retained older selection. Keep rollback and
-run the full applicable project gate plus changed-tool compatibility checks on
-the selected interpreter and installed artifacts. Report migration incomplete
-when any required update or verification remains blocked; a passing old lock is
-not completed maintenance.
+follow the [dependency verification procedure](engineering/verification-policy.md#verify-dependency-and-tool-updates).
+Verify changed tools and affected consumers on the selected interpreter and
+check installed artifacts when the update affects them. Report migration
+incomplete when any applicable update or verification remains blocked.
 
 Python retains the deliberate **N-1 family** policy and XPPython3 its evidenced
 embedded-host exception; migrate their latest verified supported patches and

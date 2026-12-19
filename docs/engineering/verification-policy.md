@@ -14,21 +14,52 @@ unrelated repository history.
 | Owning behavior | Owning seam tests; affected caller/compatibility checks when contracts change |
 | Shared interface or rule | Affected owners/consumers; full gate when impact is broad or uncertain |
 | Persistence, recovery, security or consequential decisions | A reached-fault regression and evidence for affected effects/consumers; full gate when shared state or uncertain impact warrants it |
-| Verification machinery, toolchain or dependency changes | Full local gate once on the final candidate |
+| Bounded dependency or tool update | [Changed dependency and consumer checks](#verify-dependency-and-tool-updates) |
+| Broad or uncertain dependency, toolchain or verification machinery change | Full local gate once on the final candidate |
 | Routine sync or PR | Normal hooks and affected tests locally. CI owns full integration on the exact commit. |
-| Release or migration acceptance | Full applicable gate on the deliverable |
+| First adoption or release acceptance | Full applicable gate on the deliverable |
 
-Keep Ruff check, Ruff format, ty and unittest. For one known area the
-[publisher hook](../../tools/commit_tests.py) passes one pattern to standard
-unittest discovery. Mixed or unknown inputs and `--all-files` run the
-full suite. Empty discovery and failures must fail. For deletions or wider
-impact than the filenames suggest, run affected consumers explicitly.
+Keep Ruff check, Ruff format, ty and unittest. The
+[publisher hook](../../tools/commit_tests.py) selects the owning tests for
+bounded changes. The maintenance path covers changed locks and adopter
+instruction resources. Mixed runtime or unknown inputs and `--all-files`
+run the full suite. Empty discovery and failures must fail. For deletions or
+wider impact than the filenames suggest, run affected consumers explicitly.
 Use the full local gate when impact is broad or uncertain.
 
 Follow SP verification-before-completion. Check real exit statuses and
-report the scope actually run. Changes to dependencies, imports, resources,
-packaging or entry points need build and installed evidence. Count CI for
-that evidence on routine sync. Keep architectural approval separate.
+report the scope actually run. When an update can affect shipped dependencies,
+imports, resources, packaging or entry points, verify a build and the affected
+installed behavior. Count exact-commit CI for integration evidence on routine
+sync. Keep architectural approval separate.
+
+### Verify dependency and tool updates
+
+Apply this procedure to the publisher and both adopter lanes. Complete the
+[latest-stable migration](../baseline-policy.md#dependency-maintenance-means-completed-migration)
+and assess verification from the resulting diff.
+
+1. For every affected lock, check that resolution is stable and sync the
+   affected dependency groups on the selected managed interpreter. Verify
+   the installed versions and run the applicable freshness and advisory checks.
+2. Exercise the changed tool through its project entry point, or run tests
+   that reach the updated dependency through its consumers. For example,
+   after a virtualenv dependency changes, create an environment with the
+   locked virtualenv and check the resulting interpreter. Add build and
+   installed-artifact checks when the affected dependency reaches those
+   paths. Use existing checks and record their observed results.
+3. At commit, run the normal hooks once. Count their results toward the
+   affected checks and use the project's exact-commit CI for full integration
+   when configured. If required CI is unavailable, report the evidence gap.
+   When the project has no CI and the work requires integration acceptance,
+   run the applicable local integration checks.
+
+Routine bounded updates use this set of checks. Run the full local gate for
+first adoption, release acceptance, or a broad or uncertain impact. A Python
+family change, shared build-backend migration, or change to test selection can
+affect the entire project. Resolve failing checks and escalate verification
+when the focused results expose wider impact. Record local maintenance and
+integration or release acceptance according to the evidence each requires.
 
 ## Bootstrap and implementation verification for adopters
 
@@ -228,8 +259,9 @@ procedure; add no starter-owned updater, schedule or dependency lifecycle.
 
 ## Starter checkout gates
 
-For a full starter integration or release checkpoint, settle the candidate
-inputs before running verification. Sync all groups when the environment
+When broad or uncertain impact or release acceptance requires the full
+starter gate, settle the candidate inputs before running verification.
+Sync all groups when the environment
 requires it. Count checks the normal commit hooks ran against the required
 inputs and scope as local evidence. For an individual outstanding hook, run
 `uv run --locked pre-commit run HOOK_ID --all-files`. Use the full standalone

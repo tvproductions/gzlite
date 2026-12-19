@@ -56,9 +56,12 @@ Use direct `git` and `gh` commands. Use Python for substantive processing throug
 Follow SP verification-before-completion and
 `docs/engineering/verification-policy.md`. Before planning commits, read
 `docs/engineering/verification-policy.md#control-test-cost-and-repetition` and
-check what the project's hooks and final gate run. Use focused checks for
-coherent changes and count overlapping results on the same inputs. Use the
-full gate for broad or uncertain changes and integration/release checkpoints.
+check what the project's hooks and final gate run. For bounded dependency
+updates, verify the locks, synced versions and affected consumers under
+`docs/engineering/verification-policy.md#verify-dependency-and-tool-updates`.
+Count matching results from normal hooks and use exact-commit CI for routine
+integration when configured. Run the full local gate for first adoption,
+release acceptance, and broad or uncertain changes.
 Add tests for meaningful defects at the owning seam. Record decisions and
 results once in existing records. Link to them from handoffs and follow
 `docs/engineering/verification-policy.md#record-decisions-and-evidence-once`
