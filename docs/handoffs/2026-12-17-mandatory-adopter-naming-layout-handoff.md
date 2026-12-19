@@ -1,18 +1,12 @@
 # GZ Lite mandatory adopter naming and layout handoff — December 17, 2026
 
-## Resume here — December 18, 2026
+## Resume here — December 19, 2026
 
-Start with OpenCode skill invocation on this Mac. Repeat the isolated
-profile and disposable checkout setup from the discovery receipt. Use
-`uv run --locked gzlite run-opencode --project ROOT` to invoke `gzl-update`
-for a read-only check against an invented adopter. Capture evidence at the
-model request boundary that the selected skill text reached the request.
-Run an outside-project control and verify that project and user settings
-retain their original bytes. Record the OpenCode version, exact sources
-and outcome alongside the discovery evidence. Duplicate handling with an
-existing OpenCode user profile remains a separate open check.
-[OpenCode discovery receipt](../evidence/2026-12-17-opencode-nested-discovery.md) ·
-[Scoped launcher](../adoption.md#opencode)
+OpenCode 2.5.1 passed skill invocation at the model request boundary on
+macOS. Next, exercise duplicate handling with an existing OpenCode user
+profile using an isolated copy and verify repository scope and preservation
+of user settings.
+[OpenCode invocation receipt](../evidence/2026-12-17-opencode-nested-discovery.md#december-19-invocation-check)
 
 Windows CLI qualification awaits a Windows host. Verify repository-scoped
 skill materialization, discovery and invocation against the selected catalog

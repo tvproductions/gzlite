@@ -32,6 +32,30 @@ project OpenCode configuration matched their original bytes. The disposable
 checkout stayed clean.
 
 These checks cover discovery and isolation under the tested temporary
-profiles. Model invocation and duplicate handling with an existing user
-profile remain open. The supported project command continues to use the
+profiles. The supported project command uses the
 [scoped launcher](../adoption.md#opencode).
+
+## December 19 invocation check
+
+OpenCode 2.5.1 on macOS 26.6.2 ARM64 loaded the exact GZ Lite 0.27.0
+`gzl-update` skill into a model request. The OpenCode release archive matched
+GitHub's published SHA-256 digest. The disposable publisher checkout was
+`2ef1f05959e3151f7aa0cfbeffd524792dfd9132`, with locked uv 0.13.9 execution
+on managed CPython 3.14.11. The invented adopter selected the published
+`v0.27.0` at `6d6b8bedf0e09e62d25f59578e495f25b7ba2727`, with the same
+Superpowers and gz-skills selections listed above. The skill file matched the
+tagged file byte for byte. [OpenCode release](https://github.com/anomalyco/opencode/releases/tag/v2.5.1) · [GZ Lite release](https://github.com/tvproductions/gzlite/releases/tag/v0.27.0)
+
+The scoped launcher ran the session in the invented adopter. A loopback
+OpenAI-compatible fixture issued the native `skill` call with ID
+`gzl-update` and inspected the next model request. The request included the
+full Markdown body from the tagged skill in the tool response. In a plain
+OpenCode session outside the adopter, the same call failed and no skill body
+reached the request. Both CLI processes exited successfully. The separate
+read-only `gzlite freshen` preview returned `current` with no writes or
+deletions. The adopter files and the temporary and normal user and project
+OpenCode settings matched their original bytes.
+[OpenCode skill loading](https://opencode.ai/docs/skills/#loading)
+
+The fixture verifies delivery to the model request boundary. Model judgment
+and duplicate handling in an existing OpenCode user profile remain unverified.
