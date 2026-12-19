@@ -115,6 +115,12 @@ class VerificationProject(unittest.TestCase):
     def verify(self, *options):
         return run(self.root, sys.executable, "-m", "gzlite", "verify", "--project", ".", *options)
 
+    def lock_parallel_project(self, settings: str = "") -> None:
+        self.write("pyproject.toml", PARALLEL_PROJECT + settings)
+        # Registry metadata for the extra may be absent from a clean runner's cache.
+        lock = run(self.root, "uv", "lock")
+        self.assertEqual(lock.returncode, 0, lock.stderr)
+
     def assert_blocked(self, *messages):
         result = self.verify()
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
@@ -226,9 +232,7 @@ class VerificationCliTests(VerificationProject):
                 self.assert_blocked("additional_suites")
 
     def test_posix_workflow_keeps_bootstrap_and_runs_product_tests(self):
-        self.write("pyproject.toml", PARALLEL_PROJECT)
-        lock = run(self.root, "uv", "lock", "--offline")
-        self.assertEqual(lock.returncode, 0, lock.stderr)
+        self.lock_parallel_project()
         self.write(".pre-commit-config.yaml", FOCUSED_HOOK)
         self.write(WORKFLOW_PATH, POSIX_WORKFLOW)
         bootstrap = self.verify()

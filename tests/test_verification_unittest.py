@@ -5,7 +5,6 @@ import os
 
 from test_verification import (
     FOCUSED_HOOK,
-    PARALLEL_PROJECT,
     PROJECT,
     ROOT,
     VerificationProject,
@@ -26,9 +25,7 @@ TOP = '\n[tool.gz-starter.verify]\ntop_level = "."\n'
 class VerificationUnittestTests(VerificationProject):
     def test_focused_hook_checks_the_changed_owner_and_full_checks_both(self):
         self.write(".pre-commit-config.yaml", FOCUSED_HOOK)
-        self.write("pyproject.toml", PARALLEL_PROJECT)
-        lock = run(self.root, "uv", "lock", "--offline")
-        self.assertEqual(lock.returncode, 0, lock.stderr)
+        self.lock_parallel_project()
         bootstrap = self.verify("--focused", "--", "README.md")
         self.assertEqual(bootstrap.returncode, 0, bootstrap.stdout + bootstrap.stderr)
         self.assertIn("bootstrap PASS", bootstrap.stdout)
@@ -50,12 +47,7 @@ class VerificationUnittestTests(VerificationProject):
 
     def test_parallel_gate_checks_discovery_skips_and_independent_suites(self):
         self.write(".pre-commit-config.yaml", FOCUSED_HOOK)
-        self.write(
-            "pyproject.toml",
-            PARALLEL_PROJECT + '\n[[tool.gzlite.verify.additional_suites]]\nstart = "checks"\n',
-        )
-        lock = run(self.root, "uv", "lock", "--offline")
-        self.assertEqual(lock.returncode, 0, lock.stderr)
+        self.lock_parallel_project('\n[[tool.gzlite.verify.additional_suites]]\nstart = "checks"\n')
         self.write("tests/test_totals.py", PASSING_TEST)
         self.write("checks/test_check.py", FAILING_TEST)
         self.assert_blocked("unittest suite: checks", "reached negative assertion")

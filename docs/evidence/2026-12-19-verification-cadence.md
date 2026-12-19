@@ -75,3 +75,21 @@ Hosted CI on the release commit and release acceptance remain open. Fresh
 Codex CLI 0.179.0 discovery at the root and `src/` matched
 the tracked 0.20.0 marketplace for the selected skills. Other hosts and
 Backplane were outside this run.
+
+## v0.28.0 candidate disposition
+
+The local release gate passed on `873dd4a2a00c5e4481feaa60c5b71213cbede872`.
+The full run collected 567 cases, skipped two and completed in 509.466 seconds.
+The source-independent build, installed distribution, version mirrors and local
+release guard passed. The annotated tag points to that commit.
+
+[Exact-commit CI](https://github.com/tvproductions/gzlite/actions/runs/50521961044)
+passed release integrity and the standalone X-Plane baseline. Its Linux gate
+failed two adopter fixtures during offline dependency resolution. The lock step
+needed cached registry metadata for PyYAML. The same failure reproduced with
+an empty local uv cache. The fixture setup now resolves its pinned requirements
+online. Both failed fixtures and the POSIX product-test fixture then passed
+independently with fresh empty caches. Product execution remains locked.
+
+The `v0.28.0` tag is retained as the candidate record. Its failed exact-commit
+CI blocks publication. The last published baseline remains v0.27.0.
