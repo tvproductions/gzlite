@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import sys
 import unittest
 from pathlib import Path
 from typing import Any, cast
@@ -97,6 +98,7 @@ def run_parallel(root: Path, command: list[str], request: dict[str, Any], folder
         int((folder / f"{num}.count").read_text(encoding="utf-8")) for num in range(batches)
     )
     if not successes:
-        raise ValueError("no successful adopter test was recorded")
+        print("verification blocked: no successful adopter test was recorded", file=sys.stderr)
+        return 1
     print(f"behavior PASS; {successes} successful adopter test(s)")
     return 0

@@ -67,7 +67,7 @@ class VerificationUnittestTests(VerificationProject):
             "tests/test_totals.py",
             PASSING_TEST.replace("    def test_", "    @unittest.skip('fixture')\n    def test_"),
         )
-        self.assert_blocked("no successful adopter test")
+        self.assert_blocked("no successful adopter test", "unittest suite: checks")
 
     def test_passing_sibling_does_not_mask_an_omitted_module(self):
         self.write("tests/test_totals.py", PASSING_TEST)

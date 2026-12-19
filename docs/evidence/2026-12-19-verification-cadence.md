@@ -56,7 +56,16 @@ passed on that commit and spent 90 seconds in the pre-commit step on Linux.
 ## Canonical adopter migration
 
 The maintainer approved [ADR-0019 edition 1](../decisions/ADR-0019-001-assign-full-adopter-verification-to-integration.md)
-for the paired hook, recipe and verifier. Publisher hosted CI on the resulting
-commit and release acceptance remain open. Fresh Codex CLI 0.179.0 discovery at the root and `src/` matched
+for the paired hook, recipe and verifier. The local verifier run exercised 50
+cases with one Windows-only skip. It covered both recipe shapes, the legacy
+hook, focused execution when another module fails, independent suites,
+omitted and skipped tests, and unchanged coverage failure propagation. The
+normal commit hooks passed at `126fa9b`. Release preflight passed Ruff C901,
+Lizard C/C/C (1,663 functions, maximum 20), qualified cognitive scoring (1,579
+functions, maximum 15), deptry and the import contract. The targeted suite
+passed again after the C/C/C and CLI dependency adjustments.
+
+Hosted CI on the release commit and release acceptance remain open. Fresh
+Codex CLI 0.179.0 discovery at the root and `src/` matched
 the tracked 0.20.0 marketplace for the selected skills. Other hosts and
 Backplane were outside this run.

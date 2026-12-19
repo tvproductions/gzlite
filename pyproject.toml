@@ -119,3 +119,7 @@ known_first_party = ["gzlite"]
 # Runtime dependency intent; developer utilities intentionally import hygiene tools.
 # The example has its own runtime metadata; analyze it separately from this CLI.
 extend_exclude = ["tools/.*", "examples/.*"]
+
+[tool.deptry.per_rule_ignores]
+# The verifier runs this executable as a module in the adopter's locked interpreter.
+DEP002 = ["unittest-parallel"]

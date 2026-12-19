@@ -385,8 +385,7 @@ def module_suites(discovered: OwnedSuite) -> list[OwnedSuite]:
     return [(unittest.TestSuite(cases), tuple(cases)) for cases in modules.values()]
 
 
-def _focused_suite(discovered: OwnedSuite, changed: list[str]) -> OwnedSuite:
-    root = Path.cwd().resolve()
+def _changed_test_paths(changed: list[str]) -> tuple[set[Path], set[str]]:
     paths = {Path(path) for path in changed}
     if any(path.is_absolute() or path.drive or ".." in path.parts for path in paths):
         raise ValueError("verification paths must be checkout-relative")
@@ -396,6 +395,12 @@ def _focused_suite(discovered: OwnedSuite, changed: list[str]) -> OwnedSuite:
         if path.suffix == ".py"
         for name in (f"test_{path.stem}", f"{path.stem}_test")
     }
+    return paths, test_names
+
+
+def _focused_suite(discovered: OwnedSuite, changed: list[str]) -> OwnedSuite:
+    root = Path.cwd().resolve()
+    paths, test_names = _changed_test_paths(changed)
     groups = module_suites(discovered)
     affected: list[OwnedSuite] = []
     smoke: list[OwnedSuite] = []
