@@ -109,11 +109,18 @@ def verify_extra_metadata(archive: zipfile.ZipFile) -> None:
     entry = next(name for name in archive.namelist() if name.endswith(".dist-info/METADATA"))
     metadata = BytesParser().parsebytes(archive.read(entry))
     dependencies = metadata.get_all("Requires-Dist", [])
-    if metadata.get_all("Provides-Extra", []) != ["verification"] or len(dependencies) != 1:
+    if metadata.get_all("Provides-Extra", []) != ["verification"] or len(dependencies) != 2:
         raise ValueError("Wheel has the wrong dependency/extra boundary")
-    requirement, _, marker = dependencies[0].lower().replace("'", '"').partition(";")
-    if requirement.strip() != "pyyaml==6.0.5" or marker.strip() != 'extra == "verification"':
-        raise ValueError("Wheel does not declare the exact optional YAML parser")
+    expected = {
+        ("pyyaml==6.0.5", 'extra == "verification"'),
+        ("unittest-parallel==1.8.6", 'extra == "verification"'),
+    }
+    parsed = set()
+    for line in dependencies:
+        requirement, _, marker = line.lower().replace("'", '"').partition(";")
+        parsed.add((requirement.strip(), marker.strip()))
+    if parsed != expected:
+        raise ValueError("Wheel does not declare the exact optional verification tools")
 
 
 def release_fixture(directory: Path, version: str) -> tuple[str, str, dict[str, str]]:
