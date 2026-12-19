@@ -25,23 +25,6 @@ is available.
 [Claude Code](docs/evidence/2026-12-17-claude-code-project-discovery.md) ·
 [OpenCode nested server](docs/evidence/2026-12-17-opencode-nested-discovery.md)
 
-### 0.28.0 verification scope
-
-Use focused checks for routine commits in the publisher and both Python adopter
-lanes. Run full suites once per required integration environment using locked
-`unittest-parallel`. Reuse matching results across hooks and closeout. Keep the
-first-adoption and release acceptance gates on settled candidates. Verify mixed
-commit routing, full-suite discovery and failure propagation, the worked
-workspace and standalone X-Plane environments, and the shipped adopter
-instructions. [ADR-0019](docs/decisions/ADR-0019-001-assign-full-adopter-verification-to-integration.md)
-governs the focused hook and direct CI verifier. This minor includes
-the lock refresh previously proposed for 0.27.1 and the repeated Git lookup
-fix for guarded update and rollback. The published baseline is
-v0.27.0 at `6d6b8bedf0e09e62d25f59578e495f25b7ba2727`.
-[Verification policy](docs/engineering/verification-policy.md#verify-dependency-and-tool-updates) ·
-[Cadence evidence](docs/evidence/2026-12-19-verification-cadence.md) ·
-[Maintenance evidence](docs/evidence/2026-12-19-dependency-maintenance.md)
-
 ### Qualify Google Antigravity CLI workspace compatibility
 
 Qualify an opt-in `agy` workspace using the adopter's existing `AGENTS.md`

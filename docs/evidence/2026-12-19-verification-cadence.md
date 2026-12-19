@@ -2,8 +2,10 @@
 
 The published baseline is [v0.27.0](https://github.com/tvproductions/gzlite/releases/tag/v0.27.0)
 at `6d6b8bedf0e09e62d25f59578e495f25b7ba2727`. The 0.27.1 lock work
-joined the [pending 0.28.0 scope](../../ROADMAP.md#0280-verification-scope)
-before publication. The version mirrors report 0.27.0. These results cover
+joined the 0.28.0 scope before publication. The selected minor covers focused
+publisher and adopter hooks, one parallel verifier per adopter CI job, the
+workspace and standalone X-Plane runner pins, and the guarded Git lookup fix.
+The original working-tree results below used the 0.27.0 version mirrors and cover
 the publisher working tree based on `9c8bde21ae3890bd7ceb31fb0b4b1760799571c9`.
 The earlier [hosted run](https://github.com/tvproductions/gzlite/actions/runs/50513287047)
 passed on that commit and spent 90 seconds in the pre-commit step on Linux.
@@ -64,6 +66,10 @@ normal commit hooks passed at `126fa9b`. Release preflight passed Ruff C901,
 Lizard C/C/C (1,663 functions, maximum 20), qualified cognitive scoring (1,579
 functions, maximum 15), deptry and the import contract. The targeted suite
 passed again after the C/C/C and CLI dependency adjustments.
+The clean source-independent 0.27.0-metadata wheel also passed the installed
+adopter fixture, including exact dependency metadata and both recipe assets.
+That fixture exercised the focused hook, parallel verifier and original
+coverage failure outside the publisher checkout.
 
 Hosted CI on the release commit and release acceptance remain open. Fresh
 Codex CLI 0.179.0 discovery at the root and `src/` matched

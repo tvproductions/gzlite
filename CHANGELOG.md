@@ -4,6 +4,27 @@ This file records shipped changes. See the [roadmap](ROADMAP.md) for future
 milestones and the [release policy](docs/versioning.md#roadmap-and-changelog)
 for entry requirements.
 
+## 0.28.0 — December 19, 2026
+
+### Changed
+
+- Run focused unittest checks during routine publisher and adopter commits.
+  Adopters update the hook and canonical CI recipe together. Each migrated CI
+  job runs the full verifier once and keeps the other pre-commit checks.
+- Pin `unittest-parallel` 1.8.6 for full publisher and adopter suites. The
+  verification extra supplies the runner for single-project adopters. The
+  worked workspace and standalone X-Plane baseline pin it in their dev groups.
+- Refresh filelock to 4.7.0 and python-discovery to 1.9.15 in the three locks.
+
+### Fixed
+
+- Resolve the worktree's Git directory once while holding the update or
+  rollback lock. Reject a replaced Git directory or changed worktree pointer
+  during the operation.
+- Embed the exact v0.27.0 template history for reviewed adopter updates.
+
+[Verification and migration evidence](docs/evidence/2026-12-19-verification-cadence.md)
+
 ## 0.27.0 — December 18, 2026
 
 ### Changed
