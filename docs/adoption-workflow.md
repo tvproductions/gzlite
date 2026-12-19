@@ -224,7 +224,8 @@ adopter-authored text outside the generated regions through its existing owner.
 
 Use `WORK.md` for the active continuation in this layout. See
 [handoff and resume](engineering/verification-policy.md#handoff-and-resume) for
-separate checkpoints and Git sync authorization.
+the prompts that all adopters use, including projects with a different
+continuation owner.
 
 For a new project, preview the twelve paths, inspect the report and apply
 the exact digest printed by preview.
@@ -304,7 +305,9 @@ stale revision, inspect again and reconcile the intervening change. A missing
 or ambiguous selection requires reconciliation before continuing. Recover a
 pending transaction with the existing reviewed `records recover` procedure.
 Recheck affected facts when `git_drift` is true and verify authorizations at
-their source before acting. A named checkpoint applies to that invocation.
+their source before acting. For a conversational `resume` request, take the
+next authorized action after the readback. A named checkpoint applies to
+that invocation.
 After the local operation returns a verified save, the conversational
 `handoff` and `handoff + git sync` requests continue through the project's Git
 sync procedure. `handoff only` ends after readback.

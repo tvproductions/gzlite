@@ -77,12 +77,24 @@ Added, Changed, Deprecated, Removed, Fixed and Security. Keep planned work in
 `docs/versioning.md#roadmap-and-changelog` and preserve the project's existing
 record owners and generated regions.
 
-For `handoff` or `handoff + git sync`, save and verify the continuation, then
-use the project's Git sync procedure to run checks, commit, push and verify
-remote alignment. `handoff only` requests a local save and readback. If Git
-sync is blocked, retain the save and report the blocker. Resume from the
-project-selected continuation.
-See `docs/engineering/verification-policy.md#handoff-and-resume`.
+## Handoff and resume
+
+These prompts apply to every adopter in both lanes. Use the project's existing
+handoff owner and load `gz-skills:gzs-router` and `gz-skills:gzs-session-handoff`
+from the selected gz-skills source.
+
+- `handoff` or `handoff + git sync` authorizes both steps. Use the project's
+  continuation record to save a fresh handoff and read it back. Then explicitly
+  invoke `gz-skills:gzs-git-sync` in the same turn under the project's Git procedure.
+  Run checks, commit, push and verify remote alignment and applicable CI.
+  If sync is blocked, retain the handoff and report the blocker.
+- `handoff only` ends after writing and reading back the fresh handoff locally.
+- `resume` or `resume <path>` requests execution. Read the active or named
+  handoff and its governing sources, recheck live state, and continue the
+  authorized work until completion or a concrete blocker requires input.
+
+When skills are unavailable, follow
+`docs/engineering/verification-policy.md#handoff-and-resume` directly.
 For a lite project that adopts the verified live continuation, use
 `gzlite records resume` to inspect and `gzlite records handoff` to save.
 Resolve selection, stale revision or recovery errors at the live record.

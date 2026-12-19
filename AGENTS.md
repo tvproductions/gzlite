@@ -195,18 +195,29 @@ Adopters own cohesion pins and verification. For mutation work,
 inspect structured worker/test outcomes
 under [the Python policy](docs/engineering/python.md#complexity-policy-ruff-complexipy-and-lizard).
 
+## Handoff and resume
+
+Use `gz-skills:gzs-router` and `gz-skills:gzs-session-handoff` for these prompts.
+
+- `handoff` or `handoff + git sync` requests a fresh handoff and authorizes Git
+  sync. Write and read back the handoff, then explicitly invoke
+  `gz-skills:gzs-git-sync` in the same turn. `handoff only` ends after readback.
+- `resume` or `resume <path>` requests execution. Read the active or named
+  handoff and its governing sources, recheck live state and act on the next
+  authorized step. Continue until the selected work is complete or a
+  concrete blocker requires input.
+
+Follow the [handoff and resume procedure](docs/engineering/verification-policy.md#handoff-and-resume)
+directly when skill discovery is unavailable.
+
 ## Git synchronization ritual
 
-`handoff` and `handoff + git sync` both request a verified continuation save
-followed by Git sync. Use `handoff only` for a local save.
-[Handoff and resume](docs/engineering/verification-policy.md#handoff-and-resume)
-
-On an authorized Git sync, follow the
+On an authorized sync, follow the
 [starter Git synchronization procedure](docs/engineering/verification-policy.md#starter-git-synchronization)
-even if gz-skills is unavailable. Fetch and review scope before staging. Keep
-normal hooks, push ordinarily and verify remote SHA alignment and completed
-CI for that exact SHA. Report sync, release acceptance and publication
-separately.
+even when skill discovery is unavailable. Fetch and review scope before
+staging. Keep normal hooks, push ordinarily and verify
+remote SHA alignment and completed CI for that exact SHA. Report sync,
+release acceptance and publication separately.
 
 ## Starter tooling maintenance
 

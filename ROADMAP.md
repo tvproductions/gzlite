@@ -13,6 +13,11 @@ naming and layout rollout and publisher cognitive remediation are in the
 
 The order reflects priority.
 
+### 0.28.2 handoff and resume routing
+
+Make both bare prompts enter their owning workflows in every adopter.
+[Scope and verification](docs/evidence/2026-12-19-handoff-resume-routing.md)
+
 ### Close remaining native/platform proof gaps
 
 Qualify CLI harnesses and tools. Verify Windows CLI repository scope and

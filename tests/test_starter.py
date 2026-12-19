@@ -38,9 +38,24 @@ class AdoptionTests(unittest.TestCase):
 
     def test_new_adopter_uses_gzlite_fragment(self):
         self.configure(True)
-        self.assertTrue((self.root / "AGENTS-gzlite.MD").is_file())
+        fragment = (self.root / "AGENTS-gzlite.MD").read_text(encoding="utf-8")
         self.assertFalse((self.root / "AGENTS.skills-first.md").exists())
         self.assertIn("(AGENTS-gzlite.MD)", (self.root / "AGENTS.md").read_text())
+        _, _, continuation = fragment.partition("## Handoff and resume\n")
+        routing, _, _ = continuation.partition("\n## ")
+        routing = " ".join(routing.split())
+        for binding in (
+            "`handoff` or `handoff + git sync`",
+            "`handoff only`",
+            "`resume` or `resume <path>`",
+            "`gz-skills:gzs-router`",
+            "`gz-skills:gzs-session-handoff`",
+            "`gz-skills:gzs-git-sync`",
+            "save a fresh handoff",
+            "continue the authorized work",
+        ):
+            with self.subTest(binding=binding):
+                self.assertIn(binding, routing)
 
     def test_wheel_resources_match_authoritative_checkout(self):
         result = subprocess.run(

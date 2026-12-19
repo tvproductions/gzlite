@@ -252,12 +252,31 @@ failed results, exceptions, and exact-candidate acceptance evidence.
 
 ### Handoff and resume
 
-Treat `handoff` and `handoff + git sync` as the same request in the starter
-and both adopter lanes. Save and verify the continuation, then use the
-project's Git sync procedure to review scope, run required checks, commit,
-push and verify remote alignment. Use `handoff only` for a local save and
-readback. If Git sync is blocked, retain the saved continuation and report the
-blocker. Release publication requires its own authority.
+These bare prompts apply in the starter and to every adopter in both lanes.
+Route them through `gz-skills:gzs-router` and `gz-skills:gzs-session-handoff`
+under the project's handoff owner. Load the selected skill sources by name.
+If the native host omits them from implicit discovery, read their selected
+`SKILL.md` files. Use this procedure directly when those sources are unavailable.
+
+- `handoff` and `handoff + git sync` authorize a fresh handoff and ordinary
+  Git sync in the current repository. Write the current state, evidence and
+  next authorized action or blocker. Read back the save and verify the selected
+  continuation. Then explicitly invoke `gz-skills:gzs-git-sync` and complete
+  the project's sync procedure in the same turn. If the handoff owner already
+  completed and verified the sync, use that result.
+- `handoff only` ends after the fresh local save and readback.
+- `resume` or `resume <path>` requests continuation. Read the active or named
+  handoff and its governing sources. Compare the saved state with the current
+  branch, worktree, release and relevant backlog. Follow the next authorized
+  action, applying the owning skills and evidence, until completion or a
+  concrete blocker requires input. Treat the handoff's observations as dated
+  evidence and verify any standing authorization at its source.
+
+Use the project's Git sync procedure, or its required checks and ordinary Git
+when no dedicated procedure exists. Review the outgoing scope, keep normal
+hooks, commit, push and verify remote SHA alignment and applicable exact-commit
+CI. If Git sync is blocked, retain the saved continuation and report its path
+and the blocker. Release publication requires its own authority.
 
 Use the location the user names. Otherwise use the project's existing
 continuation record. If there is no such record or the user asks for a separate
@@ -265,18 +284,20 @@ checkpoint, use the project's handoff location, with `docs/handoffs/` as the
 fallback. Keep session state and resume pointers in the continuation records.
 Lead with the next action or blocker and link to the record that governs it.
 When an issue closes with checks outstanding, point to the owner and the
-next review in the follow-up work. Recheck release and backlog status at resume.
+next review in the follow-up work.
 Reserve `README.md` and `AGENTS.md` for durable project documentation and
-instructions. On `resume`, use the named record or the active project continuation.
-If neither applies, use the owning workflow to select an applicable checkpoint.
-Check live state and use archived handoffs as dated evidence. In the lite records
-layout, `WORK.md` is the work and continuation view. Follow the project's record
-authority when updating it.
+instructions. When the user gives no path and there is no active project
+continuation, use the owning workflow to select the applicable checkpoint.
+In the lite records layout, `WORK.md` is the work and continuation view.
+Follow the project's record authority when updating it.
 
 For a lite project that adopts the
 [live continuation workflow](../adoption-workflow.md#select-the-live-lite-continuation),
 use `gzlite records resume` to inspect the selected target and revision. Use
 `gzlite records handoff` with those identities to save and verify the update.
+These CLI commands are the local record operations. The conversational
+`handoff` prompt continues from the verified save to Git sync, and
+`resume` continues from inspection to the next authorized action.
 Resolve missing or ambiguous selection, stale observations and pending recovery
 at the live record. Use archived checkpoints when explicitly requested or when
 the governing workflow calls for one.
