@@ -863,6 +863,7 @@ dev = [
     { name = "pre-commit" },
     { name = "ruff" },
     { name = "ty" },
+    { name = "unittest-parallel" },
     { name = "uv-build" },
 ]
 hygiene = [
@@ -885,6 +886,7 @@ dev = [
     { name = "pre-commit", specifier = "==4.7.0" },
     { name = "ruff", specifier = "==0.17.8" },
     { name = "ty", specifier = "==1.5.0" },
+    { name = "unittest-parallel", specifier = "==1.8.6" },
     { name = "uv-build", specifier = "==0.14.0" },
 ]
 hygiene = [
@@ -1026,6 +1028,18 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/f6/cc/6253133b5bb138fc3306cebfbda2c520f545d36b5be2c7255cc528bb45d6/typing_extensions-4.16.0.tar.gz", hash = "sha256:dc983d19a509c94dba722ee6abd33940f7c05a89e243c47e907eb4db6f1a43e5", size = 113555, upload-time = "2026-07-02T08:40:05.92Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl", hash = "sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8", size = 45571, upload-time = "2026-07-02T08:40:04.659Z" },
+]
+
+[[package]]
+name = "unittest-parallel"
+version = "1.8.6"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "coverage" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/2a/ea/f362b5f240db72f8029273b89af5c59217a3c1c9ee71d937e6ea7f5b274c/unittest_parallel-1.8.6.tar.gz", hash = "sha256:13e304d9a46ce49daa0af7354cb16f86751e0fa45c376aecd9ab379e54d7841d", size = 11806, upload-time = "2026-08-22T17:28:47.821Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/45/4c/8d1732d73eb2399f1e5a5097ae30dbdf85da12c2da6d0135b22748333fe9/unittest_parallel-1.8.6-py3-none-any.whl", hash = "sha256:7f04b0ada502f6b3d655ef49ea2a785f0e37869f9d0ce7a075c1a18ec204ac93", size = 10412, upload-time = "2026-08-22T17:28:46.791Z" },
 ]
 
 [[package]]

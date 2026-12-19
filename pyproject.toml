@@ -9,7 +9,7 @@ license-files = ["LICENSE", "NOTICE"]
 dependencies = []
 
 [project.optional-dependencies]
-verification = ["pyyaml==6.0.5"]
+verification = ["pyyaml==6.0.5", "unittest-parallel==1.8.6"]
 
 [project.scripts]
 gzlite = "gzlite.cli:main"
@@ -51,6 +51,7 @@ dev = [
     "ruff==0.17.8",
     "ty==1.5.0",
     "pre-commit==4.7.0",
+    "unittest-parallel==1.8.6",
 ]
 hygiene = [
     "bandit==1.9.4",

@@ -3,7 +3,14 @@
 import hashlib
 import os
 
-from test_verification import PROJECT, ROOT, VerificationProject, run
+from test_verification import (
+    FOCUSED_HOOK,
+    PARALLEL_PROJECT,
+    PROJECT,
+    ROOT,
+    VerificationProject,
+    run,
+)
 
 PASSING_TEST = """import unittest
 
@@ -17,6 +24,51 @@ TOP = '\n[tool.gz-starter.verify]\ntop_level = "."\n'
 
 
 class VerificationUnittestTests(VerificationProject):
+    def test_focused_hook_checks_the_changed_owner_and_full_checks_both(self):
+        self.write(".pre-commit-config.yaml", FOCUSED_HOOK)
+        self.write("pyproject.toml", PARALLEL_PROJECT)
+        lock = run(self.root, "uv", "lock", "--offline")
+        self.assertEqual(lock.returncode, 0, lock.stderr)
+        bootstrap = self.verify("--focused", "--", "README.md")
+        self.assertEqual(bootstrap.returncode, 0, bootstrap.stdout + bootstrap.stderr)
+        self.assertIn("bootstrap PASS", bootstrap.stdout)
+        self.write("totals.py", "total = 5\n")
+        missing = self.verify("--focused", "--", "totals.py")
+        self.assertEqual(missing.returncode, 1, missing.stdout + missing.stderr)
+        self.assertIn("missing unittest start directory", missing.stdout + missing.stderr)
+        self.write("tests/test_totals.py", PASSING_TEST)
+        self.write("tests/test_other.py", FAILING_TEST)
+        focused = self.verify("--focused", "--", "totals.py")
+        self.assertEqual(focused.returncode, 0, focused.stdout + focused.stderr)
+        self.assertIn("1 successful adopter test", focused.stdout)
+        self.assert_blocked("reached negative assertion")
+        self.write("tests/test_other.py", PASSING_TEST)
+        full = self.verify()
+        self.assertEqual(full.returncode, 0, full.stdout + full.stderr)
+        self.assertIn("2 successful adopter test", full.stdout)
+        self.assertIn("2 test suites (2 total tests)", full.stderr)
+
+    def test_parallel_gate_checks_discovery_skips_and_independent_suites(self):
+        self.write(".pre-commit-config.yaml", FOCUSED_HOOK)
+        self.write(
+            "pyproject.toml",
+            PARALLEL_PROJECT + '\n[[tool.gzlite.verify.additional_suites]]\nstart = "checks"\n',
+        )
+        lock = run(self.root, "uv", "lock", "--offline")
+        self.assertEqual(lock.returncode, 0, lock.stderr)
+        self.write("tests/test_totals.py", PASSING_TEST)
+        self.write("checks/test_check.py", FAILING_TEST)
+        self.assert_blocked("unittest suite: checks", "reached negative assertion")
+        self.write("checks/test_check.py", PASSING_TEST)
+        hidden = self.write("tests/hidden/test_hidden.py", FAILING_TEST)
+        self.assert_blocked("did not collect owned cases", "tests/hidden/test_hidden.py")
+        hidden.unlink()
+        self.write(
+            "tests/test_totals.py",
+            PASSING_TEST.replace("    def test_", "    @unittest.skip('fixture')\n    def test_"),
+        )
+        self.assert_blocked("no successful adopter test")
+
     def test_passing_sibling_does_not_mask_an_omitted_module(self):
         self.write("tests/test_totals.py", PASSING_TEST)
         self.write("tests/hidden/test_other.py", FAILING_TEST)
@@ -156,6 +208,7 @@ class VerificationUnittestTests(VerificationProject):
         )
         self.write("pyproject.toml", project)
         self.write(".gitignore", ".venv/\n__pycache__/\n")
+        self.write(".pre-commit-config.yaml", FOCUSED_HOOK)
         hook = self.root / ".pre-commit-config.yaml"
         digest = hashlib.sha256(hook.read_bytes()).digest()
         for command in (("git", "init"), ("git", "add", "."), ("uv", "lock")):

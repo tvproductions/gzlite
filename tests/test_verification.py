@@ -24,6 +24,9 @@ HOOK = """repos:
 DIRECT_HOOK = HOOK.replace(
     "gz-starter verify --project .", "python -m unittest discover -s tests -v"
 ).replace("        stages: [pre-commit]\n", "")
+FOCUSED_HOOK = HOOK.replace(
+    "gz-starter verify --project .", "gzlite verify --project . --focused --"
+).replace("pass_filenames: false", "pass_filenames: true\n        require_serial: true")
 PROJECT = """[project]
 name = "sample-totals"
 version = "0.1.0"
@@ -35,6 +38,10 @@ package = false
 required-version = ">=0.13.5"
 python-preference = "only-managed"
 """
+PARALLEL_PROJECT = (
+    PROJECT + '\n[dependency-groups]\ndev = ["gzlite[verification]"]\n'
+    f'\n[tool.uv.sources]\ngzlite = {{ path = "{ROOT.as_posix()}", editable = true }}\n'
+)
 WORKFLOW_PATH = ".github/workflows/verify-python.yml"
 DESIGN = ROOT / "docs/superpowers/specs/2026-11-21-bootstrap-verification-design-edition-3.md"
 WORKFLOW = (
@@ -45,6 +52,9 @@ WORKFLOW = (
 )
 POSIX_WORKFLOW = (
     ROOT / "src/gzlite/resources/templates/verification/verify-python-posix.yml"
+).read_text(encoding="utf-8")
+WINDOWS_WORKFLOW = (
+    ROOT / "src/gzlite/resources/templates/verification/verify-python.yml"
 ).read_text(encoding="utf-8")
 FIXTURE_MANIFEST = "tests/fixtures/sample_workspace/pyproject.toml"
 ARCHIVED_README = "docs/ARCHIVED-README.md"
@@ -102,8 +112,8 @@ class VerificationProject(unittest.TestCase):
         target.write_text(content, encoding="utf-8", newline="\n")
         return target
 
-    def verify(self):
-        return run(self.root, sys.executable, "-m", "gzlite", "verify", "--project", ".")
+    def verify(self, *options):
+        return run(self.root, sys.executable, "-m", "gzlite", "verify", "--project", ".", *options)
 
     def assert_blocked(self, *messages):
         result = self.verify()
@@ -119,6 +129,20 @@ class VerificationCliTests(VerificationProject):
         self.write(WORKFLOW_PATH, WORKFLOW.replace("gz-starter verify", "gzlite verify"))
         result = self.verify()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_split_workflows_pair_with_focused_hook_and_run_full_once(self):
+        for recipe in (WINDOWS_WORKFLOW, POSIX_WORKFLOW):
+            with self.subTest(recipe=recipe.splitlines()[0]):
+                self.assertEqual(recipe.count("uv run --locked gzlite verify --project .\n"), 2)
+                self.assertEqual(recipe.count("SKIP: unittest\n"), 2)
+                self.write(WORKFLOW_PATH, recipe)
+                self.write(".pre-commit-config.yaml", HOOK)
+                self.assert_blocked("migrate the unittest hook and workflow together")
+                self.write(".pre-commit-config.yaml", FOCUSED_HOOK)
+                result = self.verify()
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.write(WORKFLOW_PATH, recipe.replace("SKIP: unittest", "SKIP: ty", 1))
+                self.assert_blocked("workflow differs")
 
     def test_standalone_verifier_accounts_for_a_direct_unittest_hook(self):
         hook = self.write(".pre-commit-config.yaml", DIRECT_HOOK)
@@ -202,6 +226,10 @@ class VerificationCliTests(VerificationProject):
                 self.assert_blocked("additional_suites")
 
     def test_posix_workflow_keeps_bootstrap_and_runs_product_tests(self):
+        self.write("pyproject.toml", PARALLEL_PROJECT)
+        lock = run(self.root, "uv", "lock", "--offline")
+        self.assertEqual(lock.returncode, 0, lock.stderr)
+        self.write(".pre-commit-config.yaml", FOCUSED_HOOK)
         self.write(WORKFLOW_PATH, POSIX_WORKFLOW)
         bootstrap = self.verify()
         self.assertEqual(bootstrap.returncode, 0, bootstrap.stdout + bootstrap.stderr)

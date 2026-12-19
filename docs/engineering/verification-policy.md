@@ -12,20 +12,19 @@ unrelated repository history.
 | Human documentation or comments only | Review the diff and references; no new behavioral tests |
 | Bounded CSS, markup, labels or layout | Changed-file checks where applicable, relevant existing tests and invented rendered review at affected widths/formats |
 | Owning behavior | Owning seam tests; affected caller/compatibility checks when contracts change |
-| Shared interface or rule | Affected owners/consumers; full gate when impact is broad or uncertain |
-| Persistence, recovery, security or consequential decisions | A reached-fault regression and evidence for affected effects/consumers; full gate when shared state or uncertain impact warrants it |
+| Shared interface or rule | Affected owners and consumers. Use the settled integration candidate for a broad check. |
+| Persistence, recovery, security or consequential decisions | A reached-fault regression and affected consumer checks. Use the settled integration candidate when shared state warrants a broad check. |
 | Bounded dependency or tool update | [Changed dependency and consumer checks](#verify-dependency-and-tool-updates) |
-| Broad or uncertain dependency, toolchain or verification machinery change | Full local gate once on the final candidate |
+| Broad or uncertain dependency, toolchain or verification machinery change | Focused evidence first. Run the full local gate once when required evidence is unavailable from the planned integration job. |
 | Routine sync or PR | Normal hooks and affected tests locally. CI owns full integration on the exact commit. |
 | First adoption or release acceptance | Full applicable gate on the deliverable |
 
 Keep Ruff check, Ruff format, ty and unittest. The
-[publisher hook](../../tools/commit_tests.py) selects the owning tests for
-bounded changes. The maintenance path covers changed locks and adopter
-instruction resources. Mixed runtime or unknown inputs and `--all-files`
-run the full suite. Empty discovery and failures must fail. For deletions or
-wider impact than the filenames suggest, run affected consumers explicitly.
-Use the full local gate when impact is broad or uncertain.
+[publisher hook](../../tools/commit_tests.py) combines the tests for known
+owners and uses smoke tests for other inputs. Lock and instruction resources
+keep their own focused checks. For deletions or wider impact than the filenames
+suggest, run affected consumers explicitly. Empty discovery and failures must
+fail. Use the explicit integration invocation for full discovery.
 
 Follow SP verification-before-completion. Check real exit statuses and
 report the scope actually run. When an update can affect shipped dependencies,
@@ -54,12 +53,14 @@ and assess verification from the resulting diff.
    When the project has no CI and the work requires integration acceptance,
    run the applicable local integration checks.
 
-Routine bounded updates use this set of checks. Run the full local gate for
-first adoption, release acceptance, or a broad or uncertain impact. A Python
-family change, shared build-backend migration, or change to test selection can
-affect the entire project. Resolve failing checks and escalate verification
-when the focused results expose wider impact. Record local maintenance and
-integration or release acceptance according to the evidence each requires.
+Routine bounded updates use this set of checks. First adoption and release
+acceptance retain their full applicable gates. A Python family change, shared
+build-backend migration or test selection change can affect the entire project.
+Use focused checks first and plan one integration run for wider impact. For a
+separate full local gate, identify the evidence that job cannot supply, such as
+an uncovered host or a release gate that must pass before a push. Record local
+maintenance and integration or release acceptance according to the evidence
+each requires.
 
 ## Bootstrap and implementation verification for adopters
 
@@ -74,15 +75,21 @@ check/format and ty hooks. In `.pre-commit-config.yaml`, use this local hook:
   hooks:
     - id: unittest
       name: unittest and bootstrap verification
-      entry: uv run --locked gzlite verify --project .
+      entry: uv run --locked gzlite verify --project . --focused --
       language: system
-      pass_filenames: false
+      pass_filenames: true
+      require_serial: true
       always_run: true
       stages: [pre-commit]
 ```
 
-Run `uv run --locked gzlite verify --project .` to inspect the direct
-result and `uv run --locked pre-commit run --all-files` to exercise the gate.
+The hook checks the bootstrap artifacts and accounts for discovered tests.
+It runs modules with changed tests or matching source names. For other paths,
+it selects an owned `test_smoke.py` or the smallest discovered module. The
+first authored source still requires a real owned suite. Check a representative
+hook invocation with changed files. Use `uv run --locked gzlite verify --project .`
+for the full locked parallel suite. Run the remaining checks separately when
+their evidence is outstanding.
 Exit `0` establishes either verified bootstrap artifacts with product tests
 explicitly N/A or a required suite with at least one successful adopter test.
 Exit `1` reports invalid artifacts, unsupported inputs or a failed required
@@ -103,7 +110,8 @@ unittest's implicit top level. `top_level = "."` selects a project root when
 the test directory is an importable package. Keep paths inside the checkout.
 Discovered local test modules must account for the inventoried candidates.
 A package `load_tests` aggregator may return cases from its own inventoried
-children. Check owning gates before migrating a more dynamic layout.
+children. Custom suite execution stays together in a worker. Qualify
+process-compatible fixtures and test cases when migrating a dynamic layout.
 
 Starting with 0.24.0, an established adopter can run `gzlite verify` directly
 while keeping `uv run --locked python -m unittest discover -s tests` (with or
@@ -156,9 +164,11 @@ For hosted CI, use one of the [supported shell-only recipes](../adoption-workflo
 at `.github/workflows/verify-python.yml`. Match the selected Python pin and
 review the uv version and platform archive digests. The macOS/Windows and
 macOS/Linux recipes authenticate before fetching and check the exact event
-commit. Each runs the direct verifier and the full pre-commit gate. The direct
-call checks hook eligibility independently because pre-commit can exit successfully when a
-hook is absent or disabled. Preserve additional existing checks in CI and
+commit. Each runs the direct full verifier once and the other pre-commit checks
+with `SKIP=unittest` scoped to that step. The direct verifier checks hook
+eligibility. Legacy hook and recipe pairs remain compatible. Update both
+together to switch to the focused hook and parallel verifier.
+Preserve additional existing checks in CI and
 observe the required jobs for the actual event SHA. CI is optional during
 local bootstrap. An actual workflow run supplies the hosted result.
 
@@ -170,11 +180,10 @@ adoption, native readiness and product acceptance.
 
 ## Control test cost and repetition
 
-Before writing an implementation plan, read the installed hook configuration
-and final gates, including what their wrappers run. Group edits that must
-ship together in a coherent commit. Split commits where they provide
-independent delivery, review, or rollback value. Show the planned hook and
-separate closeout runs alongside the commit steps.
+Before planning commits, inspect the hooks, final gates and their wrappers.
+Group edits that ship together. When a full suite is needed, identify the
+command that owns it and reuse its result at the other gates. Inspect nested
+hooks and CI jobs for repeated discovery and execution.
 
 Keep focused red/green cycles at changes in behavior. Between those points,
 batch related edits and run a check when its result can change what you do
@@ -188,11 +197,40 @@ to repeating a workflow for every wrapper. Reserve full render, backup and
 recovery exercises for changes that affect those operations. Keep deliberate
 failures inside a qualification job that checks the exit code and diagnostic.
 
-Count a checked hook or CI result toward any plan or closeout check it covers
-on the same relevant inputs. Rerun when those inputs change, when the result
-does not establish the required behavior, or when a failure needs confirmation.
-For unchanged work link to the existing result and identify it as historical.
-Do not rerun the suite to write a handoff or record a passing run.
+Keep full suites off the routine edit, commit, sync and handoff path. Use
+focused tests or a small smoke selection locally. Run the full suite once per
+required environment on the settled integration candidate. Exact-commit CI
+supplies that evidence for routine sync. Before starting a separate full local
+run, identify the required evidence that CI cannot supply. Use named checks or
+a targeted reproduction to investigate failures. Adoption and release
+acceptance retain their required scope.
+
+Reuse a checked result when the relevant inputs and environment match and its
+scope covers the requirement. Count it for every gate it satisfies. Rerun when
+an affected input changes, when evidence is missing for the required behavior,
+or when confirming a failure. For unchanged work link to the existing result.
+A handoff, closeout write-up or another wrapper invocation adds no new
+verification requirement.
+
+Pin `unittest-parallel` to the latest stable compatible release in the root
+development dependencies and lock. Use its process runner for complete suite
+execution, with module-level isolation and a worker count suited to the target.
+Keep fast focused `unittest` commands available. Confirm the full command
+collects real tests, propagates failures and preserves required fixtures and
+coverage. A one-module suite may see little speedup. Record any host exception
+with its evidence, owner and revisit condition. Workspaces use their root
+environment, and XPPython3 qualifies standalone 3.12 and embedded behavior
+through their respective owners.
+
+In a project-owned gate, install the selected release with `uv add --dev`
+using an exact version, and keep the lock. Replace the full discovery command
+with `uv run --locked unittest-parallel -s tests --buffer`, retaining the
+project's effective discovery root, pattern, environment and fixture setup.
+Check the collected count and confirm a deliberate test failure is visible.
+For coverage, migrate execution and preserve the existing source selection,
+branch measurement and threshold. Single-project adopters using `gzlite verify`
+follow its supported hook and recipe contract above. The verification extra
+brings the pinned process runner into their locked development environment.
 
 ## Record decisions and evidence once
 
@@ -259,21 +297,24 @@ procedure; add no starter-owned updater, schedule or dependency lifecycle.
 
 ## Starter checkout gates
 
-When broad or uncertain impact or release acceptance requires the full
-starter gate, settle the candidate inputs before running verification.
-Sync all groups when the environment
-requires it. Count checks the normal commit hooks ran against the required
-inputs and scope as local evidence. For an individual outstanding hook, run
-`uv run --locked pre-commit run HOOK_ID --all-files`. Use the full standalone
-hook command below when the entire local gate is outstanding.
+When the full local starter gate is required, settle the candidate inputs
+before verification. Sync all groups when the environment requires it. Count
+normal commit results where their scope matches. For outstanding lint, format
+or type evidence, run `uv run --locked pre-commit run HOOK_ID --all-files` for
+that hook. For outstanding full-suite evidence, run the standalone full suite.
+Use the combined hook command below when all four checks are outstanding.
 
 ```bash
 uv sync --locked --all-groups --extra verification
-uv run --locked pre-commit run --all-files
+GZLITE_FULL_TESTS=1 uv run --locked pre-commit run --all-files
 uv run --locked gzlite validate
 uv build --no-sources
 uv run --locked python tools/verify_distribution.py
 ```
+
+For a standalone full suite, run `uv run --locked python -m tools.commit_tests --full`.
+In PowerShell, set `$env:GZLITE_FULL_TESTS = '1'` for the combined gate and
+remove it afterward. The combined gate already runs the parallel suite.
 
 `tools/verify_distribution.py` already exercises the records suite from an
 isolated wheel install. Use `tools/verify_records_installation.py` for a host

@@ -40,6 +40,12 @@ uv run --locked pre-commit run --all-files
 uv run --locked field-report
 ```
 
+The hook runs the workspace contract checks when source, tests or configuration
+change. To verify the full suite for integration, run
+`uv run --locked unittest-parallel -s tests --buffer` once and check the test
+count and result. That run includes the workspace contract checks. When both
+are pending, count the full result as evidence for those tests.
+
 To replay the before state, make a second copy named `field-workspace` under
 a separate temporary parent. Move the application and library to the `Before`
 paths above. Set `[tool.uv.workspace]` `members` to `["field_report",
@@ -77,7 +83,7 @@ normal sync when running the passing hooks.
 | Move the only library outside its role folder | `No workspace projects match libraries/*` |
 | Temporarily rename the root distribution to `FIELD_UNITS` | `Duplicate distributions` |
 
-For the duplicate-name probe, run `.venv/bin/python -m unittest discover -s
+For the duplicate-name probe, run `.venv/bin/python -m unittest_parallel -s
 tests -v` directly so uv’s own metadata validation cannot intercept the
 deliberate collision. The other probes exercise the unittest hook.
 

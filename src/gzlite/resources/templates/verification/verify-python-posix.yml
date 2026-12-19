@@ -44,7 +44,10 @@ jobs:
           uv python install --no-bin --no-registry "$PYTHON_VERSION"
           uv sync --locked
           uv run --locked gzlite verify --project .
-          uv run --locked pre-commit run --all-files
+      - name: Run lint, format and type checks
+        env:
+          SKIP: unittest
+        run: uv run --locked pre-commit run --all-files
   linux:
     runs-on: ubuntu-24.04
     defaults:
@@ -78,4 +81,7 @@ jobs:
           uv python install --no-bin --no-registry "$PYTHON_VERSION"
           uv sync --locked
           uv run --locked gzlite verify --project .
-          uv run --locked pre-commit run --all-files
+      - name: Run lint, format and type checks
+        env:
+          SKIP: unittest
+        run: uv run --locked pre-commit run --all-files

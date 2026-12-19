@@ -59,9 +59,10 @@ Follow SP verification-before-completion and
 check what the project's hooks and final gate run. For bounded dependency
 updates, verify the locks, synced versions and affected consumers under
 `docs/engineering/verification-policy.md#verify-dependency-and-tool-updates`.
-Count matching results from normal hooks and use exact-commit CI for routine
-integration when configured. Run the full local gate for first adoption,
-release acceptance, and broad or uncertain changes.
+Use affected tests or a small smoke selection for routine local work. Reuse
+matching results across hooks, CI and closeout. Exact-commit CI owns routine
+integration when configured. Run the full local gate once on the settled
+candidate when first adoption, release acceptance or broad impact requires it.
 Add tests for meaningful defects at the owning seam. Record decisions and
 results once in existing records. Link to them from handoffs and follow
 `docs/engineering/verification-policy.md#record-decisions-and-evidence-once`
@@ -206,7 +207,10 @@ and `docs/engineering/naming-and-layout.md`. Record informed departures once,
 preserving mandatory requirements and approved ADRs.
 
 Keep routine hooks limited to locked Ruff check/format, ty and unittest through
-pre-commit. Use `docs/engineering/verification-policy.md#bootstrap-and-implementation-verification-for-adopters`
+pre-commit. Pin `unittest-parallel` in the root development dependencies and run
+full suites with its process runner. Verify discovery and failure propagation
+under `docs/engineering/verification-policy.md#control-test-cost-and-repetition`.
+Use `docs/engineering/verification-policy.md#bootstrap-and-implementation-verification-for-adopters`
 for the fixed adopter hook and automatic first-source transition. Keep existing
 coverage and workspace or embedded-host gates. Never use pytest. Run applicable deeper analyses, including C901,
 at adoption, release acceptance and on demand outside routine hooks/CI. Follow

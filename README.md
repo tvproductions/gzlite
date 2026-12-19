@@ -284,23 +284,23 @@ See [architecture](docs/architecture.md), [adoption](docs/adoption.md), and
 
 ## Checks
 
-For everyday work, commit with normal hooks. The unittest hook selects
-focused checks for known scopes. Mixed runtime or unknown changes and
-`--all-files` run the full suite.
+For everyday work, commit with normal hooks. The unittest hook combines the
+checks for affected owners and uses smoke tests for other inputs.
 Use [focused checks for bounded dependency updates](docs/engineering/verification-policy.md#verify-dependency-and-tool-updates).
-Use the [full gate](docs/engineering/verification-policy.md#starter-checkout-gates)
-below for broad or uncertain changes or release acceptance. CI runs it on
-integration.
+CI runs the [full gate](docs/engineering/verification-policy.md#starter-checkout-gates)
+on integration. Run it locally when required evidence is unavailable from CI
+or a release gate must pass before a push.
 
 ```bash
 uv sync --locked --all-groups --extra verification
-uv run --locked pre-commit run --all-files
+GZLITE_FULL_TESTS=1 uv run --locked pre-commit run --all-files
 uv run --locked gzlite validate
 uv build --no-sources
 uv run --locked python tools/verify_distribution.py
 ```
 
-The tool uses Python's standard library. Non-gzkit projects started from this
+The full gate runs the suite once with locked `unittest-parallel`. The tool uses
+Python's standard library. Non-gzkit projects started from this
 starter carry its required Python engineering standards: uv-managed, pinned
 Python 3.14; Ruff check/format, ty, unittest and pre-commit; current idioms;
 stdlib-first code and explicit domain/adapter boundaries. See the versioned

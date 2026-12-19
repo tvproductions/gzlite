@@ -661,8 +661,8 @@ def write_verification_fixture(project: Path, wheel: Path) -> dict[Path, bytes]:
         ".pre-commit-config.yaml": (
             "repos:\n  - repo: local\n    hooks:\n"
             "      - id: unittest\n        name: unittest and bootstrap verification\n"
-            "        entry: uv run --locked gzlite verify --project .\n"
-            "        language: system\n        pass_filenames: false\n"
+            "        entry: uv run --locked gzlite verify --project . --focused --\n"
+            "        language: system\n        pass_filenames: true\n        require_serial: true\n"
             "        always_run: true\n        stages: [pre-commit]\n"
         ),
     }
@@ -764,10 +764,9 @@ def verify_installed_hook(project: Path, env: dict[str, str]) -> None:
     prefix = ("uv", "run", "--locked")
     check = (*prefix, "gzlite", "verify", "--project", ".")
     gate = (*prefix, "pre-commit", "run", "--all-files")
-    bootstrap = run(*check, cwd=project, env=env)
+    bootstrap = run(*gate, "--verbose", cwd=project, env=env)
     if "not applicable: pre-implementation" not in bootstrap.stdout:
         raise ValueError("Installed verifier did not report the real bootstrap status")
-    run(*gate, cwd=project, env=env)
     (project / "totals.py").write_text(
         "def combine(a, b):\n    if a > 0:\n        return a + b\n    return b\n",
         encoding="utf-8",
@@ -788,7 +787,6 @@ def verify_installed_hook(project: Path, env: dict[str, str]) -> None:
     test.write_text(template.format(expected=5), encoding="utf-8")
     if "behavior PASS" not in run(*check, cwd=project, env=env).stdout:
         raise ValueError("Installed verifier did not confirm adopter-owned behavior")
-    run(*gate, cwd=project, env=env)
     hidden = tests / "unimportable"
     hidden.mkdir()
     missed = hidden / "test_missed.py"
@@ -803,7 +801,6 @@ def verify_installed_hook(project: Path, env: dict[str, str]) -> None:
     test.write_text(skipped, encoding="utf-8")
     assert_verification_fault(project, gate, "no successful adopter test", env)
     test.write_text(template.format(expected=5), encoding="utf-8")
-    run(*gate, cwd=project, env=env)
     assert_existing_coverage_failure(project, env)
 
 

@@ -143,7 +143,8 @@ an evidenced compatibility exception with an owner and revisit condition.
 Preservation during configuration is not permanent exemption from the baseline.
 
 Use uv for standalone Python, project environments, dependency resolution and
-locks; use Astral Ruff for lint/format and ty for type checking. Use unittest and
+locks; use Astral Ruff for lint/format and ty for type checking. Use unittest with
+the latest stable compatible `unittest-parallel` for full suites, and use
 pre-commit for the approved routine checks. Keep deeper analysis outside hooks
 and routine CI. Execute applicable deeper analysis at adoption and release
 acceptance, plus on demand; a tool inventory alone is insufficient.

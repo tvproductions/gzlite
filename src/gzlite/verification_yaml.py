@@ -35,6 +35,7 @@ WorkflowLoader.add_implicit_resolver(
 WORKFLOW_PATH = ".github/workflows/verify-python.yml"
 HOOK_PATH = ".pre-commit-config.yaml"
 VERIFY_ENTRY = "uv run --locked gzlite verify --project ."
+FOCUSED_ENTRY = VERIFY_ENTRY + " --focused --"
 LEGACY_VERIFY_ENTRY = "uv run --locked gz-starter verify --project ."
 DIRECT_UNITTEST_ENTRIES = (
     "uv run --locked python -m unittest discover -s tests",
@@ -47,6 +48,11 @@ HOOK_FIELDS = {
     "pass_filenames": False,
     "always_run": True,
     "stages": ["pre-commit"],
+}
+FOCUSED_FIELDS = HOOK_FIELDS | {
+    "entry": FOCUSED_ENTRY,
+    "pass_filenames": True,
+    "require_serial": True,
 }
 _VERSION = re.compile(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)")
 _WORKFLOW_RECIPES = {
@@ -86,8 +92,9 @@ def _hook_is_eligible(
             fields.setdefault("stages", ["pre-commit"])
     defaults = config.get("default_install_hook_types", ["pre-commit"])
     return bool(
-        fields == HOOK_FIELDS
+        fields in (HOOK_FIELDS, FOCUSED_FIELDS)
         and all(type(fields[key]) is bool for key in ("always_run", "pass_filenames"))
+        and type(fields.get("require_serial", True)) is bool
         and isinstance(hook.get("name"), str)
         and config.get("files", "") == ""
         and config.get("exclude", "^$") == "^$"
@@ -133,8 +140,13 @@ def hook_has_inline_tooling(repos: list[dict[str, Any]]) -> bool:
     )
 
 
+def hook_is_focused(repos: list[dict[str, Any]]) -> bool:
+    entry = _unittest_hooks(repos)[0][1]["entry"]
+    return isinstance(entry, str) and entry == FOCUSED_ENTRY
+
+
 def _routine_entry(entry: object) -> bool:
-    if entry in (VERIFY_ENTRY, LEGACY_VERIFY_ENTRY):
+    if entry in (VERIFY_ENTRY, LEGACY_VERIFY_ENTRY, FOCUSED_ENTRY):
         return True
     if not isinstance(entry, str):
         return False
@@ -176,8 +188,8 @@ def _normalized_recipe(value: dict[str, Any]) -> dict[str, Any]:
     return recipe
 
 
-def validate_workflow(data: bytes, python_pin: str, uv_floor: str) -> None:
-    """Accept either reviewed recipe with the supported version and digest parameters."""
+def validate_workflow(data: bytes, python_pin: str, uv_floor: str) -> bool:
+    """Validate a reviewed recipe and report whether it owns the full suite directly."""
     parsed = read_yaml(data, WORKFLOW_PATH)
     jobs = parsed.get("jobs")
     recipe = _WORKFLOW_RECIPES.get(frozenset(jobs)) if isinstance(jobs, dict) else None
@@ -194,13 +206,20 @@ def validate_workflow(data: bytes, python_pin: str, uv_floor: str) -> None:
             if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", digest):
                 raise ValueError("expected a SHA-256 digest")
             expected["jobs"][platform]["steps"][1]["env"]["UV_SHA256"] = digest
-        matches = _normalized_recipe(parsed) == _normalized_recipe(expected)
+        actual = _normalized_recipe(parsed)
+        if actual == _normalized_recipe(expected):
+            return True
+        for job in expected["jobs"].values():
+            steps = job["steps"]
+            previous_gate = steps.pop()
+            steps[-1]["run"] += previous_gate["run"] + "\n"
+        if actual == _normalized_recipe(expected):
+            return False
     except (KeyError, IndexError, TypeError, ValueError) as error:
         raise ValueError(
             f"{WORKFLOW_PATH}: invalid runner, version, or digest configuration"
         ) from error
-    if not matches:
-        raise ValueError(f"{WORKFLOW_PATH}: workflow differs from the supported executable recipe")
+    raise ValueError(f"{WORKFLOW_PATH}: workflow differs from the supported executable recipe")
 
 
 def _check_workflow_versions(pin: Any, python_pin: str, version: Any, floor: str) -> None:

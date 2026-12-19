@@ -30,6 +30,7 @@ from gzlite.verification_yaml import (
     WORKFLOW_PATH,
     additional_workflow_runs,
     hook_has_inline_tooling,
+    hook_is_focused,
     read_yaml,
     validate_hook,
     validate_workflow,
@@ -60,19 +61,20 @@ def _python_pin(root: Path) -> str:
     return pin
 
 
-def _workflows(root: Path, paths: set[Path], pin: str, floor: str) -> set[Path]:
+def _workflows(root: Path, paths: set[Path], pin: str, floor: str) -> tuple[set[Path], bool | None]:
     triggers = set()
+    focused = None
     for path in sorted(paths):
         relative = path.as_posix()
         if relative == WORKFLOW_PATH:
-            validate_workflow((root / path).read_bytes(), pin, floor)
+            focused = validate_workflow((root / path).read_bytes(), pin, floor)
         elif relative.startswith(".github/workflows/") and path.suffix in {".yml", ".yaml"}:
             if additional_workflow_runs((root / path).read_bytes(), relative):
                 triggers.add(path)
         elif relative.startswith(".github/actions/") and path.name in {"action.yml", "action.yaml"}:
             read_yaml((root / path).read_bytes(), relative)
             triggers.add(path)
-    return triggers
+    return triggers, focused
 
 
 def _check_lock(root: Path) -> None:
@@ -100,7 +102,31 @@ def _validate_project_documents(
     validate_markdown(root, paths, archived_markdown)
 
 
-def verify_project(project: Path) -> int:
+def _verify_hook_mode(
+    root: Path,
+    triggers: set[Path],
+    selection: DiscoverySelection,
+    workflow: bool | None,
+    *,
+    local_focus: bool,
+) -> bool:
+    hook = validate_hook(
+        (root / HOOK_PATH).read_bytes(),
+        allow_direct_unittest=bool(triggers)
+        and workflow is None
+        and selection == DiscoverySelection(),
+    )
+    focused = hook_is_focused(hook)
+    if workflow is not None and workflow != focused:
+        raise ValueError(f"{WORKFLOW_PATH}: migrate the unittest hook and workflow together")
+    if local_focus and not focused:
+        raise ValueError(f"{HOOK_PATH}: focused verification requires the focused hook")
+    if hook_has_inline_tooling(hook):
+        triggers.add(Path(HOOK_PATH))
+    return focused
+
+
+def verify_project(project: Path, *, changed: tuple[Path, ...] | None = None) -> int:
     """Expose one fail-closed verification entry point for the adopter."""
     try:
         root = _project_root(project)
@@ -145,15 +171,11 @@ def verify_project(project: Path) -> int:
         _validate_project_documents(root, paths, declared_readme(package, paths), archived_markdown)
         triggers = set(inventory.triggers)
         triggers.update(entry_points(package, paths))
-        triggers.update(_workflows(root, paths, pin, floor))
-        hook = validate_hook(
-            (root / HOOK_PATH).read_bytes(),
-            allow_direct_unittest=bool(triggers)
-            and Path(WORKFLOW_PATH) not in paths
-            and selection == DiscoverySelection(),
+        workflow_triggers, focused_workflow = _workflows(root, paths, pin, floor)
+        triggers.update(workflow_triggers)
+        focused_hook = _verify_hook_mode(
+            root, triggers, selection, focused_workflow, local_focus=changed is not None
         )
-        if hook_has_inline_tooling(hook):
-            triggers.add(Path(HOOK_PATH))
         if suites:
             triggers.add(Path("pyproject.toml"))
         _check_lock(root)
@@ -167,7 +189,14 @@ def verify_project(project: Path) -> int:
                 "behavior required: " + ", ".join(path.as_posix() for path in sorted(triggers)),
                 flush=True,
             )
-            return run_adopter_tests(root, selection, inventory.paths, suites)
+            return run_adopter_tests(
+                root,
+                selection,
+                inventory.paths,
+                suites,
+                parallel=focused_hook and changed is None,
+                changed=changed,
+            )
         for path in sorted(paths):
             print(f"  {path.as_posix()}")
         print("bootstrap PASS; product tests not applicable: pre-implementation")

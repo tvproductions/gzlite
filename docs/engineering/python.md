@@ -117,7 +117,7 @@ preserve behavior and authorities throughout the migration.
 | Standalone Python installation, environments, dependency resolution and locks | uv-managed Python, `pyproject.toml` and project-owned `uv.lock` |
 | Lint and format | Astral Ruff, reviewed selection and verified exact tool version |
 | Type checking | Astral ty, with the selected Python family reflected in its target |
-| Routine tests | Standard-library unittest |
+| Tests | Standard-library unittest cases, with locked unittest-parallel for full suites |
 | Routine hooks | Pre-commit running only Ruff check/format, ty and unittest |
 | Deeper analysis | Separately pinned on-demand tools; outside hooks and CI gates |
 

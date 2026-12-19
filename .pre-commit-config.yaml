@@ -22,4 +22,4 @@ repos:
         entry: uv run --locked python -m tools.commit_tests
         language: system
         require_serial: true
-        files: '^(src/|tests/|templates/|plugins/|tools/|examples/|starter\.py$|bundle\.json$|pyproject\.toml$|uv\.lock$|\.python-version$|\.agents/plugins/|\.claude-plugin/|docs/engineering/architectural-decisions\.md$|\.pre-commit-config\.yaml$|\.github/workflows/)'
+        files: '^(src/|tests/|templates/|plugins/|tools/|examples/|baselines/xplane/(pyproject\.toml|uv\.lock|\.python-version)$|starter\.py$|bundle\.json$|pyproject\.toml$|uv\.lock$|\.python-version$|\.agents/plugins/|\.claude-plugin/|docs/engineering/architectural-decisions\.md$|\.pre-commit-config\.yaml$|\.github/workflows/)'

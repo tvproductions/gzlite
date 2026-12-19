@@ -10,6 +10,8 @@ import subprocess
 import tempfile
 from collections.abc import Callable, Generator
 from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
 
@@ -43,13 +45,60 @@ def _check(path: Path, *, directory: bool = False) -> None:
         raise ValueError(f"unsafe Codex activation path: {path}")
 
 
+def _git_marker(root: Path) -> tuple[int, int, bytes | None]:
+    marker = root / ".git"
+    _check(marker, directory=marker.is_dir())
+    info = marker.lstat()
+    return info.st_dev, info.st_ino, marker.read_bytes() if stat.S_ISREG(info.st_mode) else None
+
+
+@dataclass(frozen=True)
+class _LockedGitDirectory:
+    root: Path
+    directory: Path
+    marker: tuple[int, int, bytes | None]
+    fd: int
+
+    def checked_path(self) -> Path:
+        try:
+            live = self.directory.lstat()
+            locked = os.fstat(self.fd)
+            if (live.st_dev, live.st_ino) == (locked.st_dev, locked.st_ino) and _git_marker(
+                self.root
+            ) == self.marker:
+                return self.directory
+        except FileNotFoundError as error:
+            raise ValueError("Git directory changed while recovery was locked") from error
+        raise ValueError("Git directory changed while recovery was locked")
+
+
+_LOCKED_GIT: ContextVar[_LockedGitDirectory | None] = ContextVar("_LOCKED_GIT", default=None)
+
+
+@contextmanager
+def _use_locked_git_directory(
+    root: Path, admin: Path, marker: tuple[int, int, bytes | None], fd: int
+) -> Generator[None]:
+    """Reuse a Git-resolved directory for the lifetime of its checkout lock."""
+    token = _LOCKED_GIT.set(_LockedGitDirectory(root, admin, marker, fd))
+    try:
+        yield
+    finally:
+        _LOCKED_GIT.reset(token)
+
+
 def state_dir(root: Path) -> Path:
     """Locate worktree-specific Git metadata without creating anything."""
-    _check(root / ".git", directory=(root / ".git").is_dir())
-    top, admin = _git(root, "--show-toplevel", "--absolute-git-dir").splitlines()
-    if Path(top).resolve() != root.resolve():
-        raise ValueError("Codex activation requires the checkout root")
-    directory = Path(admin) / "gzlite-codex"
+    locked = _LOCKED_GIT.get()
+    if locked is not None and root == locked.root:
+        admin = locked.checked_path()
+    else:
+        _check(root / ".git", directory=(root / ".git").is_dir())
+        top, git_dir = _git(root, "--show-toplevel", "--absolute-git-dir").splitlines()
+        if Path(top).resolve() != root.resolve():
+            raise ValueError("Codex activation requires the checkout root")
+        admin = Path(git_dir)
+    directory = admin / "gzlite-codex"
     if directory.parent.resolve().is_relative_to(
         root.resolve()
     ) and not directory.parent.resolve().is_relative_to(root.resolve() / ".git"):

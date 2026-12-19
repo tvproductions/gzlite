@@ -1,8 +1,10 @@
 """Keep the local shortcut narrow and full discovery available."""
 
+import subprocess
 import unittest
+from unittest.mock import patch
 
-from tools.commit_tests import pattern, test_arguments
+from tools.commit_tests import _run_full, test_arguments
 
 
 class CommitTests(unittest.TestCase):
@@ -28,30 +30,50 @@ class CommitTests(unittest.TestCase):
         self.assertIn("tools.commit_tests.LockChecks.test_workspace", selected)
         self.assertNotIn("tools.commit_tests.LockChecks.test_xplane", test_arguments(["uv.lock"]))
 
-    def test_runtime_or_shared_changes_keep_full_discovery(self):
-        full = ["discover", "-s", "tests", "-p", "test*.py"]
-        for path in ("pyproject.toml", "src/gzlite/cli.py", ".pre-commit-config.yaml"):
-            with self.subTest(path=path):
-                self.assertEqual(test_arguments(["uv.lock", path]), full)
-        self.assertEqual(test_arguments([]), full)
-
-    def test_one_area(self):
-        self.assertEqual(pattern(["tests/test_records_views.py"]), "test_records_views.py")
-        self.assertEqual(pattern(["src/gzlite/catalog.py"]), "test_catalog.py")
+    def test_mixed_commit_selects_each_owner_once(self):
         self.assertEqual(
-            pattern(["src/gzlite/records/views.py", "tests/test_records_views.py"]),
-            "test_records*.py",
+            test_arguments(
+                ["src/gzlite/vendor.py", "src/gzlite/catalog.py", "tests/test_catalog.py"]
+            ),
+            ["test_catalog", "test_vendor"],
         )
-        self.assertEqual(pattern(["tests/test_codex_candidate.py"]), "test_codex*.py")
 
-    def test_fall_back_to_full_discovery(self):
-        for paths in (
-            [],
-            ["src/gzlite/cli.py"],
-            ["tools/commit_tests.py"],
-            ["tests/fixtures_adopters.py"],
-            ["src/gzlite/vendor.py", "tests/test_catalog.py"],
-            ["src/gzlite/unknown.py", "tests/test_catalog.py"],
+    def test_shared_input_adds_smoke_without_displacing_an_owner(self):
+        selected = test_arguments(["uv.lock", "src/gzlite/unknown.py", "tests/test_vendor.py"])
+        self.assertEqual(
+            selected,
+            [
+                "test_catalog",
+                "test_commit_tests",
+                "test_vendor",
+                "tools.commit_tests.LockChecks.test_publisher",
+            ],
+        )
+
+    def test_no_paths_runs_smoke(self):
+        self.assertEqual(test_arguments([]), ["test_catalog", "test_commit_tests"])
+
+    def test_package_consumer_and_direct_test_are_deduplicated(self):
+        selected = test_arguments(["src/gzlite/verification_yaml.py", "tests/test_verification.py"])
+        self.assertIn("test_verification", selected)
+        self.assertIn("test_verification_unittest", selected)
+        self.assertEqual(selected.count("test_verification"), 1)
+
+    def test_recovery_matrix_stays_in_integration(self):
+        self.assertEqual(
+            test_arguments(
+                ["src/gzlite/update_transaction.py", "tests/test_update_transaction.py"]
+            ),
+            [
+                "test_update_transaction.TransactionCase.test_failed_verification",
+                "test_update_transaction.TransactionCase.test_successful_undo",
+            ],
+        )
+
+    def test_parallel_full_run_rejects_success_without_tests(self):
+        result = subprocess.CompletedProcess([], 0, stderr="Ran 0 tests in 0.01s\n\nOK\n")
+        with (
+            patch("tools.commit_tests.subprocess.run", return_value=result),
+            patch("tools.commit_tests.sys.stderr"),
         ):
-            with self.subTest(paths=paths):
-                self.assertEqual(pattern(paths), "test*.py")
+            self.assertEqual(_run_full(), 1)

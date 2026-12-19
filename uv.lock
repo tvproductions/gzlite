@@ -573,6 +573,7 @@ source = { editable = "." }
 [package.optional-dependencies]
 verification = [
     { name = "pyyaml" },
+    { name = "unittest-parallel" },
 ]
 
 [package.dev-dependencies]
@@ -581,6 +582,7 @@ dev = [
     { name = "pre-commit" },
     { name = "ruff" },
     { name = "ty" },
+    { name = "unittest-parallel" },
 ]
 hygiene = [
     { name = "bandit" },
@@ -598,7 +600,10 @@ hygiene = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "pyyaml", marker = "extra == 'verification'", specifier = "==6.0.5" }]
+requires-dist = [
+    { name = "pyyaml", marker = "extra == 'verification'", specifier = "==6.0.5" },
+    { name = "unittest-parallel", marker = "extra == 'verification'", specifier = "==1.8.6" },
+]
 provides-extras = ["verification"]
 
 [package.metadata.requires-dev]
@@ -607,6 +612,7 @@ dev = [
     { name = "pre-commit", specifier = "==4.7.0" },
     { name = "ruff", specifier = "==0.17.8" },
     { name = "ty", specifier = "==1.5.0" },
+    { name = "unittest-parallel", specifier = "==1.8.6" },
 ]
 hygiene = [
     { name = "bandit", specifier = "==1.9.4" },
@@ -1324,6 +1330,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/ff/50/0195198eb1d75bab716bb0a813abea4cc394bfa17a92a189f021a34859af/typing_inspection-0.4.5.tar.gz", hash = "sha256:7f16c411e7930dc79596d42ab44672a3fe5f60eb34b781a1647e7872363120c7", size = 81194, upload-time = "2026-11-04T14:13:23.774Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/de/0c/ea2544850a7c135e15033a5c7a8e7211136184b7ae63e2239d557c2b3019/typing_inspection-0.4.5-py3-none-any.whl", hash = "sha256:bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39", size = 14874, upload-time = "2026-11-04T14:13:22.616Z" },
+]
+
+[[package]]
+name = "unittest-parallel"
+version = "1.8.6"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "coverage" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/2a/ea/f362b5f240db72f8029273b89af5c59217a3c1c9ee71d937e6ea7f5b274c/unittest_parallel-1.8.6.tar.gz", hash = "sha256:13e304d9a46ce49daa0af7354cb16f86751e0fa45c376aecd9ab379e54d7841d", size = 11806, upload-time = "2026-08-22T17:28:47.821Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/45/4c/8d1732d73eb2399f1e5a5097ae30dbdf85da12c2da6d0135b22748333fe9/unittest_parallel-1.8.6-py3-none-any.whl", hash = "sha256:7f04b0ada502f6b3d655ef49ea2a785f0e37869f9d0ce7a075c1a18ec204ac93", size = 10412, upload-time = "2026-08-22T17:28:46.791Z" },
 ]
 
 [[package]]

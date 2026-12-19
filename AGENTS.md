@@ -66,9 +66,10 @@ Follow SP verification-before-completion and the
 commits, [check what the hooks and final gate run](docs/engineering/verification-policy.md#control-test-cost-and-repetition).
 Use focused checks for coherent changes, including
 [bounded dependency updates](docs/engineering/verification-policy.md#verify-dependency-and-tool-updates),
-and count overlapping hook results. Routine sync relies on exact-commit CI
-for integration. Use the full local gate for broad or uncertain changes and
-release acceptance. Add public
+and reuse matching results across hooks, CI and closeout. Routine commits use
+focused tests; exact-commit CI owns routine integration. Use the full local
+gate once on the settled candidate when required evidence is unavailable from
+CI or a release gate must pass before a push. Add public
 regression tests for meaningful defects.
 [Record evidence once](docs/engineering/verification-policy.md#record-decisions-and-evidence-once).
 Keep Astral settings in the root `pyproject.toml`, including workspaces.
@@ -179,7 +180,8 @@ For design or dependency review, assess Python 3.14 opportunities with the
 and record concrete benefits, risks and decisions.
 
 Keep the four routine hooks limited to locked Ruff check, Ruff format, ty and
-unittest. Never use pytest. Keep C901 (ceiling 20) and deeper tooling outside
+unittest. Pin `unittest-parallel` in the development lock and use it for full
+suites. Never use pytest. Keep C901 (ceiling 20) and deeper tooling outside
 routine hooks and CI. For adoption, release acceptance or on-demand analysis, follow
 [the deeper-tool requirements](docs/engineering/python.md#adoptionrelease-analysis-and-on-demand-hygiene)
 and the [complexity contract](docs/engineering/ccc-contract.md) when measuring

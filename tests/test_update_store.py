@@ -53,6 +53,28 @@ class StoreCase(FreshenCase):
             with self.assertRaises(cli.AdoptionError), store.guard(self.root, recovery=recovery):
                 self.fail()
 
+    def test_guard_resolves_git_location_once_for_its_checkout(self):
+        with patch.object(codex_recovery, "_git", wraps=codex_recovery._git) as git:
+            with store.guard(self.root):
+                self.assertEqual(store.location(self.root), self.directory)
+                self.assertEqual(store.location(self.root), self.directory)
+                self.assertEqual(git.call_count, 1)
+            self.assertEqual(store.location(self.root), self.directory)
+            self.assertEqual(git.call_count, 2)
+
+    def test_guard_rejects_git_directory_replaced_while_locked(self):
+        marker = self.root / ".git"
+        old = self.base / "old-git"
+        with store.guard(self.root):
+            marker.rename(old)
+            self.git("init", "-q")
+            try:
+                with self.assertRaisesRegex(ValueError, "Git directory changed"):
+                    store.location(self.root)
+            finally:
+                shutil.rmtree(marker)
+                old.rename(marker)
+
     def test_unsupported_directory_sync(self):
         before = self.tree()
         sync = os.fsync
@@ -86,6 +108,16 @@ class StoreCase(FreshenCase):
         )
         other = self.base / "other"
         self.git("worktree", "add", "--detach", "-q", str(other))
+        marker = other / ".git"
+        linked = marker.read_bytes()
+        with store.guard(other):
+            self.assertNotEqual(store.location(other), self.directory)
+            marker.write_text(f"gitdir: {self.root / '.git'}\n", encoding="utf-8")
+            try:
+                with self.assertRaisesRegex(ValueError, "Git directory changed"):
+                    store.location(other)
+            finally:
+                marker.write_bytes(linked)
         (self.root / "obsolete").touch()
         self.plan.deletes.append("obsolete")
         self.plan.before["obsolete"] = b""

@@ -1312,7 +1312,10 @@ def _run_verification(args: argparse.Namespace) -> int:
             raise
         print("verification blocked: install gzlite[verification]", file=sys.stderr)
         return 1
-    return verify_project(args.project)
+    if args.paths and not args.focused:
+        print("verification paths require --focused", file=sys.stderr)
+        return 2
+    return verify_project(args.project, changed=tuple(args.paths) if args.focused else None)
 
 
 def _run_release_check(args: argparse.Namespace) -> int:
@@ -1460,6 +1463,12 @@ def main(argv: list[str] | None = None) -> int:
     backport_parser.add_argument("--project", type=Path, required=True)
     verify_parser = sub.add_parser("verify", help="check adopter artifacts and run required tests")
     verify_parser.add_argument("--project", type=Path, required=True)
+    verify_parser.add_argument(
+        "--focused", action="store_true", help="run affected tests or smoke checks"
+    )
+    verify_parser.add_argument(
+        "paths", nargs="*", type=Path, help="checkout-relative changed paths"
+    )
     settings_parser = sub.add_parser(
         "project-settings", help="inspect, initialize or select the project work-progression mode"
     )

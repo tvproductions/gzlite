@@ -21,7 +21,7 @@ repos:
         always_run: true
       - id: unittest
         name: unittest
-        entry: uv run --locked python -m unittest discover -s tests -v
+        entry: uv run --locked python -m unittest discover -s tests -p test_workspace.py -v
         language: system
         pass_filenames: false
-        always_run: true
+        files: '^(applications/|libraries/|src/|tests/|pyproject\.toml$|uv\.lock$|\.python-version$|\.pre-commit-config\.yaml$)'

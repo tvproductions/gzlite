@@ -19,6 +19,8 @@ jobs:
           enable-cache: false
       - run: uv sync --locked --all-groups --extra verification
       - run: uv run --locked pre-commit run --all-files
+        env:
+          GZLITE_FULL_TESTS: '1'
       - run: uv run --locked gzlite validate
       - run: uv build --no-sources
       - run: uv run --locked python tools/verify_distribution.py

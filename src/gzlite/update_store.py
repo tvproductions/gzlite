@@ -125,7 +125,6 @@ def guard(root: Path, *, recovery: bool = False) -> Generator[None]:
     if not os.path.lexists(root / ".git"):
         yield
         return
-    admin = location(root).parent
     if os.name != "posix":
         if os.path.lexists(location(root)):
             raise cli.AdoptionError("unsupported update storage")
@@ -133,17 +132,20 @@ def guard(root: Path, *, recovery: bool = False) -> Generator[None]:
         return
     import fcntl
 
+    marker = private._git_marker(root)
+    admin = location(root).parent
     fd = os.open(admin, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
         try:
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError as exc:
             raise cli.AdoptionError("checkout busy") from exc
-        if _state(root)["pending"] and not recovery:
-            raise cli.AdoptionError(
-                "update pending, inspect gzlite rollback --pending before writing"
-            )
-        yield
+        with private._use_locked_git_directory(root, admin, marker, fd):
+            if _state(root)["pending"] and not recovery:
+                raise cli.AdoptionError(
+                    "update pending, inspect gzlite rollback --pending before writing"
+                )
+            yield
     finally:
         os.close(fd)
 

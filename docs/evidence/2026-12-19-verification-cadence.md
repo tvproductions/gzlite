@@ -1,0 +1,62 @@
+# Verification cadence and parallel unittest — December 19, 2026
+
+The published baseline is [v0.27.0](https://github.com/tvproductions/gzlite/releases/tag/v0.27.0)
+at `6d6b8bedf0e09e62d25f59578e495f25b7ba2727`. The 0.27.1 lock work
+joined the [pending 0.28.0 scope](../../ROADMAP.md#0280-verification-scope)
+before publication. The version mirrors report 0.27.0. These results cover
+the publisher working tree based on `9c8bde21ae3890bd7ceb31fb0b4b1760799571c9`.
+The earlier [hosted run](https://github.com/tvproductions/gzlite/actions/runs/50513287047)
+passed on that commit and spent 90 seconds in the pre-commit step on Linux.
+
+## Measured results
+
+- A mixed publisher hook invocation checked all three locks, the generated
+  adopter instructions and the routing logic. It passed 45 tests in 7.33
+  seconds of hook time. The update transaction hook later passed 43 tests in
+  82.62 seconds, including the two selected undo and failure cases.
+- The parallel publisher suite ran 561 tests with four module workers in
+  769.257 seconds on managed macOS CPython 3.14.11. It passed with two skips.
+  The enclosing pre-commit command flagged working-tree edits made during the
+  run. Ruff lint, format, ty and the focused hook passed for the later
+  routing edits. The suite includes the exhaustive interruption matrix.
+- An instrumented run of
+  `TransactionCase.test_keeps_user_file_inside_created_directory` passed in
+  29.945 seconds. It made 140 `git rev-parse` calls that together took 25.66
+  seconds. The update store repeatedly resolves the same worktree's Git
+  directory through `codex_recovery.state_dir`. On the full run, the other
+  workers finished while one worker was still traversing the nested matrix
+  in `TransactionCase.test_interruption`.
+- Recovery now reuses Git's worktree resolution while holding the checkout
+  lock. Each lookup checks the `.git` marker and the identity of the locked
+  directory, retaining the existing privacy checks under
+  [ADR-0018](../decisions/ADR-0018-001-isolate-update-review-and-recovery.md).
+  The same instrumented test then passed in 2.868 seconds with nine
+  `git rev-parse` calls, which took 0.90 seconds. The complete interruption
+  test passed in 57.396 seconds, and the two-test transaction hook passed in
+  13.67 seconds. The linked-worktree round trip, 16 Codex recovery tests and
+  six reviewed-update CLI tests passed. A fresh source-independent wheel
+  passed the two guard regressions outside the checkout.
+- The worked workspace passed its hooks and reported `field-report: 5` in a
+  disposable managed 3.14.11 checkout. Its final unittest hook skipped a
+  README-only change and passed both workspace contract tests upon a test
+  change. The standalone 3.12.16 X-Plane baseline passed runner success and
+  deliberate-failure probes. Embedded XPPython3 remains unverified.
+- All three uv locks pin [unittest-parallel 1.8.6](https://pypi.org/project/unittest-parallel/1.8.6/).
+  The affected locks checked cleanly under uv 0.13.9. Coverage 7.18.0 was
+  added to the worked workspace and was already pinned in the other two
+  locks. OSV returned zero known advisories for those exact versions.
+  Packaged resource parity and bundle validation passed. The distribution
+  verifier passed on the wheel built before the Git lookup fix. The rebuilt
+  wheel after that fix passed the targeted installed checks above. Focused
+  `gz-mindload` runs scored the hook and the recovery changes, with a maximum
+  of 14 against the ceiling of 15. The prior 0.27.0 remediation and the
+  historical 60 findings
+  remain in the [publisher evidence](../handoffs/2026-12-17-mandatory-adopter-naming-layout-handoff.md#0270-acceptance-follow-up).
+
+## Canonical adopter migration
+
+The maintainer approved [ADR-0019 edition 1](../decisions/ADR-0019-001-assign-full-adopter-verification-to-integration.md)
+for the paired hook, recipe and verifier. Publisher hosted CI on the resulting
+commit and release acceptance remain open. Fresh Codex CLI 0.179.0 discovery at the root and `src/` matched
+the tracked 0.20.0 marketplace for the selected skills. Other hosts and
+Backplane were outside this run.

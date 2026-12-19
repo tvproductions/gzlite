@@ -97,8 +97,7 @@ def main() -> None:
             )
             run(
                 directory,
-                "unittest",
-                "discover",
+                "unittest_parallel",
                 "-s",
                 ".",
                 "-v",

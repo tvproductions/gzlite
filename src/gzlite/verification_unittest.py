@@ -13,6 +13,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, cast
 
+type OwnedSuite = tuple[unittest.TestSuite, tuple[unittest.TestCase, ...]]
+
 
 @dataclass(frozen=True)
 class DiscoverySelection:
@@ -268,6 +270,9 @@ def run_adopter_tests(
     selection: DiscoverySelection,
     paths: tuple[Path, ...],
     suites: tuple[AdditionalSuite, ...],
+    *,
+    parallel: bool = False,
+    changed: tuple[Path, ...] | None = None,
 ) -> int:
     """Run and account for each suite without assigning any file to two owners."""
     primary = {path for path in paths if path.suffix == ".py"}
@@ -278,40 +283,53 @@ def run_adopter_tests(
         additional.append((suite, owned))
     if suites:
         print(f"unittest suite: {selection.start}", flush=True)
-    failed = _run_locked_suite(root, selection, primary) != 0
+    failed = _run_locked_suite(root, selection, primary, parallel=parallel, changed=changed) != 0
     for suite, owned in additional:
         print(f"unittest suite: {suite.selection.start}", flush=True)
-        if _run_locked_suite(root, suite.selection, owned, suite.groups):
+        if _run_locked_suite(
+            root, suite.selection, owned, suite.groups, parallel=parallel, changed=changed
+        ):
             failed = True
     return int(failed)
 
 
 def _run_locked_suite(
-    root: Path, selection: DiscoverySelection, paths: set[Path], groups: tuple[str, ...] = ()
+    root: Path,
+    selection: DiscoverySelection,
+    paths: set[Path],
+    groups: tuple[str, ...] = (),
+    *,
+    parallel: bool,
+    changed: tuple[Path, ...] | None,
 ) -> int:
     """Launch the discovery process with the target project's actual locked Python."""
     request = {
         "selection": {key: value for key, value in asdict(selection).items() if value is not None},
         "paths": sorted(path.as_posix() for path in paths),
+        "changed": None if changed is None else [path.as_posix() for path in changed],
     }
     # A same-size edit at the cached timestamp can otherwise execute stale tests.
     with tempfile.TemporaryDirectory(prefix="gz-verifier-bytecode-") as cache:
+        command = [
+            "uv",
+            "run",
+            "--locked",
+            "--project",
+            str(root),
+            "--managed-python",
+            *(f"--group={group}" for group in groups),
+            "python",
+            "-I",
+            "-B",
+            "-X",
+            f"pycache_prefix={cache}",
+        ]
+        if parallel:
+            from gzlite.verification_parallel import run_parallel
+
+            return run_parallel(root, command, request, Path(cache))
         result = subprocess.run(
-            [
-                "uv",
-                "run",
-                "--locked",
-                "--project",
-                str(root),
-                "--managed-python",
-                *(f"--group={group}" for group in groups),
-                "python",
-                "-I",
-                "-B",
-                "-X",
-                f"pycache_prefix={cache}",
-                str(Path(__file__).resolve()),
-            ],
+            [*command, str(Path(__file__).resolve())],
             cwd=root,
             input=json.dumps(request).encode("utf-8"),
             check=False,
@@ -319,24 +337,15 @@ def _run_locked_suite(
     return 0 if result.returncode == 0 else 1
 
 
-def main() -> int:
-    """Run the isolated child and keep its local import paths out of the caller."""
-    try:
-        request = json.load(sys.stdin)
-        root = Path.cwd().resolve()
-        selection = discovery_selection(root, request["selection"])
-        pin = (root / ".python-version").read_text(encoding="utf-8").strip()
-        actual = ".".join(map(str, sys.version_info[:3]))
-        if sys.implementation.name != "cpython" or actual != pin:
-            raise ValueError(f"test interpreter {actual} does not match the project pin {pin}")
-        python_paths = {Path(path) for path in request["paths"]}
-        return _run_suite(root, selection, python_paths)
-    except (ImportError, OSError, TypeError, ValueError, RecursionError) as error:
-        print(f"verification blocked: {error}", file=sys.stderr)
-        return 1
-
-
-def _run_suite(root: Path, selection: DiscoverySelection, paths: set[Path]) -> int:
+def discover_owned(request: dict[str, Any]) -> OwnedSuite:
+    """Discover and audit the suite once in the target's locked environment."""
+    root = Path.cwd().resolve()
+    selection = discovery_selection(root, request["selection"])
+    pin = (root / ".python-version").read_text(encoding="utf-8").strip()
+    actual = ".".join(map(str, sys.version_info[:3]))
+    if sys.implementation.name != "cpython" or actual != pin:
+        raise ValueError(f"test interpreter {actual} does not match the project pin {pin}")
+    paths = {Path(path) for path in request["paths"]}
     start = _directory(root, selection.start, "start")
     if not start.is_dir():
         raise ValueError(
@@ -350,23 +359,87 @@ def _run_suite(root: Path, selection: DiscoverySelection, paths: set[Path]) -> i
     if loader.errors:
         for error in loader.errors:
             print(error, file=sys.stderr)
-        return 1
+        raise ValueError("unittest discovery failed")
     collected = tuple(_suite_cases(suite))
     missing = _missing_tests(root, loader, collected, candidates, aggregators, paths)
     if missing:
         names = ", ".join(path.relative_to(root).as_posix() for path in sorted(missing))
         raise ValueError(f"unittest discovery did not collect owned cases from: {names}")
-    runner = unittest.TextTestRunner(verbosity=2, resultclass=OwningResult)
-    result = cast("OwningResult", runner.run(suite))
-    if not result.wasSuccessful():
-        return 1
+    if not collected:
+        raise ValueError("no successful adopter test was recorded")
+    return suite, collected
+
+
+def module_suites(discovered: OwnedSuite) -> list[OwnedSuite]:
+    """Keep module fixtures together and preserve custom suite execution."""
+    suite, collected = discovered
+    pending = [suite]
+    while pending:
+        group = pending.pop()
+        if type(group) is not unittest.TestSuite:
+            return [discovered]
+        pending.extend(item for item in group if not isinstance(item, unittest.TestCase))
+    modules: dict[str, list[unittest.TestCase]] = {}
+    for case in collected:
+        modules.setdefault(type(case).__module__, []).append(case)
+    return [(unittest.TestSuite(cases), tuple(cases)) for cases in modules.values()]
+
+
+def _focused_suite(discovered: OwnedSuite, changed: list[str]) -> OwnedSuite:
+    root = Path.cwd().resolve()
+    paths = {Path(path) for path in changed}
+    if any(path.is_absolute() or path.drive or ".." in path.parts for path in paths):
+        raise ValueError("verification paths must be checkout-relative")
+    test_names = {
+        name
+        for path in paths
+        if path.suffix == ".py"
+        for name in (f"test_{path.stem}", f"{path.stem}_test")
+    }
+    groups = module_suites(discovered)
+    affected: list[OwnedSuite] = []
+    smoke: list[OwnedSuite] = []
+    for group, cases in groups:
+        owners = {owner.relative_to(root) for case in cases if (owner := _owner(case))}
+        if owners & paths or any(owner.stem in test_names for owner in owners):
+            affected.append((group, cases))
+        if any(owner.name == "test_smoke.py" for owner in owners):
+            smoke.append((group, cases))
+    selected = affected or smoke or [min(groups, key=lambda group: len(group[1]))]
+    return (
+        unittest.TestSuite(group for group, _ in selected),
+        tuple(case for _, cases in selected for case in cases),
+    )
+
+
+def count_owned_successes(collected: tuple[unittest.TestCase, ...], result: OwningResult) -> int:
+    """Preserve the identity of tests actually executed by the selected suite."""
     identities = {id(case) for case in collected}
     if any(id(case) not in identities for case in (*result.started, *result.successes)):
         raise ValueError("unittest suite ran tests outside the collected adopter cases")
-    if not result.successes:
-        raise ValueError("no successful adopter test was recorded")
-    print(f"behavior PASS; {len(result.successes)} successful adopter test(s)")
-    return 0
+    return len(result.successes)
+
+
+def main() -> int:
+    """Run focused or legacy verification in an isolated locked interpreter."""
+    try:
+        request = json.load(sys.stdin)
+        discovered = discover_owned(request)
+        if request["changed"] is not None:
+            discovered = _focused_suite(discovered, request["changed"])
+        suite, collected = discovered
+        runner = unittest.TextTestRunner(verbosity=2, resultclass=OwningResult)
+        result = cast("OwningResult", runner.run(suite))
+        if not result.wasSuccessful():
+            return 1
+        successes = count_owned_successes(collected, result)
+        if not successes:
+            raise ValueError("no successful adopter test was recorded")
+        print(f"behavior PASS; {successes} successful adopter test(s)")
+        return 0
+    except (ImportError, OSError, TypeError, ValueError, RecursionError) as error:
+        print(f"verification blocked: {error}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":
