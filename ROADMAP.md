@@ -25,6 +25,15 @@ is available.
 [Claude Code](docs/evidence/2026-12-17-claude-code-project-discovery.md) ·
 [OpenCode nested server](docs/evidence/2026-12-17-opencode-nested-discovery.md)
 
+### Release the verification cadence changes
+
+Ship the focused publisher and adopter hooks, one parallel full suite per
+migrated adopter CI job, and the guarded Git lookup fix. The published baseline
+is v0.27.0. The preserved v0.28.0 candidate tag failed hosted CI, and the
+fixture correction passed locally from fresh uv caches. Select a new release
+tag with the maintainer and verify CI for that exact commit.
+[Release scope and candidate evidence](docs/evidence/2026-12-19-verification-cadence.md)
+
 ### Qualify Google Antigravity CLI workspace compatibility
 
 Qualify an opt-in `agy` workspace using the adopter's existing `AGENTS.md`
