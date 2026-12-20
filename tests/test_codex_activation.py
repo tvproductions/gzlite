@@ -43,6 +43,8 @@ class ActivationTests(unittest.TestCase):
         for path in (self.root, self.publisher):
             path.mkdir()
             git(path, "init", "-q", "-b", "main")
+            # Keep background Git writes out of the before-and-after snapshots.
+            git(path, "config", "--local", "maintenance.auto", "false")
         folder = self.root / ".codex"
         folder.mkdir()
         self.source = folder / "config.source.toml"

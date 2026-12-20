@@ -92,6 +92,13 @@ maintainer authorized this handoff and ordinary Git sync. The publisher keeps
 its tracked Codex v0.20.0 catalog. The released prompt routing uses published
 skills and project instructions. The exact-prompt hook remains a disposable
 qualification probe.
+
+The handoff commit's hosted run hit the Git maintenance-lock race in a second
+Codex activation test. The follow-up disables automatic maintenance in the
+disposable repositories used by that test module, preserving its full
+before-and-after comparison. Recheck exact-commit CI on the latest `main`.
+[Handoff CI failure](https://github.com/tvproductions/gzlite/actions/runs/50634711189) ·
+[Git automatic maintenance](https://git-scm.com/docs/git-maintenance#Documentation/git-maintenance.txt-maintenanceauto)
 [Native and deterministic evidence](../evidence/2026-12-19-handoff-resume-routing.md#local-verification)
 
 OpenCode duplicate handling, repository scope and settings preservation
