@@ -198,6 +198,10 @@ Existing adopters can also opt in to [Antigravity CLI workspace discovery](adopt
 in a separate pilot checkout. Stage the locked Superpowers and gz-skills
 sources, then verify the paths Antigravity actually loads.
 
+For [opt-in Muse Code workspace discovery](adoption.md#muse-code-workspace),
+use the repository root as the workspace and verify the project-owned rules
+and flat skills with per-run trust and an outside-workspace control.
+
 For Claude Code, confirm installed project plugins and fresh-session discovery
 after applying configuration. The [Claude Code procedure](adoption.md#claude-code)
 applies to first adoption and upgrades.

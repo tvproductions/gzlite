@@ -584,6 +584,78 @@ session and verify the staged source paths are absent. Remove the unused
 checkouts after confirming that no manifest references them and that they
 contain no local changes.
 
+## Muse Code workspace
+
+Existing adopters can opt in to Muse Code workspace discovery for their own
+rules and skills. The qualification covers Muse Code 1.4.28
+(`1.4.28-R10562.1`) on macOS ARM64. Native plugin installation and model-driven
+skill invocation still need separate qualification.
+[Workspace qualification](evidence/2026-12-20-muse-workspace.md)
+
+Keep project rules in the existing `AGENTS.md`. With per-run workspace trust,
+Muse reads applicable ancestor rules and gives deeper `AGENTS.md` files
+precedence. `CLAUDE.md` is a fallback when the same directory has no
+`AGENTS.md`. Keep required rules within the observed combined limit of about
+64 KiB and verify that the run received them. If the root rules direct agents
+to `AGENTS-gzlite.MD`, have the session read the project copy.
+
+Put each project-owned skill in `.agents/skills/<name>/SKILL.md` with a
+nonempty `name` and `description` in its frontmatter. Muse identifies the
+skill by that `name`. Put each package directly under `.agents/skills/`.
+A skill inside a collection subdirectory was absent from the project inventory.
+Use the repository root as `--workspace`, including when invoking inventory
+from a nested directory. In the tested CLI, starting from a nested directory
+with the root selected loaded the root rules and root skills. Selecting that
+nested directory as the workspace loaded its rules and the applicable ancestor
+rules. Its project inventory was empty because the skills lived at the root.
+
+### Verify the workspace
+
+Set `project_root` to the reviewed repository root. In these commands,
+`project-review` is both the skill directory and the frontmatter `name`.
+Use your own directory in `validate` and your own name in `inspect`.
+
+```bash
+muse skills validate "$project_root/.agents/skills/project-review" --json
+muse skills list --source project --workspace "$project_root" --trust-workspace --json
+muse skills inspect project-review --source project --workspace "$project_root" --trust-workspace --json
+```
+
+Require the inventory and inspection to identify the expected skill and its
+project source. Repeat the inventory from a nested working directory with
+the same explicit root. In a fresh temporary profile, omit
+`--trust-workspace` and confirm the skill is skipped in the untrusted run.
+Run the inventory against an unrelated Git workspace and confirm the original
+project's skill is absent. Check that the pilot preserved project rules,
+existing host configuration, and user settings.
+
+To check rule discovery without a model, set `project_root` to an invented
+disposable Git checkout and `prompt_file` to a file containing a short
+test prompt. Use a temporary home and XDG profile. Run:
+
+```bash
+muse exec --provider echo --workspace "$project_root" --trust-workspace --json --prompt-file "$prompt_file"
+```
+
+Require the `run.terminal.completed` event. Compare the rule text in the
+profile's Muse session traces under `XDG_DATA_HOME/muse/sessions/`. Check
+both root and nested workspace selections. Compare them with the untrusted
+root and an unrelated workspace, which should contain neither rule.
+
+The shared `.agents/skills/` directory can also be visible to Codex. Check
+effective sources in each host, especially if a skill name already exists in
+a native plugin catalog. The mixed-host trial found 36 duplicate names when
+Muse's pinned workflow links and the Codex catalog selected different
+revisions. Keep Superpowers and gz-skills on their existing native bindings
+and keep shared workflow links out of this workspace setup.
+
+Use the [reviewed update sequence](updating.md#canonical-sequence) for GZ Lite
+updates. Project-owned rules and skills follow the project's normal review.
+To opt out of a run in a profile using per-run trust, omit
+`--trust-workspace`. To remove a skill from the pilot, revert only the project
+files added for it and repeat the inventory in each host that reads the
+shared directory.
+
 ## Getting current SP and gz-skills
 
 Check the bundle at the adopter's published GZ Lite revision, then compare

@@ -1,8 +1,7 @@
 # Muse Code harness onboarding plan
 
-> Backlog draft. After scope selection and separate ADR approval, use
-> `superpowers:executing-plans` or `superpowers:subagent-driven-development`
-> for the selected work. Native promotion has its own evidence gate.
+> Use `superpowers:executing-plans` for the selected documentation work.
+> Native promotion has its own evidence gate.
 
 **Goal.** Qualify workspace compatibility in Muse Code and establish a
 repository-scope contract before promoting it to a supported harness.
@@ -15,7 +14,37 @@ owns exact revisions and a verified native project binding owns activation.
 isolated HOME and XDG directories, locked uv and unittest.
 
 **Spec.** [Shared harness design](../specs/2026-12-09-agy-and-muse-harness-design.md) ·
-[Proposed ADR-0012 edition 1](../specs/ADR-0012-001-provision-additional-harnesses-at-repository-scope.md)
+[Approved ADR-0012 edition 1](../../decisions/ADR-0012-001-provision-additional-harnesses-at-repository-scope.md)
+
+## Selected documentation work
+
+The maintainer selected the opt-in Muse workspace guide for the **0.31.0
+minor** after the 0.30.0 publisher handoff. The published baseline is
+[v0.30.0](https://github.com/tvproductions/gzlite/releases/tag/v0.30.0) at
+`fc7e640269ba9444f4c1b262b288af8024fb44e1`. The shared design treats a first
+published workspace contract as additive minor work. This scope covers
+project-owned rules and flat skills on the qualified Muse Code 1.4.28 macOS
+ARM64 workspace path. Existing adopters can use it alongside their current
+host configuration. [Workspace qualification](../../evidence/2026-12-20-muse-workspace.md)
+
+The 36 mixed-host duplicate names defer optional pinned workflow links.
+Native installation, model-driven invocation, additional platforms, Windows
+and embedded XPPython3 qualification, and Backplane remain deferred.
+Acceptance requires the guide's trusted root, nested workspace, untrusted
+and outside controls to agree with the CLI evidence, all entry links to reach
+the guide, and matching source and packaged adopter instructions. The full
+publisher checkout and exact-commit hosted gates apply at release acceptance.
+Version mirrors and the changelog advance in the separately authorized
+release commit.
+
+The Go parity review covered GZ Go Lite at
+`58a856692ffc11a9d6198a95f86486ba7ff3e68d`. The guide describes the Muse
+workspace interface, which an adopter can use independently of its language
+tier. The Go counterpart is still planning its adopter and discovery
+contracts. The Muse guide introduces no GZ Lite CLI inputs, managed state,
+or activation behavior to carry over. Revisit the evidence when the Go
+counterpart selects its host coverage.
+[Go parity guide](https://github.com/tvproductions/gzglite/blob/58a856692ffc11a9d6198a95f86486ba7ff3e68d/docs/feature-parity.md)
 
 ## Tier 1 — workspace compatibility
 
@@ -24,14 +53,14 @@ and receipt review per affected release. Author four guidance edits, a receipt
 and the generated fragment mirror. Share the navigation edits with the `agy`
 pilot if both are selected. Use existing workspace surfaces.
 
-- [ ] Add a Muse CLI workspace subsection in `docs/adoption.md`, with links
+- [x] Add a Muse CLI workspace subsection in `docs/adoption.md`, with links
   from `docs/adoption-workflow.md`, `README.md`, and
   `templates/AGENTS-gzlite.MD`. Explain per-run trust for a reviewed workspace,
   deeper `AGENTS.md` precedence, same-directory `CLAUDE.md` fallback and the
   observed combined rules cap around 64 KiB. Describe flat
   `.agents/skills/<name>/SKILL.md` packages and required frontmatter name and
   description. Keep the CLI host list and default generated files unchanged.
-- [ ] Qualify root, nested, untrusted and outside Git workspaces on Muse Code
+- [x] Qualify root, nested, untrusted and outside Git workspaces on Muse Code
   `1.4.28` using `muse exec --provider echo --trust-workspace --json` inside
   an isolated HOME, XDG config and data profile. Omit the trust flag for the
   negative control. Use an invented `--prompt-file` and collect the terminal
@@ -41,7 +70,7 @@ pilot if both are selected. Use existing workspace surfaces.
   `muse skills validate <directory> --json` for discovery and validation.
   Include root/nested rule precedence, a same-directory `CLAUDE.md`, a bad
   skill missing its description, and an ignored nested collection.
-- [ ] If the documentation includes the optional pinned workflow pilot,
+- [ ] Deferred pinned workflow pilot. If later qualified for shared workspaces,
   stage Superpowers and gz-skills at the adopter-lock Git origin and exact
   SHA in `.gzlite/native/muse/<component>/<full-sha>/`. With explicit adopter
   review, use one relative symlink per skill directly under `.agents/skills/`
@@ -51,16 +80,31 @@ pilot if both are selected. Use existing workspace surfaces.
   directory. Removal covers only the links introduced for this pilot, and
   rollback restores the earlier verified targets. Document the scope limit
   when the host or filesystem cannot pass these checks.
-- [ ] Validate `plugins/gzlite` with `muse plugins validate <directory> --json`
+- [x] Validate `plugins/gzlite` with `muse plugins validate <directory> --json`
   and retain the observed selected manifest and four warnings in the receipt.
   Route adopter updates through the runbook. Verify `run.terminal.completed`,
   actual rule and inventory evidence, an outside control, and preserved user
   state. Echo verifies context assembly and discovery and gives no evidence
-  of model-driven workflow execution. Record the tested boundary.
-- [ ] Regenerate with `uv run --locked python tools/package_resources.py`,
+  of model-driven workflow execution. [Qualification and guide replay](../../evidence/2026-12-20-muse-workspace.md)
+- [x] Regenerate with `uv run --locked python tools/package_resources.py`,
   check `uv run --locked python tools/package_resources.py --check` and
-  `uv run --locked gzlite validate`, and run the checkout gates for the
-  selected release. Record the exact command and output in `docs/evidence/`.
+  `uv run --locked gzlite validate`.
+- [ ] Run the full checkout gates, refresh release-time maintenance evidence,
+  reconcile the 0.31.0 version mirrors, and verify exact-commit hosted CI
+  during the separately authorized release procedure.
+
+### Documentation verification
+
+The guide navigation and fragment reference resolved to the workspace
+section. The focused hook selection passed all nine tests. `uv build
+--no-sources` produced a source archive with the guide and navigation files
+and a wheel with the matching adopter fragment. In an isolated installation
+constrained by the publisher lock, all three supported host configurations
+delivered the Muse guide pointer for new and existing invented adopters.
+Existing `AGENTS.md` bytes were preserved, and configuration created no
+project skill package. `gzlite release check --published` returned zero
+findings for the 0.30.0 baseline.
+[Muse CLI evidence](../../evidence/2026-12-20-muse-workspace.md#documentation-command-replay)
 
 ## Tier 2 — promotion and implementation boundary
 

@@ -35,3 +35,25 @@ applies. The test exercised the existing workspace interface.
 The flat project skill and instruction path is verified within the echo
 fixture's scope. Keep optional workflow links out of mixed workspaces until
 the effective source in each host is verified.
+
+## Documentation command replay
+
+Replayed the [guide commands](../adoption.md#muse-code-workspace) on Muse Code
+1.4.28 (`1.4.28-R10562.1`) on macOS ARM64 with separate temporary home and
+XDG directories. `skills validate` returned `valid: true`. The trusted
+`skills list` and `skills inspect` commands both returned
+`.agents/skills/project-review/SKILL.md`. The explicit root workspace returned
+that same skill from a nested working directory. The nested workspace, the
+untrusted root and the unrelated Git workspace each returned zero project
+skills. The missing-description package produced `invalid-skill-package`.
+The nested collection yielded no skill entry.
+
+All seven `muse exec --provider echo` runs emitted `run.terminal.completed`.
+The isolated session traces showed root rules with the root selected from
+either working directory. Selecting the nested workspace showed root and
+nested rules. The same-directory `CLAUDE.md` appeared only in the fallback
+case without a sibling `AGENTS.md`. A 65 KiB rule body dropped its tail
+marker and retained the initial rule markers. The untrusted and unrelated
+control traces had no fixture rules. Workspace files matched their initial
+hashes. The only new file under the temporary XDG config directory was Muse's
+`.auth.json.lock`.

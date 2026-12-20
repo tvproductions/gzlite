@@ -169,6 +169,12 @@ in the reviewed starter. Stage the lock's exact Superpowers and gz-skills
 revisions in a separate checkout and verify their effective sources there.
 Use the normal development checkout for commits, hooks and `gzlite verify`.
 
+For opt-in Muse Code workspace discovery, follow
+`docs/adoption.md#muse-code-workspace` in the reviewed starter. Select the
+repository root as the workspace and verify project-owned rules and flat
+skills with per-run trust. Check effective sources in each host that reads
+the shared `.agents/skills/` directory.
+
 At startup and after Git integration, check Codex source drift even when
 older skills load. If `.codex/config.source.toml` exists, run
 `gzlite codex-activation --project ROOT` from a trusted independent install.

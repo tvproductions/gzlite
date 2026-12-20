@@ -28,11 +28,10 @@ is available. Antigravity native activation remains in the
 
 ### Qualify Muse Code workspace compatibility
 
-Verify `AGENTS.md`, trust behavior and project skill discovery in an isolated
-Muse profile. First-class support depends on demonstrated project-scoped
-installation or a separately approved scoped launcher. Muse qualification is
-unscheduled.
-[Muse plan](docs/superpowers/plans/2026-12-09-muse-harness.md) ·
+Publish opt-in guidance for the qualified Muse Code workspace path in 0.31.0.
+First-class support depends on demonstrated project-scoped installation or a
+separately approved scoped launcher and remains unscheduled.
+[Selected documentation scope](docs/superpowers/plans/2026-12-09-muse-harness.md#selected-documentation-work) ·
 [Harness design](docs/superpowers/specs/2026-12-09-agy-and-muse-harness-design.md)
 
 ### Make adoption acceptance independently inspectable
