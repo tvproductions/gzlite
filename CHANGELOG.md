@@ -4,6 +4,32 @@ This file records shipped changes. See the [roadmap](ROADMAP.md) for future
 milestones and the [release policy](docs/versioning.md#roadmap-and-changelog)
 for entry requirements.
 
+## 0.31.0 — December 20, 2026
+
+### Added
+
+- Document opt-in Muse Code 1.4.28 workspace discovery on macOS ARM64.
+  Use project-owned rules and flat skills alongside the existing host setup.
+  [Muse workspace guide](docs/adoption.md#muse-code-workspace)
+- Provide a project roadmap template with Now, Next, Later, and deliberate
+  deferrals. [Roadmap template](templates/ROADMAP.md)
+
+### Changed
+
+- Give new projects, first-time adopters, and existing adopters an explicit
+  path for preparing or repairing roadmaps. Link selected outcomes to release
+  scope and preserve published history with the project that owns it.
+  [Adoption guide](docs/adoption-workflow.md#prepare-or-repair-the-project-roadmap)
+- Include the exact published v0.30.0 template snapshot for reviewed updates.
+  [Update procedure](docs/updating.md#canonical-sequence)
+
+### Fixed
+
+- Pin gz-skills v0.16.4 so project setup stops when `.gzkit` is a dangling
+  symlink. [Upstream release](https://github.com/tvproductions/gz-skills/releases/tag/v0.16.4)
+
+[Scope and verification](docs/superpowers/plans/2026-12-09-muse-harness.md#selected-documentation-work)
+
 ## 0.30.0 — December 20, 2026
 
 ### Added
