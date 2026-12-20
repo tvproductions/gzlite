@@ -276,15 +276,48 @@ alignment can be claimed; source bindings are not native installation evidence.
 
 ### Roadmap and changelog
 
-- Use `ROADMAP.md` for future intent. Describe milestones, remaining outcomes
-  and deferrals. Lead with what the adopter or maintainer will be able to do.
-  Distinguish prerequisites from priority and name the evidence that will
-  show the outcome is complete. Link to the issue or work record for scope,
-  ownership, status and outstanding checks. Keep planned work on the roadmap
-  or in the issue tracker. Record
-  completed implementation and verification in the existing work or release
-  authority. When a milestone ships, remove it from the roadmap and preserve
-  the earlier scope through the tagged revision or the project's archive.
+Keep each claim in the record its project owner maintains. Use the same
+milestone or work identifiers in links so readers can follow an outcome from
+intent to delivery.
+
+| Artifact | Question it answers | What belongs there |
+| --- | --- | --- |
+| `ROADMAP.md` | Where are we going and why? | Strategic outcomes, relative priority, sequencing dependencies, and deliberate deferrals. |
+| Backlog or issue tracker | What work is available or underway? | Tasks, bugs, ownership, progress, blockers, and links to requirements and acceptance checks. |
+| Release scope | What have we selected for this version? | The published baseline, target version, included and excluded work, compatibility, actual commitments, and release acceptance gates. |
+| Work or evidence record | What was implemented and verified? | The implementation revision, checks and observed results, including failures and limits. |
+| `CHANGELOG.md` | What reached users in a published release? | Verified, committed changes included in that release, written in terms of their effect on the reader. |
+
+#### Write and review the roadmap
+
+- Use **Now / Next / Later** or equivalent confidence horizons. **Now** is
+  selected work with bounded scope and clear acceptance in a linked record.
+  **Next** is a validated need or priority being shaped or waiting on a named
+  prerequisite. **Later** is a directional bet or open question. Keep exact
+  dates that the project has committed to in the governing release plan.
+  An ordering preference by itself establishes neither a dependency nor a
+  release commitment.
+- Lead each milestone with who benefits, what becomes possible, and why it
+  matters. For selected work, state the observable success condition and link
+  to the full scope and checks. For exploratory work, state what evidence
+  would justify promoting it. Name prerequisites that actually constrain
+  sequencing and link to their owners. Keep task lists, estimates, and design
+  details in their existing records.
+- Record deliberate **Not now** decisions with the reason and the condition
+  that would warrant reconsideration. Keep ordinary unselected tasks in the
+  backlog. For a concise starting point, use the
+  [roadmap template](../templates/ROADMAP.md).
+- Use the project's review cadence, such as monthly or at milestone
+  boundaries. Review at release selection and publication. Confirm priorities,
+  promote or defer outcomes as evidence changes, and retire obsolete bets.
+  When a milestone ships, remove it from the forward view and preserve its
+  earlier scope in the tagged revision or project archive. For partial
+  delivery, keep the outstanding outcome and link to its governing work.
+  A verified implementation awaiting publication belongs in its work or
+  release record. Shipped status requires evidence of release inclusion.
+
+#### Maintain the published changelog
+
 - Use `CHANGELOG.md` for verified changes delivered in published releases.
   Lead with the effect on the reader. State any action existing adopters
   need to take and link to the procedure and release evidence.
@@ -300,6 +333,30 @@ alignment can be claimed; source bindings are not native installation evidence.
   existing record owner, retain archive provenance, and preserve narrative
   outside the generated region. Report legacy view conflicts through that
   workflow.
+
+#### Reconcile an existing project
+
+Read the project's roadmap, backlog, release scope, and published tags and
+releases before proposing edits. Trace mixed entries to their owning records.
+Keep current outcomes and intentional deferrals in the roadmap, move execution
+details to the existing backlog or work record, and place draft notes with
+their candidate release. Check actual release membership before marking
+anything shipped. If evidence is missing, record the gap with the release or
+work owner and preserve the source. Keep published wording, release identity,
+stable references, and archive provenance through the project's reviewed
+workflow. For generated views, reconcile the owning data and review custom
+narrative outside the generated regions. A copied starter roadmap is a
+reference for structure. Replace inherited publisher milestones with the
+adopter's own direction.
+
+For example, an archive project's roadmap might contain “retry failed rows,”
+“import recovery merged,” and “ship import improvements in 0.4.0.” Keep
+“Resume interrupted imports” on the roadmap with its expected outcome.
+Track the retry task in the issue tracker, preserve merge and verification
+evidence with the work, and confirm the 0.4.0 target in the release scope.
+Once the release includes the outcome, record the benefit under that release
+in the changelog and retire the roadmap entry. If only part of the outcome
+ships, keep the remaining capability visible and link to the outstanding work.
 
 ### Plan releases from their governing work
 

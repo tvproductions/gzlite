@@ -172,3 +172,45 @@ preview. Require an explicit choice for green versus amber, preserve green
 when only the adopter changed it, and avoid asking for a choice when the
 two sides agree. Review the resolution and rollback design before changing
 the CLI.
+
+## December 20 adopter guidance correction
+
+The published artifact policy already assigns future outcomes, execution,
+verification and published history to their existing owners. Adopters needed
+explicit guidance on release scope, confidence horizons, and how to repair a
+document that mixes those claims. The correction updates both lanes' guidance
+and generated instructions, works through an invented import example, and
+uses the publisher roadmap to demonstrate the same structure. Existing record
+formats and generated views apply under
+[ADR-0017 edition 1](../../decisions/ADR-0017-001-limit-lite-views-to-their-release-boundaries.md).
+
+The published baseline is [v0.30.0](https://github.com/tvproductions/gzlite/releases/tag/v0.30.0)
+at `fc7e640269ba9444f4c1b262b288af8024fb44e1`. The compatible clarification
+fits the [pending 0.31.0 minor](2026-12-09-muse-harness.md#selected-documentation-work)
+governed by the Muse workspace guidance. Adoption work in individual
+repositories stays with their project owners. Acceptance for this correction
+requires distinct roles in the policy, a navigable reconciliation procedure for
+both lanes, and the same instructions in generated output and the built wheel.
+
+GZ Go Lite's [parity guide](https://github.com/tvproductions/gzglite/blob/405cd0149e4b0df02315cb7d42945cfdf1b4062b/docs/feature-parity.md)
+at `405cd0149e4b0df02315cb7d42945cfdf1b4062b` describes planned adopter and
+release contracts. Equivalent roadmap and release guidance applies when that
+tier writes its adopter instructions. The example works independently of
+runtime and carries no CLI or state requirement.
+
+The ecosystem consistency check compared the unreleased policy from this
+worktree (base `392b98f1ebfdfec2d2f3db996c82ccf0161b329e`, policy Git blob
+`8311b532673ec381fbad349ddfd06b41ee05b3d7`) with the companion release
+policies and changelogs. Backplane's binding keeps its issue-based release
+authority and already describes the published-only boundary. gz-skills'
+binding still directs pending changelog entries. Both reviewed changelogs
+have empty Unreleased headings. The companion owners can reconcile those
+bindings and views in their own release work. Recheck the final source before
+claiming published alignment.
+[gz-skills policy](https://github.com/tvproductions/gz-skills/blob/e46fc8c0d1f68ae43f6b13e3bd1819e4dcabe590/docs/release-policy.md) ·
+[Backplane policy](https://github.com/tvproductions/superpowers-backplane/blob/6e602b41c2f7c4807117edace356e142471b1676/docs/release-policy.md)
+
+Focused adopter tests, Ruff lint and format, ty, resource parity, and bundle
+validation passed. The wheel contains the exact updated instruction fragment
+and the source distribution contains the roadmap template. The version
+mirrors and runtime identify 0.30.0. Release acceptance for 0.31.0 is pending.

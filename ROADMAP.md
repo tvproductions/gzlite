@@ -1,47 +1,44 @@
 # Roadmap
 
-Future milestones and deferrals are listed here. Use the [issue tracker](https://github.com/tvproductions/gzlite/issues)
-for individual work, the [changelog](CHANGELOG.md) for shipped changes, and
-[GZ Lite 0.24.0's tagged roadmap](https://github.com/tvproductions/gzlite/blob/b8d7e65e68d18fed488c555f98b82aeece934f27/ROADMAP.md)
-for earlier release scopes and verification evidence. The completed template
-update and rollback milestones are in the
-[0.26.0 release evidence](docs/evidence/2026-12-16-0.26.0-release.md). The adopter
-naming and layout rollout and publisher cognitive remediation are in the
-[0.27.0 release record](docs/handoffs/2026-12-17-mandatory-adopter-naming-layout-handoff.md#release-and-checkout).
+GZ Lite is working toward adoption that maintainers can independently verify
+across supported environments. Review priorities at milestone boundaries
+and check the forward view at release selection and publication.
+[Issue tracker](https://github.com/tvproductions/gzlite/issues) ·
+[Published changes](CHANGELOG.md)
 
-## Next work, in recommended order
-
-The order reflects priority.
-
-### Close remaining native/platform proof gaps
-
-Qualify CLI harnesses and tools. Verify Windows CLI repository scope and
-skill materialization and the remaining CLI discovery and invocation gaps.
-Record exact host and source versions, fresh root and outside controls, and
-user-setting preservation. Verify XPPython3 after 0.27.0 when an embedded host
-is available. Antigravity native activation remains in the
-[Tier 2 plan](docs/superpowers/plans/2026-12-09-agy-harness.md#tier-2--promotion-and-implementation-boundary).
-[Native discovery](docs/structure.md#native-development-skills) ·
-[macOS host results](docs/evidence/2026-12-17-native-platform-discovery.md) ·
-[Claude Code](docs/evidence/2026-12-17-claude-code-project-discovery.md) ·
-[OpenCode nested server](docs/evidence/2026-12-17-opencode-nested-discovery.md)
+## Now
 
 ### Qualify Muse Code workspace compatibility
 
-Publish opt-in guidance for the qualified Muse Code workspace path in 0.31.0.
-First-class support depends on demonstrated project-scoped installation or a
-separately approved scoped launcher and remains unscheduled.
-[Selected documentation scope](docs/superpowers/plans/2026-12-09-muse-harness.md#selected-documentation-work) ·
-[Harness design](docs/superpowers/specs/2026-12-09-agy-and-muse-harness-design.md)
+Adopters can use project-owned rules and skills in a verified Muse Code
+workspace alongside their existing host configuration. The selected scope
+requires the guide to match the root, nested, untrusted, and outside workspace
+controls. [Selected scope and acceptance](docs/superpowers/plans/2026-12-09-muse-harness.md#selected-documentation-work)
+
+<a id="next-work-in-recommended-order"></a>
+
+## Next
+
+### Close remaining native/platform proof gaps
+
+Adopters can verify repository-scoped discovery and invocation on supported
+CLI hosts and run the required checks in embedded XPPython3. Windows discovery
+needs a Windows runner and XPPython3 validation needs a simulator host. Accept
+the native claims with exact host and source versions, independent root,
+nested and outside checks, and evidence that user settings are preserved.
+[Native discovery](docs/structure.md#native-development-skills) ·
+[Platform evidence](docs/evidence/2026-12-17-native-platform-discovery.md) ·
+[Claude Code](docs/evidence/2026-12-17-claude-code-project-discovery.md) ·
+[OpenCode nested server](docs/evidence/2026-12-17-opencode-nested-discovery.md)
 
 ### Make adoption acceptance independently inspectable
 
-Design a read-only report for explicit lane, managed configuration,
-Python conformance, native discovery, and release eligibility. Keep existing
-project authorities and the upstream profile schema. Require controls for
-missing, failed, stale and inapplicable evidence, absent lane, and exceptions
-with an owner and revisit condition. Prepare a new PRD and bounded scope
-before selecting 1.0.0.
+Maintainers can inspect lane selection, managed configuration, Python
+conformance, native discovery, and release eligibility in one read-only
+report backed by their existing records and profile schema. Accept the design
+when a fixture distinguishes missing, failed, stale and inapplicable evidence,
+an absent lane, and exceptions with an owner and revisit condition.
+Selecting 1.0.0 requires a new PRD and bounded release scope.
 [Strict-adoption design](docs/engineering/strict-adoption-design.md)
 
 #### Design-stage adopter acceptance case
@@ -55,44 +52,16 @@ scope, unresolved requirements and a wrong ADR edition, plus a valid control.
 
 ### Lite management records and follow-through
 
-- Design prospective typed commit records and verify resulting Git commits,
-  including merge, squash, revert and copied-metadata cases.
-- Design and qualify lite-to-heavy transfer using Backplane's native
-  identities and relationships. Preserve criteria, history and unresolved work
-  and switch authority only after verified arrival.
-- Apply the [design-stage acceptance case](#design-stage-adopter-acceptance-case)
-  to the relevant lite records. Keep both deliverables independently scoped.
+- Maintainers can trace recorded work to resulting commits through merges,
+  squashes and reverts. Include copied metadata as a negative control.
+- Maintainers can transfer lite records to a qualified heavy workflow while
+  preserving identities, relationships, criteria, history and open work.
+  Switch authority after verifying arrival. This depends on Backplane readiness.
 
-## Parallel maintenance
+Apply the [design-stage acceptance case](#design-stage-adopter-acceptance-case)
+where it applies to each independently scoped deliverable.
 
-Review continuing Dependabot findings against both baseline locks. Resolve
-any remaining root build-only coverage and embedded-host verification
-questions. Keep adopter schedules and approvals project-owned.
-[Dependabot scope](docs/engineering/dependabot.md)
-
-## Unscheduled upstream dependencies
-
-### Backplane readiness
-
-Require upstream host and adapter acceptance and reviewed combined-stack
-evidence before enabling Backplane. Preserve adopter lifecycle authorities
-and obtain explicit adoption. [Backplane policy](docs/adoption.md#maintaining-the-adopted-stack)
-
-## Python engineering policy follow-up
-
-Resolve ownership of shared versus project-local analysis utilities. Review
-released coverage for Python-version idiom and standard-library review before
-adding workflow routing. Keep cohesion and its verification adopter-owned.
-Refresh applicable [on-demand evidence](docs/engineering/python.md#adoptionrelease-analysis-and-on-demand-hygiene)
-against the actual candidate at release preparation.
-
-The broader Ruff and ty proposal, majority-rule quota and wider naming
-remediation remain deferred. Review a separately supported cognitive
-measurement route for standalone Python 3.12 and embedded XPPython3 if needed.
-[Naming proposal](docs/evidence/2026-11-14-naming-layout-proposal.md) ·
-[Cognitive policy](docs/engineering/cognitive-integration.md#completion-still-required)
-
-## Later extensions requiring separate design
+## Later
 
 - Qualify [a separate Go tier](https://github.com/tvproductions/gzlite/issues/21)
   under its own runtime and verification baseline.
@@ -100,3 +69,28 @@ measurement route for standalone Python 3.12 and embedded XPPython3 if needed.
   Python baseline.
 - Consider adopter-selected product templates and registration for
   project-owned operational plugins.
+
+### Python engineering policy follow-up
+
+Clarify which analysis utilities belong to projects and which can be shared.
+Review released idiom and standard-library coverage before choosing workflow
+routing. Adopters keep ownership of cohesion and its verification. Assess
+build-only dependency scan coverage as the tooling supports it.
+[Analysis requirements](docs/engineering/python.md#adoptionrelease-analysis-and-on-demand-hygiene) ·
+[Dependabot scope](docs/engineering/dependabot.md)
+
+## Not now
+
+- **Backplane activation.** Revisit after upstream host and adapter acceptance
+  and reviewed combined-stack evidence. Adoption remains explicit.
+  [Backplane policy](docs/adoption.md#maintaining-the-adopted-stack)
+- **Native Muse Code and Antigravity activation.** Revisit upon qualification of
+  project-scoped installation or a separately approved scoped launcher.
+  [Muse plan](docs/superpowers/plans/2026-12-09-muse-harness.md) ·
+  [Antigravity plan](docs/superpowers/plans/2026-12-09-agy-harness.md#tier-2--promotion-and-implementation-boundary)
+- **Broader Ruff, ty and naming changes.** Revisit the proposed checks and
+  majority-rule quota when evidence supports a bounded rule set. Revisit
+  cognitive measurement for standalone Python 3.12 and embedded XPPython3
+  when there is a supported route to qualify.
+  [Naming proposal](docs/evidence/2026-11-14-naming-layout-proposal.md) ·
+  [Cognitive policy](docs/engineering/cognitive-integration.md#completion-still-required)

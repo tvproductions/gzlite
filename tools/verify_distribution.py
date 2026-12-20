@@ -86,6 +86,13 @@ def _verify_sdist_contents(sdist: Path) -> None:
             raise ValueError("Source distribution is missing the publisher settings file")
         if not any(name.endswith("/tests/test_starter.py") for name in names):
             raise ValueError("Source distribution is missing adoption tests")
+        roadmap = f"{top}/templates/ROADMAP.md"
+        roadmap_source = archive.extractfile(roadmap) if roadmap in names else None
+        if roadmap_source is None:
+            raise ValueError("Source distribution is missing the roadmap template")
+        with roadmap_source as content:
+            if content.read() != (ROOT / "templates/ROADMAP.md").read_bytes():
+                raise ValueError("Source distribution roadmap template differs from authority")
         for relative in (
             "examples/application_foundations/pyproject.toml",
             "examples/application_foundations/README.md",
@@ -441,8 +448,11 @@ def verify_release_commands(
 
 def assert_installed_fragment(project: Path) -> None:
     """Check the exact new path and the active link through the built package."""
-    if not (project / "AGENTS-gzlite.MD").is_file():
+    fragment = project / "AGENTS-gzlite.MD"
+    if not fragment.is_file():
         raise ValueError("Installed helper did not write AGENTS-gzlite.MD")
+    if "## Roadmap, release scope and changelog" not in fragment.read_text(encoding="utf-8"):
+        raise ValueError("Installed adopter instructions omit the roadmap guidance")
     if "(AGENTS-gzlite.MD)" not in (project / "AGENTS.md").read_text(encoding="utf-8"):
         raise ValueError("Installed helper did not link the new adopter guidance")
 
@@ -931,7 +941,8 @@ def check_reviewed_updates(
     )
     fragment = "AGENTS-gzlite.MD"
     (project / fragment).write_bytes(b"Local fixture guidance.\n")
-    (project / "unrelated").write_bytes(b"Keep this.\n")
+    (project / "ROADMAP.md").write_bytes(b"# Upcoming imports\n")
+    (project / "CHANGELOG.md").write_bytes(b"# Released imports\n")
     before = _review_tree(project)
     freshen = ("freshen", "--project", str(project), "--starter-ref", pin)
     candidate = directory / "candidate"
@@ -978,6 +989,10 @@ def _verify_reviewed_round_trip(
     applied = invoke(*review, "--apply", "--fingerprint", digest)
     if (project / fragment).read_bytes() != resolved or not applied["retained_fragment"]:
         raise ValueError("Installed apply lost reviewed guidance")
+    after = _review_tree(project)
+    for record in (Path("ROADMAP.md"), Path("CHANGELOG.md")):
+        if after.get(record) != before[record]:
+            raise ValueError(f"Installed apply changed project-owned records: {record}")
     undo = ("rollback", "--project", str(project), "--update", applied["update_id"])
     invoke(*undo, "--apply", "--fingerprint", invoke(*undo)["fingerprint"])
     if before != _review_tree(project):

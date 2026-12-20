@@ -11,7 +11,8 @@ Claude Code and Codex, and through the scoped OpenCode launcher. Earlier
 managed copies retire through the reviewed adopter preview.
 
 See shipped changes in the [changelog](CHANGELOG.md) and future milestones in
-the [roadmap](ROADMAP.md).
+the [roadmap](ROADMAP.md). For an adopting project, use the
+[roadmap preparation and repair guide](docs/adoption-workflow.md#prepare-or-repair-the-project-roadmap).
 
 A reusable, project-scoped starting point for **Superpowers + Superpowers Backplane + gz-skills**,
 with room for each application's own operational skills and supporting code. Built for work and personal projects under `tvproductions`.

@@ -41,6 +41,19 @@ class AdoptionTests(unittest.TestCase):
         fragment = (self.root / "AGENTS-gzlite.MD").read_text(encoding="utf-8")
         self.assertFalse((self.root / "AGENTS.skills-first.md").exists())
         self.assertIn("(AGENTS-gzlite.MD)", (self.root / "AGENTS.md").read_text())
+        _, heading, roadmap = fragment.partition("## Roadmap, release scope and changelog\n")
+        self.assertTrue(heading)
+        boundaries, _, _ = roadmap.partition("\n## ")
+        for binding in (
+            "`ROADMAP.md` for future outcomes and deliberate deferrals",
+            "release scope for version commitments",
+            "`CHANGELOG.md` as part of publication",
+            "Keep draft notes in the release record",
+            "docs/versioning.md#roadmap-and-changelog",
+            "templates/ROADMAP.md",
+        ):
+            with self.subTest(binding=binding):
+                self.assertIn(binding, " ".join(boundaries.split()))
         _, _, continuation = fragment.partition("## Handoff and resume\n")
         routing, _, _ = continuation.partition("\n## ")
         routing = " ".join(routing.split())

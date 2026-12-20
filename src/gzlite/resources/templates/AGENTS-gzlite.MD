@@ -88,14 +88,24 @@ results once in existing records. Link to them from handoffs and follow
 `docs/engineering/verification-policy.md#record-decisions-and-evidence-once`
 when deciding whether a separate artifact is needed.
 
-Keep `ROADMAP.md` for future milestones and deferrals. Archive or remove a
-milestone from it when it ships. Record implementation and verification in
-their owning work or release records. Add only verified, committed changes to
-`CHANGELOG.md` as part of publication. Group them under the applicable headings
-Added, Changed, Deprecated, Removed, Fixed and Security. Keep planned work in
-`ROADMAP.md` or the issue tracker. Follow the reviewed starter's
-`docs/versioning.md#roadmap-and-changelog` and preserve the project's existing
-record owners and generated regions.
+## Roadmap, release scope and changelog
+
+Use `ROADMAP.md` for future outcomes and deliberate deferrals. Use Now, Next
+and Later or the project's equivalent horizons. Link selected outcomes to
+their scope and acceptance, and name prerequisites that constrain their order.
+Use the existing backlog for tasks, release scope for version commitments,
+and work or evidence records for implementation and verification. At release
+selection and publication, review priorities and remove or archive shipped
+outcomes using release evidence. Keep unfinished outcomes visible.
+
+Add verified, committed changes to `CHANGELOG.md` as part of publication.
+Use the applicable headings Added, Changed, Deprecated, Removed, Fixed and
+Security. Keep draft notes in the release record. For existing projects,
+reconcile mixed entries with their owning records and verify publication
+before treating an entry as shipped. Preserve historical provenance, project
+owners and generated regions. Follow the reviewed starter's
+`docs/versioning.md#roadmap-and-changelog` and use `templates/ROADMAP.md`
+as an example for new or repaired roadmaps.
 
 ## Handoff and resume
 

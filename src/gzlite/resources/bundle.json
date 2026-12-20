@@ -25,8 +25,8 @@
     {
       "name": "gz-skills",
       "repository": "https://github.com/tvproductions/gz-skills",
-      "release": "v0.16.3",
-      "revision": "d61f9805e63b261508f5507802e07bb3b18d658b",
+      "release": "v0.16.4",
+      "revision": "c1dc0971d5d24ccf40dd98224d8a99033c8d95be",
       "status": "released",
       "enabled_by_default": true
     }

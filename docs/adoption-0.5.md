@@ -67,6 +67,8 @@ Execute the [required decision procedure](versioning.md#required-version-decisio
 at requirements intake, planning and closeout. Verify the concrete release target,
 governing work and aligned version mirrors; unresolved required evidence blocks
 those completion claims. Do not defer version decisions to publication.
+Use the [roadmap preparation and repair procedure](adoption-workflow.md#prepare-or-repair-the-project-roadmap)
+to connect future outcomes to the governing work and preserve published history.
 Both version their own public contract using SemVer and require a newly written
 PRD for every major, including 1.0.0. Refer to
 [Backplane's mode definitions](https://github.com/tvproductions/superpowers-backplane/blob/main/docs/superpowers-backplane/modes.md)
@@ -137,6 +139,8 @@ merely to configure the stack. Use the scoped upstream maintenance workflow.
 4. Follow [project configuration](adoption-workflow.md#apply-project-configuration).
    The target directory must exist. New locks record the published starter
    version and SHA. Add the reviewed fragment pointer to any existing `AGENTS.md`.
+   [Create the product roadmap](adoption-workflow.md#prepare-or-repair-the-project-roadmap)
+   and link the selected outcome to the product's first-release scope.
 5. Follow [native installation](adoption.md) for the active host. Load and invoke
    the pinned setup workflow to record the chosen lane if not yet recorded.
    Verify exact loaded SP/gz-skills sources in a fresh session. Do not copy
@@ -175,6 +179,8 @@ The same required target baseline and acceptance apply to all three cases.
    This lists top-level responsibilities, not an exhaustive source audit. Read
    the actual code and make a migration mapping in the existing project backlog:
    requirement, current state, intended change, owner, behavior check and rollback.
+   [Reconcile the existing roadmap](adoption-workflow.md#prepare-or-repair-the-project-roadmap)
+   under its current owner and retain published history.
 3. Choose a lane and assess each row in the
    [acceptance matrix](engineering/astral-acceptance.md#requirement-and-evidence-matrix).
    Retain original dependency intent, extras/groups/markers, source precedence,

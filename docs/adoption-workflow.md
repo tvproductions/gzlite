@@ -222,6 +222,30 @@ scenario require the corresponding authorized environment. Do not operate on
 production issues just to test installation. Backplane's manifest version does
 not prove a published release or cross-harness readiness.
 
+## Prepare or repair the project roadmap
+
+| Starting point | Roadmap action |
+| --- | --- |
+| New product | Adapt the [roadmap template](../templates/ROADMAP.md) from the reviewed starter. In a checkout created from GitHub's template, replace the copied GZ Lite milestones with the product's direction. Link selected work to the product's first-release scope. |
+| First adoption into a working product | Inventory the existing roadmap or tracker view, release scope, and published history. Improve the existing roadmap with the project owners and create one from the template if no strategic roadmap exists. |
+| Current adopter upgrading GZ Lite | Use the [reviewed template update](updating.md#canonical-sequence) to refresh the managed instructions. Inspect the project-owned records under the new guidance and reconcile any mixed entries as part of project review. |
+
+The configuration and update commands deliver the managed instructions.
+Project owners write or reconcile the roadmap and release records.
+
+For an existing project in either lane, use the
+[artifact reconciliation procedure](versioning.md#reconcile-an-existing-project)
+with the project's current record owners. In the existing adoption or work
+record, link the revised roadmap, the destination of relocated work, and any
+release-history evidence or unresolved gaps. Review the result by following
+one selected milestone to its governing scope and acceptance, and one claimed
+shipment to its published release. If the project has yet to publish, use its
+first-release scope as the control and keep draft history with that scope.
+
+If the project uses generated lite records, apply the procedure below. Keep
+the existing workflow for other projects, including heavy projects with
+Backplane deferred.
+
 ## Adopt the lite management records
 
 Use the installed `gzlite records` command after explicitly selecting lite.

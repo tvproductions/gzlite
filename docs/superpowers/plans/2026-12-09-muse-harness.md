@@ -46,6 +46,10 @@ or activation behavior to carry over. Revisit the evidence when the Go
 counterpart selects its host coverage.
 [Go parity guide](https://github.com/tvproductions/gzglite/blob/58a856692ffc11a9d6198a95f86486ba7ff3e68d/docs/feature-parity.md)
 
+The [roadmap and changelog guidance correction](2026-12-14-gzlite-roadmap-changelog-review.md#december-20-adopter-guidance-correction)
+is a compatible documentation fix in the pending 0.31.0 scope. Verify its
+adopter instruction and template delivery alongside the selected Muse guidance.
+
 ## Tier 1 — workspace compatibility
 
 Estimate **half a day to two engineering days** and a targeted documentation
@@ -105,6 +109,54 @@ Existing `AGENTS.md` bytes were preserved, and configuration created no
 project skill package. `gzlite release check --published` returned zero
 findings for the 0.30.0 baseline.
 [Muse CLI evidence](../../evidence/2026-12-20-muse-workspace.md#documentation-command-replay)
+
+### Scoped gz-skills maintenance
+
+The maintainer selected the stable gz-skills update for this release scope.
+The bundle advances from v0.16.3 at
+`d61f9805e63b261508f5507802e07bb3b18d658b` to v0.16.4 at
+`c1dc0971d5d24ccf40dd98224d8a99033c8d95be`. Both native catalogs, the
+publisher OpenCode source, and the wheel resources use the new commit.
+The upstream patch stops project setup when the root contains a dangling
+`.gzkit` link. The compatibility review leaves **0.31.0** as the selected
+minor. The 0.30.0 release identity and tagged catalogs remain the published
+baseline. [Upstream release](https://github.com/tvproductions/gz-skills/releases/tag/v0.16.4)
+
+The upstream annotated tag, three plugin/package manifests, and skill catalog
+validated. The two upstream OpenCode adapter tests passed on Node 24.24.0.
+All 58 focused publisher tests passed on managed CPython 3.14.11 with
+uv 0.13.9. `gzlite validate`, the resource parity check, and the
+release-integrity check passed. An isolated wheel installation delivered
+the exact new lock pin through `configure` for Codex, Claude Code, and
+OpenCode. All three previews left the invented adopters empty.
+
+OpenCode 2.2.0 on macOS ARM64 loaded each enabled component once at the
+exact pin using isolated profiles and the scoped launcher from the root and
+`src/`. The inventory showed `gzl-update`, `using-superpowers`, and the
+dependency-maintenance entry skill. The nested `skill.list` client returned
+ten partial replies before the complete inventory. An unrelated Git
+workspace showed zero candidate plugins and entry skills. Project rules and
+project and temporary user configuration matched their original bytes. Codex
+and Claude Code native rebinding and discovery follow the separate publisher
+qualification procedure.
+[Publisher binding procedure](../../structure.md#native-development-skills)
+
+### Draft release notes
+
+- **Added** opt-in Muse Code 1.4.28 workspace guidance for macOS ARM64 and a
+  roadmap template with Now, Next, Later, and explicit deferrals.
+- **Changed** adopter guidance for greenfield, first-time brownfield, and
+  existing projects. Link selected outcomes to release scope and preserve
+  published history during record cleanup.
+- **Changed** reviewed update history to include the exact published v0.30.0
+  snapshot. Current adopters review the target pin and project-owned records
+  through the [template update procedure](../../updating.md#canonical-sequence).
+- **Fixed** setup behavior for dangling `.gzkit` links through gz-skills
+  v0.16.4. Its exact revision is in the bundle and both catalogs.
+
+The Muse workspace evidence covers discovery on the tested platform.
+Native Muse activation, model-driven invocation, additional host/platform
+qualification, embedded XPPython3 and Backplane remain deferred.
 
 ## Tier 2 — promotion and implementation boundary
 

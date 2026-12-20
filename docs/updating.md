@@ -79,6 +79,11 @@ updates as pending instead of changing scope.
    [session-start freshness check](engineering/verification-policy.md#session-start-freshness-is-a-check)
    at the start of every work session. Reconcile project-owned wording within
    the authorized update.
+   When the target supplies the [roadmap preparation and repair procedure](adoption-workflow.md#prepare-or-repair-the-project-roadmap),
+   review the adopter's roadmap, backlog, release scope, and changelog with
+   their existing owners. The managed fragment delivers the revised guidance.
+   Apply any record changes through the project's own review and preserve
+   published history, sidecar data, and generated regions.
    For a target requiring [typed settings](project-configuration.md#required-typed-settings-boundary),
    inventory and preserve the existing settings sources, migrate the configuring
    Python package under its locked environment, and verify the installed result
