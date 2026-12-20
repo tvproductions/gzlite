@@ -4,6 +4,19 @@ This file records shipped changes. See the [roadmap](ROADMAP.md) for future
 milestones and the [release policy](docs/versioning.md#roadmap-and-changelog)
 for entry requirements.
 
+## 0.28.2 — December 20, 2026
+
+### Fixed
+
+- Route bare `handoff`, `handoff only`, and `resume` through the current
+  project's handoff workflow in both adopter lanes.
+- Load the root project instructions and managed adopter fragment in the
+  scoped OpenCode launcher.
+- Embed the exact v0.28.1 template history for reviewed updates from the
+  published baseline.
+
+[Scope and verification](docs/evidence/2026-12-19-handoff-resume-routing.md)
+
 ## 0.28.1 — December 19, 2026
 
 ### Changed
