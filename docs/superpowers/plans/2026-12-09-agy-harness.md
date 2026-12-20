@@ -15,7 +15,25 @@ native adapter may manage local plugin paths after proving scope and precedence.
 adapter behavior, and a disposable OS profile for authenticated acceptance.
 
 **Spec.** [Shared harness design](../specs/2026-12-09-agy-and-muse-harness-design.md) ·
-[Proposed ADR-0012 edition 1](../specs/ADR-0012-001-provision-additional-harnesses-at-repository-scope.md)
+[Approved ADR-0012 edition 1](../../decisions/ADR-0012-001-provision-additional-harnesses-at-repository-scope.md)
+
+## Selected documentation work
+
+The published baseline is [v0.29.0](https://github.com/tvproductions/gzlite/releases/tag/v0.29.0)
+at `ba4ba13bcb70795e673c38e70de70d7251209628`. The proposed **0.30.0 minor**
+would add only the opt-in workspace guidance for the qualified Antigravity CLI
+and platform. The shared design classifies this first published workspace
+contract as additive minor work. Existing adopters keep their current host
+configuration and opt in through a separate pilot checkout. Native management,
+Muse, Windows and embedded XPPython3 remain deferred from this scope.
+
+Acceptance requires the documented staging and rollback steps to pass in a
+disposable repository, agreement between the guidance and the existing CLI
+qualification, valid link and packaged-fragment checks, and the applicable
+publisher gates on the eventual release candidate. The documented procedure
+uses a separate pilot checkout because the adopter verifier inventories
+executables inside Git-ignored component trees.
+[December 20 qualification](../../evidence/2026-12-20-agy-workspace.md)
 
 ## Tier 1 — workspace compatibility
 
@@ -23,13 +41,13 @@ Estimate **2–4 engineering days** with a test identity available and **about
 half a day per affected release**. Author four guidance edits, a receipt and
 the generated fragment mirror. The optional manifest lives in the adopter.
 
-- [ ] Use an invented Git project with repository-local ignored checkouts at
+- [x] Use an invented Git project with repository-local ignored checkouts at
   `.gzlite/native/agy/<component>/<full-sha>/`. Compare Git origin and `HEAD`
   with `.gzlite/bundle.lock.json` and reject dirty trees or paths that resolve
   outside the project. Add `.agents/skills.json` entries for the two `skills/`
   directories, merging existing entries. Preserve the Codex catalog and
   existing `AGENTS.md` and `GEMINI.md` content.
-- [ ] Qualify `agy 1.5.27` on macOS ARM64 in a disposable OS profile with
+- [x] Qualify `agy 1.6.1` on macOS ARM64 in a disposable OS profile with
   independent, authorized sign-in. Verify containment before sign-in, allow
   only the needed network and local endpoints, and keep credentials and
   normal-home state outside the fixture. Run fresh root and nested CLI
@@ -38,13 +56,15 @@ the generated fragment mirror. The optional manifest lives in the adopter.
   skill invocation sentinel. Verify that an outside Git project has none of
   the fixture's rules or selected skills. Treat an auth prompt, empty plugin
   inventory or model narration alone as insufficient evidence.
-- [ ] Exercise a nested-only rule, one-level skill and nested collection
+  [Observed qualification](../../evidence/2026-12-20-agy-workspace.md)
+- [x] Exercise a nested-only rule, one-level skill and nested collection
   negative control, a missing checkout, a duplicate inherited skill, and a
   mixed Codex/`agy` project. Expect 15 Superpowers and 21 gz-skills sources
   from the selected SHAs where the full stack is claimed. Verify Codex's
   selection separately. Check current rule sizes and confirm the inlined
   fixture instructions, including after nested discovery.
-- [ ] Add an Antigravity CLI workspace subsection to `docs/adoption.md` and
+  [Observed discovery controls](../../evidence/2026-12-20-agy-workspace.md#one-level-discovery-control)
+- [x] Add an Antigravity CLI workspace subsection to `docs/adoption.md` and
   link it from `docs/adoption-workflow.md`, `README.md`, and the adopter
   instructions in `templates/AGENTS-gzlite.MD`. Explain one-level discovery,
   the rule budget, local provisioning, removal of only managed manifest

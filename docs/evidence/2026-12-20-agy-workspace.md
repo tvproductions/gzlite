@@ -21,3 +21,48 @@ qualification. Native installation, update, and rollback remain outside
 this workspace receipt. For workspaces with existing personal or other host
 skills, inspect inventory and verify the effective source before claiming
 the selected pin. [Antigravity customization discovery](https://antigravity.google/docs/customization-discovery/)
+
+## Guidance verification
+
+The [workspace guide](../adoption.md#antigravity-cli-workspace) uses the exact
+lock selections and the discovery scope in this receipt. In a disposable Git
+pilot, its shell block staged the published v0.20.0 and v0.29.0 component pairs
+from their canonical origins. The v0.29.0 paths held 15 Superpowers and 21
+gz-skills skill folders. The block refused a staging directory linked outside
+the pilot. The manifest edit exercise restored the paths for the prior lock
+and removed only the pilot entries on opt-out. The unrelated manifest fields
+and Codex catalog were preserved.
+
+A manifest fixture started with an older Superpowers entry, an already
+matching gz-skills entry and unrelated customizations. The documented edit
+replaced the old path, kept the matching path once and preserved the
+unrelated entries and fields.
+
+A forced fetch failure left a partial Git checkout. The staging command
+refused to overwrite that destination. Moving only the partial checkout out
+of the pilot let the same locked revision stage successfully and preserved
+the prior checkout and manifest.
+
+The current adopter inventory counted 97 executable paths in the ignored
+v0.29.0 component pair. The guide therefore keeps the pilot in a separate
+checkout and puts ordinary hooks and verification in the development checkout.
+The authenticated discovery evidence remains scoped to the CLI and platform
+tested above.
+
+### One-level discovery control
+
+A fresh isolated test profile on macOS ARM64 ran Antigravity CLI 1.6.1 with
+`--no-server --mode plan`. The synthetic workspace had a direct
+`.agents/skills/<name>/SKILL.md` and a deeper
+`.agents/skills/collection/<name>/SKILL.md`. Fresh `/skills` sessions at the
+root and in a nested directory listed the direct skill and skipped the deeper
+one. After `.agents/skills.json` explicitly named the deeper skill folder,
+both locations listed both skills. A fresh session in an unrelated Git
+checkout listed neither fixture skill.
+
+### Installed guide delivery
+
+The source archive included the guide, and the installed wheel generated the
+guide reference in both a new scaffold and an existing-project fixture. The
+existing rules were preserved, Codex configuration kept its selected starter
+plugin enabled, and Antigravity still required a manually created manifest.

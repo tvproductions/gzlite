@@ -274,6 +274,9 @@ over upstream profile defaults, including Python 3.14 and retired-tool choices.
   [Qualification](docs/evidence/2026-12-17-claude-code-project-discovery.md)
 - OpenCode v2: pinned SP/gz-skills package adapters load from project configuration
   on 2.2.0. Backplane remains disabled/deferred; no combined-stack claim follows.
+- Antigravity CLI: an opt-in workspace pilot can load the adopter's pinned
+  Superpowers and gz-skills sources. Discovery was verified on macOS ARM64
+  with CLI 1.6.1. [Workspace setup and verification](docs/adoption.md#antigravity-cli-workspace)
 - Fresh-session Windows Codex CLI discovery has a [v0.4.0 acceptance receipt](docs/evidence/2026-10-18-codex-discovery-verified.md),
   including pinned skill bytes and an outside-project control. Other CLI
   harnesses and Backplane conformance require their own runtime evidence.

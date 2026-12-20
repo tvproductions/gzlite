@@ -164,6 +164,11 @@ commands, use the reviewed starter's `uv run --locked gzlite run-opencode
 --project <root> -- <native arguments>` to make the packaged `gzl-update`
 available. Read `docs/adoption.md#opencode` for scope and discovery checks.
 
+For an opt-in Antigravity CLI pilot, follow `docs/adoption.md#antigravity-cli-workspace`
+in the reviewed starter. Stage the lock's exact Superpowers and gz-skills
+revisions in a separate checkout and verify their effective sources there.
+Use the normal development checkout for commits, hooks and `gzlite verify`.
+
 At startup and after Git integration, check Codex source drift even when
 older skills load. If `.codex/config.source.toml` exists, run
 `gzlite codex-activation --project ROOT` from a trusted independent install.

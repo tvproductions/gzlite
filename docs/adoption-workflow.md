@@ -194,6 +194,10 @@ configuration-only request, stop after configuration and identify installation
 as pending. OpenCode v2 supports the active SP/gz-skills pair through its upstream
 adapters; Backplane's OpenCode lifecycle remains deferred.
 
+Existing adopters can also opt in to [Antigravity CLI workspace discovery](adoption.md#antigravity-cli-workspace)
+in a separate pilot checkout. Stage the locked Superpowers and gz-skills
+sources, then verify the paths Antigravity actually loads.
+
 For Claude Code, confirm installed project plugins and fresh-session discovery
 after applying configuration. The [Claude Code procedure](adoption.md#claude-code)
 applies to first adoption and upgrades.

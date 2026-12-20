@@ -455,6 +455,135 @@ defaults. The tested 2.2.0 server reports the exact pinned package SHAs and no
 starter skill leakage outside. See
 [OpenCode v2 configuration](https://dev.opencode.ai/v2/docs/plugins).
 
+## Antigravity CLI workspace
+
+An existing adopter can opt in to Antigravity CLI (`agy`) discovery of
+Superpowers and gz-skills through a workspace manifest. The December 20
+qualification covers CLI 1.6.1 on macOS ARM64. Use a separate pilot checkout
+of the adopter with its existing `.gzlite/bundle.lock.json` and rules. Use the
+normal development checkout for commits, hooks and `gzlite verify`. The
+verifier inventories executable files even inside Git-ignored component
+checkouts. Keep Backplane disabled. Native management and `gzl-update`
+discovery in Antigravity require separate qualification.
+[Workspace qualification](evidence/2026-12-20-agy-workspace.md) ·
+[Approved workspace approach](decisions/ADR-0012-001-provision-additional-harnesses-at-repository-scope.md)
+
+### Stage the locked sources
+
+1. Read the `superpowers` and `gz-skills` entries in the adopter's lock. Confirm
+   their canonical repositories (`https://github.com/obra/superpowers` and
+   `https://github.com/tvproductions/gz-skills`) and record each full `revision`.
+   Use the adopter's selected revisions throughout.
+2. Add `/.gzlite/native/agy/` to the pilot's Git exclude file. Find it with
+   `git rev-parse --git-path info/exclude`. Confirm `git ls-files --
+   .gzlite/native/agy/` returns no paths. Keep the staging directories inside
+   the pilot with no symbolic links along those paths.
+3. From the pilot repository, run this POSIX shell example for each component.
+   Substitute its name, canonical repository and full revision from the lock.
+   If the destination already exists, verify its origin, exact `HEAD`, clean
+   status and `skills/` directory before reusing it. Stop on a mismatch.
+
+   ```sh
+   (
+     set -eu
+     root=$(git rev-parse --show-toplevel)
+     cd "$root"
+     component=superpowers
+     repository=https://github.com/obra/superpowers
+     revision=REPLACE_WITH_LOCKED_REVISION
+     test "${#revision}" -eq 40
+     case "$revision" in *[!0-9a-f]*) exit 1 ;; esac
+     checkout=".gzlite/native/agy/$component/$revision"
+     for path in .gzlite .gzlite/native .gzlite/native/agy "${checkout%/*}" "$checkout"; do
+       test ! -L "$path"
+     done
+     git check-ignore -q -- "$checkout/"
+     test ! -e "$checkout"
+     printf 'Staging %s\n' "$checkout"
+     git init -q "$checkout"
+     git -C "$checkout" remote add origin "$repository"
+     git -C "$checkout" fetch --depth=1 origin "$revision"
+     git -C "$checkout" switch --detach FETCH_HEAD
+     test "$(git -C "$checkout" remote get-url origin)" = "$repository"
+     test "$(git -C "$checkout" rev-parse HEAD)" = "$revision"
+     status=$(git -C "$checkout" status --porcelain --untracked-files=all --ignored)
+     test -z "$status"
+     test ! -L "$checkout/skills"
+     test -d "$checkout/skills"
+   )
+   ```
+
+#### Recover from interrupted staging
+
+If a fetch or checkout fails after the command prints `Staging …`, inspect the
+directory shown in that line. A failed fetch can leave an initialized Git
+directory with no `HEAD`. Confirm the directory was created by that attempt,
+that it contains no work you need to keep in place, and that no active
+manifest entry references it. Move just that directory to a fresh location
+outside the pilot and rerun the command with the same lock values. Keep the
+moved copy until the retry passes the origin, revision and clean-tree checks.
+If the command stopped at an existing destination before printing `Staging …`,
+check the existing checkout against the lock before deciding what to do with it.
+
+### Enable and verify workspace discovery
+
+Review the pilot root's `.agents/skills.json` before editing. For each locked
+component, keep a matching entry or replace its older staged path and record
+that prior path for rollback. Add an entry only when the component has none.
+If multiple bindings exist for a component, resolve them before activation.
+Keep one entry per locked component and preserve unrelated entries and fields.
+Replace the example placeholders with the staged SHAs, and review the manifest
+diff before starting the CLI. Keep the Codex marketplace and project rules intact.
+
+```json
+{
+  "entries": [
+    {"path": ".gzlite/native/agy/superpowers/SP_REVISION/skills"},
+    {"path": ".gzlite/native/agy/gz-skills/GZ_SKILLS_REVISION/skills"}
+  ]
+}
+```
+
+Point each entry directly at its `skills/` directory. Antigravity scans each
+entry one level deep. Keep the project's existing `AGENTS.md` and any
+`GEMINI.md`. The CLI reads rules at the starting directory and in ancestors
+through the repository root. Keep required rules within the documented
+24,000-byte expanded-file limit and 20,000-token aggregate budget for always-on
+rules. Verify that the session received the required instructions. If
+`AGENTS.md` links to `AGENTS-gzlite.MD`, have the session read that file and
+verify it used the project copy.
+[Antigravity discovery](https://antigravity.google/docs/customization-discovery/) ·
+[Antigravity rule limits](https://antigravity.google/docs/rules/#size-limits-and-token-budgets)
+
+Start fresh `agy` sessions at the pilot root, in a nested project directory and
+in an unrelated Git checkout. Run `/skills` and open the entries to inspect
+their source paths. At the root and nested directory, require the selected
+skills to resolve to the verified staged trees. For the qualified revisions,
+the workspace inventory contains 15 Superpowers and 21 gz-skills entries.
+The outside session must show none of the pilot's paths. Check existing rules
+and user settings against their pre-pilot state. If also using Codex, verify
+its effective sources independently in the same pilot. A conflicting personal
+skill can take precedence in the CLI. Record the effective source and leave
+workspace acceptance pending if it differs from the lock.
+[Antigravity precedence and `/skills`](https://antigravity.google/docs/customization-discovery/#which-customization-wins)
+
+### Update, roll back or opt out
+
+Use the [reviewed update sequence](updating.md#canonical-sequence) to update the
+adopter's GZ Lite lock. Bring the verified adopter revision into the pilot
+and preserve its local manifest edits. Stage the new component revisions in
+new directories. Keep the prior verified directories and record the two prior
+manifest paths. Change only the two entries and repeat the root, nested and
+outside checks. If discovery fails, restore the prior entries only when they
+match the restored adopter lock. Otherwise remove the two entries and leave
+Antigravity discovery pending until the lock and staged sources agree.
+
+To opt out, remove just the two added entries. If you created the manifest for
+the pilot and it contains only those entries, remove that file. Open a fresh
+session and verify the staged source paths are absent. Remove the unused
+checkouts after confirming that no manifest references them and that they
+contain no local changes.
+
 ## Getting current SP and gz-skills
 
 Check the bundle at the adopter's published GZ Lite revision, then compare
