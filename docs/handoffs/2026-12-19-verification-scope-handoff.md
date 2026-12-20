@@ -1,14 +1,17 @@
-# GZ Lite verification scope handoff — December 19, 2026
+# GZ Lite publisher handoff — December 19, 2026
 
 ## Resume here
 
-Resume the native qualification work at the OpenCode duplicate-handling check.
-Use an isolated copy of an existing profile and verify repository scope and
-user-setting preservation. Windows CLI discovery and hosted Windows adopter
-verification still need a Windows host. Embedded XPPython3 still needs a
-simulator host. Backplane remains deferred.
-[Next work](../../ROADMAP.md#close-remaining-nativeplatform-proof-gaps) ·
-[Native checkpoint](2026-12-17-mandatory-adopter-naming-layout-handoff.md#resume-here--december-19-2026)
+Continue the v0.28.2 prompt-routing qualification. Recheck live `main` and
+its exact-commit CI, then run the bare-prompt fixture on OpenCode 2.6.4 with
+the scoped launcher, an invented adopter and a disposable local Git remote.
+Require a fresh handoff at the remote tip, a fresh resume that performs the
+recorded action, a local-only save with both tips at their original commits,
+and a rejected push that preserves the saved handoff. Read files and compare
+refs independently of the agent's report. Repeat on the selected Claude
+Code binding when its project-scoped discovery is available.
+[Pending scope](../../ROADMAP.md#0282-handoff-and-resume-routing) ·
+[Prompt checks and Codex results](../evidence/2026-12-19-handoff-resume-routing.md#bare-prompt-trials)
 
 ## Published baseline
 
@@ -23,16 +26,29 @@ The v0.28.0 candidate tag records the cold-cache fixture failure.
 [Scope and evidence](../evidence/2026-12-19-verification-cadence.md) ·
 [Adopter procedure](../adoption-workflow.md#configure-the-adopter-verifier)
 
-No subsequent release target is selected. On resume, verify live `main` and
-reuse applicable CI results. Run the affected checks for new work.
-[Verification policy](../engineering/verification-policy.md#control-test-cost-and-repetition)
+The pending **v0.28.2 patch** clarifies the existing `handoff` and `resume`
+contract for all adopters. Commit `172d2b0` adds the routing and generated
+fragment regression. Commit `b2699b1` records five passing Codex CLI prompt
+trials. The bundle, package, lock, plugin manifests and CLI currently report
+0.28.1. Run the release procedure when publication is authorized.
+[Release scope and verification](../evidence/2026-12-19-handoff-resume-routing.md) ·
+[Release procedure](../versioning.md#preparing-and-publishing-a-release)
 
 ## Publisher checkout
 
-Fresh Codex CLI 0.179.0 sessions found 37 skills from the tracked v0.20.0
-catalog at the root and in `src/`. Both found the Git sync, dependency
-maintenance, Superpowers routing, and GZ Lite update skills. The outside
-control found zero from that catalog. User settings matched before and after.
+The branch was `main` at `b2699b1` before this save. The tracked Codex
+v0.20.0 catalog discovery passed at the root and in `src/` with an outside
+control. The deterministic Codex hook ran only as a disposable probe. The
+candidate's prompt routing uses the published skills and project
+instructions.
+[Native and deterministic evidence](../evidence/2026-12-19-handoff-resume-routing.md#local-verification)
 
-The earlier policy and roadmap stash and both superseded December 16 preview
-drafts remain local.
+OpenCode duplicate handling, repository scope and settings preservation
+passed on macOS. Windows CLI discovery and hosted Windows adopter
+verification need a Windows host. Embedded XPPython3 needs a simulator
+host. Backplane remains deferred.
+[Platform work](../../ROADMAP.md#close-remaining-nativeplatform-proof-gaps) ·
+[OpenCode evidence](../evidence/2026-12-17-opencode-nested-discovery.md#december-19-duplicate-handling-check)
+
+The earlier policy and roadmap stash and both superseded December 16
+preview drafts remain local.

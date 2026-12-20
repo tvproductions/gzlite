@@ -58,4 +58,38 @@ OpenCode settings matched their original bytes.
 [OpenCode skill loading](https://opencode.ai/docs/skills/#loading)
 
 The fixture verifies delivery to the model request boundary. Model judgment
-and duplicate handling in an existing OpenCode user profile remain unverified.
+remains unverified.
+
+## December 19 duplicate-handling check
+
+OpenCode 2.5.1 and 2.6.4 produced the same results on macOS 26.6.2 ARM64.
+Both release archives matched their published digests. The disposable
+publisher checkout was `1a55968390206d42d82303cb31a2b9384a10481b`, running
+with locked uv 0.13.9 and managed CPython 3.14.11. The published starter
+baseline was v0.28.1 at `6b7e8b3532b1bf1a282a77cb2e0c748bf6d1d4c5`.
+[OpenCode 2.5.1](https://github.com/anomalyco/opencode/releases/tag/v2.5.1) ·
+[OpenCode 2.6.4](https://github.com/anomalyco/opencode/releases/tag/v2.6.4) ·
+[GZ Lite v0.28.1](https://github.com/tvproductions/gzlite/releases/tag/v0.28.1)
+
+The existing user config had no plugin declarations. The isolated profile
+copied its schema and model settings and seeded the package cache from a copy
+of the existing cache. The fixture added Superpowers 7.0.2
+(`22f0b463e7a5e579904dd6211a520321035526f7`) and gz-skills 0.15.1
+(`217ae5eca2817b21c7668093929c9848b5ec60d8`) to that profile only.
+The checkout selected Superpowers 7.1.0 and gz-skills 0.16.3 at the exact
+revisions listed above. Each case used a private authenticated loopback
+server. Provider settings, credentials and session data were excluded.
+[OpenCode plugin configuration](https://dev.opencode.ai/docs/plugins)
+
+| Launch | Active plugin sources | `gzl-update` |
+| --- | --- | --- |
+| Plain from the checkout root | The two inherited pins stayed active. Both repository pins failed with `Duplicate plugin ID`. | Absent |
+| Scoped launcher from the root or `src/` | Both repository pins were active exactly once. Both calls resolved the checkout root. | Present once from the starter skill path |
+| Plain from an unrelated Git repository | Only the two inherited pins were active. | Absent |
+
+The plugin and skill APIs verified all eight cases. Each exposed one
+`using-superpowers` and one dependency-maintenance entry skill. Backplane
+was absent throughout. The config API returned the original model selection
+in every case. The copied config, normal user config and service settings,
+and tracked project config matched their original bytes. The disposable
+checkout stayed clean. All five existing launcher regression tests passed.
