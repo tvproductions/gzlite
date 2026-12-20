@@ -57,10 +57,11 @@ The publisher's 0.27.0 measurement met the cognitive complexity ceiling of
 [cognitive policy](docs/engineering/cognitive-integration.md).
 [Publisher verification](docs/handoffs/2026-12-17-mandatory-adopter-naming-layout-handoff.md#0270-release-rehearsal)
 
-**This is currently a Python-only template**, for both lite and full/heavy
-adoption. Other language baselines, likely including Go, are future work and
-are not supported adoption targets yet. Python's policies do not implicitly
-define requirements for a future language baseline.
+**GZ Lite supports Python**, for both lite and full/heavy adoption.
+[GZ Go Lite](https://github.com/tvproductions/gzglite) is the separate Go
+counterpart and is in planning. Use the [repo-local parity skill](.agents/skills/gzl-tier-parity/SKILL.md)
+to compare applicable features across both projects. Each tier owns its language
+baseline and release decisions.
 
 Future guidance will distinguish language, execution/deployment environment and
 application type: CLIs, TUIs, web apps and desktop apps. Each supported target

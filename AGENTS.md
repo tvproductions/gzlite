@@ -48,6 +48,10 @@ Keep SP's workflow intact. Follow the [workflow routing](docs/architecture.md#ch
 and [native discovery checks](docs/structure.md#native-development-skills).
 Verify actual discovery and report unverified host and Backplane limits.
 
+Use [gzl-tier-parity](.agents/skills/gzl-tier-parity/SKILL.md) when planning,
+changing or releasing a shared adopter, CLI, state or release contract.
+Check the Go counterpart and record applicability in the owning work record.
+
 Adopter instructions are mandatory. Write them with explicit actions, evidence
 and completion conditions. Preserve project authorities and settings, report
 unmet requirements and evidenced exceptions, and keep failing checks visible.
