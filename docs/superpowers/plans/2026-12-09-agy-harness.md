@@ -1,8 +1,6 @@
 # Antigravity CLI onboarding plan
 
-> Backlog draft. After scope selection and separate ADR approval, use
-> `superpowers:executing-plans` or `superpowers:subagent-driven-development`
-> for the selected work. Native promotion has its own evidence gate.
+> Native promotion follows the Tier 2 evidence gate.
 
 **Goal.** Qualify opt-in `agy` workspace compatibility and establish the
 conditions for first-class `agy` support.
@@ -19,11 +17,11 @@ adapter behavior, and a disposable OS profile for authenticated acceptance.
 
 ## Selected documentation work
 
-The published baseline is [v0.29.0](https://github.com/tvproductions/gzlite/releases/tag/v0.29.0)
-at `ba4ba13bcb70795e673c38e70de70d7251209628`. The proposed **0.30.0 minor**
-would add only the opt-in workspace guidance for the qualified Antigravity CLI
-and platform. The shared design classifies this first published workspace
-contract as additive minor work. Existing adopters keep their current host
+The baseline for this work was [v0.29.0](https://github.com/tvproductions/gzlite/releases/tag/v0.29.0)
+at `ba4ba13bcb70795e673c38e70de70d7251209628`. The **0.30.0 minor**
+adds opt-in workspace guidance for the qualified Antigravity CLI and platform.
+The shared design classifies this first published workspace contract as
+additive minor work. Existing adopters keep their current host
 configuration and opt in through a separate pilot checkout. Native management,
 Muse, Windows and embedded XPPython3 remain deferred from this scope.
 
@@ -80,6 +78,14 @@ the exact release commit. The local 0.30.0 candidate passed Ruff and ty.
 Unittest ran 586 cases with two platform skips and zero failures. The local
 release guard, wheel, source archive, isolated installed CLI and standalone
 X-Plane checks passed.
+
+### Publication
+
+GitHub published **v0.30.0** on December 20, 2026. The annotated tag resolves to
+`fc7e640269ba9444f4c1b262b288af8024fb44e1`. The publisher gate, release-integrity job
+and standalone X-Plane job passed on that exact commit.
+[GitHub release](https://github.com/tvproductions/gzlite/releases/tag/v0.30.0) ·
+[Exact-release CI](https://github.com/tvproductions/gzlite/actions/runs/50664448265)
 
 ## Tier 2 — promotion and implementation boundary
 

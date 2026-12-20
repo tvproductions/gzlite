@@ -19,26 +19,19 @@ Qualify CLI harnesses and tools. Verify Windows CLI repository scope and
 skill materialization and the remaining CLI discovery and invocation gaps.
 Record exact host and source versions, fresh root and outside controls, and
 user-setting preservation. Verify XPPython3 after 0.27.0 when an embedded host
-is available.
+is available. Antigravity native activation remains in the
+[Tier 2 plan](docs/superpowers/plans/2026-12-09-agy-harness.md#tier-2--promotion-and-implementation-boundary).
 [Native discovery](docs/structure.md#native-development-skills) ·
 [macOS host results](docs/evidence/2026-12-17-native-platform-discovery.md) ·
 [Claude Code](docs/evidence/2026-12-17-claude-code-project-discovery.md) ·
 [OpenCode nested server](docs/evidence/2026-12-17-opencode-nested-discovery.md)
 
-### Qualify Google Antigravity CLI workspace compatibility
-
-Qualify an opt-in `agy` workspace using the adopter's existing `AGENTS.md`
-and exact-SHA Superpowers and gz-skills checkouts. Require isolated root,
-nested, outside and mixed-Codex evidence. First-class host support depends
-on repository-owned activation and duplicate-source behavior.
-[Antigravity plan](docs/superpowers/plans/2026-12-09-agy-harness.md)
-
 ### Qualify Muse Code workspace compatibility
 
 Verify `AGENTS.md`, trust behavior and project skill discovery in an isolated
 Muse profile. First-class support depends on demonstrated project-scoped
-installation or a separately approved scoped launcher. Both harness
-proposals are unscheduled and can qualify independently.
+installation or a separately approved scoped launcher. Muse qualification is
+unscheduled.
 [Muse plan](docs/superpowers/plans/2026-12-09-muse-harness.md) ·
 [Harness design](docs/superpowers/specs/2026-12-09-agy-and-muse-harness-design.md)
 
