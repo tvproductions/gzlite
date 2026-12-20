@@ -43,15 +43,15 @@ supersedes the opt-in intent of [issue #15](https://github.com/tvproductions/gzl
    creating an unused file cannot establish conformance.
    [Executable settings gate](../decisions/ADR-0021-001-enforce-python-settings-conformance.md)
 
-The published baseline is `v0.28.2` at `385ef7895dff4e4aed3325bb5cd8e3bae9f777e4`.
-The pending **0.29.0 minor** includes the mandatory file and executable settings
+The baseline for this release was `v0.28.2` at `385ef7895dff4e4aed3325bb5cd8e3bae9f777e4`.
+The **0.29.0 minor** includes the mandatory file and executable settings
 gate in ADR-0021, the
 [startup freshness correction](../evidence/2026-12-20-adopter-startup-freshness.md),
 and removal of the rolling cutoff hard-coded in the release history builder.
 Publisher adoption, generated guidance, and an exercised existing-adopter
 migration form the release boundary. Native rebinds, platform qualification and
-Backplane activation remain deferred. Reconcile version mirrors and run the
-release gate at the authorized release step.
+Backplane activation remain deferred. The tagged release commit reconciles the
+version mirrors.
 
 ## Candidate evidence
 
@@ -179,5 +179,12 @@ Fresh Codex discovery resolved the tracked publisher catalog at the root and
 in `src/`, with no entries from that catalog in the outside control. The
 standalone X-Plane check passed on managed Python 3.12.16. Current-bundle
 native discovery, Windows CLI qualification and embedded XPPython3 remain
-open. Backplane remains deferred. The maintainer owns release acceptance and
-publication. The exact release commit and its hosted checks remain pending.
+open. Backplane remains deferred.
+
+## Publication
+
+GitHub published **v0.29.0** on December 20, 2026. The annotated tag resolves to
+`ba4ba13bcb70795e673c38e70de70d7251209628`. The publisher gate, release-integrity
+job and standalone X-Plane job passed on that exact commit. The published
+release guard returned zero findings.
+[GitHub release](https://github.com/tvproductions/gzlite/releases/tag/v0.29.0) · [Exact-release CI](https://github.com/tvproductions/gzlite/actions/runs/50657140698)

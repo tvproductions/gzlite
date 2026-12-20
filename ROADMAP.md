@@ -9,13 +9,6 @@ update and rollback milestones are in the
 naming and layout rollout and publisher cognitive remediation are in the
 [0.27.0 release record](docs/handoffs/2026-12-17-mandatory-adopter-naming-layout-handoff.md#release-and-checkout).
 
-## Selected 0.29.0 scope — typed settings and startup freshness
-
-Require typed Python settings at the publisher and adopter configuration
-boundaries. Restore the mandatory startup check and derive the history cutoff
-from release records.
-[Selected scope and acceptance](docs/requirements/2026-12-20-mandatory-python-settings.md)
-
 ## Next work, in recommended order
 
 The order reflects priority.
