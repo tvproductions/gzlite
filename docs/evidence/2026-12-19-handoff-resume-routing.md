@@ -51,6 +51,11 @@ guard. The generated fragment now uses `resume PATH`. The existing
 and verifies the correction with the guard in place.
 [Initial integration failure](https://github.com/tvproductions/gzlite/actions/runs/50565520240)
 
+The December 20 preflight found that the history resource stopped at
+`v0.27.0`. A reviewed update needs the exact original fragment and ADR policy,
+so the patch includes the `v0.28.1` snapshot. The retained `v0.28.0` candidate
+tag identifies a failed CI run and stays outside the published snapshot set.
+
 ## Bare-prompt trials
 
 Five fresh Codex CLI 0.179.0 sessions on macOS 26.6.2 ARM64 used the managed
@@ -70,8 +75,21 @@ model's final report.
 
 The outcome checks passed in this sample. The command trace did not show a
 direct router file read in every case. These trials cover Codex CLI on macOS
-with the sampled settings. Claude, OpenCode, other platforms and hosted CI
-still lack corresponding bare-prompt runs for this candidate.
+with the sampled settings.
+
+### OpenCode instruction delivery
+
+An OpenCode 2.6.6 trial on macOS with the scoped launcher and a local
+Gemma 4 model sent bare `handoff`. The session executed the saved resume
+action, wrote `resumed.txt`, and left both Git tips and the handoff unchanged.
+The scoped launcher disables native project config discovery to prevent
+duplicate plugins. OpenCode couples that switch to ambient project instruction
+discovery. The launcher now supplies the root `AGENTS.md` and managed
+`AGENTS-gzlite.MD` through explicit instruction paths. It keeps existing
+configured instruction entries and the plugin isolation switch. A focused
+regression checks the effective child configuration and unchanged project file.
+[OpenCode instruction discovery](https://opencode.ai/docs/instructions/#scope) ·
+[OpenCode v2.6.6](https://github.com/anomalyco/opencode/releases/tag/v2.6.6)
 
 ## Deterministic entry probe
 

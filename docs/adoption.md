@@ -428,6 +428,8 @@ Run these from the reviewed starter environment. The launcher performs substanti
 configuration reconciliation: it retains ordinary user preferences, excludes
 inherited plugin declarations, uses the repo's config directory and explicit
 project file, restores explicit project skill paths, and starts a private server.
+The launcher explicitly loads the root `AGENTS.md` and `AGENTS-gzlite.MD`
+when present, so project rules and managed workflow routing reach the session.
 From GZ Lite 0.16.0 it adds `gzl-update` from the installed package. A plain
 `opencode` launch does not receive that path.
 It writes no user settings and persists no copied preferences/secrets. It blocks

@@ -101,6 +101,18 @@ class ReviewedCLI(FreshenCase):
                 "update_id", self.command(*self.review, "--apply", "--fingerprint", digest)
             )
 
+    def test_review_from_0281_delivers_handoff_routing(self):
+        published = tagged("0.28.1")
+        render_adopter(self.root, published, "claude")
+        before = self.local.read_bytes()
+        self.assertNotIn(b"## Handoff and resume", before)
+
+        self.command(*self.export)
+        proposal = self.directory / "proposed" / FRAGMENT
+        self.assertIn(b"## Handoff and resume", proposal.read_bytes())
+        self.assertTrue(self.command(*self.review)["fingerprint"])
+        self.assertEqual(self.local.read_bytes(), before)
+
     def test_private_pin(self):
         render_adopter(self.root, self.release, "claude")
         lock = self.lock()

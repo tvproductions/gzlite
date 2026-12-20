@@ -9,7 +9,7 @@ from typing import Any
 
 from gzlite.native import UPDATE_SKILL_NAMES, configuration_path
 from gzlite.native_json import document
-from gzlite.paths import HERE, space_free
+from gzlite.paths import ADOPTER_FRAGMENT, HERE, space_free
 
 
 def _merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
@@ -68,6 +68,19 @@ def launch(project: Path, arguments: list[str]) -> int:
     inherited.pop("plugins", None)
     inherited.pop("plugin", None)
     effective = _merge(inherited, settings)
+    # OpenCode's project config switch also disables AGENTS.md discovery.
+    project_instructions = {
+        name: str(root / name)
+        for name in ("AGENTS.md", ADOPTER_FRAGMENT)
+        if (root / name).is_file()
+    }
+    if project_instructions:
+        configured = [
+            project_instructions.get(entry, entry) for entry in effective.get("instructions", [])
+        ]
+        effective["instructions"] = list(
+            dict.fromkeys([*project_instructions.values(), *configured])
+        )
     skills = _skill_paths(root, list(effective.get("skills", [])))
     if skills:
         effective["skills"] = skills

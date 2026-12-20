@@ -42,7 +42,9 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = Path("src/gzlite/resources/release_history.json")
 SCHEMA_VERSION = 1
 LAST_STARTER_TAG = "v0.13.0"
-LAST_HISTORY_TAG = "v0.27.0"
+LAST_HISTORY_TAG = "v0.28.1"
+# The failed v0.28.0 candidate retains its immutable tag but never shipped.
+UNPUBLISHED_TAGS = frozenset({"v0.28.0"})
 TAG = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\Z")
 PACKAGE = "src/skills_first_starter"
 FRAGMENT_SOURCE = "templates/AGENTS.skills-first.md"
@@ -94,7 +96,11 @@ def history_tags(repo: Path) -> list[str]:
     names = git(repo, "tag", "--list", "v*").stdout.split()
     limit = version_key(LAST_HISTORY_TAG)
     tags = sorted(
-        (name for name in names if TAG.fullmatch(name) and version_key(name) <= limit),
+        (
+            name
+            for name in names
+            if name not in UNPUBLISHED_TAGS and TAG.fullmatch(name) and version_key(name) <= limit
+        ),
         key=version_key,
     )
     for required in (LAST_STARTER_TAG, LAST_HISTORY_TAG):

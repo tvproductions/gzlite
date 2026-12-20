@@ -10,9 +10,35 @@ from unittest import mock
 
 from gzlite import cli, native_launch
 from gzlite.native_launch import launch
+from gzlite.paths import ADOPTER_FRAGMENT
 
 
 class NativeLaunchTests(unittest.TestCase):
+    def test_project_instructions_are_loaded_with_project_discovery_disabled(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            custom = str(root / "project-rules.md")
+            host_file = root / "opencode.json"
+            original = json.dumps({"instructions": [ADOPTER_FRAGMENT, custom]})
+            host_file.write_text(original)
+            (root / "AGENTS.md").write_text("# Project rules\n")
+            (root / ADOPTER_FRAGMENT).write_text("# Adopter routing\n")
+            with (
+                mock.patch.dict("os.environ", {"OPENCODE_CONFIG_DIR": str(root / "unused")}),
+                mock.patch("gzlite.native_launch.subprocess.run") as run,
+            ):
+                run.return_value.returncode = 0
+                self.assertEqual(launch(root, ["run", "handoff"]), 0)
+
+            env = run.call_args.kwargs["env"]
+            effective = json.loads(env["OPENCODE_CONFIG_CONTENT"])
+            self.assertEqual(env["OPENCODE_CONFIG_PROJECT_DISABLE"], "true")
+            self.assertEqual(
+                effective["instructions"],
+                [str(root / "AGENTS.md"), str(root / ADOPTER_FRAGMENT), custom],
+            )
+            self.assertEqual(host_file.read_text(), original)
+
     def test_user_preferences_survive_but_inherited_plugin_sources_do_not(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
