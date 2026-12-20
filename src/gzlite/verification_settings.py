@@ -54,7 +54,7 @@ def check_settings_file(root: Path, settings: dict[str, Any], paths: set[Path]) 
     return SettingsCheck(file, settings.pop("settings_check", None), owner)
 
 
-def _locked_package(root: Path, owner: Path) -> tuple[str, ...]:
+def _declared_settings_package(root: Path, owner: Path) -> str:
     package = project_table(read_toml(root, owner), "project")
     name = package.get("name")
     if not isinstance(name, str) or not name:
@@ -67,6 +67,11 @@ def _locked_package(root: Path, owner: Path) -> tuple[str, ...]:
         raise ValueError(
             f"{owner}: declare pydantic-settings in the configuring package dependencies"
         )
+    return name
+
+
+def _locked_package(root: Path, owner: Path) -> tuple[str, ...]:
+    name = _declared_settings_package(root, owner)
     locked = read_toml(root, Path("uv.lock")).get("package", [])
     if not isinstance(locked, list) or not any(
         isinstance(entry, dict) and entry.get("name") == "pydantic-settings" for entry in locked
