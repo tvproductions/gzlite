@@ -87,11 +87,13 @@ CLI reported 0.28.1.
 
 ## Publisher checkout
 
-Before this save, local and remote `main` matched the release commit. The
-maintainer authorized this handoff and ordinary Git sync. The publisher keeps
-its tracked Codex v0.20.0 catalog. The released prompt routing uses published
-skills and project instructions. The exact-prompt hook remains a disposable
-qualification probe.
+At 08:07 CST on December 20, local and remote `main` matched at
+`756bba087ceee8f60f98632b01f039e713be7503`. All three hosted jobs passed on that
+commit. The tracked worktree was clean before the requested fresh handoff and
+Git sync. The publisher keeps its tracked Codex v0.20.0 catalog. The released
+prompt routing uses published skills and project instructions. The exact-prompt
+hook remains a disposable qualification probe.
+[Verified publisher CI](https://github.com/tvproductions/gzlite/actions/runs/50634934778)
 
 The handoff commit's hosted run hit the Git maintenance-lock race in a second
 Codex activation test. The follow-up disables automatic maintenance in the
