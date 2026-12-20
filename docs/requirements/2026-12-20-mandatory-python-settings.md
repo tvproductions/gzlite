@@ -126,3 +126,58 @@ allows metadata and artifact fetching, with dependency resolution constrained
 to the publisher lock. It reports the install diagnostics on failure. The
 reference and publisher wheels each passed in an independent empty uv cache.
 [Distribution failure](https://github.com/tvproductions/gzlite/actions/runs/50649667637)
+
+## 0.29.0 release preparation
+
+The December 20 candidate starts at `e0bbc503f1b52881658f44d766df424f60e18c3c`.
+All three hosted jobs passed on that implementation commit. The candidate
+reconciles the bundle, package, lock, both starter plugin manifests, both
+catalog names and their packaged copies to 0.29.0. The lock diff changes only
+the publisher version. Rebuilding the history through published v0.28.2
+matched the checked-in resource byte for byte. The release guard returned zero
+findings with a temporary candidate tag in a separate local clone.
+[Implementation CI](https://github.com/tvproductions/gzlite/actions/runs/50650073336)
+
+All four publisher hooks passed on managed CPython 3.14.11. Unittest ran 586
+tests with two platform skips and no failures. The publisher settings check
+reached the declared application loader. Both catalogs and the packaged
+resource mirrors validated, and the source-independent wheel and source
+archive built with version 0.29.0. The installed-distribution gate passed
+against the isolated candidate tree `002e295e5269cfd8d7b9c16ac44dda1f7972c67f`.
+
+The startup inventory matched all 85 registry package versions across the
+publisher, worked workspace and standalone X-Plane locks to PyPI. The exact
+upstream tags match the bundle's Superpowers 7.1.0, gz-skills 0.16.3 and
+deferred Backplane 0.4.0 selections. Managed Python 3.14.11 and 3.12.16 match
+their supported family patches. Local uv 0.13.9 meets the declared floor. CI
+and the build backend select the current 0.14.0 release. The locked OSV audit
+reported zero known advisories and zero skips for 83 publisher and 76
+standalone X-Plane dependencies.
+[uv](https://github.com/astral-sh/uv/releases/tag/0.14.0) ·
+[Astral-managed builds](https://github.com/astral-sh/python-build-standalone/releases/tag/20261215)
+
+The Lizard preflight found one settings lock check at 21. Splitting the
+manifest declaration check from lock validation preserved the existing paths
+and diagnostics. Six focused settings tests passed. Ruff C901 passed and
+Lizard measured 1,703 functions with a maximum of 20 and no violations.
+The qualified cognitive check measured 1,619 functions with a maximum of 15
+and no violations. The historical failure at 34 with 55 violations remains
+in the qualification record. Branch-enabled coverage measured 88% over the
+three parent-process settings modules. Cosmic Ray killed 24 parser mutants.
+The surviving `is not` to `!=` change is equivalent for the built-in value
+types produced by this JSON decoder. All workers finished normally.
+[Historical cognitive baseline](../evidence/2026-12-14-gz-mindload-qualification.md)
+
+Deptry and the import contract passed. Vulture flagged five unused parameters
+required by the Pydantic Settings callback signature. Bandit reported 65 low
+findings and one medium finding. The medium finding is the pre-existing YAML
+load call that uses a `SafeLoader` subclass. Interrogate measured 59.2%
+docstring presence against its default 80% threshold. The same check measured
+59.7% on v0.28.2.
+
+Fresh Codex discovery resolved the tracked publisher catalog at the root and
+in `src/`, with no entries from that catalog in the outside control. The
+standalone X-Plane check passed on managed Python 3.12.16. Current-bundle
+native discovery, Windows CLI qualification and embedded XPPython3 remain
+open. Backplane remains deferred. The maintainer owns release acceptance and
+publication. The exact release commit and its hosted checks remain pending.

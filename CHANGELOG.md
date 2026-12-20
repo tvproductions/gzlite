@@ -4,6 +4,30 @@ This file records shipped changes. See the [roadmap](ROADMAP.md) for future
 milestones and the [release policy](docs/versioning.md#roadmap-and-changelog)
 for entry requirements.
 
+## 0.29.0 — December 20, 2026
+
+### Added
+
+- Add `gzl` as a synonym for `gzlite` and expose the publisher's settings schema
+  and validation through `runtime-settings`.
+
+### Changed
+
+- Require a valid `settings.json` for the publisher and both Python adopter
+  lanes, including bare scaffolds. Implemented adopters declare and lock
+  `pydantic-settings` and register their own settings loader. Use
+  `gzl runtime-settings verify --project .` to verify the file and exercise
+  the loader with the same check used by `gzl verify`.
+
+### Fixed
+
+- Restore the mandatory dependency, tool and stack freshness check at the
+  start of every adopter session, including resumed sessions.
+- Generate reviewed update history through the verified published release
+  selected for the build. This release includes the exact v0.28.2 snapshot.
+
+[Scope, migration and verification](docs/requirements/2026-12-20-mandatory-python-settings.md)
+
 ## 0.28.2 — December 20, 2026
 
 ### Fixed
