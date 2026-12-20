@@ -6,15 +6,6 @@ and check the forward view at release selection and publication.
 [Issue tracker](https://github.com/tvproductions/gzlite/issues) ·
 [Published changes](CHANGELOG.md)
 
-## Now
-
-### Qualify Muse Code workspace compatibility
-
-Adopters can use project-owned rules and skills in a verified Muse Code
-workspace alongside their existing host configuration. The selected scope
-requires the guide to match the root, nested, untrusted, and outside workspace
-controls. [Selected scope and acceptance](docs/superpowers/plans/2026-12-09-muse-harness.md#selected-documentation-work)
-
 <a id="next-work-in-recommended-order"></a>
 
 ## Next

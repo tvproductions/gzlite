@@ -93,7 +93,7 @@ pilot if both are selected. Use existing workspace surfaces.
 - [x] Regenerate with `uv run --locked python tools/package_resources.py`,
   check `uv run --locked python tools/package_resources.py --check` and
   `uv run --locked gzlite validate`.
-- [ ] Run the full checkout gates, refresh release-time maintenance evidence,
+- [x] Run the full checkout gates, refresh release-time maintenance evidence,
   reconcile the 0.31.0 version mirrors, and verify exact-commit hosted CI
   during the separately authorized release procedure.
 
@@ -168,10 +168,23 @@ link review. The qualified cognitive scorer passed all 42 qualification cases,
 then measured 1,619 functions with a maximum of 15 and zero violations. Ruff
 C901 passed, and the standalone X-Plane baseline passed on managed 3.12.16.
 
-The release checklist still requires publication authorization, the 0.31.0
-release commit and the exact-candidate gates. Current adopters use the
-published exact release for a fresh review and apply under project authority.
-[Release procedure](../../versioning.md#preparing-and-publishing-a-release) ·
+### Publication
+
+GitHub published v0.31.0 at 21:11:15 UTC on December 20, 2026. The annotated
+tag peels to `5d28ee37ea3d1aa06ee041713977ebcc42c5c7d6`, which the release
+record names as its target. The bundle, package, both plugin manifests,
+catalog names, lock, and runtime output agree on 0.31.0. The full local
+unittest hook passed after the build finished, and the installed package
+checks passed for the wheel and source archive. The hosted gate,
+release-integrity and standalone X-Plane jobs passed for the tagged commit.
+The published-release integrity check returned zero findings.
+[Published release](https://github.com/tvproductions/gzlite/releases/tag/v0.31.0) ·
+[Exact-release CI](https://github.com/tvproductions/gzlite/actions/runs/50680106442)
+
+The shipped Muse workspace milestone is archived in the tagged roadmap.
+Current adopters use the published exact release for a fresh review and
+apply under project authority.
+[Tagged roadmap](https://github.com/tvproductions/gzlite/blob/v0.31.0/ROADMAP.md#qualify-muse-code-workspace-compatibility) ·
 [Roadmap rollout by adoption path](../../adoption-workflow.md#prepare-or-repair-the-project-roadmap)
 
 ## Tier 2 — promotion and implementation boundary
