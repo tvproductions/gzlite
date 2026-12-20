@@ -138,19 +138,24 @@ def install_from_lock(
     ).stdout
     constraints = directory / "locked-dependencies.txt"
     constraints.write_text(locked, encoding="utf-8")
-    run(
-        "uv",
-        "pip",
-        "install",
-        "--offline",
-        "--constraint",
-        str(constraints),
-        "--python",
-        str(python),
-        str(wheel),
-        cwd=directory,
-        env=env,
-    )
+    # A cold cache can lack index metadata even after syncing the publisher lock.
+    try:
+        run(
+            "uv",
+            "pip",
+            "install",
+            "--constraint",
+            str(constraints),
+            "--python",
+            str(python),
+            str(wheel),
+            cwd=directory,
+            env=env,
+        )
+    except subprocess.CalledProcessError as error:
+        raise ValueError(
+            f"Locked install failed for {wheel.name}\n{error.stderr.strip()}"
+        ) from None
 
 
 def release_fixture(directory: Path, version: str) -> tuple[str, str, dict[str, str]]:

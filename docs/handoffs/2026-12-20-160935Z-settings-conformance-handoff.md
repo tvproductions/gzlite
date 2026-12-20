@@ -17,6 +17,11 @@ allows registry metadata resolution for the fixture lock and pins its Pydantic
 Settings requirement to the publisher's installed locked version.
 [Initial CI run](https://github.com/tvproductions/gzlite/actions/runs/50649179047)
 
+The next run cleared the full test step and found the same cache assumption in
+wheel installation. The distribution verifier now resolves wheel dependencies
+against the exact publisher constraints with registry access on a cold cache.
+[Distribution failure](https://github.com/tvproductions/gzlite/actions/runs/50649667637)
+
 ## State at capture
 
 At 16:09:35 UTC the checkout was on `main` at

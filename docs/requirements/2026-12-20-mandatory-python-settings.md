@@ -119,3 +119,10 @@ setup now allows metadata resolution and uses the publisher's installed locked
 Pydantic Settings version for its direct dependency. Bootstrap failure,
 implemented loader, and workspace member checks passed with an empty uv cache.
 [Initial CI run](https://github.com/tvproductions/gzlite/actions/runs/50649179047)
+
+The follow-up CI run passed the full unittest step and reproduced a separate
+cold-cache failure in the reference wheel install. The isolated installer now
+allows metadata and artifact fetching, with dependency resolution constrained
+to the publisher lock. It reports the install diagnostics on failure. The
+reference and publisher wheels each passed in an independent empty uv cache.
+[Distribution failure](https://github.com/tvproductions/gzlite/actions/runs/50649667637)
