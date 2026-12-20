@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Use the commit that adds this handoff to identify the settings save point.
+Use the latest commit that updates this handoff to identify the settings save point.
 Check that `main` and `origin/main` are aligned and that the **Check starter**
 workflow passed for that exact SHA. The maintainer authorized this handoff and
 ordinary Git sync. Release preparation, tagging, and publication require
@@ -10,6 +10,12 @@ separate authority. If authorized, use the selected 0.29.0 scope, reconcile the
 release mirrors and changelog, and run the release procedure on its candidate.
 [Selected scope](../requirements/2026-12-20-mandatory-python-settings.md) ·
 [Release procedure](../versioning.md#preparing-and-publishing-a-release)
+
+The first pushed save point, `8c0b6c65a3bab40cf5be6a36c43f19fae0c0061a`,
+exposed an offline fixture lock failure on the fresh CI runner. The follow-up
+allows registry metadata resolution for the fixture lock and pins its Pydantic
+Settings requirement to the publisher's installed locked version.
+[Initial CI run](https://github.com/tvproductions/gzlite/actions/runs/50649179047)
 
 ## State at capture
 

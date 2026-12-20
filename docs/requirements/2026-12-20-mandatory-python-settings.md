@@ -111,3 +111,11 @@ Ruff, ty, lock and package-resource parity checks passed. The current publisher
 cognitive corpus measured 1,618 functions with zero violations of ceiling 15.
 The full publisher gate reached the registered settings loader and ran 585
 tests with no failures and two platform-specific skips.
+
+The first hosted run failed while locking the verifier fixtures offline on a
+fresh uv cache. A publisher sync from a lock can fetch the wheels without
+populating the registry metadata needed to resolve a new fixture lock. Fixture
+setup now allows metadata resolution and uses the publisher's installed locked
+Pydantic Settings version for its direct dependency. Bootstrap failure,
+implemented loader, and workspace member checks passed with an empty uv cache.
+[Initial CI run](https://github.com/tvproductions/gzlite/actions/runs/50649179047)

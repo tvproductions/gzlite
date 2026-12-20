@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from importlib.metadata import version
 from pathlib import Path
 from textwrap import dedent
 
@@ -28,12 +29,13 @@ DIRECT_HOOK = HOOK.replace(
 FOCUSED_HOOK = HOOK.replace(
     "gz-starter verify --project .", "gzlite verify --project . --focused --"
 ).replace("pass_filenames: false", "pass_filenames: true\n        require_serial: true")
-PROJECT = """[project]
+SETTINGS_DEPENDENCY = f'dependencies = ["pydantic-settings=={version("pydantic-settings")}"]\n'
+PROJECT = f"""[project]
 name = "sample-totals"
 version = "0.1.0"
 readme = "README.md"
 requires-python = ">=3.14,<3.15"
-dependencies = ["pydantic-settings"]
+{SETTINGS_DEPENDENCY.rstrip()}
 
 [tool.uv]
 package = false
@@ -120,7 +122,8 @@ class VerificationProject(unittest.TestCase):
         self.write("settings.json", SETTINGS_FILE)
         self.write(".python-version", PYTHON_PIN + "\n")
         self.write(".pre-commit-config.yaml", HOOK)
-        lock = run(self.root, "uv", "lock", "--offline")
+        # A locked publisher sync can install wheels without populating registry metadata.
+        lock = run(self.root, "uv", "lock")
         self.assertEqual(lock.returncode, 0, lock.stderr)
 
     def write(self, path: str, content: str) -> Path:
@@ -202,9 +205,7 @@ class VerificationCliTests(VerificationProject):
         loader.write_text(SETTINGS_LOADER, encoding="utf-8")
         manifest = self.root / "pyproject.toml"
         before = manifest.read_text(encoding="utf-8")
-        manifest.write_text(
-            before.replace('dependencies = ["pydantic-settings"]', ""), encoding="utf-8"
-        )
+        manifest.write_text(before.replace(SETTINGS_DEPENDENCY, ""), encoding="utf-8")
         result = self.verify_settings()
         self.assertEqual(result.returncode, 1)
         self.assertIn("declare pydantic-settings", result.stderr)
@@ -238,7 +239,7 @@ class VerificationCliTests(VerificationProject):
         owner = "packages/fixture"
         self.write(
             "pyproject.toml",
-            PROJECT.replace('dependencies = ["pydantic-settings"]\n', "")
+            PROJECT.replace(SETTINGS_DEPENDENCY, "")
             + f'\n[tool.uv.workspace]\nmembers = ["{owner}"]\n'
             + '\n[tool.gzlite.verify]\nsettings_check = "fixture_settings:load_settings"\n'
             + f'settings_package = "{owner}/pyproject.toml"\n'
@@ -249,8 +250,9 @@ class VerificationCliTests(VerificationProject):
         manifest = self.root / owner / "pyproject.toml"
         manifest.write_text(
             '[project]\nname = "fixture-settings"\nversion = "0.1.0"\n'
-            'requires-python = ">=3.14,<3.15"\ndependencies = ["pydantic-settings"]\n'
-            '[build-system]\nrequires = ["uv_build"]\nbuild-backend = "uv_build"\n',
+            'requires-python = ">=3.14,<3.15"\n'
+            + SETTINGS_DEPENDENCY
+            + '[build-system]\nrequires = ["uv_build"]\nbuild-backend = "uv_build"\n',
             encoding="utf-8",
         )
         self.write(f"{owner}/src/fixture_settings/__init__.py", SETTINGS_LOADER)
