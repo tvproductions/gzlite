@@ -158,6 +158,22 @@ The Muse workspace evidence covers discovery on the tested platform.
 Native Muse activation, model-driven invocation, additional host/platform
 qualification, embedded XPPython3 and Backplane remain deferred.
 
+### Local release preparation
+
+Verified the published v0.30.0 tag and GitHub release against the baseline
+commit above. The regenerated history matches the 47-release archive
+through that tag. The preparatory commit retains the 0.30.0 version mirrors
+and passed the normal hooks, bundle and resource checks, and local Markdown
+link review. The qualified cognitive scorer passed all 42 qualification cases,
+then measured 1,619 functions with a maximum of 15 and zero violations. Ruff
+C901 passed, and the standalone X-Plane baseline passed on managed 3.12.16.
+
+The release checklist still requires publication authorization, the 0.31.0
+release commit and the exact-candidate gates. Current adopters use the
+published exact release for a fresh review and apply under project authority.
+[Release procedure](../../versioning.md#preparing-and-publishing-a-release) ·
+[Roadmap rollout by adoption path](../../adoption-workflow.md#prepare-or-repair-the-project-roadmap)
+
 ## Tier 2 — promotion and implementation boundary
 
 Estimate **2–4 engineering weeks** after trust and storage behavior is

@@ -233,6 +233,12 @@ not prove a published release or cross-harness readiness.
 The configuration and update commands deliver the managed instructions.
 Project owners write or reconcile the roadmap and release records.
 
+For a new product copied from the GitHub template, start a product-owned
+changelog for its first publication. Keep the starter's release history
+accessible through the recorded starter tag or provenance link. For an
+existing product, verify release identity before moving inherited starter
+history to its provenance record and preserve the product's published entries.
+
 For an existing project in either lane, use the
 [artifact reconciliation procedure](versioning.md#reconcile-an-existing-project)
 with the project's current record owners. In the existing adoption or work
