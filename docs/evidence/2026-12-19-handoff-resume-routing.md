@@ -44,6 +44,13 @@ sync skills at the root and in `src/` from the tracked catalog. The outside
 control found none from that catalog and user settings matched their original
 bytes.
 
+The first push exposed a reviewed-update regression. The angle-bracket
+placeholder before the required ADR paragraph tripped the existing visibility
+guard. The generated fragment now uses `resume PATH`. The existing
+`freshen --review` regression reproduces the failure on the original wording
+and verifies the correction with the guard in place.
+[Initial integration failure](https://github.com/tvproductions/gzlite/actions/runs/50565520240)
+
 ## Bare-prompt trials
 
 Five fresh Codex CLI 0.179.0 sessions on macOS 26.6.2 ARM64 used the managed

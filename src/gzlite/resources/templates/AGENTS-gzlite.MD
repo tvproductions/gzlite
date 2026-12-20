@@ -89,7 +89,7 @@ from the selected gz-skills source.
   Run checks, commit, push and verify remote alignment and applicable CI.
   If sync is blocked, retain the handoff and report the blocker.
 - `handoff only` ends after writing and reading back the fresh handoff locally.
-- `resume` or `resume <path>` requests execution. Read the active or named
+- `resume` or `resume PATH` requests execution. Read the active or named
   handoff and its governing sources, recheck live state, and continue the
   authorized work until completion or a concrete blocker requires input.
 

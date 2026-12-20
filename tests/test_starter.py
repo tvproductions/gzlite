@@ -47,7 +47,7 @@ class AdoptionTests(unittest.TestCase):
         for binding in (
             "`handoff` or `handoff + git sync`",
             "`handoff only`",
-            "`resume` or `resume <path>`",
+            "`resume` or `resume PATH`",
             "`gz-skills:gzs-router`",
             "`gz-skills:gzs-session-handoff`",
             "`gz-skills:gzs-git-sync`",
