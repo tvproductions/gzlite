@@ -515,7 +515,7 @@ class AdoptionTests(unittest.TestCase):
                         self.assertEqual(skill.read_bytes(), original)
                         self.assertEqual([p for p in root.rglob("*") if p.is_file()], [skill])
 
-    def test_template_contains_only_the_approved_update_skill_and_wheel_copy(self):
+    def test_checkout_contains_only_approved_skill_sources(self):
         self.assertFalse((MODULE.parent / "skills").exists())
         tracked = starter.subprocess.run(
             [
@@ -540,6 +540,7 @@ class AdoptionTests(unittest.TestCase):
                 if Path(name).name == "SKILL.md" and (MODULE.parent / name).exists()
             },
             {
+                ".agents/skills/gzl-tier-parity/SKILL.md",
                 "plugins/gzlite/skills/gzl-update/SKILL.md",
                 "src/gzlite/resources/plugins/gzlite/skills/gzl-update/SKILL.md",
             },

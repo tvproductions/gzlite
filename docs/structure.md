@@ -79,6 +79,10 @@ missing capability stays visible rather than becoming another starter skill.
 
 ## Native development skills
 
+The repo-local [`gzl-tier-parity` skill](../.agents/skills/gzl-tier-parity/SKILL.md)
+supports publisher work that changes a contract shared with GZ Go Lite. The
+adopter plugin and wheel continue to supply only `gzl-update`.
+
 Qualify native integrations through their CLI harnesses and tools. Use fresh
 sessions to verify installed revisions, skill discovery and invocation, and
 repository scope. Desktop picker and invocation checks are outside the
