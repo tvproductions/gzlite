@@ -17,10 +17,10 @@ uv run --locked python -m unittest discover -s tests -p 'test_application_founda
 The root [ty enforcement](../../docs/engineering/python.md#ty-enforcement)
 checks this example together with the publisher package, tests, and tools.
 
-The config root must exist and be space-free; create a task-owned directory
-first. Copy settings.example.json to settings.json there when desired. An absent
-default file permits built-in defaults; --config and EXAMPLE_FOUNDATIONS_CONFIG
-select one file and fail without fallback if invalid/empty/missing. --config-root
+The config root must exist and be space-free. Copy the example's `settings.json`
+into that directory before running. `--config` and `EXAMPLE_FOUNDATIONS_CONFIG`
+can select another `settings.json`. An invalid, empty or missing selection fails
+before the application produces output. `--config-root`
 is explicit even for service, user and host examples, keeping the demonstration
 independent of HOME and native account conventions.
 

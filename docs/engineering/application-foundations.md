@@ -1,7 +1,9 @@
 # Python application foundations
 
 Apply in both adopter lanes under [ADR-0002 edition 2](../decisions/ADR-0002-002-runtime-configuration-boundary.md)
-and the [configuration contract](../project-configuration.md). These are strong
+and [ADR-0020 edition 1](../decisions/ADR-0020-001-require-typed-python-settings.md).
+Follow the mandatory [typed settings boundary](../project-configuration.md#required-typed-settings-boundary).
+The remaining application foundations are strong
 agent defaults with actionable warnings and informed human departures. Existing
 mandatory engineering requirements and approved decisions keep their authority;
 the explicit no-spaces input rule rejects invalid paths at runtime. An override

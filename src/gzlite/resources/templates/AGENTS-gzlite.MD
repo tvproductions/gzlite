@@ -7,6 +7,30 @@ record evidence, and report unmet requirements and policy-approved exceptions.
 Preserve failing results. Verify installed revisions and discovery separately
 from configuration.
 
+## First check every session
+
+**In both lite and heavy, you MUST run one bounded dependency freshness check
+at the start of every work session, including on resume.** Read project
+instructions and verify native skill sources before the check. Before acting
+on the request, compare current selections with stable releases from official sources.
+
+- Check project dependencies, lockfiles, local runtimes and tools, and hook and
+  CI pins for each applicable baseline. Follow the project's approved Python
+  families and host compatibility requirements.
+- Check the adopted `gzlite` template, `superpowers`, `gz-skills`, and
+  `superpowers-backplane` independently. Use the source, version and exact SHA
+  recorded for each, and compare configured and actually loaded sources where
+  applicable. Track Backplane release and readiness while it is disabled.
+
+Reuse recent dated evidence where it still applies. In the first progress update
+after the check, flag drift, stale selections and unavailable evidence. Identify
+the maintenance needed and continue unrelated safe work if a source is unavailable.
+Use `gzs-update-dependencies` in explicit read-only freshness mode. If it is
+unavailable, follow
+`docs/engineering/verification-policy.md#session-start-freshness-is-a-check`
+and `docs/adoption.md#maintaining-the-adopted-stack` directly. Change pins,
+locks, environments and native plugin state only in separately authorized maintenance.
+
 **Resolve starter references from the source, version and exact SHA in
 `.gzlite/bundle.lock.json`.** Read the named `docs/` sections in that
 reviewed starter checkout, or use a project-owned reconciliation with recorded
@@ -31,10 +55,6 @@ of every in-scope dependency and tool, including new families.** Bare
 assessment or no-changes request. Preserve the approved Python families,
 product contracts, thresholds and evidenced exceptions in
 `docs/baseline-policy.md#dependency-maintenance-means-completed-migration`.
-At session start, do one bounded freshness check against official sources using
-applicable recent dated evidence, flag stale or unavailable results, and migrate
-only in separately authorized maintenance. Follow
-`docs/engineering/verification-policy.md#session-start-freshness-is-a-check`.
 
 ## Work and verify
 
@@ -155,6 +175,21 @@ Keep status and recovery accessible. Report drift and defer work requiring
 the new selection until fresh discovery verifies it.
 
 ## Python baseline and configuration
+
+**Both lanes MUST use Pydantic Settings at the owning Python configuration
+boundary and load a real `settings.json`.** Declare and lock `pydantic-settings`
+in the configuring package. Declare the actual `module:callable` loader as
+`tool.gzlite.verify.settings_check` when implementation begins. Run
+`uv run --locked gzl runtime-settings verify --project .` in the existing test
+workflow or use `gzl verify`, which includes the same gate. A missing or invalid
+file blocks verification even before implementation.
+Document source precedence and validate operator inputs before application
+effects. Pass typed values to consumers and keep existing project, release, tool
+and host records authoritative. Exercise precedence, invalid input, redaction
+and installed behavior before adoption or release acceptance. Follow
+`docs/project-configuration.md#required-typed-settings-boundary` and
+`docs/decisions/ADR-0021-001-enforce-python-settings-conformance.md`.
+The `gzl` and `gzlite` entry points are synonyms.
 
 Use only Astral `python-build-standalone` CPython for project-selected Python
 runtimes. Set `python-preference = "only-managed"` under `[tool.uv]` and verify

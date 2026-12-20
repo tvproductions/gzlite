@@ -2,7 +2,6 @@
 
 import hashlib
 import json
-import os
 import shutil
 import subprocess
 import tomllib
@@ -17,6 +16,7 @@ from gzlite.native_identity import is_starter_marketplace
 from gzlite.paths import BUNDLE_LOCK, space_free
 from gzlite.paths import CODEX_SOURCE as SOURCE
 from gzlite.releases import SHA, TaggedRelease
+from gzlite.runtime_settings import publisher_settings
 
 EFFECTIVE = ".codex/config.toml"
 
@@ -240,7 +240,7 @@ def inspect_checkout(root: Path, *, recovery_mode: bool = False) -> Checkout:
     directory = state_dir(root)
     base = read_optional(directory / "applied.toml")
     prior = read_optional(directory / "prior.json")
-    home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").resolve()
+    home = publisher_settings().codex_home.resolve()
     profile = read_optional(home / "config.toml")
     effective = binding(root, local or b"")
     # Recovery fingerprints incoming bytes but must not depend on a usable new pin.

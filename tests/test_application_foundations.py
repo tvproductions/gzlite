@@ -13,7 +13,12 @@ from unittest import mock
 
 from example_foundations.application import atomic_write_text, run
 from example_foundations.cli import main
-from example_foundations.configuration import child_environment, load_settings, safe_diagnostics
+from example_foundations.configuration import (
+    ApplicationSettings,
+    child_environment,
+    load_settings,
+    safe_diagnostics,
+)
 from example_foundations.domain import render_message
 
 
@@ -50,6 +55,10 @@ class FoundationsTests(unittest.TestCase):
         self.assertEqual(loaded.sources["message"], "environment")
         self.assertEqual(loaded.sources["repeat"], "explicit")
         self.assertEqual(self.load().settings.message, "file")
+
+    def test_missing_default_settings_blocks_application(self):
+        with self.assertRaisesRegex(ValueError, "required settings.json"):
+            self.load(environ={"EXAMPLE_FOUNDATIONS_MESSAGE": "env"})
 
     def test_invalid_json_and_schema_before_effects(self):
         for raw in (
@@ -101,6 +110,7 @@ class FoundationsTests(unittest.TestCase):
             self.load(config_path=alias)
 
     def test_empty_env_invalid_absent_and_unrelated_ignored(self):
+        self.write()
         self.assertEqual(self.load(environ={"UNRELATED": "bad"}).settings.repeat, 1)
         for name in ("MESSAGE", "REPEAT", "TAGS", "OUTPUT_FILE"):
             with self.subTest(name=name), self.assertRaises(ValueError):
@@ -145,6 +155,12 @@ class FoundationsTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "credential"):
             self.load()
+
+    def test_application_settings_schema_declares_validation(self):
+        schema = ApplicationSettings.model_json_schema()
+        self.assertFalse(schema["additionalProperties"])
+        self.assertEqual(schema["properties"]["repeat"]["maximum"], 3)
+        self.assertEqual(schema["properties"]["message"]["minLength"], 1)
 
     def test_spaced_settings_and_symlink_targets_not_opened(self):
         target = self.root / "spaced settings.json"
@@ -209,6 +225,7 @@ class FoundationsTests(unittest.TestCase):
         self.assertNotIn(self.sentinel, stderr.getvalue())
 
     def test_cli_invalid_environment_names_the_input_without_echoing_value(self):
+        self.write()
         stdout, stderr = io.StringIO(), io.StringIO()
         with (
             mock.patch.dict(os.environ, {"EXAMPLE_FOUNDATIONS_REPEAT": self.sentinel}, clear=True),

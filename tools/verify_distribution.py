@@ -65,6 +65,7 @@ def verify_archives(wheel: Path, sdist: Path) -> None:
             raise ValueError("Wheel is missing the canonical ADR policy")
         for relative in (
             "bundle.json",
+            "settings.json",
             ".agents/plugins/marketplace.json",
             ".claude-plugin/marketplace.json",
             "templates/AGENTS-gzlite.MD",
@@ -80,12 +81,15 @@ def verify_archives(wheel: Path, sdist: Path) -> None:
 def _verify_sdist_contents(sdist: Path) -> None:
     with tarfile.open(sdist) as archive:
         names = archive.getnames()
+        top = names[0].split("/", 1)[0]
+        if f"{top}/settings.json" not in names:
+            raise ValueError("Source distribution is missing the publisher settings file")
         if not any(name.endswith("/tests/test_starter.py") for name in names):
             raise ValueError("Source distribution is missing adoption tests")
         for relative in (
             "examples/application_foundations/pyproject.toml",
             "examples/application_foundations/README.md",
-            "examples/application_foundations/settings.example.json",
+            "examples/application_foundations/settings.json",
             "examples/application_foundations/src/example_foundations/configuration.py",
             ".github/dependabot.yml",
             "opencode.json",
@@ -105,22 +109,48 @@ def _verify_sdist_contents(sdist: Path) -> None:
 
 
 def verify_extra_metadata(archive: zipfile.ZipFile) -> None:
-    """Assert verification dependencies are selected through the extra only."""
+    """Compare installed base dependencies and the optional verifier boundary."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     entry = next(name for name in archive.namelist() if name.endswith(".dist-info/METADATA"))
     metadata = BytesParser().parsebytes(archive.read(entry))
     dependencies = metadata.get_all("Requires-Dist", [])
-    if metadata.get_all("Provides-Extra", []) != ["verification"] or len(dependencies) != 2:
+    if metadata.get_all("Provides-Extra", []) != ["verification"]:
         raise ValueError("Wheel has the wrong dependency/extra boundary")
-    expected = {
-        ("pyyaml==6.0.5", 'extra == "verification"'),
-        ("unittest-parallel==1.8.6", 'extra == "verification"'),
-    }
+    expected = {(requirement, "") for requirement in project["dependencies"]}
+    expected.update(
+        (requirement, 'extra == "verification"')
+        for requirement in project["optional-dependencies"]["verification"]
+    )
     parsed = set()
     for line in dependencies:
         requirement, _, marker = line.lower().replace("'", '"').partition(";")
         parsed.add((requirement.strip(), marker.strip()))
     if parsed != expected:
-        raise ValueError("Wheel does not declare the exact optional verification tools")
+        raise ValueError("Wheel dependencies differ from project metadata")
+
+
+def install_from_lock(
+    wheel: Path, python: Path, directory: Path, env: dict[str, str] | None = None
+) -> None:
+    """Exercise wheel dependency resolution while constraining it to the publisher lock."""
+    locked = run(
+        "uv", "export", "--locked", "--no-dev", "--no-emit-project", "--no-hashes", cwd=ROOT
+    ).stdout
+    constraints = directory / "locked-dependencies.txt"
+    constraints.write_text(locked, encoding="utf-8")
+    run(
+        "uv",
+        "pip",
+        "install",
+        "--offline",
+        "--constraint",
+        str(constraints),
+        "--python",
+        str(python),
+        str(wheel),
+        cwd=directory,
+        env=env,
+    )
 
 
 def release_fixture(directory: Path, version: str) -> tuple[str, str, dict[str, str]]:
@@ -501,7 +531,9 @@ def verify_fixture(sdist: Path) -> None:
             cwd=directory,
             env=clean,
         )
-        wheel = artifacts / "example_foundations-0.1.0-py3-none-any.whl"
+        project = tomllib.loads((fixture / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+        version = project["version"]
+        wheel = artifacts / f"example_foundations-{version}-py3-none-any.whl"
         _verify_fixture_archive(wheel, sentinel)
         environment = directory / "env"
         run("uv", "venv", "--python", sys.executable, str(environment), cwd=directory, env=clean)
@@ -510,18 +542,7 @@ def verify_fixture(sdist: Path) -> None:
         command = scripts / (
             "example-foundations.exe" if os.name == "nt" else "example-foundations"
         )
-        run(
-            "uv",
-            "pip",
-            "install",
-            "--offline",
-            "--no-deps",
-            "--python",
-            str(python),
-            str(wheel),
-            cwd=directory,
-            env=clean,
-        )
+        install_from_lock(wheel, python, directory, clean)
         outside = directory / "outside"
         outside.mkdir()
         config_root = directory / "operator"
@@ -544,7 +565,7 @@ def verify_fixture(sdist: Path) -> None:
             raise ValueError("Installed fixture followed an inherited output override")
         if json.loads(result.stdout) != {"text": "external settings survive"}:
             raise ValueError("Installed reference did not load external settings")
-        if run(str(command), "--version", cwd=outside, env=clean).stdout.strip() != "0.1.0":
+        if run(str(command), "--version", cwd=outside, env=clean).stdout.strip() != version:
             raise ValueError("Installed fixture entry point has the wrong version")
         run(
             str(python),
@@ -652,12 +673,13 @@ def write_verification_fixture(project: Path, wheel: Path) -> dict[Path, bytes]:
         ),
         ".gitignore": ".venv/\n__pycache__/\n",
         ".python-version": (ROOT / ".python-version").read_text(encoding="utf-8"),
+        "settings.json": '{"schema_version":1,"limit":8}\n',
         "pyproject.toml": (
             '[project]\nname = "sample-totals"\nversion = "0.1.0"\nreadme = "README.md"\n'
-            'requires-python = ">=3.14,<3.15"\n\n'
+            'requires-python = ">=3.14,<3.15"\ndependencies = ["pydantic-settings"]\n\n'
             '[tool.uv]\npackage = false\nrequired-version = ">=0.13.5"\n'
             'python-preference = "only-managed"\n\n'
-            '[tool.gzlite.verify]\ntop_level = "."\n'
+            '[tool.gzlite.verify]\ntop_level = "."\nsettings_check = "totals:load_settings"\n'
             + dedent(
                 """\
                 fixture_pyprojects = ["fixtures/sample_project/pyproject.toml"]
@@ -774,7 +796,15 @@ def verify_installed_hook(project: Path, env: dict[str, str]) -> None:
     bootstrap = run(*gate, "--verbose", cwd=project, env=env)
     if "not applicable: pre-implementation" not in bootstrap.stdout:
         raise ValueError("Installed verifier did not report the real bootstrap status")
+    settings = project / "settings.json"
+    original_settings = settings.read_bytes()
+    settings.unlink()
+    assert_verification_fault(project, gate, "settings.json", env)
+    settings.write_bytes(original_settings)
     (project / "totals.py").write_text(
+        "from pydantic_settings import BaseSettings\n\n"
+        "class TotalsSettings(BaseSettings):\n    schema_version: int\n    limit: int\n\n"
+        "def load_settings(path):\n    return TotalsSettings.model_validate_json(path.read_bytes())\n\n"
         "def combine(a, b):\n    if a > 0:\n        return a + b\n    return b\n",
         encoding="utf-8",
     )
@@ -792,8 +822,17 @@ def verify_installed_hook(project: Path, env: dict[str, str]) -> None:
     test.write_text(template.format(expected=6), encoding="utf-8")
     assert_verification_fault(project, gate, "reached installed test", env)
     test.write_text(template.format(expected=5), encoding="utf-8")
-    if "behavior PASS" not in run(*check, cwd=project, env=env).stdout:
+    verified = run(*check, cwd=project, env=env).stdout
+    if "behavior PASS" not in verified or "settings PASS" not in verified:
         raise ValueError("Installed verifier did not confirm adopter-owned behavior")
+    standalone = (*prefix, "gzl", "runtime-settings", "verify", "--project", ".")
+    if "settings PASS" not in run(*standalone, cwd=project, env=env).stdout:
+        raise ValueError(
+            "Installed standalone settings verifier did not reach the application loader"
+        )
+    settings.write_text('{"schema_version":1,"limit":"invalid"}', encoding="utf-8")
+    assert_verification_fault(project, check, "validate the selected file", env)
+    settings.write_bytes(original_settings)
     hidden = tests / "unimportable"
     hidden.mkdir()
     missed = hidden / "test_missed.py"
@@ -969,7 +1008,7 @@ def _verify_installed_entry_points(
             cwd=directory,
             env=records_env,
         )
-    for alias in ("gz-starter", "skills-first-starter"):
+    for alias in ("gzl", "gz-starter", "skills-first-starter"):
         bridge = scripts / (f"{alias}.exe" if os.name == "nt" else alias)
         if (
             run(str(bridge), "version", cwd=directory).stdout
@@ -979,6 +1018,13 @@ def _verify_installed_entry_points(
     result = run(str(python), "-I", "-m", "gzlite", "version", cwd=directory)
     if json.loads(result.stdout)["template_version"] != version:
         raise ValueError("Installed version differs from project metadata")
+    gzl = scripts / ("gzl.exe" if os.name == "nt" else "gzl")
+    for action in ("schema", "check"):
+        if (
+            run(str(gzl), "runtime-settings", action, cwd=directory).stdout
+            != run(str(command), "runtime-settings", action, cwd=directory).stdout
+        ):
+            raise ValueError(f"Installed CLI names disagree on runtime settings {action}")
 
 
 def main() -> None:
@@ -997,17 +1043,7 @@ def main() -> None:
         scripts = environment / ("Scripts" if os.name == "nt" else "bin")
         python = scripts / ("python.exe" if os.name == "nt" else "python")
         command = scripts / ("gzlite.exe" if os.name == "nt" else "gzlite")
-        run(
-            "uv",
-            "pip",
-            "install",
-            "--offline",
-            "--no-deps",
-            "--python",
-            str(python),
-            str(wheel),
-            cwd=directory,
-        )
+        install_from_lock(wheel, python, directory)
         run(str(command), "validate", cwd=directory)
         _verify_installed_entry_points(python, command, directory, version)
         pin, untagged, release_env = release_fixture(directory, version)

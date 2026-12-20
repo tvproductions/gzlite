@@ -6,6 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RESOURCE_PATHS = (
     "bundle.json",
+    "settings.json",
     ".agents/plugins/marketplace.json",
     ".claude-plugin/marketplace.json",
     "templates/AGENTS-gzlite.MD",

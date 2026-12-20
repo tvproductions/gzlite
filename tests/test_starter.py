@@ -57,6 +57,69 @@ class AdoptionTests(unittest.TestCase):
             with self.subTest(binding=binding):
                 self.assertIn(binding, routing)
 
+    def test_new_adopter_starts_with_dependency_freshness(self):
+        for host in ("codex", "claude", "opencode"):
+            with self.subTest(host=host), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory).resolve()
+                starter.configure(root, REF, host=host, apply=True)
+                agents = (root / "AGENTS.md").read_text(encoding="utf-8")
+                fragment = (root / "AGENTS-gzlite.MD").read_text(encoding="utf-8")
+                _, heading, startup = fragment.partition("\n## ")
+                self.assertTrue(heading)
+                self.assertIn("At the start of every work session", agents)
+                self.assertTrue(startup.startswith("First check every session\n"))
+                startup, _, _ = startup.partition("\n## ")
+                for binding in (
+                    "MUST",
+                    "project dependencies",
+                    "`gzlite`",
+                    "`superpowers`",
+                    "`gz-skills`",
+                    "`superpowers-backplane`",
+                    "official sources",
+                    "first progress update",
+                    "separately authorized maintenance",
+                ):
+                    self.assertIn(binding, startup)
+
+    def test_runtime_settings_schema_and_check(self):
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.assertEqual(starter.main(["runtime-settings", "schema"]), 0)
+        schema = json.loads(output.getvalue())
+        self.assertEqual(schema["environment"]["cache"], "GZLITE_VENDOR_CACHE")
+        self.assertEqual(schema["environment"]["codex_home"], "CODEX_HOME")
+        self.assertIn("repository", schema["settings"]["properties"])
+        output.seek(0)
+        output.truncate()
+        with (
+            mock.patch.dict(os.environ, GZLITE_VENDOR_CACHE=str(self.root / "cache")),
+            contextlib.redirect_stdout(output),
+        ):
+            self.assertEqual(starter.main(["runtime-settings", "check"]), 0)
+        self.assertEqual(json.loads(output.getvalue()), {"status": "valid"})
+        error = io.StringIO()
+        with (
+            mock.patch.dict(os.environ, GZLITE_VENDOR_CACHE=str(self.root / "invalid cache")),
+            contextlib.redirect_stderr(error),
+        ):
+            self.assertEqual(starter.main(["runtime-settings", "check"]), 2)
+        self.assertIn("space-free", error.getvalue())
+        self.assertNotIn("invalid cache", error.getvalue())
+
+    def test_explicit_missing_publisher_settings_fails_before_configure(self):
+        with (
+            mock.patch.dict(os.environ, GZLITE_CONFIG=str(self.root / "settings.json")),
+            mock.patch.object(starter, "configure") as configure,
+            contextlib.redirect_stderr(io.StringIO()) as error,
+        ):
+            code = starter.main(
+                ["configure", "--project", str(self.root), "--starter-ref", REF, "--apply"]
+            )
+        self.assertNotEqual(code, 0)
+        self.assertIn("settings.json", error.getvalue())
+        configure.assert_not_called()
+
     def test_wheel_resources_match_authoritative_checkout(self):
         result = subprocess.run(
             [
@@ -649,6 +712,7 @@ class AdoptionTests(unittest.TestCase):
         self.assertEqual(
             metadata["project"]["scripts"],
             {
+                "gzl": "gzlite.cli:main",
                 "gzlite": "gzlite.cli:main",
                 "gz-starter": "gzlite.cli:main",
                 "skills-first-starter": "gzlite.cli:main",

@@ -96,11 +96,16 @@ Exit `1` reports invalid artifacts, unsupported inputs or a failed required
 suite. Exit `2` identifies invalid CLI arguments. Review the printed trigger
 paths, discovery omissions and original unittest diagnostics.
 
-A docs/config-only checkout must still have valid metadata, an exact Python
-pin, an up-to-date lock, centralized tool settings and an eligible unittest hook. Any authored source,
+A docs/config-only checkout must still have a valid `settings.json`, project
+metadata, an exact Python pin, an up-to-date lock, centralized tool settings
+and an eligible unittest hook. Any authored source,
 executable tooling or test asset makes the adopter suite applicable. This
 includes ignored and untracked files. Keep the hook unchanged across the
-transition. Review assertions for relevance and preserve coverage commands,
+transition. The implemented verifier also runs the declared Pydantic settings
+loader against the selected file and checks that the loader rejects a missing
+file. For adopters keeping their own suite, run
+`uv run --locked gzl runtime-settings verify --project .` in that same gate.
+Review assertions for relevance and preserve coverage commands,
 source scope, thresholds and cadence. Source- and test-bearing links, unknown
 reparse points and ambiguous or unreadable inputs block verification.
 
@@ -304,17 +309,32 @@ the governing workflow calls for one.
 
 ## Session-start freshness is a check
 
-At work-session start, check project dependency/tool/starter/component freshness
-against official sources, reusing recent dated evidence where still applicable.
-Make one bounded check and flag stale/unavailable results; do not repeatedly
-query during the same work. Do not rewrite pins, locks, environments or native
-plugin state as a startup side effect, or block unrelated safe work solely
-because a freshness source is unavailable.
+Every work session, including a resumed session, MUST begin with one bounded
+freshness check. Apply this to the publisher and both adopter lanes. Read project
+authorities and verify native skill sources before relying on them for the check.
+Complete the check before proceeding with the requested work.
 
-Migrate in a separately authorized maintenance pass. Explicit maintenance/update
-requests still follow the completed-migration binding; startup is an explicit
-freshness-only context, not a maintenance request. Use gz-skills for the portable
-procedure; add no starter-owned updater, schedule or dependency lifecycle.
+1. Inspect the project's dependency declarations, locks, local runtimes and
+   tools, and execution pins for hooks and CI. Compare selected versions with
+   current stable releases from official sources under the project's approved
+   Python family and host constraints. Include every applicable project baseline.
+2. Compare GZ Lite, Superpowers, gz-skills, and Superpowers Backplane independently
+   with their official stable releases. Start from recorded version and exact
+   SHA, and compare the configured selection and effective native source with
+   the recorded pin. Track Backplane's release and readiness even while disabled.
+   Follow [stack maintenance](../adoption.md#maintaining-the-adopted-stack).
+3. Reuse dated evidence where the inputs and sources still apply. In the first
+   progress update after the check, report drift, stale or unavailable evidence,
+   the affected selections, and the maintenance needed. Mark unavailable
+   comparisons UNKNOWN and continue unrelated safe work. Defer work that needs
+   a newer skill source until discovery verifies that source.
+
+Run startup in explicit read-only freshness mode. Use the selected
+`gzs-update-dependencies` freshness procedure, or follow these steps and the
+stack procedure directly if the skill is unavailable. Reserve changes to pins,
+locks, environments and native plugin state for separately authorized maintenance
+under the [completed-migration binding](../baseline-policy.md#dependency-maintenance-means-completed-migration).
+An already authorized maintenance request proceeds after the startup check.
 
 ## Starter checkout gates
 
@@ -351,7 +371,7 @@ uv run --locked --group hygiene python -m unittest discover -s tools/engineering
 ```
 
 For bundle changes, verify component pins and both marketplace catalogs. After
-changes to any wheel-resource source (the bundle, either catalog, the adopter
+changes to any wheel-resource source (the bundle, publisher `settings.json`, either catalog, the adopter
 fragment, either starter plugin manifest, the update skill and its Codex picker
 metadata, or the architectural-decision policy), run
 `uv run --locked python tools/package_resources.py`. Check parity with

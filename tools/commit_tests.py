@@ -20,6 +20,14 @@ INSTRUCTION_PATHS = {
     "templates/AGENTS-gzlite.MD",
     "src/gzlite/resources/templates/AGENTS-gzlite.MD",
 }
+SETTINGS_PATHS = {
+    "settings.json",
+    "src/gzlite/resources/settings.json",
+    "src/gzlite/runtime_settings.py",
+    "src/gzlite/settings_document.py",
+    "src/gzlite/settings_worker.py",
+    "src/gzlite/verification_settings.py",
+}
 AREAS = {
     "test_records*.py": "src/gzlite/records/*.py",
     "test_codex*.py": "src/gzlite/codex*.py",
@@ -60,6 +68,8 @@ def _owners(path: str) -> set[str]:
             "test_starter.AdoptionTests.test_new_adopter_uses_gzlite_fragment",
             "test_starter.AdoptionTests.test_wheel_resources_match_authoritative_checkout",
         }
+    if path in SETTINGS_PATHS:
+        return {"test_settings_conformance", "test_verification"}
     if path in ("src/gzlite/update_transaction.py", "tests/test_update_transaction.py"):
         # Full discovery owns the exhaustive interruption and rollback matrix.
         return {
@@ -104,6 +114,10 @@ def _run_full() -> int:
 
 
 if __name__ == "__main__":
+    from gzlite.verification_settings import verify_settings_project
+
+    if verify_settings_project(ROOT):
+        raise SystemExit(1)
     if sys.argv[1:] == ["--full"] or os.environ.get("GZLITE_FULL_TESTS") == "1":
         raise SystemExit(_run_full())
     paths = [path.replace("\\", "/") for path in sys.argv[1:]]

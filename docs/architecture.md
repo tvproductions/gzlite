@@ -20,6 +20,11 @@ needs. Project instructions, configuration and existing planning/evidence record
 carry this relationship; workflow implementations remain with their owners.
 Project-owned operational skills retain their domain responsibilities.
 
+GZ Lite commands enforce project requirements that have an executable check.
+Skills route work to those commands and carry their exit status into the review.
+The settings gate uses an adopter-owned loader as its input, so the project
+still owns the model and deployment behavior.
+
 ### Choose the workflow that owns the request
 
 - Run authorized routine maintenance through the owning maintenance procedure
@@ -79,7 +84,8 @@ Project AGENTS and domain authorities
   -> existing backlog/handoff and evidence records; SP-BP deferred
 ```
 
-The adoption helper is standard-library Python. `configure --host` selects
+The adoption helper uses Python with Pydantic Settings at its operator-input
+boundary. `gzl` and `gzlite` dispatch the same commands. `configure --host` selects
 Codex, Claude Code or OpenCode v2 project settings. `localize --host` repairs
 brownfield activation independently of adoption/version migration; it reads
 inherited Codex/Claude plugin identities and writes only project overrides.

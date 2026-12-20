@@ -3,10 +3,13 @@ name = "example-foundations"
 version = "0.1.0"
 description = "Invented application-boundary reference for GZ Starter"
 requires-python = ">=3.14,<3.15"
-dependencies = []
+dependencies = ["pydantic==2.14.4", "pydantic-settings==2.16.4"]
 
 [project.scripts]
 example-foundations = "example_foundations.cli:main"
+
+[tool.gzlite.verify]
+settings_check = "example_foundations.configuration:check_settings"
 
 [build-system]
 requires = ["uv_build==0.14.0"]

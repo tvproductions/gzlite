@@ -255,6 +255,7 @@ Lane (lite/heavy), selection evidence and intended component stack:
 Old starter version/SHA -> target published version/SHA:
 Python/tool versions, verification date and supported environments:
 Configuration result:
+Typed settings boundary, exact locked version and consumer/installed verification:
 Python acceptance matrix results and per-requirement evidence:
 Required analysis results, scope, findings and applicability:
 Native discovery result; deferred Backplane readiness:

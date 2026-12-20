@@ -10,6 +10,7 @@ from typing import Any
 from gzlite.native import UPDATE_SKILL_NAMES, configuration_path
 from gzlite.native_json import document
 from gzlite.paths import ADOPTER_FRAGMENT, HERE, space_free
+from gzlite.runtime_settings import publisher_settings
 
 
 def _merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
@@ -59,7 +60,7 @@ def launch(project: Path, arguments: list[str]) -> int:
     root = space_free(project).resolve(strict=True)
     path = root / configuration_path(root, "opencode")
     settings, _ = document(path.read_text(encoding="utf-8"))
-    config_root = Path(os.environ.get("OPENCODE_CONFIG_DIR", str(Path.home() / ".config/opencode")))
+    config_root = publisher_settings().opencode_config_dir
     inherited = {}
     for name in ("opencode.json", "opencode.jsonc"):
         user_file = space_free(config_root / name)

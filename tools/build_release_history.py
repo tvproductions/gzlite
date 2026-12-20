@@ -1,8 +1,8 @@
 """Build the embedded starter release history from the starter's commits.
 
-Run from a full clone with every published release tag through ``LAST_HISTORY_TAG``:
+Run from a full clone and pass the verified published baseline tag:
 
-    uv run --locked python tools/build_release_history.py [--check]
+    uv run --locked python tools/build_release_history.py --through RELEASE_TAG [--check]
 
 Adopters record untagged revisions as well as tagged ones, and untagged commits
 often wrote different templates (and declared versions such as 0.3.2 that were
@@ -42,9 +42,6 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = Path("src/gzlite/resources/release_history.json")
 SCHEMA_VERSION = 1
 LAST_STARTER_TAG = "v0.13.0"
-LAST_HISTORY_TAG = "v0.28.1"
-# The failed v0.28.0 candidate retains its immutable tag but never shipped.
-UNPUBLISHED_TAGS = frozenset({"v0.28.0"})
 TAG = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\Z")
 PACKAGE = "src/skills_first_starter"
 FRAGMENT_SOURCE = "templates/AGENTS.skills-first.md"
@@ -91,21 +88,18 @@ def version_key(tag: str) -> tuple[int, ...]:
     return tuple(int(part) for part in match.groups())
 
 
-def history_tags(repo: Path) -> list[str]:
-    """Return the published tags included in this history build, in version order."""
-    names = git(repo, "tag", "--list", "v*").stdout.split()
-    limit = version_key(LAST_HISTORY_TAG)
-    tags = sorted(
-        (
-            name
-            for name in names
-            if name not in UNPUBLISHED_TAGS and TAG.fullmatch(name) and version_key(name) <= limit
-        ),
-        key=version_key,
-    )
-    for required in (LAST_STARTER_TAG, LAST_HISTORY_TAG):
-        if required not in tags:
-            raise BuildError(f"{required} is missing; build from a full clone with tags")
+def history_tags(repo: Path, through: str) -> list[str]:
+    """Read the published entries from the selected tag's changelog."""
+    if not TAG.fullmatch(through):
+        raise BuildError(f"not a release tag: {through}")
+    if git(repo, "cat-file", "-t", f"refs/tags/{through}", check=False).stdout.strip() != "tag":
+        raise BuildError(f"{through} must be an annotated release tag")
+    changelog = git_blob(repo, f"refs/tags/{through}", "CHANGELOG.md").decode("utf-8")
+    tags = sorted((f"v{version}" for version in released_versions(changelog)), key=version_key)
+    if not tags or tags[-1] != through or LAST_STARTER_TAG not in tags:
+        raise BuildError(
+            f"{through} changelog must end at that release and include {LAST_STARTER_TAG}"
+        )
     return tags
 
 
@@ -556,10 +550,19 @@ def snapshot_id(data: dict[str, Any]) -> str:
     return f"{data['version']}-{hashlib.sha256(canonical).hexdigest()[:12]}"
 
 
-def refuse_release_gaps(repo: Path) -> None:
+def refuse_release_gaps(repo: Path, through: str) -> None:
     """Find the commit that first dated any release with no corresponding tag."""
     tags = set(git(repo, "tag", "--list", "v*").stdout.splitlines())
-    commits = git(repo, "log", "--reverse", "--first-parent", "--format=%H", "--", "CHANGELOG.md")
+    commits = git(
+        repo,
+        "log",
+        "--reverse",
+        "--first-parent",
+        "--format=%H",
+        f"refs/tags/{through}",
+        "--",
+        "CHANGELOG.md",
+    )
     for commit in commits.stdout.splitlines():
         changelog = git(repo, "show", f"{commit}:CHANGELOG.md", check=False).stdout
         missing = sorted(
@@ -569,9 +572,9 @@ def refuse_release_gaps(repo: Path) -> None:
             raise BuildError(f"dated release {missing[0]} at {commit} has no tag")
 
 
-def build(repo: Path) -> str:
-    refuse_release_gaps(repo)
-    tags = history_tags(repo)
+def build(repo: Path, through: str) -> str:
+    tags = history_tags(repo, through)
+    refuse_release_gaps(repo, through)
     starter_tags = tags[: tags.index(LAST_STARTER_TAG) + 1]
     gzlite_tags = tags[len(starter_tags) :]
     nearest = revision_map(repo, starter_tags, LAST_STARTER_TAG)
@@ -610,11 +613,12 @@ def build(repo: Path) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--repo", type=Path, default=ROOT, help="full clone with release tags")
+    parser.add_argument("--through", required=True, help="verified published baseline tag")
     parser.add_argument("--check", action="store_true", help="report drift without writing")
     args = parser.parse_args()
     repo = args.repo.resolve()
     try:
-        text = build(repo)
+        text = build(repo, args.through)
     except (BuildError, subprocess.CalledProcessError, KeyError, ValueError) as error:
         parser.exit(2, f"release history build blocked: {error}\n")
     target = ROOT / OUTPUT

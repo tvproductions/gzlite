@@ -1,6 +1,6 @@
 # GZ Lite
 
-Use `gzlite` as the canonical command.
+Use `gzlite` or its synonym `gzl`.
 Existing adopters start at [the migration guide](docs/migrating-from-gz-starter.md).
 
 Before editing, read `README.md` and `docs/architecture.md` and check live
@@ -31,8 +31,10 @@ of every in-scope dependency and tool, including new families.** A bare
 `gzs-update-dependencies` invocation is update mode. Review-only requires an
 explicit check, assessment or no-changes request. Apply the Python-family,
 product-contract and evidenced-exception rules to this starter and both adopter
-lanes. At session start, do one bounded freshness check against official sources,
-flag stale or unavailable evidence, and migrate only in separately authorized
+lanes. Start every work session with one bounded freshness check of project
+dependencies and tools, GZ Lite, Superpowers, gz-skills and Superpowers Backplane
+against official sources. Flag drift and stale or unavailable evidence in the
+first progress update after the check. Migrate in separately authorized
 maintenance. Read the [completed-migration binding](docs/baseline-policy.md#dependency-maintenance-means-completed-migration)
 and [session-start procedure](docs/engineering/verification-policy.md#session-start-freshness-is-a-check).
 
@@ -78,8 +80,8 @@ Keep Astral settings in the root `pyproject.toml`, including workspaces.
   [starter checkout gates](docs/engineering/verification-policy.md#starter-checkout-gates).
 - For analyzer changes, run the [checker CLI suite](docs/engineering/verification-policy.md#starter-checkout-gates)
   explicitly.
-- For bundle changes, validate the pins and both catalogs. After changing any of
-  the eight resource sources, regenerate with
+- For bundle changes, validate the pins and both catalogs. After changing a
+  source mirrored into the wheel, regenerate with
   `uv run --locked python tools/package_resources.py` and check the mirrors.
   See the [resource and catalog checks](docs/engineering/verification-policy.md#starter-checkout-gates).
 
@@ -154,6 +156,16 @@ and its workflow lifecycles. Preserve existing project authorities and avoid a
 competing ledger or gzkit lifecycle.
 
 ## Python baseline and tooling
+
+Bind operator inputs with Pydantic Settings at the owning Python boundary.
+Load the required `settings.json`, declare and lock the dependency, and prove
+validation before effects under [ADR-0020](docs/decisions/ADR-0020-001-require-typed-python-settings.md)
+and the [settings contract](docs/project-configuration.md#required-typed-settings-boundary).
+Use `gzl runtime-settings schema` and `gzl runtime-settings check` to inspect and
+validate the publisher's runtime inputs. Run `gzl runtime-settings verify --project .`
+to check the project's real loader under [ADR-0021](docs/decisions/ADR-0021-001-enforce-python-settings-conformance.md).
+Resolve release identity from recorded
+metadata, tagged sources and publication evidence.
 
 For Python work, read [Python engineering](docs/engineering/python.md). This
 starter and non-gzkit adopters must meet

@@ -5,6 +5,7 @@ import json
 import os
 import sys
 from collections.abc import Sequence
+from importlib.metadata import version
 from pathlib import Path
 
 from example_foundations.application import atomic_write_text, run
@@ -16,10 +17,24 @@ from example_foundations.configuration import (
 )
 
 
+class ShowVersion(argparse.Action):
+    """Read installed metadata only for the version command path."""
+
+    def __call__(
+        self,
+        parser: argparse.ArgumentParser,
+        namespace: argparse.Namespace,
+        values: object,
+        option_string: str | None = None,
+    ) -> None:
+        print(version("example-foundations"))
+        parser.exit()
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Render one JSON result without interactive prompts or secret diagnostics."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", action="version", version="0.1.0")
+    parser.add_argument("--version", action=ShowVersion, nargs=0, help="show the installed version")
     parser.add_argument("--config-root", required=True)
     parser.add_argument("--config")
     parser.add_argument("--message", default=argparse.SUPPRESS)

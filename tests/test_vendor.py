@@ -220,7 +220,13 @@ class VendorTests(Fixture):
     def test_resolve_source_clones_into_cache_and_reuses_it(self):
         cache = self.root / "cache"
         url = self.repo.as_uri()
-        first = vendor.resolve_source(self.revision, source=None, repository=url, cache_root=cache)
+        with mock.patch.dict(
+            os.environ,
+            {vendor.CACHE_ENV: str(self.root / "invalid cache"), vendor.REPOSITORY_ENV: "missing"},
+        ):
+            first = vendor.resolve_source(
+                self.revision, source=None, repository=url, cache_root=cache
+            )
         self.assertEqual(first, cache / self.revision)
         self.assertTrue((first / "skills" / "gzs-alpha" / "SKILL.md").is_file())
         self.publish_new_version()
@@ -228,6 +234,17 @@ class VendorTests(Fixture):
         self.assertEqual(again, first)
         text = (again / "skills" / "gzs-alpha" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("Body.", text)
+
+    def test_resolve_source_validates_cache_before_cloning(self):
+        cache = self.root / "invalid cache"
+        with (
+            mock.patch.dict(os.environ, {vendor.CACHE_ENV: str(cache)}),
+            mock.patch.object(vendor, "_git") as git_command,
+            self.assertRaisesRegex(vendor.VendorError, "space-free"),
+        ):
+            vendor.resolve_source(self.revision, source=None, repository=self.repo.as_uri())
+        git_command.assert_not_called()
+        self.assertFalse(cache.exists())
 
     def test_resolve_source_refreshes_a_mutable_revision(self):
         cache = self.root / "cache"

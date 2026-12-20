@@ -51,7 +51,7 @@ Astral recommendations are the default to adopt and verify; configuration-only
 helper success does not establish full baseline or native-host acceptance.
 
 This is the adopter-facing authority for version selection. Read it at the
-reviewed starter version/SHA recorded in `.gz-starter/bundle.lock.json`, then
+reviewed starter version/SHA recorded in `.gzlite/bundle.lock.json`, then
 compare it with later published releases during maintenance. A copied exact pin
 is evidence of one tested environment; it is not the template's permanent
 requirement for every adopter.
@@ -62,8 +62,10 @@ Verification cadence is governed by [risk-based verification](engineering/verifi
 Keep strict Astral configuration and meaningful quality evidence while scoping
 local work to the diff, owner and consumers. A full workspace gate is an
 integration/risk checkpoint, not a mandatory consequence of every small edit.
-Session-start freshness is a bounded check; migrations belong in separately
-authorized maintenance. This applies to both lanes and the starter itself.
+The [bounded freshness check](engineering/verification-policy.md#session-start-freshness-is-a-check)
+is mandatory at the start of every work session for both lanes and the starter.
+Check project dependencies and tools alongside each independently maintained
+starter and plugin source. Migrate in separately authorized maintenance.
 
 Adopters version their own public product contract using `MAJOR.MINOR.PATCH`:
 after 1.0, incompatible changes require major, compatible additions minor, and

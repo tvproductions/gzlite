@@ -1,6 +1,7 @@
 """Exercise the adopter verifier at its command-line boundary."""
 
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -32,12 +33,27 @@ name = "sample-totals"
 version = "0.1.0"
 readme = "README.md"
 requires-python = ">=3.14,<3.15"
+dependencies = ["pydantic-settings"]
 
 [tool.uv]
 package = false
 required-version = ">=0.13.5"
 python-preference = "only-managed"
 """
+SETTINGS_FILE = '{"schema_version":1,"limit":2}\n'
+SETTINGS_LOADER = dedent("""\
+    from pathlib import Path
+
+    from pydantic import Field
+    from pydantic_settings import BaseSettings
+
+    class FixtureSettings(BaseSettings):
+        schema_version: int
+        limit: int = Field(ge=1)
+
+    def load_settings(path: Path) -> FixtureSettings:
+        return FixtureSettings.model_validate_json(path.read_bytes())
+    """)
 PARALLEL_PROJECT = (
     PROJECT + '\n[dependency-groups]\ndev = ["gzlite[verification]"]\n'
     f'\n[tool.uv.sources]\ngzlite = {{ path = "{ROOT.as_posix()}", editable = true }}\n'
@@ -101,6 +117,7 @@ class VerificationProject(unittest.TestCase):
         self.root = Path(temp.name).resolve()
         self.write("pyproject.toml", PROJECT)
         self.write("README.md", "# Sample totals\n")
+        self.write("settings.json", SETTINGS_FILE)
         self.write(".python-version", PYTHON_PIN + "\n")
         self.write(".pre-commit-config.yaml", HOOK)
         lock = run(self.root, "uv", "lock", "--offline")
@@ -109,6 +126,17 @@ class VerificationProject(unittest.TestCase):
     def write(self, path: str, content: str) -> Path:
         target = self.root / path
         target.parent.mkdir(parents=True, exist_ok=True)
+        if path == "pyproject.toml" and "settings_check =" not in content:
+            declaration = 'settings_check = "fixture_application_settings:load_settings"\n'
+            header = re.search(r"^\[tool\.(?:gzlite|gz-starter)\.verify\]\n", content, re.M)
+            if header:
+                content = content[: header.end()] + declaration + content[header.end() :]
+            else:
+                content += "\n[tool.gzlite.verify]\n" + declaration
+        if target.suffix == ".py":
+            loader = self.root / "fixture_application_settings.py"
+            if not loader.exists():
+                loader.write_text(SETTINGS_LOADER, encoding="utf-8")
         target.write_text(content, encoding="utf-8", newline="\n")
         return target
 
@@ -130,6 +158,108 @@ class VerificationProject(unittest.TestCase):
 
 
 class VerificationCliTests(VerificationProject):
+    def test_no_settings_blocks_both_adopter_commands(self):
+        (self.root / "settings.json").unlink()
+        self.assert_blocked("settings.json")
+        result = self.verify_settings()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("settings.json", result.stderr)
+
+    def verify_settings(self):
+        return run(
+            self.root,
+            sys.executable,
+            "-m",
+            "gzlite",
+            "runtime-settings",
+            "verify",
+            "--project",
+            ".",
+        )
+
+    def test_both_gates_reach_the_project_settings_loader(self):
+        self.write(
+            "tests/test_implementation.py",
+            "import unittest\n\nclass Application(unittest.TestCase):\n"
+            "    def test_product(self): self.assertEqual(2 + 2, 4)\n",
+        )
+        for verify in (self.verify_settings, self.verify):
+            result = verify()
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("settings PASS", result.stdout)
+        self.write("settings.json", '{"schema_version":1,"limit":0}\n')
+        self.assert_blocked("could not import the loader or validate the selected file")
+        result = self.verify_settings()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("validate the selected file", result.stderr)
+
+    def test_settings_gate_rejects_an_unbound_loader_and_a_transitive_dependency(self):
+        loader = self.write(
+            "fixture_application_settings.py",
+            SETTINGS_LOADER.replace("path.read_bytes()", 'b\'{"schema_version":1,"limit":2}\''),
+        )
+        self.assertIn("accepted a missing settings.json", self.verify_settings().stderr)
+        loader.write_text(SETTINGS_LOADER, encoding="utf-8")
+        manifest = self.root / "pyproject.toml"
+        before = manifest.read_text(encoding="utf-8")
+        manifest.write_text(
+            before.replace('dependencies = ["pydantic-settings"]', ""), encoding="utf-8"
+        )
+        result = self.verify_settings()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("declare pydantic-settings", result.stderr)
+
+    def test_settings_gate_requires_a_declared_callable_that_returns_settings(self):
+        loader = self.write(
+            "fixture_application_settings.py",
+            "def load_settings(path): return {'limit': 2}\n",
+        )
+        self.assertIn("did not return a Pydantic BaseSettings", self.verify_settings().stderr)
+        loader.write_text(
+            "from pydantic_settings import BaseSettings\n\n"
+            "def load_settings(path):\n    path.read_bytes()\n    return BaseSettings()\n",
+            encoding="utf-8",
+        )
+        self.assertIn(
+            "model must be defined in the configuring checkout", self.verify_settings().stderr
+        )
+        manifest = self.root / "pyproject.toml"
+        before = manifest.read_text(encoding="utf-8")
+        manifest.write_text(
+            before.replace('settings_check = "fixture_application_settings:load_settings"\n', ""),
+            encoding="utf-8",
+        )
+        result = self.verify_settings()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("declare the project's module:callable loader", result.stderr)
+        self.assertTrue(loader.is_file())
+
+    def test_settings_gate_uses_the_declared_workspace_member(self):
+        owner = "packages/fixture"
+        self.write(
+            "pyproject.toml",
+            PROJECT.replace('dependencies = ["pydantic-settings"]\n', "")
+            + f'\n[tool.uv.workspace]\nmembers = ["{owner}"]\n'
+            + '\n[tool.gzlite.verify]\nsettings_check = "fixture_settings:load_settings"\n'
+            + f'settings_package = "{owner}/pyproject.toml"\n'
+            + f'settings_file = "{owner}/settings.json"\n',
+        )
+        (self.root / "settings.json").unlink()
+        self.write(f"{owner}/settings.json", SETTINGS_FILE)
+        manifest = self.root / owner / "pyproject.toml"
+        manifest.write_text(
+            '[project]\nname = "fixture-settings"\nversion = "0.1.0"\n'
+            'requires-python = ">=3.14,<3.15"\ndependencies = ["pydantic-settings"]\n'
+            '[build-system]\nrequires = ["uv_build"]\nbuild-backend = "uv_build"\n',
+            encoding="utf-8",
+        )
+        self.write(f"{owner}/src/fixture_settings/__init__.py", SETTINGS_LOADER)
+        lock = run(self.root, "uv", "lock")
+        self.assertEqual(lock.returncode, 0, lock.stdout + lock.stderr)
+        result = self.verify_settings()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("settings PASS; application loader reached", result.stdout)
+
     def test_gzlite_hook_and_workflow_pass(self):
         self.write(".pre-commit-config.yaml", HOOK.replace("gz-starter verify", "gzlite verify"))
         self.write(WORKFLOW_PATH, WORKFLOW.replace("gz-starter verify", "gzlite verify"))
@@ -382,6 +512,7 @@ class VerificationCliTests(VerificationProject):
                 target.unlink()
 
     def test_extensionless_git_executable_mode_requires_tests(self):
+        self.write("fixture_application_settings.py", SETTINGS_LOADER)
         target = self.write("run-summary", "example command\n")
         for args in (("init",), ("add", "--chmod=+x", target.name)):
             result = run(self.root, "git", *args)

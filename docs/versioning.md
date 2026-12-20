@@ -555,6 +555,11 @@ repository or prove fresh-session skill discovery.
    SP-BP may assist only after readiness and explicit adoption. Keep the
    published version in preparatory commits and verify each independent plugin
    pin and package dependency against the approved release scope.
+   For reviewed adopter upgrades, take the history cutoff from the verified
+   published baseline. Confirm the release and annotated tag with `gh` and Git,
+   then run `uv run --locked python tools/build_release_history.py --through RELEASE_TAG`
+   from a full clone, substituting that tag. Repeat with `--check` to verify
+   the generated resource. The selected tag's changelog provides the release list.
 2. Implement, verify and commit the selected work first. Prepare release notes
    in the existing release authority. Describe user-facing behavior, baseline
    policy and pin changes, adopter reconciliation, and relevant verification

@@ -519,7 +519,10 @@ bundle lock claiming one revision while another is installed.
 
 Adopters maintain four independent sources: this starter template, SP, SP-BP and
 gz-skills. A copied template, pinned bundle or installed plugin does not establish
-freshness. Review them at adoption, scoped upgrades and quarterly on-demand
+freshness. Both lanes MUST begin every work session with the bounded
+[startup freshness check](engineering/verification-policy.md#session-start-freshness-is-a-check)
+for all four sources and the project's own dependency and tool baseline.
+Review the same scope at adoption, scoped upgrades and quarterly on-demand
 maintenance alongside the [Python baseline](project-configuration.md#keep-the-baseline-current).
 Adopters choose whether to reconcile updates from this starter, maintain their
 dependencies directly from upstream, or combine both approaches. They own update

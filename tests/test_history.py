@@ -31,7 +31,7 @@ from gzlite.history import (
 ROOT = Path(__file__).resolve().parents[1]
 BUILDER = ROOT / "tools/build_release_history.py"
 
-# Tag -> commit, read from this repository's immutable tags.
+# Published tag fixtures for checking historical identities without requiring Git.
 TAGS = {
     "v0.1.0": "b3dd0e47095499bd07f33448b38166221c2c1eec",
     "v0.2.0": "f64caeb0702ab0cba823a81512f22b3f15f76d48",
@@ -112,8 +112,8 @@ class HistoryTests(unittest.TestCase):
 
     def test_lists_every_starter_tag_with_its_commit(self):
         self.assertIsInstance(self.history, History)
-        self.assertEqual({r.tag: r.revision for r in self.history.releases}, TAGS)
-        self.assertEqual([r.tag for r in self.history.releases], list(TAGS))
+        self.assertEqual({tag: self.by_tag[tag].revision for tag in TAGS}, TAGS)
+        self.assertEqual(list(self.by_tag), sorted(self.by_tag, key=version_key))
         for release in self.history.releases:
             self.assertEqual(release.version, release.tag.removeprefix("v"))
 
@@ -147,8 +147,9 @@ class HistoryTests(unittest.TestCase):
             self.history.release_for("b" * 40)
 
     def test_every_mapped_revision_names_a_listed_release(self):
-        self.assertTrue({entry.tag for entry in self.history.revisions.values()} <= set(TAGS))
-        self.assertTrue(set(TAGS.values()) <= set(self.history.revisions))
+        self.assertTrue(
+            {entry.tag for entry in self.history.revisions.values()} <= set(self.by_tag)
+        )
         for release in self.history.releases:
             self.assertEqual(self.history.revisions[release.revision].snapshot, release.snapshot)
 
@@ -427,8 +428,37 @@ class RevisionMapTests(unittest.TestCase):
         )
         git(self.repo, "add", "CHANGELOG.md")
         revision = self.commit("dated release")
+        changelog = self.repo / "CHANGELOG.md"
+        changelog.write_text(
+            changelog.read_text(encoding="utf-8") + "\n## 0.14.1 — 2026-11-29\n",
+            encoding="utf-8",
+        )
+        self.commit("later baseline")
+        git(self.repo, "tag", "-a", "v0.14.1", "-m", "later baseline")
         with self.assertRaisesRegex(self.builder.BuildError, f"0.14.0.*{revision}"):
-            self.builder.build(self.repo)
+            self.builder.build(self.repo, "v0.14.1")
+
+    def test_history_uses_the_selected_tags_changelog(self):
+        changelog = self.repo / "CHANGELOG.md"
+        entries = "# Changelog\n\n## 0.13.0 — 2026-11-27\n"
+        changelog.write_text(entries, encoding="utf-8")
+        self.commit("legacy baseline")
+        git(self.repo, "tag", "-a", "v0.13.0", "-m", "legacy baseline")
+
+        self.commit("abandoned candidate")
+        git(self.repo, "tag", "-a", "v0.14.0", "-m", "abandoned candidate")
+        entries += "\n## 0.14.1 — 2026-11-28\n"
+        changelog.write_text(entries, encoding="utf-8")
+        self.commit("published baseline")
+        git(self.repo, "tag", "-a", "v0.14.1", "-m", "published baseline")
+
+        changelog.write_text(entries + "\n## 0.14.2 — 2026-11-29\n", encoding="utf-8")
+        self.commit("later candidate")
+        git(self.repo, "tag", "-a", "v0.14.2", "-m", "later candidate")
+
+        self.assertEqual(self.builder.history_tags(self.repo, "v0.14.1"), ["v0.13.0", "v0.14.1"])
+        with self.assertRaisesRegex(self.builder.BuildError, "v0.14.0.*changelog"):
+            self.builder.history_tags(self.repo, "v0.14.0")
 
     def test_each_commit_maps_to_its_latest_ancestor_tag(self):
         before = self.commit("before")

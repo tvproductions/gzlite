@@ -16,7 +16,8 @@ the [roadmap](ROADMAP.md).
 A reusable, project-scoped starting point for **Superpowers + Superpowers Backplane + gz-skills**,
 with room for each application's own operational skills and supporting code. Built for work and personal projects under `tvproductions`.
 
-Use **GZ Lite** for `gzlite`. In conversation, **GZ Starter**, **starter** and
+Use **GZ Lite** for `gzlite`. The `gzl` and `gzlite` commands are synonyms.
+In conversation, **GZ Starter**, **starter** and
 **starter template** also refer to GZ Lite. "Update the starter" requests a
 template migration. "Check the starter template" requests a review. Use
 canonical names in commands and source records. See [template updates](docs/updating.md).
@@ -300,7 +301,12 @@ uv run --locked python tools/verify_distribution.py
 ```
 
 The full gate runs the suite once with locked `unittest-parallel`. The tool uses
-Python's standard library. Non-gzkit projects started from this
+Pydantic Settings for its operator inputs. The publisher and both adopter lanes
+follow the [mandatory typed settings contract](docs/project-configuration.md#required-typed-settings-boundary).
+Verification fails without a valid `settings.json`. Run
+`uv run --locked gzl runtime-settings verify --project .` to check the file and
+the declared application loader.
+Non-gzkit projects started from this
 starter carry its required Python engineering standards: uv-managed, pinned
 Python 3.14; Ruff check/format, ty, unittest and pre-commit; current idioms;
 stdlib-first code and explicit domain/adapter boundaries. See the versioned
@@ -322,7 +328,7 @@ run the same locked commands locally and in CI. Install them in a development
 checkout with `uv run --locked pre-commit install`. The old `uv run starter.py`
 launcher remains available. Use `uv run --locked gzlite` in current commands.
 Regenerate wheel resources with `uv run --locked python tools/package_resources.py`
-after changing the bundle, either catalog, either plugin manifest, instructions
+after changing the bundle, publisher `settings.json`, either catalog, either plugin manifest, instructions
 template, update skill or architectural-decision policy. Tests check their
 agreement. Wheels require explicit published `--starter-ref` for
 configuration because an installed environment has no starter Git provenance.

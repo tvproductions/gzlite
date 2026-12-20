@@ -84,7 +84,7 @@ sessions to verify installed revisions, skill discovery and invocation, and
 repository scope. Desktop picker and invocation checks are outside the
 qualification scope.
 
-The wheel mirrors the bundle, both catalogs, both plugin manifests, the
+The wheel mirrors the bundle, publisher `settings.json`, both catalogs, both plugin manifests, the
 instructions fragment, the update skill and its Codex picker metadata, and
 the architectural-decision policy.
 Configure supports `--adr-policy link|local`; local mode writes the policy under

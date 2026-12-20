@@ -1,10 +1,15 @@
 """Explicit, validated startup configuration for the invented application."""
 
+from __future__ import annotations
+
 import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TypedDict, cast
+from typing import Annotated, Literal, TypedDict, cast
+
+from pydantic import Field, ValidationError
+from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, SettingsConfigDict
 
 PREFIX = "EXAMPLE_FOUNDATIONS_"
 OWNED = {"schema_version", "message", "repeat", "tags", "output_file", "credential_ref"}
@@ -39,8 +44,9 @@ class LoadedSettings:
     """Resolved values and their safe selection/source metadata."""
 
     settings: Settings
-    selected_file: Path | None
+    selected_file: Path
     sources: Mapping[str, str]
+    model: ApplicationSettings = field(repr=False)
 
 
 def checked_path(value: str | Path, base: Path) -> Path:
@@ -85,45 +91,57 @@ def _nonfinite(value: str) -> object:
     raise ConfigurationError("nonfinite JSON number")
 
 
-def _valid(values: Mapping[str, object]) -> None:
+class ApplicationSettings(BaseSettings):
+    """Configuration accepted from the adapter's explicitly selected sources."""
+
+    model_config = SettingsConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
+    message: str = Field(default="Hello example", min_length=1, max_length=1024)
+    repeat: int = Field(default=1, strict=True, ge=1, le=3)
+    tags: tuple[Annotated[str, Field(min_length=1, max_length=64)], ...] = Field(
+        default=(), max_length=8
+    )
+    output_file: Annotated[str, Field(min_length=1)] | None = None
+    credential_ref: Literal["env:EXAMPLE_FOUNDATIONS_TOKEN"] | None = None
+
+    @classmethod
+    def settings_customise_sources(
+        cls,
+        settings_cls: type[BaseSettings],
+        init_settings: PydanticBaseSettingsSource,
+        env_settings: PydanticBaseSettingsSource,
+        dotenv_settings: PydanticBaseSettingsSource,
+        file_secret_settings: PydanticBaseSettingsSource,
+    ) -> tuple[PydanticBaseSettingsSource, ...]:
+        # The adapter selects one file, normalizes paths and injects only documented values.
+        return (init_settings,)
+
+
+def _valid(values: Mapping[str, object]) -> ApplicationSettings:
     """Validate each supplied layer without echoing rejected values."""
-    message, repeat, tags = values["message"], values["repeat"], values["tags"]
-    if not isinstance(message, str) or not 1 <= len(message) <= 1024:
-        raise ConfigurationError("message must contain 1 to 1024 characters")
-    if type(repeat) is not int or not 1 <= repeat <= 3:
-        raise ConfigurationError("repeat must be an integer from 1 to 3")
-    if (
-        not isinstance(tags, (list, tuple))
-        or len(tags) > 8
-        or any(not isinstance(tag, str) or not 1 <= len(tag) <= 64 for tag in tags)
-    ):
-        raise ConfigurationError(
-            "tags must contain at most eight nonempty strings of up to 64 characters"
-        )
-    output = values["output_file"]
-    if output is not None and (not isinstance(output, str) or not output):
-        raise ConfigurationError("output_file must be null or a nonempty path")
-    if values["credential_ref"] not in (None, "env:EXAMPLE_FOUNDATIONS_TOKEN"):
-        raise ConfigurationError("credential_ref must name the documented injected credential")
+    try:
+        return ApplicationSettings.model_validate(values)
+    except ValidationError:
+        raise ConfigurationError("check the documented configuration fields and types") from None
 
 
 def _selected_file(
     config_path: str | Path | None, config_root: Path, base: Path, environ: Mapping[str, str]
-) -> Path | None:
+) -> Path:
     """Resolve the declared selection without fallback after explicit input."""
     root = checked_path(config_root, base)
     if not root.is_dir():
         raise ConfigurationError("config_root must be an existing directory")
-    explicit = config_path is not None or PREFIX + "CONFIG" in environ
     selected = config_path if config_path is not None else environ.get(PREFIX + "CONFIG")
     path = checked_path(selected if selected is not None else root / "settings.json", base)
-    return path if explicit or path.exists() else None
+    if path.name != "settings.json":
+        raise ConfigurationError("configuration must select a settings.json file")
+    return path
 
 
 def _read_file(path: Path) -> dict[str, object]:
     """Read bounded UTF-8 JSON and validate the file-owned schema."""
     if not path.is_file():
-        raise ConfigurationError("selected settings file must be an existing regular file")
+        raise ConfigurationError("required settings.json must be an existing regular file")
     try:
         with path.open("rb") as stream:
             content = stream.read(65537)
@@ -163,7 +181,10 @@ def _apply_environment(
         except ValueError:
             raise ConfigurationError(f"{name} has an invalid documented value") from None
         values[key] = value
-        _valid(values)
+        try:
+            _valid(values)
+        except ConfigurationError:
+            raise ConfigurationError(f"{name} has an invalid documented value") from None
         sources[key] = "environment"
         if key == "output_file":
             checked_path(text, base)
@@ -181,23 +202,15 @@ def load_settings(
     """Select one file, validate every supplied layer and pass finished values."""
     base = checked_path(invocation_base, Path.cwd())
     path = _selected_file(config_path, config_root, base, environ)
-    values: dict[str, object] = {
-        "message": "Hello example",
-        "repeat": 1,
-        "tags": [],
-        "output_file": None,
-        "credential_ref": None,
-    }
+    values: dict[str, object] = ApplicationSettings().model_dump()
     sources = {key: "default" for key in values}
-    output_base = base
-    if path is not None:
-        data = _read_file(path)
-        values.update(data)
-        _valid(values)
-        sources.update({key: "file" for key in data})
-        output_base = path.parent if "output_file" in data else base
-        if values["output_file"] is not None:
-            checked_path(str(values["output_file"]), output_base)
+    data = _read_file(path)
+    values.update(data)
+    _valid(values)
+    sources.update({key: "file" for key in data})
+    output_base = path.parent if "output_file" in data else base
+    if values["output_file"] is not None:
+        checked_path(str(values["output_file"]), output_base)
     environment_sources = _apply_environment(values, environ, base)
     sources.update(environment_sources)
     if "output_file" in environment_sources:
@@ -205,13 +218,13 @@ def load_settings(
     if set(overrides) - {"message", "repeat", "tags", "output_file"}:
         raise ConfigurationError("unknown explicit setting")
     values.update(overrides)
-    _valid(values)
+    preferences = _valid(values)
     sources.update({key: "explicit" for key in overrides})
     if "output_file" in overrides:
         output_base = base
     output = (
-        checked_path(str(values["output_file"]), output_base)
-        if values["output_file"] is not None
+        checked_path(preferences.output_file, output_base)
+        if preferences.output_file is not None
         else None
     )
     if output is not None and (output == path or not output.parent.is_dir()):
@@ -219,21 +232,33 @@ def load_settings(
             "output must have an existing parent and must not replace settings"
         )
     credential = None
-    if values["credential_ref"] is not None:
+    if preferences.credential_ref is not None:
         credential = environ.get(PREFIX + "TOKEN")
         if not credential:
             raise ConfigurationError("required injected credential is missing or empty")
     return LoadedSettings(
         Settings(
-            cast(str, values["message"]),
-            cast(int, values["repeat"]),
-            tuple(cast(Sequence[str], values["tags"])),
+            preferences.message,
+            preferences.repeat,
+            preferences.tags,
             output,
             credential,
         ),
         path,
         sources,
+        preferences,
     )
+
+
+def check_settings(path: Path) -> ApplicationSettings:
+    """Give the verifier the typed result from the real application loader."""
+    return load_settings(
+        config_path=path,
+        config_root=path.parent,
+        invocation_base=path.parent,
+        environ={},
+        overrides={},
+    ).model
 
 
 def safe_diagnostics(loaded: LoadedSettings) -> dict[str, object]:

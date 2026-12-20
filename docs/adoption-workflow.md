@@ -48,6 +48,13 @@ Both lanes MUST identify deployment/configuration ownership and follow the
 existing formats, environment names, paths, data and automation before a reviewed
 migration; preserve working settings and project authorities. Require actual
 consumer and installed-preservation evidence, recording unavailable host checks.
+Declare and lock Pydantic Settings at the configuring Python boundary. Run the
+source precedence, invalid-input, redaction and installed consumer checks in the
+[typed settings contract](project-configuration.md#required-typed-settings-boundary)
+before accepting either lane.
+Require the project's `settings.json` before bootstrap acceptance. Once
+implementation begins, register the actual loader in `tool.gzlite.verify` and
+run `gzl runtime-settings verify --project .` or the combined `gzl verify` gate.
 
 For recurring updates and projects where the update skill is unavailable, use
 the [canonical template update procedure](updating.md).
@@ -168,8 +175,12 @@ uv run --locked gzlite status --project "$project_root"
 ```
 
 A conflict requires reconciliation of the specific source or file; do not remove
-other installations or use a force overwrite to make it pass. Existing AGENTS
-stays untouched: review the generated fragment and add a pointer within scope.
+other installations or use a force overwrite to make it pass. If the project
+already owns `AGENTS.md`, preserve its rules and add a startup instruction in
+the authorized project edits. Direct agents to read `AGENTS-gzlite.MD` and run
+its [mandatory freshness check](engineering/verification-policy.md#session-start-freshness-is-a-check)
+at the start of every work session. Verify the root instructions lead to the
+fragment on the selected host before accepting adoption.
 Profile choice is separate; do not infer lite/heavy from the components selected.
 
 Native installation is a separate, explicit operation. Require repository/project

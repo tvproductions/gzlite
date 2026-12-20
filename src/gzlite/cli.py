@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Preview or configure a project-scoped SP + SP-BP + gz-skills bundle.
 
-No dependencies beyond Python 3.14. Native plugin managers own installation;
-this tool writes project configuration and never edits their global caches.
+Native plugin managers own installation. This tool writes project configuration
+and leaves their global caches under native manager control.
 """
 
 from __future__ import annotations
@@ -56,6 +56,12 @@ from gzlite.project_settings import initialize as settings_initialize
 from gzlite.project_settings import inspect as settings_inspect
 from gzlite.project_settings import select as settings_select
 from gzlite.releases import SHA, tagged_release
+from gzlite.runtime_settings import (
+    ENVIRONMENT_FIELDS,
+    PublisherSettings,
+    configured_publisher,
+    publisher_settings,
+)
 
 ORIGIN = "https://github.com/tvproductions/gzlite.git"
 ADR_POLICY_SOURCE = "docs/engineering/architectural-decisions.md"
@@ -521,6 +527,7 @@ def _configuration_candidates(
         candidates["AGENTS.md"] = (
             "# Project agent instructions\n\n"
             f"Read [{ADOPTER_FRAGMENT}]({ADOPTER_FRAGMENT}) for this project's development stack.\n"
+            "At the start of every work session, run its mandatory dependency freshness check.\n"
             "Add project-owned rules, verification commands, and operational skill routing here.\n"
         )
     return candidates, lock
@@ -1028,14 +1035,11 @@ def _other_host_pending(root: Path, ref: str, recorded: str, hosts: list[str]) -
 
 def _inherited_plugins(host: str) -> dict[str, Any]:
     """Read user activation for project overrides; never edit user settings."""
-    home = Path.home()
     if host == "codex":
-        path = space_free(Path(os.environ.get("CODEX_HOME", str(home / ".codex"))) / "config.toml")
+        path = space_free(publisher_settings().codex_home / "config.toml")
         return tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     if host == "claude":
-        path = space_free(
-            Path(os.environ.get("CLAUDE_CONFIG_DIR", str(home / ".claude"))) / "settings.json"
-        )
+        path = space_free(publisher_settings().claude_config_dir / "settings.json")
         return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     return {}
 
@@ -1475,6 +1479,9 @@ def main(argv: list[str] | None = None) -> int:
     settings_parser.add_argument("action", choices=("inspect", "initialize", "select"))
     settings_parser.add_argument("--project", type=Path, required=True)
     settings_parser.add_argument("--profile", choices=("lite", "heavy"))
+    runtime_parser = sub.add_parser("runtime-settings", help="validate or describe operator inputs")
+    runtime_parser.add_argument("action", choices=("check", "schema", "verify"))
+    runtime_parser.add_argument("--project", type=Path)
     portability_parser = sub.add_parser(
         "portability", help="read-only line-ending and subprocess-decoding audit"
     )
@@ -1507,9 +1514,26 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("validate", help="validate the three bundle pins and both native catalogs")
     sub.add_parser("version", help="show this checkout's template version; not a release receipt")
     args = parser.parse_args(argv)
-    if args.command == "records":
-        return records_commands.run(args)
-    return _dispatch(args, parser)
+    if args.command == "runtime-settings":
+        if args.action == "verify":
+            if args.project is None:
+                parser.error("runtime-settings verify requires --project")
+        elif args.project is not None:
+            parser.error("runtime-settings --project is valid only with verify")
+        if args.action == "schema":
+            return _dispatch(args, parser)
+    try:
+        with configured_publisher():
+            if args.command == "runtime-settings" and args.action == "verify":
+                from gzlite.verification_settings import verify_settings_project
+
+                return verify_settings_project(args.project)
+            if args.command == "records":
+                return records_commands.run(args)
+            return _dispatch(args, parser)
+    except ValueError as error:
+        print(f"settings blocked: {error}", file=sys.stderr)
+        return 2
 
 
 def _run_template_update(args: argparse.Namespace) -> dict[str, Any]:
@@ -1566,6 +1590,13 @@ def _adoption_result(args: argparse.Namespace, parser: argparse.ArgumentParser) 
             return run(args)
         case "project-settings":
             return _settings_command(args, parser)
+        case "runtime-settings":
+            if args.action == "schema":
+                return {
+                    "settings": PublisherSettings.model_json_schema(),
+                    "environment": ENVIRONMENT_FIELDS,
+                }
+            return {"status": "valid"}
         case "version":
             return {"template_version": template_version()}
         case _:

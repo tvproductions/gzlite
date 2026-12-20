@@ -21,11 +21,18 @@ from pathlib import Path
 from typing import Any, NotRequired, TypedDict
 
 from gzlite.gitenv import clean_git_env
+from gzlite.runtime_settings import (
+    CACHE_ENV as CACHE_ENV,
+)
+from gzlite.runtime_settings import (
+    REPOSITORY_ENV as REPOSITORY_ENV,
+)
+from gzlite.runtime_settings import (
+    SOURCE_REPOSITORY as SOURCE_REPOSITORY,
+)
+from gzlite.runtime_settings import publisher_settings
 
-SOURCE_REPOSITORY = "https://github.com/tvproductions/gz-skills.git"
 LOCK_FILENAME = "gz-skills.lock.json"
-CACHE_ENV = "GZLITE_VENDOR_CACHE"
-REPOSITORY_ENV = "GZLITE_VENDOR_REPOSITORY"
 SURFACES = {
     "agents": Path(".agents/skills"),
     "claude": Path(".claude/skills"),
@@ -160,13 +167,7 @@ def list_skills(source: Path) -> list[dict[str, str]]:
 
 def cache_root() -> Path:
     """Where fetched gz-skills revisions are kept; ``GZLITE_VENDOR_CACHE`` overrides."""
-    override = os.environ.get(CACHE_ENV)
-    if override:
-        return Path(override)
-    if os.name == "nt":
-        base = os.environ.get("LOCALAPPDATA")
-        return (Path(base) if base else Path.home() / "AppData" / "Local") / "gzlite" / "vendor"
-    return Path.home() / ".cache" / "gzlite" / "vendor"
+    return publisher_settings().cache_directory()
 
 
 def resolve_source(
@@ -188,8 +189,16 @@ def resolve_source(
         raise VendorError("no source given and no revision to fetch")
     if not _SAFE_REVISION.fullmatch(revision) or ".." in revision:
         raise VendorError(f"unsafe revision {revision!r}")
-    repository = repository or os.environ.get(REPOSITORY_ENV) or SOURCE_REPOSITORY
-    root = cache_root_default() if cache_root is None else cache_root
+    overrides = {}
+    if repository:
+        overrides["repository"] = repository
+    if cache_root is not None:
+        overrides["cache"] = cache_root
+    try:
+        settings = publisher_settings(overrides)
+        root = settings.cache_directory()
+    except ValueError as error:
+        raise VendorError(f"invalid vendor cache or repository setting: {error}") from None
     entry = root / revision
     # The marker sits beside the clone so it never dirties the checkout.
     marker = root / f".{revision}.complete"
@@ -198,7 +207,7 @@ def resolve_source(
     root.mkdir(parents=True, exist_ok=True)
     staging = root / f".{revision}.staging-{uuid.uuid4().hex}"
     try:
-        _git(root, "clone", "--quiet", "--no-checkout", "--", repository, str(staging))
+        _git(root, "clone", "--quiet", "--no-checkout", "--", settings.repository, str(staging))
         _git(staging, "checkout", "--quiet", "--detach", revision, "--")
         marker.unlink(missing_ok=True)
         if entry.exists():
@@ -209,10 +218,6 @@ def resolve_source(
         if staging.exists():
             shutil.rmtree(staging, onexc=_make_writable)
     return entry
-
-
-def cache_root_default() -> Path:
-    return cache_root()
 
 
 def _make_writable(function, path, _error) -> None:

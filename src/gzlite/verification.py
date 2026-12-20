@@ -19,6 +19,11 @@ from gzlite.verification_artifacts import (
     validate_tool_configuration,
 )
 from gzlite.verification_inventory import inventory_project
+from gzlite.verification_settings import (
+    check_settings_file,
+    check_settings_loader,
+    settings_selection,
+)
 from gzlite.verification_unittest import (
     DiscoverySelection,
     additional_suites,
@@ -144,13 +149,8 @@ def verify_project(project: Path, *, changed: tuple[Path, ...] | None = None) ->
         package = project_table(metadata, "project")
         tools = project_table(metadata, "tool")
         uv = project_table(tools, "uv")
-        current = project_table(tools, "gzlite")
-        legacy = project_table(tools, "gz-starter")
-        if "verify" in current and "verify" in legacy:
-            raise ValueError(
-                "pyproject.toml: declare only one of tool.gzlite.verify or tool.gz-starter.verify"
-            )
-        settings = project_table(current if "verify" in current else legacy, "verify").copy()
+        settings = settings_selection(metadata)
+        settings_check = check_settings_file(root, settings, paths)
         fixture_pyprojects = declared_artifact_paths(
             settings.pop("fixture_pyprojects", []), "fixture_pyprojects", paths
         )
@@ -189,6 +189,8 @@ def verify_project(project: Path, *, changed: tuple[Path, ...] | None = None) ->
                 "behavior required: " + ", ".join(path.as_posix() for path in sorted(triggers)),
                 flush=True,
             )
+            check_settings_loader(root, settings_check)
+            print("settings PASS; application loader reached")
             return run_adopter_tests(
                 root,
                 selection,

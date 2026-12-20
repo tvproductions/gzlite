@@ -311,6 +311,21 @@ class FreshenTests(FreshenCase):
         ):
             self.assertIn(f"`{new}`", guidance)
 
+    def test_published_0_28_2_adopter_receives_startup_check(self):
+        render_adopter(self.root, tagged("0.28.2"), "codex")
+        agents = self.root / "AGENTS.md"
+        agents.write_text(
+            agents.read_text(encoding="utf-8") + "\nKeep the project smoke command.\n",
+            encoding="utf-8",
+        )
+        original = agents.read_bytes()
+        result = self.apply()
+        self.assertEqual(result["from_version"], "0.28.2")
+        self.assertFalse(any(item["why"] == "edited" for item in result["replaced"]))
+        self.assertEqual(agents.read_bytes(), original)
+        guidance = (self.root / "AGENTS-gzlite.MD").read_text(encoding="utf-8")
+        self.assertIn("\n## First check every session\n", guidance)
+
     def test_older_revision_freshens_managed_files_and_pins(self):
         self.configure("codex")
         old_lock = (self.root / ".gzlite/bundle.lock.json").read_bytes()

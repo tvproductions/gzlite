@@ -4,7 +4,8 @@ The starter supplies a small engineering baseline that projects can extend.
 It does not supply a closed application dependency list. Projects may have many
 runtime packages, optional features, development groups and local adapters.
 Keep those declarations and their ownership when adopting or updating the stack.
-The helper itself uses the standard library and requires no runtime packages.
+The publisher and both adopter lanes use Pydantic Settings at their Python
+configuration boundaries.
 Use the [0.5 adoption/migration runbook](adoption-0.5.md) for mandatory lanes,
 existing managed-file reconciliation and required acceptance evidence.
 
@@ -20,14 +21,77 @@ Verify the resulting effective configuration and execution through the
 own configuration/override precedence, selected environment and tool provenance.
 Centralized declarations alone do not prove that the tools used them.
 
-Use project-owned `settings.json` for operator-managed application runtime
-settings under [ADR-0002 edition 2](decisions/ADR-0002-002-runtime-configuration-boundary.md).
+Every configuring Python project MUST load a real, project-owned `settings.json`
+for operator-managed runtime settings under
+[ADR-0021 edition 1](decisions/ADR-0021-001-enforce-python-settings-conformance.md).
 Keep packaging, dependencies, workspace declarations and supported development
 tool configuration in `pyproject.toml`. Every adopter MUST identify its deployed
 artifact, configuring operator/consumer, configuration scope/location, input
 schema, loading boundary, permissions, startup/reload and upgrade preservation.
-Libraries and plugins identify the configuring consumer/host and receive values;
-they need not invent a settings file or independent global discovery.
+Libraries and plugins identify the configuring consumer or host that loads
+the required file and supplies validated values.
+
+## Required typed settings boundary
+
+Every adopter and the publisher MUST maintain a project-owned `BaseSettings`
+model at the application or configuring consumer boundary. Declare and lock
+`pydantic-settings` with uv in the owning package. Read and validate settings
+once before application effects, then pass validated values to consumers. Keep
+direct reads of application environment and configuration files at the boundary.
+Native host files, release records, imported tool configuration and protocol
+fields keep their existing authorities. See [ADR-0020 edition 1](decisions/ADR-0020-001-require-typed-python-settings.md).
+
+Document each setting's type, allowed values, default, sources, precedence,
+sensitivity, path base and reload behavior. For a reviewed migration, inventory
+existing names and values, preserve compatibility and test the actual entry
+point with each source, invalid and unknown values, omitted overrides, redacted
+diagnostics and installed execution. Record the lock, settings contract and
+results in the existing adoption/release record. Treat missing required
+verification as an open acceptance item. See the
+[worked settings boundary](engineering/pydantic-settings-recipe.md).
+
+The checkout verification entry point is `gzl runtime-settings verify --project .`.
+`gzl verify --project .` includes the same gate. Both reject a missing, malformed
+or unversioned `settings.json` even before implementation. After source appears,
+both require a direct, resolved `pydantic-settings` dependency and a declared
+check that reaches the product's loader.
+
+```toml
+[tool.gzlite.verify]
+settings_check = "sample_app.configuration:check_settings"
+```
+
+The check accepts a `pathlib.Path`, calls the product's configuration boundary
+and returns an instance of the checkout's `BaseSettings` subclass. A check that accepts a missing
+file fails. Keep the nonsecret verification settings at checkout root, or set
+`settings_file` to an exact checkout-relative `settings.json` path. When a uv
+workspace member owns the model and dependency, set `settings_package` to that
+member's checkout-relative `pyproject.toml` and use the standalone gate. Retain
+the applicable integration or embedded-host test that calls the actual product
+entry point.
+
+For GZ Lite itself, run `uv run --locked gzl runtime-settings check` to validate
+the effective vendor and native profile inputs, or replace `check` with `schema`
+to see their declared types and environment names. `gzlite` is synonymous with
+`gzl`. Both actions are read-only. GZ Lite reads its checkout `settings.json` or
+the equivalent installed resource. `GZLITE_CONFIG` may select an explicit
+`settings.json` instead. The file must pass validation before documented
+environment and API overrides are applied.
+
+| Publisher input | Type and fallback |
+| --- | --- |
+| `GZLITE_VENDOR_REPOSITORY` | Git clone location, defaults to the canonical gz-skills repository. Use Git credential helpers for authentication. |
+| `GZLITE_VENDOR_CACHE` | Space-free directory, defaults to `.cache/gzlite/vendor` under the Home directory on POSIX and `gzlite/vendor` under `LOCALAPPDATA` on Windows. |
+| `LOCALAPPDATA` | Windows cache base. The fallback is `AppData/Local` under the Home directory. |
+| `CODEX_HOME` | Codex configuration directory, defaults to `.codex` under the Home directory. |
+| `CLAUDE_CONFIG_DIR` | Claude Code configuration directory, defaults to `.claude` under the Home directory. |
+| `OPENCODE_CONFIG_DIR` | OpenCode configuration directory, defaults to `.config/opencode` under the Home directory. |
+
+For the vendor API, an explicit repository or cache argument takes precedence.
+Empty environment values use the documented fallback. Relative paths resolve
+from the invocation directory. The command reads its inputs per invocation and
+loads no dotenv file. The listed inputs describe locations and are unsuitable
+for storing credentials.
 
 | Concern | Authority |
 | --- | --- |
@@ -36,9 +100,9 @@ they need not invent a settings file or independent global discovery.
 | Development and on-demand tools | Separate `dependency-groups` |
 | Workspace membership and local member dependencies | Root `tool.uv.workspace`, member dependencies and `tool.uv.sources` |
 | Exact resolved Python environment | Project-owned `uv.lock` |
-| Application runtime settings | Operator/host-owned `settings.json` or an explicitly reviewed departure |
+| Application runtime settings | Operator/host-owned `settings.json` |
 | Plugin sources | Reviewed bundle and native marketplace configuration |
-| Adopted template identity | Starter version and exact SHA in `.gz-starter/bundle.lock.json` |
+| Adopted template identity | Starter version and exact SHA in `.gzlite/bundle.lock.json` |
 | gz-skills profile | Its version-specific `.gz-skills/settings.json` contract |
 
 See uv's official [dependency field guide](https://docs.astral.sh/uv/concepts/projects/dependencies/).
@@ -56,9 +120,9 @@ An invented application can define this JSON schema:
 }
 ```
 
-This is an application-owned schema, not a starter helper input. Existing
-formats require an inventory, reviewed migration or an informed operator-selected
-departure; never overwrite an adopter's settings during configuration.
+The configuring application owns the schema. Inventory and migrate any earlier
+format under the project's authority. Preserve existing settings during GZ Lite
+configuration.
 
 ## Location, selection and precedence
 
@@ -73,7 +137,7 @@ settings-preservation evidence; web delivery alone does not provide it.
 Select one file: explicit launch/API path → documented application config-path
 variable → one declared scope-specific default. Invalid, empty, missing or
 inaccessible explicit selections fail without fallback or implicit scope merging.
-Absence at an optional default permits defaults only by the product contract.
+The selected default file must exist. Omitted keys can use model defaults.
 Resolve relative selections once from a documented invocation base. Services
 must not infer an interactive user's home. Use supported OS configuration roots
 for per-user scope, including explicit local/roaming choice on Windows. Spaced

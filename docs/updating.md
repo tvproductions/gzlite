@@ -74,6 +74,15 @@ updates as pending instead of changing scope.
    candidates. Reconcile the lock, host tables, fragment, policy references and
    earlier managed skill copies together. Preserve local guidance, product dependencies,
    lane, behavior and rollback. No force overwrite is provided.
+   Review the project's root instructions as part of this reconciliation. Make
+   sure they direct agents to `AGENTS-gzlite.MD` and its mandatory
+   [session-start freshness check](engineering/verification-policy.md#session-start-freshness-is-a-check)
+   at the start of every work session. Reconcile project-owned wording within
+   the authorized update.
+   For a target requiring [typed settings](project-configuration.md#required-typed-settings-boundary),
+   inventory and preserve the existing settings sources, migrate the configuring
+   Python package under its locked environment, and verify the installed result
+   before accepting the upgrade.
    Include any `adr_policy` selection/provenance and repository-local working
    policy. In a new empty candidate directory, pass the selected
    `--adr-policy link|local` explicitly; omission there cannot inherit the real

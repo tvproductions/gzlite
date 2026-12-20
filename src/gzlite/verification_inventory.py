@@ -92,15 +92,20 @@ def _inventory_mode(root: Path, relative: Path, item: Path) -> int | None:
     return 0 if alias else mode
 
 
-def _walk(root: Path, directory: Path = Path(".")):
+def _walk(root: Path, directory: Path = Path("."), *, allow_member_environments: bool = False):
     for item in sorted((root / directory).iterdir()):
         relative = directory / item.name
         mode = _inventory_mode(root, relative, item)
         if mode is None:
             continue
         if stat.S_ISDIR(mode):
-            if relative != Path(".venv"):
-                yield from _walk(root, relative)
+            managed_environment = relative == Path(".venv") or (
+                allow_member_environments and relative.name == ".venv"
+            )
+            if not managed_environment:
+                yield from _walk(
+                    root, relative, allow_member_environments=allow_member_environments
+                )
             elif not _managed_environment(item):
                 raise ValueError(f"unrecognized managed environment: {relative.as_posix()}")
         elif mode == 0 or not _generated_file(relative):
@@ -155,9 +160,9 @@ def _authored(root: Path, path: Path, mode: int, git_executables: set[Path]) -> 
     return not path.suffix and not _secret_path(path) and _shebang(root, path)
 
 
-def inventory_project(root: Path) -> ProjectInventory:
+def inventory_project(root: Path, *, allow_member_environments: bool = False) -> ProjectInventory:
     """Read entry metadata for the checkout and classify authored executables."""
-    items = tuple(_walk(root))
+    items = tuple(_walk(root, allow_member_environments=allow_member_environments))
     executables = _git_executables(root)
     return ProjectInventory(
         tuple(relative for relative, _mode in items),
