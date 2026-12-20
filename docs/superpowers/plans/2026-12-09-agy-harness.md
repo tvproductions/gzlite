@@ -71,11 +71,15 @@ the generated fragment mirror. The optional manifest lives in the adopter.
   entries, rollback to the prior exact-SHA paths, and the update runbook.
   Changes ship as opt-in guidance with platform-specific evidence. Record the
   probe commands, versions, paths, outcomes and UNKNOWNs in `docs/evidence/`.
-- [ ] Regenerate with `uv run --locked python tools/package_resources.py`,
+- [x] Regenerate with `uv run --locked python tools/package_resources.py`,
   confirm `uv run --locked python tools/package_resources.py --check` and
-  `uv run --locked gzlite validate`, and run the checkout gates for the
-  selected release. Existing host choices and native catalogs retain their
-  current interfaces.
+  `uv run --locked gzlite validate`.
+
+Release acceptance uses the full publisher checkout gate and hosted CI on
+the exact release commit. The local 0.30.0 candidate passed Ruff and ty.
+Unittest ran 586 cases with two platform skips and zero failures. The local
+release guard, wheel, source archive, isolated installed CLI and standalone
+X-Plane checks passed.
 
 ## Tier 2 — promotion and implementation boundary
 

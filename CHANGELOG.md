@@ -4,6 +4,20 @@ This file records shipped changes. See the [roadmap](ROADMAP.md) for future
 milestones and the [release policy](docs/versioning.md#roadmap-and-changelog)
 for entry requirements.
 
+## 0.30.0 — December 20, 2026
+
+### Added
+
+- Document opt-in Antigravity CLI workspace discovery on macOS ARM64. Stage
+  the adopter’s exact Superpowers and gz-skills revisions, verify effective
+  skill sources, and roll back the workspace manifest entries independently.
+
+### Changed
+
+- Include the exact published v0.29.0 template snapshot for reviewed updates.
+
+[Scope and verification](docs/superpowers/plans/2026-12-09-agy-harness.md#selected-documentation-work)
+
 ## 0.29.0 — December 20, 2026
 
 ### Added
