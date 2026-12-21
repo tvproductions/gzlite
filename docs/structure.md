@@ -103,10 +103,12 @@ The project settings suppress alternate sources, including the inherited
 `gz-skills@superpowers-backplane` activation in Codex, and keep Backplane
 disabled. User defaults and unrelated projects retain their settings.
 
-Codex selects the published 0.20.0 catalog at
-`f96c1af578ea826b1eb9cb60d5d136af9e44d00f`. Claude selects the published
-0.16.0 catalog at `887d5363f44fbb33043138f9a5c347e6b5829705`. Both published
-catalogs select SP 7.0.2 and gz-skills 0.15.1, with Backplane 0.4.0 disabled.
+Codex and Claude select the published 0.31.0 catalog at
+`5d28ee37ea3d1aa06ee041713977ebcc42c5c7d6`. Both published catalogs
+select SP 7.1.0 and gz-skills 0.16.4, with Backplane 0.4.0 disabled.
+The 0.31.0 cutover was approved on machine-1 qualification evidence on
+December 21, 2026; a second independent machine qualification remains
+outstanding. See the [qualification record](../evidence/2026-12-21-publisher-binding-qualification.md).
 The [development bundle](../bundle.json) and [OpenCode source pin](../opencode.json)
 declare the current component sources. Verify native discovery for the selected
 catalog separately.
@@ -150,7 +152,7 @@ Refresh only that existing snapshot once. Preserve pins and enablement.
 For the publisher's current selection use
 
 ```bash
-codex plugin marketplace upgrade gzlite-0-20-0 --json
+codex plugin marketplace upgrade gzlite-0-31-0 --json
 codex plugin marketplace list --json
 ```
 
@@ -160,10 +162,10 @@ current session still omits a verified skill, read its project-selected
 report the exact failure and use the documented fallback.
 
 [Checkout-local activation](adoption.md#checkout-local-codex-activation)
-requires explicit opt-in. Keep this publisher on the tracked binding until
-two independent machines pass [qualification](superpowers/specs/2026-12-13-codex-local-activation-design.md#acceptance)
-and the maintainer approves a coordinated cutover with recovery on every
-checkout. [ADR-0016](decisions/ADR-0016-001-separate-codex-activation-from-git.md)
+requires explicit opt-in. Keep this publisher on the tracked binding.
+The 0.31.0 cutover was approved on machine-1 qualification evidence;
+second-machine [qualification](superpowers/specs/2026-12-13-codex-local-activation-design.md#acceptance)
+remains outstanding. [ADR-0016](decisions/ADR-0016-001-separate-codex-activation-from-git.md)
 
 Native runtime resolution can materialize the configured plugins in its shared
 download cache while registration and activation stay project-owned. Follow
