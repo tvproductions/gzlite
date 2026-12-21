@@ -729,6 +729,21 @@ class VerificationCliTests(VerificationProject):
         (self.root / ".venv").symlink_to(self.root, target_is_directory=True)
         self.assert_blocked(".venv")
 
+    def test_superpowers_tool_state_is_not_project_input(self):
+        try:
+            checkout = self.write(".superpowers/sdd/run/checkout/README.md", "# Nested\n")
+            checkout.parent.joinpath(".agents/skills").mkdir(parents=True)
+            checkout.parent.joinpath(".agents/skills/link").symlink_to(checkout)
+        except OSError as error:
+            self.skipTest(f"symlinks unavailable: {error.__class__.__name__}")
+        result = self.verify()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        import shutil
+
+        shutil.rmtree(self.root / ".superpowers")
+        (self.root / ".superpowers").symlink_to(self.root, target_is_directory=True)
+        self.assert_blocked(".superpowers")
+
     @unittest.skipIf(os.name == "nt", "requires POSIX file modes")
     def test_unreadable_path_fails(self):
         path = self.write("unreadable.txt", "example")

@@ -85,7 +85,9 @@ def _inventory_mode(root: Path, relative: Path, item: Path) -> int | None:
     alias = _skill_alias(root, relative, mode)
     if not alias and not (stat.S_ISDIR(mode) or stat.S_ISREG(mode)):
         raise ValueError(f"unsupported linked or non-regular input: {relative.as_posix()}")
-    if relative == Path(".git"):
+    if relative in (Path(".git"), Path(".superpowers")):
+        # Tool-owned state (VCS metadata, Superpowers scratch checkouts),
+        # not authored project input. A linked entry still fails above.
         return None
     if not stat.S_ISREG(mode) or relative.suffix.casefold() not in _OPAQUE_REFERENCES:
         _verification_path(root, relative)
