@@ -92,15 +92,12 @@ Keep Astral settings in the root `pyproject.toml`, including workspaces.
 
 ## Decisions and release scope
 
-Keep feature behavior and acceptance in its requirements or design. Reuse
-applicable approved `docs/decisions/` entries. Use the
-[ADR policy](docs/engineering/architectural-decisions.md) in both lanes when
-delivery requires a consequential choice about ownership, interfaces, persistence,
-trust or operation. When that choice requires a new or replacement decision,
-obtain separate explicit approval of the exact edition before dependent
-implementation. Continue independent authorized work.
-Keep approval evidence and edition history with the ADR. General spec, plan,
-test or release assent does not approve an ADR. Use the selected gz-skills
+Follow the [ADR policy](docs/engineering/architectural-decisions.md) and reuse
+approved `docs/decisions/` entries. Write an ADR only for an architecture
+decision that meets the gz-skills rule. Record everything else in its own home.
+Obtain separate explicit approval of the exact edition before work that depends
+on it. Continue other authorized work.
+Keep approval evidence and edition history with the ADR. Use the selected gz-skills
 procedure/template under the [exact-source qualification](docs/evidence/2026-11-15-adr-combination.md).
 
 At requirements intake, planning and closeout, execute the
