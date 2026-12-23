@@ -147,10 +147,11 @@ lifecycle.
 
 Write an ADR only for an architecture decision that meets the gz-skills rule in
 the [identified ADR policy]({{ADR_POLICY_WORKING_SOURCE}}). Record everything
-else in its own home. An approved requirement, criterion or plan is enough to
-start work. Only work that depends on an unapproved architecture decision waits
-for separate explicit human approval of its exact edition. Keep the project's
-ADR collection, approval evidence and edition history. Preserve the policy's
+else in its own home. An approved requirement, criterion or plan does not
+wait for an ADR. The project's other approvals still apply. Only work that
+depends on an unapproved architecture decision waits for separate explicit human
+approval of its exact edition. Keep the project's ADR collection, approval
+evidence and edition history. Preserve the policy's
 [immutable canonical source]({{ADR_POLICY_CANONICAL_URL}}) and the version, full
 SHA, content hash and link/local choice in `.gzlite/bundle.lock.json`.
 Honor the working copy, preserve local adaptations and report source conflicts.

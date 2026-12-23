@@ -21,9 +21,10 @@ The installed gz-skills skill governs; the link is for reference.
 [GZKit section 13](https://github.com/tvproductions/gzkit/blob/main/docs/governance/ieee/requirements-model.md#13-the-taxonomy-the-one-home-w14)
 gives the meanings of ADR and ASR.
 
-An approved requirement, criterion or plan is enough to start work. Only work
-that depends on an unapproved architecture decision waits for that decision.
-Cite an approved decision that already covers the work.
+An approved requirement, criterion or plan does not wait for an ADR. The
+project's other approvals still apply. Only work that depends on an
+unapproved architecture decision waits for that decision. Cite an approved
+decision that already covers the work.
 
 Obtain separate explicit human approval of the ADR's identified edition before
 dependent implementation. A design, plan, green test or release approval does
