@@ -35,7 +35,7 @@ still owns the model and deployment behavior.
   plans. Verify the corrected behavior at the affected boundary.
 - Use Superpowers design when an unresolved choice would change what gets built,
   such as product behavior, a public interface, or a consequential implementation
-  decision. Apply the ADR policy where required. If such a choice surfaces during
+  decision. If such a choice surfaces during
   maintenance or a correction, pause the dependent work and continue independent
   authorized work.
 

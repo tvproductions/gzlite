@@ -67,10 +67,9 @@ starter supplies the outer loop, SP the inner development loop, and gz-skills
 supplemental engineering disciplines. Preserve project authority and carry this
 model into the project's linked instructions. This document guides adoption;
 upstream workflows retain their owners.
-For the mandatory ADR practice introduced in 0.10.0, read the
+For ADRs, read the
 [architectural-decision policy](engineering/architectural-decisions.md) and
 [policy access/reconciliation guide](adoption.md#architectural-decision-policy-access).
-Bind both lanes to recognition, reuse, exact-edition approval and alignment.
 Keep suitable existing decision collections and actual approval history. Select
 an immutable source link, a repository-local policy copy, or both; preserve that
 choice and its provenance. Helper configuration does not establish portable ADR

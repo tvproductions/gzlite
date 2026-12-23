@@ -145,19 +145,19 @@ disabled pending readiness and explicit adoption, report that gap, and preserve
 existing planning and handoff authority without creating a ledger or gzkit
 lifecycle.
 
-During design, execution and review in either lane, follow the
-[identified ADR policy]({{ADR_POLICY_WORKING_SOURCE}}). Preserve its
+Write an ADR only for an architecture decision that meets the gz-skills rule in
+the [identified ADR policy]({{ADR_POLICY_WORKING_SOURCE}}). Record everything
+else in its own home. An approved requirement, criterion or plan is enough to
+start work. Only work that depends on an unapproved architecture decision waits
+for separate explicit human approval of its exact edition. Keep the project's
+ADR collection, approval evidence and edition history. Preserve the policy's
 [immutable canonical source]({{ADR_POLICY_CANONICAL_URL}}) and the version, full
 SHA, content hash and link/local choice in `.gzlite/bundle.lock.json`.
-Honor the selected working copy, preserve local adaptations and report source
-conflicts. Identify and retain the project's existing ADR collection and reuse
-approved entries. Obtain separate explicit human approval of the exact new or
-replacement edition before dependent implementation. Continue independent
-authorized work. Keep approval evidence and edition history with the ADR.
-General spec, plan, test or release approval does not approve an ADR. Use the
-selected gz-skills `gzs-architectural-decisions` procedure only after verifying
-its source and actual discovery. Follow `docs/adoption.md#architectural-decision-policy-access`
-during ADR policy adoption or reconciliation.
+Honor the working copy, preserve local adaptations and report source conflicts.
+Use the selected gz-skills `gzs-architectural-decisions` procedure only after
+verifying its source and actual discovery. Follow
+`docs/adoption.md#architectural-decision-policy-access` during ADR policy
+adoption or reconciliation.
 
 Install and activate only at repository/project scope. Keep installation,
 version updates and activation separate. Preserve user defaults and installs,

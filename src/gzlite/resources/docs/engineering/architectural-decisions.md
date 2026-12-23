@@ -14,26 +14,21 @@ qualify exact reviewed component combinations; keep independent versions/release
 
 ## Recognize, reuse and align
 
-During design, implementation and review, inspect applicable decisions and
-accepted constraints before introducing consequential choices about ownership,
-dependencies, interfaces, persistence, recovery, trust, deployment or operation.
-Reuse applicable approved decisions and cite them; do not demand another ADR or
-approval for routine work within their scope.
+Write an ADR only for an architecture decision that meets the
+[gz-skills rule](https://github.com/tvproductions/gz-skills/blob/main/skills/gzs-architectural-decisions/SKILL.md#when-to-write-an-adr).
+Record everything else in its own home.
+The installed gz-skills skill governs; the link is for reference.
+[GZKit section 13](https://github.com/tvproductions/gzkit/blob/main/docs/governance/ieee/requirements-model.md#13-the-taxonomy-the-one-home-w14)
+gives the meanings of ADR and ASR.
 
-Keep features, defaults and acceptance criteria in their governing requirements
-or design. Use an ADR for a consequential choice about how to deliver that
-behavior. In implementation plans, cite the governing requirements or design
-for behavior and acceptance, and cite ADRs for architectural constraints. Reuse
-existing records for small changes. When a requirement changes, recheck the
-approved constraints and update the acceptance criteria in the owning record.
+An approved requirement, criterion or plan is enough to start work. Only work
+that depends on an unapproved architecture decision waits for that decision.
+Cite an approved decision that already covers the work.
 
-For a new, conflicting or materially replacement choice, explain the choice,
-credible alternatives, consequences and material uncertainty. Draft the ADR and
-obtain separate explicit human approval of its identified edition before
+Obtain separate explicit human approval of the ADR's identified edition before
 dependent implementation. A design, plan, green test or release approval does
-not substitute. Pause only dependent work, including for choices discovered
-mid-implementation; continue independent authorized work. Surface conflicting
-authorities rather than selecting an undocumented winner.
+not substitute. Surface conflicting authorities rather than selecting an
+undocumented winner.
 
 Recover existing justification first. Investigate important gaps proportionately;
 require neither a new research artifact nor external precedent for every ADR.
