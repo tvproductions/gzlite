@@ -4,6 +4,29 @@ This file records shipped changes. See the [roadmap](ROADMAP.md) for future
 milestones and the [release policy](docs/versioning.md#roadmap-and-changelog)
 for entry requirements.
 
+## 0.31.1 — December 24, 2026
+
+### Fixed
+
+- Let approved requirements and plans proceed while a new architecture
+  decision awaits approval. Only work that depends on that decision waits.
+  The bundle selects [gz-skills v0.17.0](https://github.com/tvproductions/gz-skills/releases/tag/v0.17.0)
+  to apply the same rule during routing and review.
+- Keep Superpowers scratch checkouts under `.superpowers/` out of the
+  verification inventory. The verifier still rejects linked entries.
+- Prevent duplicate Superpowers discovery in the publisher when Codex
+  inherits the legacy marketplace. [Publisher recovery](docs/structure.md#native-development-skills)
+
+### Changed
+
+- Pin unittest-parallel 1.9.0 for the verification extra and development
+  environments. The supported Python families and suite selection stay the same.
+- Include the published v0.31.0 snapshot for reviewed updates. Existing
+  adopters can preview the component and instruction changes before applying
+  them. [Update procedure](docs/updating.md#canonical-sequence)
+
+[Scope, verification and host limits](docs/evidence/2026-12-24-dependency-maintenance.md)
+
 ## 0.31.0 — December 20, 2026
 
 ### Added
