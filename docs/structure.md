@@ -99,9 +99,10 @@ ordinary documentation, not another skill or a qualification receipt.
 This starter uses the upstream development workflows through its checked-in
 `.codex/config.toml`, `.claude/settings.json` and `opencode.json`. The trusted
 Codex and Claude project settings enable gzlite, Superpowers and gz-skills.
-The project settings suppress alternate sources, including the inherited
-`gz-skills@superpowers-backplane` activation in Codex, and keep Backplane
-disabled. User defaults and unrelated projects retain their settings.
+The project settings suppress alternate sources and keep Backplane disabled.
+In Codex, the checkout disables inherited `superpowers@skills-first-starter`
+and `gz-skills@superpowers-backplane` activations. User defaults and unrelated
+projects retain their settings.
 
 Codex and Claude select the published 0.31.0 catalog at
 `5d28ee37ea3d1aa06ee041713977ebcc42c5c7d6`. Both published catalogs
@@ -112,10 +113,14 @@ outstanding. See the [qualification record](../evidence/2026-12-21-publisher-bin
 The [development bundle](../bundle.json) and [OpenCode source pin](../opencode.json)
 declare the current component sources. Verify native discovery for the selected
 catalog separately.
-On December 9, 2026, fresh Codex CLI 0.175.0 found 37 enabled
-skills from the pinned catalog at the checkout root and in `src/`, including
-one `gzlite:gzl-update`. The outside control stayed unchanged.
-[Published catalog verification](evidence/2026-12-09-codex-0.20.0-catalog.md#publisher-rebind-after-dependency-maintenance)
+
+On December 24, 2026, Codex CLI 0.180.0 on Windows loaded both Superpowers
+7.1.0 and an inherited 7.0.2 in this checkout. After the project override,
+fresh `skills/list` calls at the root and in `src/` found all 37 skills from
+`gzlite-0-31-0`, including one `gzlite:gzl-update` and one
+`superpowers:using-superpowers`. The outside control retained its 52 skills,
+including Superpowers 7.0.2, and the user configuration checksum matched.
+
 The [November 19 evaluation](evidence/2026-11-19-instruction-discipline-evaluation.md)
 records actual duplicate Superpowers discovery, project-only `localize` repair
 and fresh root/src/outside lookup controls on Codex CLI 0.170.0.
@@ -143,17 +148,18 @@ In a trusted checkout, inspect native state:
 
 ```bash
 codex plugin marketplace list --json
-codex plugin list --json
+codex plugin list --marketplace gzlite-0-31-0 --json
 ```
 
-If Codex reports a missing manifest, match the marketplace name, canonical
-source and full SHA in `.codex/config.toml` against the published tag.
-Refresh only that existing snapshot once. Preserve pins and enablement.
-For the publisher's current selection use
+If Codex reports a missing manifest or skills are missing or stale, match
+the marketplace name, canonical source and full SHA in `.codex/config.toml`
+against the published tag. Refreshing the standalone `gz-skills` marketplace
+updates its own cache. Refresh the project's selected GZ Lite snapshot once,
+preserving pins and enablement.
 
 ```bash
 codex plugin marketplace upgrade gzlite-0-31-0 --json
-codex plugin marketplace list --json
+codex plugin list --marketplace gzlite-0-31-0 --json
 ```
 
 Verify fresh root and nested skill paths and the outside control. If the

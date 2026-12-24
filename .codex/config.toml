@@ -6,6 +6,9 @@ enabled = false
 [plugins."superpowers@superpowers-dev"]
 enabled = false
 
+[plugins."superpowers@skills-first-starter"]
+enabled = false
+
 [plugins."gz-skills@superpowers-backplane"]
 enabled = false
 
