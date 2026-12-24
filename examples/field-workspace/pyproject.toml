@@ -25,7 +25,7 @@ dev = [
     "pre-commit==4.7.0",
     "ruff==0.17.8",
     "ty==1.5.0",
-    "unittest-parallel==1.8.6",
+    "unittest-parallel==1.9.0",
 ]
 hygiene = ["deptry==0.25.1"]
 

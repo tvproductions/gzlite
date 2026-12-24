@@ -9,7 +9,7 @@ license-files = ["LICENSE", "NOTICE"]
 dependencies = ["pydantic==2.14.4", "pydantic-settings==2.16.4"]
 
 [project.optional-dependencies]
-verification = ["pyyaml==6.0.5", "unittest-parallel==1.8.6"]
+verification = ["pyyaml==6.0.5", "unittest-parallel==1.9.0"]
 
 [project.scripts]
 gzl = "gzlite.cli:main"
@@ -55,7 +55,7 @@ dev = [
     "ruff==0.17.8",
     "ty==1.5.0",
     "pre-commit==4.7.0",
-    "unittest-parallel==1.8.6",
+    "unittest-parallel==1.9.0",
 ]
 hygiene = [
     "bandit==1.9.4",
