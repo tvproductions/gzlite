@@ -29,7 +29,9 @@ class SettingsDocumentTests(unittest.TestCase):
 
     def test_publisher_validates_file_before_applying_overrides(self):
         self.file.write_text('{"schema_version":1,"repository":"fixture-file"}', encoding="utf-8")
-        with mock.patch.dict(os.environ, {"GZLITE_CONFIG": str(self.file)}, clear=True):
+        profile = str(self.file.parent)
+        environment = {"GZLITE_CONFIG": str(self.file), "USERPROFILE": profile, "HOME": profile}
+        with mock.patch.dict(os.environ, environment, clear=True):
             self.assertEqual(publisher_settings().repository, "fixture-file")
             with mock.patch.dict(os.environ, GZLITE_VENDOR_REPOSITORY="fixture-environment"):
                 self.assertEqual(publisher_settings().repository, "fixture-environment")

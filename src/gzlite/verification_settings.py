@@ -33,7 +33,10 @@ def settings_selection(metadata: dict[str, Any]) -> dict[str, Any]:
         raise ValueError(
             "pyproject.toml: declare only one of tool.gzlite.verify or tool.gz-starter.verify"
         )
-    return project_table(current if "verify" in current else legacy, "verify").copy()
+    selection = project_table(current if "verify" in current else legacy, "verify").copy()
+    if "runtime_settings" in selection and "verify" in legacy:
+        raise ValueError("declare runtime_settings in [tool.gzlite.verify]")
+    return selection
 
 
 def _checkout_file(raw: object, name: str, paths: set[Path]) -> Path:
@@ -45,7 +48,17 @@ def _checkout_file(raw: object, name: str, paths: set[Path]) -> Path:
     return match
 
 
-def check_settings_file(root: Path, settings: dict[str, Any], paths: set[Path]) -> SettingsCheck:
+def check_settings_file(
+    root: Path, settings: dict[str, Any], paths: set[Path]
+) -> SettingsCheck | None:
+    """Consume settings declarations before interpreting the remaining test options."""
+    if "runtime_settings" in settings:
+        if settings.pop("runtime_settings") != "none":
+            raise ValueError('tool.gzlite.verify.runtime_settings: expected "none"')
+        conflicts = settings.keys() & {"settings_check", "settings_file", "settings_package"}
+        if conflicts:
+            raise ValueError("runtime_settings conflicts with " + ", ".join(sorted(conflicts)))
+        return None
     file = _checkout_file(settings.pop("settings_file", "settings.json"), "settings.json", paths)
     read_settings_document(root / file)
     owner = _checkout_file(
@@ -143,6 +156,17 @@ def check_settings_loader(root: Path, check: SettingsCheck) -> None:
         raise ValueError("settings_check: locked worker did not confirm settings conformance")
 
 
+def verify_settings_boundary(root: Path, check: SettingsCheck | None, *, implemented: bool) -> None:
+    """Report the same settings outcome in both verification commands."""
+    if check is None:
+        print("settings not applicable")
+    elif implemented:
+        check_settings_loader(root, check)
+        print("settings PASS; application loader reached")
+    else:
+        print("settings file PASS; application loader pending implementation")
+
+
 def verify_settings_project(project: Path) -> int:
     """Run the same settings gate for adopters using other test workflows."""
     try:
@@ -154,11 +178,10 @@ def verify_settings_project(project: Path) -> int:
         paths = set(inventory.paths)
         metadata = read_toml(root, Path("pyproject.toml"))
         check = check_settings_file(root, settings_selection(metadata), paths)
-        if inventory.triggers or entry_points(project_table(metadata, "project"), paths):
-            check_settings_loader(root, check)
-            print("settings PASS; application loader reached")
-        else:
-            print("settings file PASS; application loader pending implementation")
+        implemented = bool(
+            inventory.triggers or entry_points(project_table(metadata, "project"), paths)
+        )
+        verify_settings_boundary(root, check, implemented=implemented)
         return 0
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         print(f"settings verification blocked: {error}", file=sys.stderr)

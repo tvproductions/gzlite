@@ -31,9 +31,44 @@ schema, loading boundary, permissions, startup/reload and upgrade preservation.
 Libraries and plugins identify the configuring consumer or host that loads
 the required file and supplies validated values.
 
+## Projects without runtime settings
+
+If the entire Python project has no operator-managed runtime settings, declare
+that in the root `pyproject.toml`. For example, a scoring library and its CLI
+may take all their inputs as function arguments and per-invocation flags.
+
+```toml
+[tool.gzlite.verify]
+runtime_settings = "none"
+```
+
+First update the verifier in the development lock, hooks and CI together.
+The declaration is planned for 0.32.0. The published 0.31.1 verifier still
+requires the file even after a template update. Once the verifier supports
+the declaration, check the result at the checkout root.
+
+```console
+$ gzl runtime-settings verify --project .
+settings not applicable
+```
+
+Run `gzl verify --project .` for full single-project verification. It reports
+the same settings result and still checks the lock, project files and required
+tests. Both commands reject any other value and any combination with
+`settings_file`, `settings_package` or `settings_check`. A declaration under
+the legacy `[tool.gz-starter.verify]` table fails. Without the declaration
+the [ordinary checks](#required-typed-settings-boundary) apply from bootstrap.
+
+Review the claim against the project's inputs. A library or plugin that
+receives validated settings from its host has a configuring consumer. A
+workspace with any configuring member needs the ordinary gate. Remove the
+declaration when adding the first setting and verify the real loader in that
+change. The publisher always validates its own configuration.
+[ADR-0022 edition 1](decisions/ADR-0022-001-declare-absence-of-runtime-settings.md)
+
 ## Required typed settings boundary
 
-Every adopter and the publisher MUST maintain a project-owned `BaseSettings`
+Every adopter with runtime settings and the publisher MUST maintain a project-owned `BaseSettings`
 model at the application or configuring consumer boundary. Declare and lock
 `pydantic-settings` with uv in the owning package. Read and validate settings
 once before application effects, then pass validated values to consumers. Keep
@@ -51,7 +86,7 @@ verification as an open acceptance item. See the
 [worked settings boundary](engineering/pydantic-settings-recipe.md).
 
 The checkout verification entry point is `gzl runtime-settings verify --project .`.
-`gzl verify --project .` includes the same gate. Both reject a missing, malformed
+`gzl verify --project .` includes the same gate. By default both reject a missing, malformed
 or unversioned `settings.json` even before implementation. After source appears,
 both require a direct, resolved `pydantic-settings` dependency and a declared
 check that reaches the product's loader.

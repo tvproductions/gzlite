@@ -223,8 +223,16 @@ the new selection until fresh discovery verifies it.
 
 ## Python baseline and configuration
 
-**Both lanes MUST use Pydantic Settings at the owning Python configuration
-boundary and load a real `settings.json`.** Declare and lock `pydantic-settings`
+If the whole project has no runtime settings, record that finding and declare
+`runtime_settings = "none"` in the root `[tool.gzlite.verify]` table. Omit
+`settings_check`, `settings_file` and `settings_package`. Confirm that
+`gzl runtime-settings verify --project .` reports `settings not applicable`.
+Run the full project test gate. Remove the declaration when adding the first
+setting. A project receiving validated settings from a host still has settings.
+See `docs/project-configuration.md#projects-without-runtime-settings` and ADR-0022.
+
+**Configuring projects in both lanes MUST use Pydantic Settings at the owning
+Python boundary and load a real `settings.json`.** Declare and lock `pydantic-settings`
 in the configuring package. Declare the actual `module:callable` loader as
 `tool.gzlite.verify.settings_check` when implementation begins. Run
 `uv run --locked gzl runtime-settings verify --project .` in the existing test

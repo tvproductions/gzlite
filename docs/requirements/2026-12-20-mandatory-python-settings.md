@@ -5,7 +5,14 @@ for the GZ Lite publisher and every Python adopter in both lanes. The requiremen
 supersedes the opt-in intent of [issue #15](https://github.com/tvproductions/gzlite/issues/15).
 [Approved architecture](../decisions/ADR-0020-001-require-typed-python-settings.md)
 
-1. Every project MUST identify the configuration owner for each deployed
+The December 28 [ADR-0022 exception](../decisions/ADR-0022-001-declare-absence-of-runtime-settings.md)
+limits requirements 1 and 7 for both adopter lanes. An adopter with no runtime
+settings may [declare that explicitly](../project-configuration.md#projects-without-runtime-settings).
+It must still identify its consumer, document the empty settings surface and
+run applicable product tests. The publisher and configuring adopters retain
+the full contract.
+
+1. Every configuring project MUST identify the configuration owner for each deployed
    artifact, inventory each supported setting and maintain a single typed
    application settings boundary using `pydantic-settings`. Declare and lock
    the dependency at the owning boundary. Libraries and embedded plugins must
@@ -36,7 +43,8 @@ supersedes the opt-in intent of [issue #15](https://github.com/tvproductions/gzl
    settings schema and validation in the CLI. Return structured success and
    a failing exit status for invalid settings so skills and scripts can use
    the same code path as people at a terminal.
-7. The publisher and every adopter SHALL load a real `settings.json`. A
+7. The publisher and every adopter except those covered by ADR-0022 SHALL
+   load a real `settings.json`. A
    missing or invalid file fails verification, including for a bare scaffold.
    After implementation, the gate must verify that the project's actual
    Pydantic Settings boundary accepts the file. Installing a dependency or

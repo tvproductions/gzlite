@@ -112,8 +112,8 @@ For current SP and gz-skills versions, follow
 The bundled pins are a reproducible baseline, not a promise to track latest.
 
 Adopters can add dependencies, extend configuration and select reviewed overrides.
-Use `pyproject.toml` or a project-owned `settings.json` for application settings;
-Python dependencies still belong in `pyproject.toml` with a project-owned lock.
+Keep operator-managed runtime settings in a project-owned `settings.json`.
+Keep Python dependencies in `pyproject.toml` with a project-owned lock.
 See [configuration and baseline maintenance](docs/project-configuration.md) for
 ownership, freshness review and the helper's current preservation limits.
 Adopters maintain the template, SP, SP-BP and gz-skills independently using
@@ -313,7 +313,9 @@ uv run --locked python tools/verify_distribution.py
 The full gate runs the suite once with locked `unittest-parallel`. The tool uses
 Pydantic Settings for its operator inputs. The publisher and both adopter lanes
 follow the [mandatory typed settings contract](docs/project-configuration.md#required-typed-settings-boundary).
-Verification fails without a valid `settings.json`. Run
+Verification requires a valid `settings.json` by default. Adopters with no
+runtime settings can [declare that explicitly](docs/project-configuration.md#projects-without-runtime-settings)
+and keep their ordinary product tests. Run
 `uv run --locked gzl runtime-settings verify --project .` to check the file and
 the declared application loader.
 Non-gzkit projects started from this

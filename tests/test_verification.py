@@ -168,6 +168,55 @@ class VerificationCliTests(VerificationProject):
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn("settings.json", result.stderr)
 
+    def test_no_runtime_settings_preserves_bootstrap_and_product_tests(self):
+        manifest = self.root / "pyproject.toml"
+        manifest.write_text(
+            PROJECT.replace(SETTINGS_DEPENDENCY, "")
+            + '\n[tool.gzlite.verify]\nruntime_settings = "none"\n',
+            encoding="utf-8",
+        )
+        (self.root / "settings.json").unlink()
+        lock = run(self.root, "uv", "lock")
+        self.assertEqual(lock.returncode, 0, lock.stderr)
+        self.assert_settings_inapplicable()
+        tests = self.root / "tests"
+        tests.mkdir()
+        product = tests / "test_product.py"
+        suite = "import unittest\n\nclass Product(unittest.TestCase):\n    def test_product(self): "
+        product.write_text(suite + "self.fail('product failure')\n", encoding="utf-8")
+        self.assert_blocked("product failure", "settings not applicable")
+        product.write_text(suite + "self.assertEqual(2 + 2, 4)\n", encoding="utf-8")
+        self.assert_settings_inapplicable()
+        manifest.write_text(PROJECT.replace(SETTINGS_DEPENDENCY, ""), encoding="utf-8")
+        self.assert_blocked("settings.json")
+
+    def assert_settings_inapplicable(self):
+        for command in (self.verify_settings, self.verify):
+            with self.subTest(command=command.__name__):
+                result = command()
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("settings not applicable", result.stdout)
+                self.assertNotIn("settings PASS", result.stdout)
+
+    def test_runtime_settings_rejects_invalid_values_and_conflicts_in_both_commands(self):
+        (self.root / "settings.json").unlink()
+        for declaration in (
+            '[tool.gz-starter.verify]\nruntime_settings = "none"',
+            '[tool.gzlite.verify]\nruntime_settings = "optional"',
+            "[tool.gzlite.verify]\nruntime_settings = false",
+            '[tool.gzlite.verify]\nruntime_settings = "none"\nsettings_check = "app:load"',
+            '[tool.gzlite.verify]\nruntime_settings = "none"\nsettings_file = "settings.json"',
+            '[tool.gzlite.verify]\nruntime_settings = "none"\nsettings_package = "pyproject.toml"',
+        ):
+            (self.root / "pyproject.toml").write_text(
+                PROJECT + "\n" + declaration + "\n", encoding="utf-8"
+            )
+            for command in (self.verify_settings, self.verify):
+                with self.subTest(declaration=declaration, command=command.__name__):
+                    result = command()
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn("runtime_settings", result.stderr)
+
     def verify_settings(self):
         return run(
             self.root,

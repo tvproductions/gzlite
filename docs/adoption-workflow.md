@@ -48,13 +48,14 @@ Both lanes MUST identify deployment/configuration ownership and follow the
 existing formats, environment names, paths, data and automation before a reviewed
 migration; preserve working settings and project authorities. Require actual
 consumer and installed-preservation evidence, recording unavailable host checks.
-Declare and lock Pydantic Settings at the configuring Python boundary. Run the
-source precedence, invalid-input, redaction and installed consumer checks in the
-[typed settings contract](project-configuration.md#required-typed-settings-boundary)
-before accepting either lane.
-Require the project's `settings.json` before bootstrap acceptance. Once
-implementation begins, register the actual loader in `tool.gzlite.verify` and
-run `gzl runtime-settings verify --project .` or the combined `gzl verify` gate.
+
+If the [entire project has no runtime settings](project-configuration.md#projects-without-runtime-settings),
+review its declaration and confirm the settings result. Otherwise require
+`settings.json` at bootstrap, declare and lock Pydantic Settings at the
+configuring boundary and register the actual loader in `tool.gzlite.verify`
+when implementation begins. Exercise the [typed settings contract](project-configuration.md#required-typed-settings-boundary)
+before acceptance. In either case run `gzl runtime-settings verify --project .`
+alongside the project suite or use the combined `gzl verify` gate.
 
 For recurring updates and projects where the update skill is unavailable, use
 the [canonical template update procedure](updating.md).

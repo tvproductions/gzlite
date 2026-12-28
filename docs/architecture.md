@@ -22,8 +22,9 @@ Project-owned operational skills retain their domain responsibilities.
 
 GZ Lite commands enforce project requirements that have an executable check.
 Skills route work to those commands and carry their exit status into the review.
-The settings gate uses an adopter-owned loader as its input, so the project
-still owns the model and deployment behavior.
+Adopters [declare the absence of runtime settings](project-configuration.md#projects-without-runtime-settings)
+in project metadata. Configuring projects supply their own loader to the
+settings gate and retain ownership of the model and deployment behavior.
 
 ### Choose the workflow that owns the request
 

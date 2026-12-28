@@ -2,7 +2,8 @@
 
 Apply in both adopter lanes under [ADR-0002 edition 2](../decisions/ADR-0002-002-runtime-configuration-boundary.md)
 and [ADR-0020 edition 1](../decisions/ADR-0020-001-require-typed-python-settings.md).
-Follow the mandatory [typed settings boundary](../project-configuration.md#required-typed-settings-boundary).
+Follow the [typed settings boundary](../project-configuration.md#required-typed-settings-boundary)
+when the project has runtime settings.
 The remaining application foundations are strong
 agent defaults with actionable warnings and informed human departures. Existing
 mandatory engineering requirements and approved decisions keep their authority;
@@ -149,8 +150,10 @@ Use invented data in tests and evidence. Missing host/native evidence is UNKNOWN
 
 ## Starter internal use and evidence ownership
 
-The starter is a configuration/adoption CLI, with no application runtime settings
-consumer; it therefore adds no unused settings.json. bundle/catalogs and packaged
+The publisher validates its own operator inputs with the
+[packaged settings file](../project-configuration.md#required-typed-settings-boundary).
+Only adopters with an [empty runtime settings surface](../project-configuration.md#projects-without-runtime-settings)
+may explicitly skip the adopter settings checks. The bundle, catalogs and packaged
 resources are immutable desired composition; adopter files and inherited native
 settings have their existing schemas. cli.py owns preview, validation, provenance,
 configuration orchestration and writes; native modules own host translation,

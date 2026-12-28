@@ -96,12 +96,14 @@ Exit `1` reports invalid artifacts, unsupported inputs or a failed required
 suite. Exit `2` identifies invalid CLI arguments. Review the printed trigger
 paths, discovery omissions and original unittest diagnostics.
 
-A docs/config-only checkout must still have a valid `settings.json`, project
+A docs/config-only checkout must still have project
 metadata, an exact Python pin, an up-to-date lock, centralized tool settings
-and an eligible unittest hook. Any authored source,
+and an eligible unittest hook. Require a valid `settings.json` unless the
+adopter [declares no runtime settings](../project-configuration.md#projects-without-runtime-settings).
+That declaration skips only the settings gate in both commands. Any authored source,
 executable tooling or test asset makes the adopter suite applicable. This
 includes ignored and untracked files. Keep the hook unchanged across the
-transition. The implemented verifier also runs the declared Pydantic settings
+transition. For configuring projects the verifier also runs the declared Pydantic settings
 loader against the selected file and checks that the loader rejects a missing
 file. For adopters keeping their own suite, run
 `uv run --locked gzl runtime-settings verify --project .` in that same gate.

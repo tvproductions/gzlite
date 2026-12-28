@@ -21,8 +21,8 @@ from gzlite.verification_artifacts import (
 from gzlite.verification_inventory import inventory_project
 from gzlite.verification_settings import (
     check_settings_file,
-    check_settings_loader,
     settings_selection,
+    verify_settings_boundary,
 )
 from gzlite.verification_unittest import (
     DiscoverySelection,
@@ -184,13 +184,12 @@ def verify_project(project: Path, *, changed: tuple[Path, ...] | None = None) ->
             print(f"  fixture manifest: {path.as_posix()}", flush=True)
         for path in sorted(archived_markdown):
             print(f"  archived Markdown: {path.as_posix()}", flush=True)
+        verify_settings_boundary(root, settings_check, implemented=bool(triggers))
         if triggers:
             print(
                 "behavior required: " + ", ".join(path.as_posix() for path in sorted(triggers)),
                 flush=True,
             )
-            check_settings_loader(root, settings_check)
-            print("settings PASS; application loader reached")
             return run_adopter_tests(
                 root,
                 selection,
