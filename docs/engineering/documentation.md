@@ -87,7 +87,8 @@ reports/2026-01.html: 31 readings
 ````
 
 `docs/manpages/index.md` lists every manpage with one line on what the command does, and
-holds what is true of all of them, such as shared options and exit codes. When a command is
+holds what is true of all of them, such as shared options and exit codes. Link only manpages
+from its own folder there. When a command is
 renamed or removed, move or delete its manpage in the same change.
 
 These are Markdown pages. Installed `man` pages are optional.
@@ -99,6 +100,8 @@ own argparse parser, so GZ Lite needs to know nothing about it. `gzlite verify` 
 with the rest of the suite.
 
 ```python
+from __future__ import annotations
+
 import argparse
 import re
 import unittest
@@ -143,6 +146,10 @@ def listed(text: str) -> set[str]:
     return set(re.findall(r"^\| `([^`]+)`", text, re.M))
 
 
+def sections(page: str) -> dict[str, str]:
+    return dict(re.findall(r"^## ([^\n]+)\n(.*?)(?=^## |\Z)", page, re.S | re.M))
+
+
 class ManpageTests(unittest.TestCase):
     def setUp(self) -> None:
         root = build_parser()
@@ -157,22 +164,21 @@ class ManpageTests(unittest.TestCase):
 
     def test_every_command_has_a_manpage_and_none_is_left_over(self) -> None:
         files = {path.stem for path in MANPAGES.glob("*.md")} - {"index"}
-        linked = set(re.findall(r"\]\(([\w.-]+)\.md\)", self.index))
+        linked = set(re.findall(r"\]\((?:\./)?([\w.-]+)\.md(?:#[^)]*)?\)", self.index))
         self.assertTrue(self.pages)
         self.assertEqual(files, set(self.pages))
         self.assertEqual(linked, set(self.pages))
 
-    def test_the_index_explains_shared_options(self) -> None:
-        self.assertEqual(self.shared - listed(self.index), set())
+    def test_the_index_explains_shared_options_and_no_others(self) -> None:
+        self.assertEqual(listed(sections(self.index).get("Shared options", "")), self.shared)
 
     def test_each_manpage_agrees_with_its_command(self) -> None:
         for name, (command, parser) in self.pages.items():
             with self.subTest(command=command):
                 page = (MANPAGES / f"{name}.md").read_text(encoding="utf-8")
-                found = re.findall(r"^## ([^\n]+)\n(.*?)(?=^## |\Z)", page, re.S | re.M)
+                parts = sections(page)
                 self.assertTrue(page.startswith(f"# {command}\n"))
-                self.assertEqual([heading for heading, _ in found], HEADINGS)
-                parts = dict(found)
+                self.assertEqual(list(parts), HEADINGS)
                 self.assertEqual(listed(parts["Options"]), typed(parser))
                 self.assertIn(f"$ {command}", parts["Examples"])
 ```
@@ -182,8 +188,9 @@ It needs three things from the project:
 - **Mark each group that does nothing alone** with `add_subparsers(required=True)`, as argparse
   leaves it optional by default. A command that also has subcommands then counts as a
   command and gets a manpage of its own.
-- **List shared options in the index,** in a table like a manpage's. These are the options of
-  the program or of a group, such as `--version` or a `--verbose` before the subcommand.
+- **List shared options in the index,** under `## Shared options`, in a table like a manpage's.
+  These are the options of the program or of a group, such as `--version` or a `--verbose`
+  before the subcommand. A program without any needs no such heading.
 - **Name a program without subcommands** after itself: `example-suite` is in
   `docs/manpages/example-suite.md`.
 
