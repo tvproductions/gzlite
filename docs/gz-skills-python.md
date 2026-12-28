@@ -10,20 +10,21 @@ it is not another skill or an implementation of their discovery/workflow logic.
 ## Current checkout selection
 
 The [development bundle](../bundle.json) and both catalogs select gz-skills
-v0.17.0 at `c0ea24b8c21627cdbe87d011f99d03a4a42ce698`.
+v0.17.1 at `5d0259cb12f13bad8dc31951e9e3b68cf0aa562e`.
 gz-skills supplies 21 skills, including `gzs-architectural-decisions` and its template.
 The publisher's [native bindings](structure.md#native-development-skills)
 select the published GZ Lite catalog separately.
 The renamed pattern and cross-platform skills keep Python-specific instructions
 in their `references/python.md` files. Use `gzlite portability` for the
 deterministic Python portability check.
-The [companion release](https://github.com/tvproductions/gz-skills/releases/tag/v0.17.0)
-aligns the router and ADR skill on when to write an architectural decision.
+The [companion release](https://github.com/tvproductions/gz-skills/releases/tag/v0.17.1)
+applies the consuming project's version policy during dependency updates and
+checks release eligibility before editing release files.
 The starter's [ADR policy](engineering/architectural-decisions.md) supplies project
 requirements. Portable procedures stay language/tool agnostic; Python choices
 remain project-owned. See [exact-source qualification](evidence/2026-11-15-adr-combination.md).
-The [maintenance record](evidence/2026-12-24-dependency-maintenance.md)
-documents the selected sources and Codex discovery checks.
+The [maintenance record](evidence/2026-12-28-publisher-maintenance.md)
+distinguishes the development pins from the published catalog used for Codex discovery.
 Historical receipts below retain their original version and platform scope.
 
 ## Workflow selection
@@ -90,7 +91,7 @@ is distinct from fresh-session workflow execution and combined stack readiness.
 The release adds no comprehensive version-audit skill and preserves existing
 workflow scope and authorization boundaries. Adopter updates remain explicit.
 
-Authoritative selected [Python workflow instructions](https://github.com/tvproductions/gz-skills/tree/c0ea24b8c21627cdbe87d011f99d03a4a42ce698/skills)
+Authoritative selected [Python workflow instructions](https://github.com/tvproductions/gz-skills/tree/5d0259cb12f13bad8dc31951e9e3b68cf0aa562e/skills)
 remain upstream-owned; this template supplies emphasis and policy bindings.
 
 ## Historical v0.6.0 inspection evidence

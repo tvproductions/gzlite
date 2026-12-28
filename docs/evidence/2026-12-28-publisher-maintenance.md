@@ -145,3 +145,37 @@ disabled from plain `src/` and outside. Start Claude at the repository root.
 The [previous qualification](2026-12-21-publisher-binding-qualification.md)
 documents the same directory behavior. Windows and Desktop checks for this
 selection remain open.
+
+## December 28 companion update
+
+The development [bundle](../../bundle.json), both marketplace files, their wheel
+copies and OpenCode advance gz-skills from 0.17.0 to
+[0.17.1](https://github.com/tvproductions/gz-skills/releases/tag/v0.17.1).
+The annotated tag peels to `5d0259cb12f13bad8dc31951e9e3b68cf0aa562e`.
+The [two workflow changes](https://github.com/tvproductions/gz-skills/compare/v0.17.0...v0.17.1)
+apply the consuming project's release eligibility rules. This refresh stays
+unreleased at GZ Lite 0.31.1. The [Go bundle](https://github.com/tvproductions/gzglite/blob/546979089b40a1452fdd2a54efd396a574793388/internal/bundle/payload/bundle.json)
+also pins immutable sources independently and still selects 0.17.0. The
+update preserves project activation and the disabled Backplane selection.
+
+All 85 names across the [publisher](../../uv.lock), [X-Plane](../../baselines/xplane/uv.lock)
+and [workspace](../../examples/field-workspace/uv.lock) locks, uv and uv_build
+matched PyPI. Managed Python 3.14.11 and 3.12.16 remain current in the selected
+families. The workflow pins for checkout 7.0.1, setup-uv 10.4.2 and Codex
+0.180.0 matched GitHub and npm. Superpowers 7.1.0 and Backplane 0.4.0 matched
+their release commits. Locked sync corrected stale environments. All three
+passed uv pip check, locked uv audit and pip-audit on hashed exports.
+
+On Windows, the tagged source passed the GZ Lite catalog check for all 21
+skills. Claude strict validation passed for the plugin and the development
+marketplace. Bundle validation, wheel resource parity, source and wheel builds,
+isolated installed CLI checks, standalone X-Plane checks and the workspace CLI
+passed. The embedded host remains unverified.
+
+The publisher's Codex and Claude settings still select the published 0.31.1
+marketplace with gz-skills 0.17.0. Fresh Windows Codex CLI discovery found 37
+selected skills at root and in `src/` and zero outside. Claude's installed
+plugin inventory showed 0.17.0 entries for other projects only. Project-local
+Claude discovery here and Windows installation of 0.17.1 remain unverified.
+The [upstream installation checks](https://github.com/tvproductions/gz-skills/blob/fd9f4982/docs/evidence/2026-12-28-0.17.1-release.md)
+used disposable macOS projects.
