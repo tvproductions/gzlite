@@ -4,20 +4,6 @@ This file records shipped changes. See the [roadmap](ROADMAP.md) for future
 milestones and the [release policy](docs/versioning.md#roadmap-and-changelog)
 for entry requirements.
 
-## 0.31.2 — December 28, 2026
-
-### Changed
-
-- Refresh the publisher's settings dependencies to annotated-types 0.9.0
-  and python-dotenv 1.2.5. Pin Cosmic Ray 8.10.0 for the publisher and
-  X-Plane baseline, and coverage 7.18.1 across all three locks and the
-  installed verification fixture. Existing Python support ranges still apply.
-- Select the published 0.31.1 catalog for Codex and Claude Code in the
-  publisher checkout. Start Claude Code at the checkout root for project
-  discovery. [Qualification and limits](docs/evidence/2026-12-28-publisher-maintenance.md)
-- Include the published 0.31.1 snapshot so adopters can preview managed
-  changes before applying the patch. [Update procedure](docs/updating.md#canonical-sequence)
-
 ## 0.31.1 — December 24, 2026
 
 ### Fixed

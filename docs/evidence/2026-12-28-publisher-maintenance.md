@@ -7,11 +7,10 @@ the publisher's older binding after the [publication handoff](../handoffs/2026-1
 The [published baseline](https://github.com/tvproductions/gzlite/releases/tag/v0.31.1)
 and peeled tag agree at `6c3109f1c37d4c7b87ddb792013d8d6f042a122d`.
 The [version decision](../versioning.md#required-version-decision-procedure)
-is **0.31.1 → 0.31.2** for compatible maintenance of the existing Python
-baselines and installed verification contract. Acceptance requires stable
-locks, exercised consumers and an installed distribution check. The publisher
-binding selects an existing release independently. Version mirrors stay at
-0.31.1 until release. No adopter migration or release is included.
+retains **0.31.1**. On December 28 the maintainer clarified that dependency
+updates alone do not warrant a patch. The publisher binding and routine
+history refresh introduce no independent defect correction or clarification.
+Carry this work into the next qualifying scope. No release target is selected.
 
 Reviewed GZ Go Lite's [parity map](https://github.com/tvproductions/gzglite/blob/48b78603fb619ee22e9432826cf1ff1e1bdf2df8/docs/feature-parity.md).
 Python tools and locks are tier-specific. The Go publisher owns its own
@@ -72,14 +71,13 @@ on the checked platform. The hashed exports covered every registry pin
 The settings loader, 15 settings tests, two workspace tests, standalone
 X-Plane check, 43 analyzer tests, cognitive check, catalog validation,
 resource parity and release integrity passed. The [same commit's CI](https://github.com/tvproductions/gzlite/actions/runs/52263097258)
-passed the full suite, build and installed checks. The pending patch scope
-and the host qualification limits below still apply.
+passed the full suite, build and installed checks. The host qualification
+limits below still apply.
 
-## 0.31.2 release review
+## Maintenance verification
 
-On December 28 the maintainer authorized commit and publication of 0.31.2.
-The patch includes the four upgrades above, the publisher cutover and the
-reviewed-update snapshot generated through the verified v0.31.1 tag.
+The local 0.31.2 candidate was withdrawn before tagging or publication.
+The reviewed-update snapshot was generated through the verified v0.31.1 tag.
 Regeneration added one snapshot. The repeat history check, 28 history tests
 and 68 update tests passed. Coverage 7.18.1 measured 40% across publisher
 lines and branches during the focused update run. Other commands need their
