@@ -50,6 +50,61 @@ excluding local packages) found no known vulnerabilities.
   The verifier change only updates the coverage fixture pin. X-Plane cognitive
   qualification remains deferred and its measurement unknown.
 
+## Update rerun on December 28
+
+At [123e8d0](https://github.com/tvproductions/gzlite/commit/123e8d05461e51daf28e2b13d5fbd1e666cc5ec0),
+all 85 registry and tool names across the three locks, build requirements and
+uv matched the latest stable [PyPI](https://pypi.org/) versions. The
+[Python index](https://www.python.org/ftp/python/) still supports the selected
+patches under the N-1 and embedded-host policies. Python 3.15.3 is the latest
+stable release. The [CI and component pins](2026-12-24-dependency-maintenance.md)
+matched the current releases and tag targets. The catalog cutover below
+supersedes that earlier record's development binding.
+
+After locked sync, all applicable registry versions matched their locks.
+The workspace selects colorama 0.4.6 only on Windows. Its upgrade dry run
+reported a change, but uv regenerated a byte-identical lock in both a copy
+and the checkout. All three `uv pip check` runs passed. Locked `uv audit`
+and `pip-audit --require-hashes --disable-pip` found no known vulnerabilities
+on the checked platform. The hashed exports covered every registry pin
+(83, 76 and 20 respectively), subject to platform markers.
+
+The settings loader, 15 settings tests, two workspace tests, standalone
+X-Plane check, 43 analyzer tests, cognitive check, catalog validation,
+resource parity and release integrity passed. The [same commit's CI](https://github.com/tvproductions/gzlite/actions/runs/52263097258)
+passed the full suite, build and installed checks. The pending patch scope
+and the host qualification limits below still apply.
+
+## 0.31.2 release review
+
+On December 28 the maintainer authorized commit and publication of 0.31.2.
+The patch includes the four upgrades above, the publisher cutover and the
+reviewed-update snapshot generated through the verified v0.31.1 tag.
+Regeneration added one snapshot. The repeat history check, 28 history tests
+and 68 update tests passed. Coverage 7.18.1 measured 40% across publisher
+lines and branches during the focused update run. Other commands need their
+own coverage evidence. The rollback baseline is v0.31.1.
+
+The [Go parity guide](https://github.com/tvproductions/gzglite/blob/546979089b40a1452fdd2a54efd396a574793388/docs/feature-parity.md)
+and Go 0.2.1 bundle confirm independent release ownership. The Python snapshot
+preserves the existing reviewed update inputs, output and failure behavior.
+Companion policy and component selections carry forward from the
+[December 24 review](2026-12-24-dependency-maintenance.md#exact-companion-review).
+
+On managed Python 3.14.11 the locked hygiene group checked `src tests tools`.
+Ruff C901 and Lizard passed at 20 across the reviewed scope. Lizard counted
+1,704 functions. The cognitive qualification and measurement passed at 15,
+consistent with the December 24 recovery from the December 14 failure.
+All 43 analyzer tests, deptry and the import contract passed. The Cosmic Ray
+control killed two mutants and left two alive.
+
+Bandit reported 246 low findings and one medium B506 on the workflow reader,
+which uses a SafeLoader subclass. Vulture flagged unused callback arguments
+required by the framework interfaces. Interrogate measured 59.2% in `src`
+and 34.1% across `src tests tools`, below 80%. The maintainer owns the
+documentation backlog and outstanding host checks at the next release review.
+Acceptance remains conditional.
+
 ## Publisher qualification and cutover
 
 Both published marketplaces select `gzlite-0-31-1` with gzlite 0.31.1,
