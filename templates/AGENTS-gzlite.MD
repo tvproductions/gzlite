@@ -95,9 +95,9 @@ option, exit code, setting, output or public name changes its documentation in
 the same commit or pull request. Do not defer it to a follow-up. Before writing
 or changing one, read `docs/engineering/documentation.md` in the reviewed starter.
 
-- Give every command a manpage, `docs/manpages/<area>-<action>.md`, with Usage,
-  Description, Options, Exit codes, Examples and See also. List it in
-  `docs/manpages/index.md`. Move or delete it with its command.
+- Give every command a manpage in `docs/manpages/`, named after its words, such as
+  `report-build.md`, with Usage, Description, Options, Exit codes, Examples and
+  See also. List it in `docs/manpages/index.md`. Move or delete it with its command.
 - Make `--help` stand alone: what the command does, its usage, every option in
   at most 80 characters and at least one example. Offer `--json` on reports.
 - Document each public Python name, each operator setting and each task that
