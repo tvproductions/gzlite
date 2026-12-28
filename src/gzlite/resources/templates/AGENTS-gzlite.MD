@@ -88,6 +88,31 @@ results once in existing records. Link to them from handoffs and follow
 `docs/engineering/verification-policy.md#record-decisions-and-evidence-once`
 when deciding whether a separate artifact is needed.
 
+## Documentation
+
+**Documentation is part of the change, in both lanes.** A change to a command,
+option, exit code, setting, output or public name changes its documentation in
+the same commit or pull request. Do not defer it to a follow-up. Before writing
+or changing one, read `docs/engineering/documentation.md` in the reviewed starter.
+
+- Give every command a manpage in `docs/manpages/`, named after its words, such as
+  `report-build.md`, with Usage, Description, Options, Exit codes, Examples and
+  See also. List it in `docs/manpages/index.md`. Move or delete it with its command.
+- Make `--help` stand alone: what the command does, its usage, every option in
+  at most 80 characters and at least one example. Offer `--json` on reports.
+- Document each public Python name, each operator setting and each task that
+  takes several steps. Keep the project's existing home for each fact.
+- Run every example and copy its output from that run, using invented data.
+  State limits and anything not tried on the page itself.
+- Compare the manpages with the program in the routine unittest suite, in both
+  directions. Fail on a missing manpage, option, example or index entry and on
+  a manpage without a command. Prove the check with deliberate failures.
+
+Apply this to each command that is added or changed. At adoption or the next
+reconciliation, inventory and write the missing manpages. Report the remainder
+as an open requirement with an owner and a revisit date. A command without its
+manpage is unfinished: report it before claiming the change complete.
+
 ## Roadmap, release scope and changelog
 
 Use `ROADMAP.md` for future outcomes and deliberate deferrals. Use Now, Next

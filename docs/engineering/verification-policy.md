@@ -9,7 +9,7 @@ unrelated repository history.
 
 | Change | Required local evidence |
 | --- | --- |
-| Human documentation or comments only | Review the diff and references; no new behavioral tests |
+| Human documentation or comments only | Review the diff and references; no new behavioral tests. Run the [manpage check](documentation.md#compare-the-manpages-with-the-program) when a manpage changes |
 | Bounded CSS, markup, labels or layout | Changed-file checks where applicable, relevant existing tests and invented rendered review at affected widths/formats |
 | Owning behavior | Owning seam tests; affected caller/compatibility checks when contracts change |
 | Shared interface or rule | Affected owners and consumers. Use the settled integration candidate for a broad check. |
