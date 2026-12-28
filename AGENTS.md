@@ -106,7 +106,11 @@ Use the existing release-scope authority for the published baseline, proposed
 target, governing work, completed/remaining/deferred scope, compatibility and
 acceptance evidence. PRDs guide majors, including a newly written PRD for
 1.0.0 and every other major. Selected work and requirements drive minors.
-Compatible fixes drive patches. Derive routine bumps, reuse a valid pending
+Compatible fixes drive patches. Dependency, tool, lockfile and publisher pin
+refreshes alone stay unreleased. Before assigning or reusing a patch, even
+when the maintainer names it, identify the existing commitment, the defect
+or clarification and the check that verifies the correction. Apply this
+check before editing release files or publishing. Reuse a valid pending
 target and require a finite first release. Missing required PRD, scope or
 version evidence blocks the applicable claim. Report baseline → target,
 governing work and verified mirrors.

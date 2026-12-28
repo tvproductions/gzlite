@@ -28,7 +28,7 @@ Maintainers can inspect lane selection, managed configuration, Python
 conformance, native discovery, and release eligibility in one read-only
 report backed by their existing records and profile schema. Accept the design
 when a fixture distinguishes missing, failed, stale and inapplicable evidence,
-an absent lane, and exceptions with an owner and revisit condition.
+an absent lane, and open departures with an owner and a revisit condition.
 Selecting 1.0.0 requires a new PRD and bounded release scope.
 [Strict-adoption design](docs/engineering/strict-adoption-design.md)
 
@@ -40,6 +40,11 @@ exclusions and measurable acceptance criteria. For a major, require the new
 version-specific PRD. Report applicable approved ADRs and exact-edition gaps
 for any new architectural decisions. Exercise negative cases for missing
 scope, unresolved requirements and a wrong ADR edition, plus a valid control.
+
+The [Parcel Count case and verifier results](docs/engineering/adopter-acceptance-case.md)
+show how to distinguish a verified adoption from a release with missing scope.
+Replay the combined gaps and trace each finding to its owning record before
+planning the report.
 
 ### Lite management records and follow-through
 

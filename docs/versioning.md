@@ -381,7 +381,8 @@ identify the future milestone and link to that record. Record all of the followi
 1. The actual last published version/tag and exact revision, or explicit evidence
    that this is the first unpublished release. Distinguish that baseline from
    current development metadata and the adopted starter/plugin versions.
-2. The proposed next version and governing PRD, selected requirements/work or
+2. For maintenance alone, record “unreleased” and leave the target unset.
+   Otherwise record the proposed version and governing PRD, selected work or
    fixes. State why that scope requires major, minor or patch. Review the complete
    scope since the published baseline; the largest required increment wins.
 3. Included completed work, included remaining work, deferred work and measurable
@@ -429,16 +430,27 @@ someone asks to publish a release.
    changelog, published tags/releases and current release scope. Verify their
    identities. Record missing publication evidence as UNKNOWN; do not infer it
    from a version string or silently assume there were no previous releases.
-2. **Identify the governing commitment.** Link the new major's PRD, the selected
+2. **Check release eligibility.** Dependency, tool, lockfile and publisher pin
+   refreshes alone stay unreleased. Record completed maintenance against the
+   published baseline. If no other change qualifies, leave the target unset,
+   keep the published mirrors and stop before release preparation. For example,
+   a passing lock check verifies a refresh. A regression test showing that a
+   pin change restores a documented input can establish a compatible fix.
+   Recheck the full scope before reusing a pending target, editing release
+   files or publishing. A named version, an earlier scope record and historical
+   pin-only releases cannot substitute for qualifying work. If an earlier record
+   selected a target for maintenance alone, correct that record. Preserve valid
+   targets supported by other work.
+3. **Identify the governing commitment.** Link the new major's PRD, the selected
    minor requirements/work bundle, or the existing commitment being corrected.
    A patch needs an identifiable defect or compatible clarification. New required
    behavior is minor work even when its ticket or commit says "fix".
-3. **Classify the complete pending scope.** Use the highest required increment,
+4. **Classify the complete pending scope.** Use the highest required increment,
    with compatibility constraints below. A stable breaking change requires a
    major and its newly written PRD before implementation planning can pass.
    Never suppress that consequence to avoid writing the PRD. A new PRD can guide
    several minor bundles within its major; it does not make each task a major.
-4. **Select one target and reconcile it now.** Calculate it from the last
+5. **Select one target and reconcile it now.** Calculate it from the last
    published baseline, resetting lower components as shown below. Reuse a valid
    existing pending target. If new work exceeds it, revise the target and scope
    together. Reconcile metadata, runtime mirrors, and affected lock metadata at
@@ -447,13 +459,13 @@ someone asks to publish a release.
    authorized [release commit](#preparing-and-publishing-a-release). Routine
    classification and version-file reconciliation are part of authorized work.
    Derive the version from this policy.
-5. **Keep the bundle bounded.** State the release outcome, included requirement
+6. **Keep the bundle bounded.** State the release outcome, included requirement
    IDs, exclusions and measurable completion gate. An initial 0.1.0 needs that
    finite scope too. Assign unrelated/new future requirements to later minor
    bundles; do not append the whole roadmap to the active release. Changing an
    approved product outcome or gate requires a scope decision, not a guessed
    version. Ask only for the unresolved product decision and record the blocker.
-6. **Verify and report.** Review the actual change against the governing work,
+7. **Verify and report.** Review the actual change against the governing work,
    check all version mirrors and prove the relevant acceptance criteria. Report
    `published baseline -> pending target`, release kind, source requirements or
    defects, included/remaining/deferred work and publication status. A closeout
@@ -464,6 +476,7 @@ someone asks to publish a release.
 | Published baseline | Selected scope | Pending target |
 | --- | --- | --- |
 | No previous release, verified | Bounded first usable scope | 0.1.0 |
+| 0.31.1 | Routine dependency and publisher pin refreshes only | None (unreleased maintenance) |
 | 0.4.2 | Compatible fixes only | 0.4.3 |
 | 0.4.2 | New requirements, including a bundle also containing fixes | 0.5.0 |
 | 1.4.2 | Compatible fixes only | 1.4.3 |
@@ -475,8 +488,8 @@ equivalent existing fields are sufficient. Do not introduce a second tracker.
 
 ```text
 Published baseline: version, tag and exact revision; or verified first release
-Pending target / kind: version / major | minor | patch
-Governing source: new major PRD | selected requirements/work | corrected defects
+Pending target / kind: none (unreleased maintenance) or version / major | minor | patch
+Governing source: maintenance record | new major PRD | selected requirements/work | corrected defects
 Release outcome and acceptance gate:
 Included completed work / evidence:
 Included remaining work:
@@ -605,6 +618,11 @@ upstream-owned. A newer starter does not automatically migrate a generated
 repository or prove fresh-session skill discovery.
 
 ## Preparing and publishing a release
+
+Before touching version mirrors, release notes or tags, repeat the
+[eligibility check](#required-version-decision-procedure) against the diff
+since the published tag. For a patch, verify the cited correction and its
+evidence. If the check fails, report the gap and stop before any release edits.
 
 1. Select the next version according to the adoption contract. For every major,
    including 1.0.0, write a new PRD and reference it in the release evidence.
