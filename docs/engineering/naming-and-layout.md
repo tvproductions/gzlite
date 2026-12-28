@@ -100,6 +100,7 @@ verb orders; GNU supports consistent long options; argparse provides the parser
 mechanism and maps hyphenated options to underscored Python destinations.
 None mandates this exact house hierarchy. Do not break existing commands or
 aliases silently; inventory and migrate them under the versioning contract.
+Give each command a [manpage](documentation.md#the-form-of-a-manpage).
 
 Canonical: [CLI Guidelines, subcommands](https://clig.dev/#subcommands) — checked 2026-11-14.
 Canonical: [GNU command-line interfaces](https://www.gnu.org/prep/standards/html_node/Command_002dLine-Interfaces.html) — checked 2026-11-14; read via direct download after browser timeout.

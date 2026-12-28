@@ -47,7 +47,7 @@ each adopter must establish its own enforcement and artifact verification.
 | `docs/adoption-workflow.md` and `docs/adoption.md` | Adoption procedure and host verification |
 | `docs/baseline-policy.md` | Adopter allowed ranges, selection rules and documented constraint reasons |
 | `docs/gz-skills-python.md` | Verified upstream Python workflow coverage and project-policy precedence |
-| `docs/engineering/` | Python requirements, version-aware design and analyzer contracts |
+| `docs/engineering/` | Python requirements, version-aware design, [documentation requirements](engineering/documentation.md) and analyzer contracts |
 | `docs/engineering/architectural-decisions.md` and `docs/decisions/` | Mandatory ADR policy and self-contained architectural decisions/approval provenance; indexes are optional lookup aids |
 | `tools/engineering/` | Explicit on-demand analysis utilities and their CLI tests |
 | `docs/versioning.md` and `CHANGELOG.md` | Template compatibility, release identity and adopter impact |

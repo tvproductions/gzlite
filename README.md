@@ -76,6 +76,8 @@ expect to refactor nonconforming projects; existing layout alone is not an exemp
 Use the [Astral acceptance record](docs/engineering/astral-acceptance.md) and
 [worked application/library/workspace migrations](docs/engineering/astral-migrations.md)
 to prove the result, including effective configuration and clean installed behavior.
+Both lanes also follow the [documentation requirements](docs/engineering/documentation.md):
+documentation changes with the code, and every command has a manpage.
 **The starter owns one template-update skill.** Upstream plugins supply
 the other engineering skills;
 the starter supplies opinionated policy, deterministic configuration and provenance.
