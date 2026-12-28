@@ -109,59 +109,88 @@ from example_suite.cli import build_parser
 
 MANPAGES = Path("docs/manpages")
 HEADINGS = ["Usage", "Description", "Options", "Exit codes", "Examples", "See also"]
+Parser = argparse.ArgumentParser
 
 
-def commands(
-    parser: argparse.ArgumentParser, words: tuple[str, ...] = ()
-) -> Iterator[tuple[tuple[str, ...], argparse.ArgumentParser]]:
-    """Each command a person can run, with the words that follow the program's name."""
-    groups = [item for item in parser._actions if isinstance(item, argparse._SubParsersAction)]
-    if not groups:
-        yield words, parser
-    for group in groups:
+def walk(parser: Parser, words: tuple[str, ...] = ()) -> Iterator[tuple[tuple[str, ...], Parser]]:
+    """The program and everything under it, with the words that follow the program's name."""
+    yield words, parser
+    for group in groups(parser):
         for word, inner in group.choices.items():
-            yield from commands(inner, (*words, word))
+            yield from walk(inner, (*words, word))
 
 
-def typed(parser: argparse.ArgumentParser) -> set[str]:
+def groups(parser: Parser) -> list[argparse._SubParsersAction[Parser]]:
+    return [item for item in parser._actions if isinstance(item, argparse._SubParsersAction)]
+
+
+def runs(parser: Parser) -> bool:
+    """It does something by itself, unless one of its subcommands is required."""
+    return not any(group.required for group in groups(parser))
+
+
+def typed(parser: Parser) -> set[str]:
     """Long options, or the short one where there is no other, and the other words by name."""
-    found = set()
-    for item in parser._actions:
-        if not isinstance(item, argparse._HelpAction):
-            found.add(max(item.option_strings, key=len, default=str(item.metavar or item.dest)))
-    return found
+    return {
+        max(item.option_strings, key=len, default=str(item.metavar or item.dest))
+        for item in parser._actions
+        if not isinstance(item, argparse._HelpAction | argparse._SubParsersAction)
+    }
+
+
+def listed(text: str) -> set[str]:
+    """The first cell of each table row that starts with code."""
+    return set(re.findall(r"^\| `([^`]+)`", text, re.M))
 
 
 class ManpageTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.parser = build_parser()
-        self.commands = {"-".join(words): (words, item) for words, item in commands(self.parser)}
+        root = build_parser()
+        parsers = list(walk(root))
+        self.pages = {
+            "-".join(words) or root.prog: (" ".join((root.prog, *words)), parser)
+            for words, parser in parsers
+            if runs(parser)
+        }
+        self.shared = {word for _, parser in parsers if groups(parser) for word in typed(parser)}
+        self.index = (MANPAGES / "index.md").read_text(encoding="utf-8")
 
     def test_every_command_has_a_manpage_and_none_is_left_over(self) -> None:
-        pages = {path.stem for path in MANPAGES.glob("*.md")} - {"index"}
-        self.assertTrue(self.commands)
-        self.assertEqual(pages, set(self.commands))
+        files = {path.stem for path in MANPAGES.glob("*.md")} - {"index"}
+        linked = set(re.findall(r"\]\(([\w.-]+)\.md\)", self.index))
+        self.assertTrue(self.pages)
+        self.assertEqual(files, set(self.pages))
+        self.assertEqual(linked, set(self.pages))
+
+    def test_the_index_explains_shared_options(self) -> None:
+        self.assertEqual(self.shared - listed(self.index), set())
 
     def test_each_manpage_agrees_with_its_command(self) -> None:
-        index = (MANPAGES / "index.md").read_text(encoding="utf-8")
-        for name, (words, parser) in self.commands.items():
-            command = " ".join((self.parser.prog, *words))
+        for name, (command, parser) in self.pages.items():
             with self.subTest(command=command):
                 page = (MANPAGES / f"{name}.md").read_text(encoding="utf-8")
                 found = re.findall(r"^## ([^\n]+)\n(.*?)(?=^## |\Z)", page, re.S | re.M)
                 self.assertTrue(page.startswith(f"# {command}\n"))
                 self.assertEqual([heading for heading, _ in found], HEADINGS)
                 parts = dict(found)
-                listed = set(re.findall(r"^\| `([^`]+)`", parts["Options"], re.M))
-                self.assertEqual(listed, typed(parser))
+                self.assertEqual(listed(parts["Options"]), typed(parser))
                 self.assertIn(f"$ {command}", parts["Examples"])
-                self.assertIn(f"]({name}.md)", index)
 ```
 
+It needs three things from the project:
+
+- **Mark each group that does nothing alone** with `add_subparsers(required=True)`, as argparse
+  leaves it optional by default. A command that also has subcommands then counts as a
+  command and gets a manpage of its own.
+- **List shared options in the index,** in a table like a manpage's. These are the options of
+  the program or of a group, such as `--version` or a `--verbose` before the subcommand.
+- **Name a program without subcommands** after itself: `example-suite` is in
+  `docs/manpages/example-suite.md`.
+
 It uses three of argparse's internal names, because argparse offers no public way to list a
-parser's commands. A command with an alias needs one manpage: leave the alias out in
-`commands`. A project that builds its commands without argparse writes the same comparison
-against its own list.
+parser's commands. A command with an alias needs one manpage: leave the alias out in `walk`.
+A project that builds its commands without argparse writes the same comparison against its
+own list.
 
 Prove the check once. Remove an option's row, then a whole manpage, then add a manpage for
 no command, and see it fail each time.
