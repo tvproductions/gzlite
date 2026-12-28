@@ -104,12 +104,13 @@ In Codex, the checkout disables inherited `superpowers@skills-first-starter`
 and `gz-skills@superpowers-backplane` activations. User defaults and unrelated
 projects retain their settings.
 
-Codex and Claude select the published 0.31.0 catalog at
-`5d28ee37ea3d1aa06ee041713977ebcc42c5c7d6`. Both published catalogs
-select SP 7.1.0 and gz-skills 0.16.4, with Backplane 0.4.0 disabled.
-The 0.31.0 cutover was approved on machine-1 qualification evidence on
-December 21, 2026; a second independent machine qualification remains
-outstanding. See the [qualification record](../evidence/2026-12-21-publisher-binding-qualification.md).
+Codex and Claude select the published 0.31.1 catalog at
+`6c3109f1c37d4c7b87ddb792013d8d6f042a122d`. Both published catalogs
+select SP 7.1.0 and gz-skills 0.17.0, with Backplane 0.4.0 disabled.
+The maintainer approved the project-only cutover on December 28, 2026
+after [macOS CLI qualification](evidence/2026-12-28-publisher-maintenance.md#publisher-qualification-and-cutover).
+Launch Claude Code at the checkout root. Its project installs report disabled
+from a plain `src/` launch.
 The [development bundle](../bundle.json) and [OpenCode source pin](../opencode.json)
 declare the current component sources. Verify native discovery for the selected
 catalog separately.
@@ -148,7 +149,7 @@ In a trusted checkout, inspect native state:
 
 ```bash
 codex plugin marketplace list --json
-codex plugin list --marketplace gzlite-0-31-0 --json
+codex plugin list --marketplace gzlite-0-31-1 --json
 ```
 
 If Codex reports a missing manifest or skills are missing or stale, match
@@ -158,8 +159,8 @@ updates its own cache. Refresh the project's selected GZ Lite snapshot once,
 preserving pins and enablement.
 
 ```bash
-codex plugin marketplace upgrade gzlite-0-31-0 --json
-codex plugin list --marketplace gzlite-0-31-0 --json
+codex plugin marketplace upgrade gzlite-0-31-1 --json
+codex plugin list --marketplace gzlite-0-31-1 --json
 ```
 
 Verify fresh root and nested skill paths and the outside control. If the
@@ -169,8 +170,7 @@ report the exact failure and use the documented fallback.
 
 [Checkout-local activation](adoption.md#checkout-local-codex-activation)
 requires explicit opt-in. Keep this publisher on the tracked binding.
-The 0.31.0 cutover was approved on machine-1 qualification evidence;
-second-machine [qualification](superpowers/specs/2026-12-13-codex-local-activation-design.md#acceptance)
+Second-machine [qualification](superpowers/specs/2026-12-13-codex-local-activation-design.md#acceptance)
 remains outstanding. [ADR-0016](decisions/ADR-0016-001-separate-codex-activation-from-git.md)
 
 Native runtime resolution can materialize the configured plugins in its shared

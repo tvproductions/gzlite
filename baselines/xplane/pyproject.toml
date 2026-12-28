@@ -24,8 +24,8 @@ hygiene = [
     "bandit==1.9.4",
     # Defect reproducer only; not qualified cognitive acceptance authority.
     "complexipy==9.0.0",
-    "cosmic-ray==8.9.0",
-    "coverage==7.18.0",
+    "cosmic-ray==8.10.0",
+    "coverage==7.18.1",
     "deptry==0.25.1",
     "import-linter==2.18",
     "interrogate==1.7.0",

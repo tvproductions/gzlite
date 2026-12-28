@@ -12,19 +12,19 @@ enabled = false
 [plugins."gz-skills@superpowers-backplane"]
 enabled = false
 
-[marketplaces."gzlite-0-31-0"]
+[marketplaces."gzlite-0-31-1"]
 source_type = "git"
 source = "https://github.com/tvproductions/gzlite.git"
-ref = "5d28ee37ea3d1aa06ee041713977ebcc42c5c7d6"
+ref = "6c3109f1c37d4c7b87ddb792013d8d6f042a122d"
 
-[plugins."superpowers@gzlite-0-31-0"]
+[plugins."superpowers@gzlite-0-31-1"]
 enabled = true
 
-[plugins."superpowers-backplane@gzlite-0-31-0"]
+[plugins."superpowers-backplane@gzlite-0-31-1"]
 enabled = false
 
-[plugins."gz-skills@gzlite-0-31-0"]
+[plugins."gz-skills@gzlite-0-31-1"]
 enabled = true
 
-[plugins."gzlite@gzlite-0-31-0"]
+[plugins."gzlite@gzlite-0-31-1"]
 enabled = true

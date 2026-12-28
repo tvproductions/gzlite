@@ -765,7 +765,7 @@ def verify_installed_verification(
         "--dev",
         f"gzlite[verification] @ {wheel.as_uri()}",
         "pre-commit==4.7.0",
-        "coverage==7.18.0",
+        "coverage==7.18.1",
         cwd=project,
         env=env,
     )
