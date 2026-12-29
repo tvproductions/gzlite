@@ -74,6 +74,63 @@ based on `a05d7dc`. A clean copy excluded an existing generated junction in
   and `update_store.py`, also recorded in PR #34. Embedded XPPython3 execution
   remains unverified. The full release gate awaits the release candidate.
 
+## Implementation preflight
+
+[Commit 4d65f94](https://github.com/tvproductions/gzlite/commit/4d65f94e1754555609ea4cb4e44282e8bf7bf4b0)
+passed [gate, release integrity and the standalone X-Plane baseline](https://github.com/tvproductions/gzlite/actions/runs/52413271831).
+The gate included full hooks, catalog validation, a source build and isolated
+distribution checks. Ubuntu 26.04 under WSL used managed Python 3.14.11 and
+uv 0.14.0. The history check through v0.31.1 matched 49 releases. The release
+guard returned no findings against the published baseline.
+
+The installed development wheel also exercised the reviewed update with the
+distribution fixture's source changed from v0.26.0 to the actual v0.31.1
+snapshot. Two exports agreed. Unresolved conflicts blocked apply. The
+reviewed merge kept local guidance and the adopter's roadmap and changelog.
+Rollback restored the original tree and a second preview left it intact.
+This used a disposable local target. Repeat with the versioned 0.32.0 candidate.
+
+The locked hygiene group measured `src tests tools` unless stated otherwise.
+The [previous qualification failure](../evidence/2026-12-14-gz-mindload-qualification.md)
+remains historical evidence. The current checks extend the
+[December 28 baseline](../evidence/2026-12-28-publisher-maintenance.md#december-28-companion-update).
+
+- Ruff 0.17.8 C901 passed on `src tests tools/engineering`. Lizard 1.26.2
+  measured 1,708 functions with maximum 20. Qualified gz-mindload 0.1.1
+  measured 1,624 functions with maximum 15. All 43 analyzer tests passed.
+- deptry 0.25.1 and Import Linter 2.18 passed. Locked uv audit and pip-audit
+  2.10.1 on hashed registry pins found no known vulnerabilities across the
+  publisher, X-Plane and workspace locks (83, 76 and 20 registry entries,
+  respectively, excluding local packages).
+- Coverage 7.18.1 measured 77% combined statement and branch coverage across
+  the two verifier modules for eight focused tests. The Cosmic Ray 8.10.0
+  compatibility fixture killed two mutants and left two alive. This measures
+  the test tool's behavior on invented code.
+- Bandit 1.9.4 matched the parent by file, rule, severity, confidence and
+  message. There were 246 low findings. The single medium finding, B506,
+  flags the [workflow parser](../../src/gzlite/verification_yaml.py#L73).
+  Its loader derives from `yaml.SafeLoader` and rejects explicit tags and
+  anchors before loading. Vulture 2.16 at 80% confidence flagged interface
+  parameters in the settings source callback and ADR test context manager.
+  Interrogate 1.7.0 measured 59.4% in `src` and 34.1% overall against 80%.
+  The documentation backlog and platform gaps remain with the maintainer at
+  release review. Acceptance remains conditional.
+
+## Draft release notes
+
+- Adopters in both lanes now document command changes alongside the code.
+  The [guide](../engineering/documentation.md) includes a unittest example
+  that compares command names, option tables and index links in both directions.
+  Update touched commands immediately and complete missing pages at the next
+  adoption or reconciliation.
+- Projects with no runtime settings can [declare that in pyproject.toml](../project-configuration.md#projects-without-runtime-settings).
+  Upgrade the verifier pin in development, hooks and CI together before
+  adding the declaration. Projects that load settings keep the current checks.
+- Dependency and publisher plugin refreshes alone stay unreleased. This minor
+  carries the [four Python updates](../evidence/2026-12-28-publisher-maintenance.md#dependency-checks)
+  and gz-skills 0.17.1. The publisher's development binding and each adopter's
+  installed plugins have separate upgrade and activation steps.
+
 ## Release status
 
 Unpublished. Template metadata, both plugin manifests, packaged copies, lock
