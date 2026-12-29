@@ -103,6 +103,7 @@ skill, handoff or tool in this repository asks for more, this table wins.
 | On a schedule | The full suite; failures become a to-do list | Nobody waits |
 | Before a release | The full suite, and it must pass | Once |
 
+- Lint means the Astral tools: Ruff (check and format) and ty.
 - Fix it, check it quickly, fix it again. A wording change needs no test.
 - Never run the full suite for a commit or a push. A CI run may start on a push,
   but never wait for it.
