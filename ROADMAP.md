@@ -8,16 +8,6 @@ and check the forward view at release selection and publication.
 
 <a id="next-work-in-recommended-order"></a>
 
-## Now
-
-### 0.32.0 — Adopter documentation and settings verification
-
-Adopters in both lanes can check that their command reference matches the
-program. Projects without runtime settings can run their tests without adding
-a dummy loader. Verify the instructions in both lanes, exercise the documented
-comparison and check both settings commands against the
-[selected scope](docs/requirements/2026-12-28-adopter-documentation-and-verification.md).
-
 ## Next
 
 ### Close remaining native/platform proof gaps

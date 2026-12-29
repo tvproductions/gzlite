@@ -116,25 +116,40 @@ remains historical evidence. The current checks extend the
   The documentation backlog and platform gaps remain with the maintainer at
   release review. Acceptance remains conditional.
 
-## Draft release notes
+## Host evidence and limits
 
-- Adopters in both lanes now document command changes alongside the code.
-  The [guide](../engineering/documentation.md) includes a unittest example
-  that compares command names, option tables and index links in both directions.
-  Update touched commands immediately and complete missing pages at the next
-  adoption or reconciliation.
-- Projects with no runtime settings can [declare that in pyproject.toml](../project-configuration.md#projects-without-runtime-settings).
-  Upgrade the verifier pin in development, hooks and CI together before
-  adding the declaration. Projects that load settings keep the current checks.
-- Dependency and publisher plugin refreshes alone stay unreleased. This minor
-  carries the [four Python updates](../evidence/2026-12-28-publisher-maintenance.md#dependency-checks)
-  and gz-skills 0.17.1. The publisher's development binding and each adopter's
-  installed plugins have separate upgrade and activation steps.
+On December 28, 2026 the maintainer's Windows log recorded X-Plane
+12.4.4-r2 (build 124419) loading XPPython3 4.8.0 and initializing embedded
+CPython 3.12.2. The XPPython3 log also recorded the updater running under
+3.12.2. This qualifies the observed startup and interpreter identity only.
+A callback reported a replaced airspeed dataref. The log did not identify
+its caller. Deployment still needs the consuming plugin's actual entry point,
+dependencies, settings behavior and host tests. GZ Lite ships standalone
+[development tools](../../baselines/xplane/README.md) pinned to Python 3.12.16.
+The simulator owns its embedded interpreter.
 
-## Release status
+The [development binding](../structure.md#native-development-skills) selects
+the released 0.31.1 catalog. Its Windows Codex discovery covered the repository
+root and a nested path with an outside control. The selected 0.32.0 bundle
+retains Superpowers 7.1.0 and inactive Backplane 0.4.0. The
+[December 28 combination review](../evidence/2026-12-28-publisher-maintenance.md#december-28-companion-update)
+covers the exact gz-skills 0.17.1 source and its two release procedure changes.
+The update leaves ownership, skill routing and the ADR template intact. Existing
+publisher use of 0.17.0 and isolated qualification of 0.17.1 have separate
+scope. New native activation, combined Backplane readiness and project-local
+Claude discovery remain unverified.
 
-Unpublished. Template metadata, both plugin manifests, packaged copies, lock
-and runtime stay at 0.31.1 through development. Reconcile the mirrors and dated
-changelog in the authorized release commit. Check integration on that candidate,
-including installed verification, release integrity and reviewed update from
-0.31.1 before publication. Scope selection leaves publishing with the maintainer.
+## Release decision
+
+The maintainer explicitly authorized pushing and publishing 0.32.0 with the
+documented limits. This minor reconciles the release metadata, catalogs, lock
+and packaged resources in a single commit. The [changelog](../../CHANGELOG.md#0320--december-28-2026)
+owns the final notes. The annotated tag and the GitHub release identify the
+shipped revision. Require the exact commit's hosted gate and release integrity
+checks before publishing and verify the published record afterward.
+
+The December 28 preflight used the [locked stack](../../bundle.json) and the
+[85-name inventory](../evidence/2026-12-28-publisher-maintenance.md#december-28-companion-update).
+The [0.2.0 analyzer release](https://github.com/tvproductions/gz-mindload/releases/tag/v0.2.0)
+postdates the maintenance review. The maintainer owns requalification at the
+next authorized maintenance. The 0.1.1 results above apply to this lock.

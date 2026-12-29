@@ -4,6 +4,32 @@ This file records shipped changes. See the [roadmap](ROADMAP.md) for future
 milestones and the [release policy](docs/versioning.md#roadmap-and-changelog)
 for entry requirements.
 
+## 0.32.0 — December 28, 2026
+
+### Added
+
+- Projects without runtime settings can declare `runtime_settings = "none"`
+  under `[tool.gzlite.verify]` in the root `pyproject.toml`. Both verification
+  commands report `settings not applicable`. Product tests still run. Update
+  the verifier in the lock, hooks and CI before enabling the declaration.
+  [Eligibility and conflicts](docs/project-configuration.md#projects-without-runtime-settings)
+
+### Changed
+
+- Both adopter lanes now require documentation with the change, a manpage
+  for each command and a project-owned test that compares the reference with
+  the program. Document touched commands now and complete missing pages at
+  the next adoption or reconciliation. [Guide and example](docs/engineering/documentation.md)
+- Keep routine dependency and publisher pin refreshes unreleased until a
+  qualifying change ships. This release carries the [Python maintenance](docs/evidence/2026-12-28-publisher-maintenance.md#dependency-checks)
+  and selects gz-skills 0.17.1. Superpowers stays at 7.1.0 and Backplane
+  0.4.0 stays disabled.
+- Include the published 0.31.1 snapshot for reviewed upgrades. Preview
+  managed instruction changes, preserve local guidance, and verify the
+  project after applying the review. [Upgrade procedure](docs/updating.md#canonical-sequence)
+
+[Release scope, verification and remaining limits](docs/requirements/2026-12-28-adopter-documentation-and-verification.md)
+
 ## 0.31.1 — December 24, 2026
 
 ### Fixed
