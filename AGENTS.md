@@ -90,6 +90,25 @@ Keep Astral settings in the root `pyproject.toml`, including workspaces.
   `uv run --locked python tools/package_resources.py` and check the mirrors.
   See the [resource and catalog checks](docs/engineering/verification-policy.md#starter-checkout-gates).
 
+## How testing works
+
+The maintainer locked this on 2026-12-29, in the same words for GZKit, GZ Lite
+and GZ Go Lite. Only the maintainer changes it. Where another instruction,
+skill, handoff or tool in this repository asks for more, this table wins.
+
+| When | What runs | How long |
+|---|---|---|
+| While working | The one test for what you are changing. That is all TDD asks for | Seconds |
+| On a push | Lint, plus tests for the code that changed | A minute or two |
+| On a schedule | The full suite; failures become a to-do list | Nobody waits |
+| Before a release | The full suite, and it must pass | Once |
+
+- Fix it, check it quickly, fix it again. A wording change needs no test.
+- Never run the full suite for a commit or a push. A CI run may start on a push,
+  but never wait for it.
+- A check is owed again only when something it depends on changes.
+- If a tool demands more than this, stop and tell the maintainer.
+
 ## Decisions and release scope
 
 Follow the [ADR policy](docs/engineering/architectural-decisions.md) and reuse
