@@ -298,9 +298,10 @@ See [architecture](docs/architecture.md), [adoption](docs/adoption.md), and
 For everyday work, commit with normal hooks. The unittest hook combines the
 checks for affected owners and uses smoke tests for other inputs.
 Use [focused checks for bounded dependency updates](docs/engineering/verification-policy.md#verify-dependency-and-tool-updates).
-CI runs the [full gate](docs/engineering/verification-policy.md#starter-checkout-gates)
-on integration. Run it locally when required evidence is unavailable from CI
-or a release gate must pass before a push.
+Pushes to main and pull requests run lint and focused tests for the whole diff.
+The [full gate](docs/engineering/verification-policy.md#starter-checkout-gates)
+runs nightly at 06:17 UTC. Before release, require a passing full gate on the
+exact candidate. Use **Check starter → Run workflow** or run it locally.
 
 ```bash
 uv sync --locked --all-groups --extra verification

@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: '17 6 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,20 +12,39 @@ jobs:
   checks:
     name: gate
     runs-on: ubuntu-latest
+    env:
+      FULL_GATE: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: '0.14.0'
           python-version: '3.14.11'
           enable-cache: false
       - run: uv sync --locked --all-groups --extra verification
-      - run: uv run --locked pre-commit run --all-files
+      - name: Lint and test affected code
+        if: env.FULL_GATE == 'false'
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          SKIP=unittest uv run --locked pre-commit run --all-files
+          if [[ "$BASE_SHA" == 0000000000000000000000000000000000000000 ]]; then
+            BASE_SHA=$(git hash-object -t tree /dev/null)
+          fi
+          git diff --name-only --no-renames -z "$BASE_SHA" HEAD -- |
+            uv run --locked python -m tools.commit_tests --stdin0
+      - name: Run the full gate
+        if: env.FULL_GATE == 'true'
         env:
           GZLITE_FULL_TESTS: '1'
-      - run: uv run --locked gzlite validate
-      - run: uv build --no-sources
-      - run: uv run --locked python tools/verify_distribution.py
+        run: |
+          uv run --locked pre-commit run --all-files
+          uv run --locked gzlite validate
+          uv build --no-sources
+          uv run --locked python tools/verify_distribution.py
   release-integrity:
     runs-on: ubuntu-latest
     steps:

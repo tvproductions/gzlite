@@ -53,6 +53,12 @@ class CommitTests(unittest.TestCase):
     def test_no_paths_runs_smoke(self):
         self.assertEqual(test_arguments([]), ["test_catalog", "test_commit_tests"])
 
+    def test_deleted_test_in_push_keeps_smoke_and_surviving_owners(self):
+        self.assertEqual(
+            test_arguments(["tests/test_removed.py", "tests/test_vendor.py"]),
+            ["test_catalog", "test_commit_tests", "test_vendor"],
+        )
+
     def test_package_consumer_and_direct_test_are_deduplicated(self):
         selected = test_arguments(["src/gzlite/verification_yaml.py", "tests/test_verification.py"])
         self.assertIn("test_verification", selected)

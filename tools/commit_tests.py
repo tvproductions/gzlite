@@ -70,6 +70,9 @@ def _owners(path: str) -> set[str]:
         }
     if path in SETTINGS_PATHS:
         return {"test_settings_conformance", "test_verification"}
+    if path.startswith("tests/") and not (ROOT / path).is_file():
+        # CI diffs include the old names of deleted and renamed tests.
+        return SMOKE
     if path in ("src/gzlite/update_transaction.py", "tests/test_update_transaction.py"):
         # Full discovery owns the exhaustive interruption and rollback matrix.
         return {
@@ -120,7 +123,11 @@ if __name__ == "__main__":
         raise SystemExit(1)
     if sys.argv[1:] == ["--full"] or os.environ.get("GZLITE_FULL_TESTS") == "1":
         raise SystemExit(_run_full())
-    paths = [path.replace("\\", "/") for path in sys.argv[1:]]
+    if sys.argv[1:] == ["--stdin0"]:
+        # Keep Git paths separate from runner options, even for a file named --full.
+        paths = os.fsdecode(sys.stdin.buffer.read()).split("\0")[:-1]
+    else:
+        paths = [path.replace("\\", "/") for path in sys.argv[1:]]
     arguments = test_arguments(paths)
     sys.path.insert(0, str(TESTS))
     print("unittest selection:", " ".join(arguments), flush=True)

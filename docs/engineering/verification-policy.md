@@ -16,7 +16,7 @@ unrelated repository history.
 | Persistence, recovery, security or consequential decisions | A reached-fault regression and affected consumer checks. Use the settled integration candidate when shared state warrants a broad check. |
 | Bounded dependency or tool update | [Changed dependency and consumer checks](#verify-dependency-and-tool-updates) |
 | Broad or uncertain dependency, toolchain or verification machinery change | Focused evidence first. Run the full local gate once when required evidence is unavailable from the planned integration job. |
-| Routine sync or PR | Normal hooks and affected tests locally. CI owns full integration on the exact commit. |
+| Routine publisher sync or PR | Normal hooks locally. CI runs lint and affected tests across the push or PR diff. |
 | First adoption or release acceptance | Full applicable gate on the deliverable |
 
 Keep Ruff check, Ruff format, ty and unittest. The
@@ -29,8 +29,8 @@ fail. Use the explicit integration invocation for full discovery.
 Follow SP verification-before-completion. Check real exit statuses and
 report the scope actually run. When an update can affect shipped dependencies,
 imports, resources, packaging or entry points, verify a build and the affected
-installed behavior. Count exact-commit CI for integration evidence on routine
-sync. Keep architectural approval separate.
+installed behavior. Count exact-commit CI for the checks it ran.
+Keep architectural approval separate.
 
 ### Verify dependency and tool updates
 
@@ -48,7 +48,7 @@ and assess verification from the resulting diff.
    installed-artifact checks when the affected dependency reaches those
    paths. Use existing checks and record their observed results.
 3. At commit, run the normal hooks once. Count their results toward the
-   affected checks and use the project's exact-commit CI for full integration
+   affected checks and use the project's exact-commit CI for additional checks
    when configured. If required CI is unavailable, report the evidence gap.
    When the project has no CI and the work requires integration acceptance,
    run the applicable local integration checks.
@@ -205,12 +205,14 @@ recovery exercises for changes that affect those operations. Keep deliberate
 failures inside a qualification job that checks the exit code and diagnostic.
 
 Keep full suites off the routine edit, commit, sync and handoff path. Use
-focused tests or a small smoke selection locally. Run the full suite once per
-required environment on the settled integration candidate. Exact-commit CI
-supplies that evidence for routine sync. Before starting a separate full local
-run, identify the required evidence that CI cannot supply. Use named checks or
-a targeted reproduction to investigate failures. Adoption and release
-acceptance retain their required scope.
+focused tests or a small smoke selection locally. The publisher's
+[Check starter workflow](../../.github/workflows/check.yml) compares the previous
+main tip or PR base with the checked-out commit. It runs the full gate nightly
+at 06:17 UTC and on manual dispatch. Track scheduled failures as follow-up work.
+Before release, require a passing full gate on the exact candidate once per
+required environment. Reuse matching evidence or run the outstanding checks
+[locally](#starter-checkout-gates). Use named checks or a targeted reproduction
+to investigate failures. Adoption retains its required scope.
 
 Reuse a checked result when the relevant inputs and environment match and its
 scope covers the requirement. Count it for every gate it satisfies. Rerun when
@@ -362,7 +364,7 @@ remove it afterward. The combined gate already runs the parallel suite.
 `tools/verify_distribution.py` already exercises the records suite from an
 isolated wheel install. Use `tools/verify_records_installation.py` for a host
 that still needs that wheel's installed-records evidence. The hosted gate
-verifies the exact pushed commit.
+verifies the installed distribution on scheduled and manual runs.
 
 Keep the approved routine hooks limited to Ruff check, Ruff format, ty and
 unittest. For an analyzer change, explicitly run the checker CLI tests covering
