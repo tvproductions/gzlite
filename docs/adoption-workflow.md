@@ -27,6 +27,7 @@ checkout. Run `verify` from the adopter's locked environment.
 | `localize --project <root> --host <host> --starter-ref <sha>` | Project activation repair preview. `--apply` writes local overrides. |
 | `run-opencode --project <root> -- <args>` | A scoped OpenCode session or native discovery command. |
 | `verify --project .` | Artifact and required unittest results for a supported adopter checkout. |
+| `adoption check --project . --review docs/adoption.md` | [Reproduce the workflow decision](#verify-workflow-adoption) for first adoption or upgrade with the installed candidate. |
 | `version` and `validate` | The checkout's declared template version and bundle/catalog consistency. Git and GitHub establish release identity. |
 
 The starter owns one skill, `gzl-update`. Starting with 0.16.0, the `gzlite`
@@ -258,6 +259,97 @@ first-release scope as the control and keep draft history with that scope.
 If the project uses generated lite records, apply the procedure below. Keep
 the existing workflow for other projects, including heavy projects with
 Backplane deferred.
+
+## Verify workflow adoption
+
+On first adoption and every upgrade, run this read-only check from a clean
+checkout before recording acceptance. Keep the existing owners in control
+until the maintainer accepts the reviewed transfer. A Heavy selection stays
+incomplete while Backplane awaits qualification and explicit activation.
+Preserve its tracker, settings and continuation. Record the qualification gap.
+
+For Lite, reconcile the [twelve managed paths](#adopt-the-lite-management-records)
+and commit them with the selected profile and supporting local evidence.
+Inventory original trackers, local decisions, release archives, approvals and
+open work with their owners. In the existing adoption record, document how to
+restore the originals and how you tested recovery. Keep disputed facts open
+and record each correction with its owner. Use the project’s existing issue
+or adoption history to retain earlier decisions.
+
+Include one fenced section in the tracked adoption record. Replace the
+example IDs and paths with the project’s real sources. Each inventory row
+identifies a tracked source or preserved export, its accountable owner and
+the proposed disposition (retain, archive or transfer). Account for the
+complete set with the current owners before approving any transfer.
+
+```gzlite-adoption
+{
+  "inventory": [
+    {"source": "docs/scope.md", "owner": "editor", "disposition": "retain"},
+    {"source": "docs/archive/tracker.md", "owner": "planning team", "disposition": "transfer"}
+  ],
+  "requirement": "R-READ",
+  "criterion": "C-READ",
+  "outcome": "W-READ",
+  "release": "V-FIRST",
+  "decision": null
+}
+```
+
+The requirement authority must pin a separate UTF-8 PRD. Put the exact
+criterion ID before its statement, for example `C-READ Read a draft`.
+Copy the statement into its criterion in the requirements source. Pin
+the PRD edition approval, plan, work approval and observed evidence.
+Select one live continuation with a next action. Include the outcome in a
+roadmap milestone and its selected or published release. For an unpublished
+scope, supply the approved gate evaluation and keep draft changes unassigned.
+For a current published release, fetch the exact `v<version>` tag, pin the
+publication tag to its resolved commit and link each entry to release members
+and their landed Git revisions. Imported publication history follows the
+archive checks below. Review whether the behavior survived any reverts.
+
+```bash
+uv run --locked gzlite adoption check --project . --review docs/adoption.md
+```
+
+- **Incomplete (1)** flags a gap. Follow the diagnostic, correct the owning
+  source, review the regenerated views and repeat from the corrected commit.
+- **Ready for review (2)** leaves acceptance pending. Follow the reported
+  criterion in the pinned next-major PRD and read its exact edition approval.
+  Verify that the selected work delivers the stated result. Resume it from
+  WORK.md and compare the observed behavior, gates and version rationale
+  with the approved members. For a first release, verify its finite scope.
+  For a publication, check the actual tagged behavior, release channels and
+  user-facing entries. Merged work can remain outside release scope. Confirm
+  all owners, open work, historical wording and recovery evidence, including
+  any source that the inventory might have missed.
+- **Accepted (0)** identifies the reviewed commit and the verified maintainer
+  decision. Complete the other applicable project and host checks before
+  declaring the whole adoption complete.
+
+The built-in approval reader supports a project that already trusts SSH-signed
+Git decisions. A maintainer who confirms the inventory and reviewed evidence
+replaces only the null decision in the next commit and signs that commit using
+the project’s established process. Use the full reviewed parent SHA and the
+maintainer principal recognized by that process.
+
+```json
+{
+  "status": "accepted",
+  "revision": "0123456789abcdef0123456789abcdef01234567",
+  "inventory_confirmed": true,
+  "maintainer": "editor"
+}
+```
+
+Repeat the check at the decision commit with `--allowed-signers` pointing
+to an independently maintained Git SSH allowed signers file outside the
+checkout. Use the project’s trusted maintainers only. An unsigned or
+unverifiable identity leaves a complete trace ready for review. Projects
+using other approval systems keep their original approvals and record the
+verification gap. A new revision needs fresh review. For imported history
+supply the same `--governing-ref` as the tracked records check when needed.
+
 
 ## Adopt the lite management records
 

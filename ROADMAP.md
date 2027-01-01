@@ -49,9 +49,9 @@ still needs a consuming plugin and a simulator run beyond startup.
 The proposed 0.34.0 minor makes adoption records mandatory. Apply the same
 minimum to first adoption and upgrades. A maintainer
 must be able to find the accepted next-major PRD, select work against a
-criterion, resume it and determine what shipped. Review the existing
-[R10 proposal](docs/prd-1.0.0.md#r10-keep-one-authoritative-history-of-project-work)
-against this narrower commitment before implementation.
+criterion, resume it and determine what shipped. The maintainer accepted
+[four bounded criteria](docs/requirements/brownfield-adoption.md#accepted-criteria)
+from the R10 proposal on January 1, 2027. Release selection remains open.
 
 - Require one verified workflow. Lite uses `REQUIREMENTS.md`, `BACKLOG.md`,
   `ROADMAP.md`, `WORK.md`, `RELEASES.md` and `CHANGELOG.md`, with their
@@ -78,6 +78,33 @@ against this narrower commitment before implementation.
 The [Go R2 draft](https://github.com/tvproductions/gzglite/blob/54ffed7ee064be96f56c094e6f18b816df60f0f6/docs/prd-1.0.0.md)
 also traces requirements through handoff and delivery. Share the preservation
 and recovery checks for review. Go owns its formats, implementation and release.
+
+### Resume from a handoff in a fresh session
+
+**[R11.1–3](docs/prd-1.0.0.md#r11-hand-work-to-another-session-without-losing-decisions)
+and R1.** A new agent should recover the purpose, current position and next
+authorized action from the checkout alone. Use the AirlineOps Next experiment
+as a control. Comparing two handoffs there recovered two omitted open items.
+Use invented examples for the public rehearsal.
+
+- **Find the handoff.** Default new Lite projects to `HANDOFF.md`. On upgrade,
+  preserve the project's existing path, spelling, prose and history, including
+  `handoff.md`, `docs/project/handoff.md` and `WORK.md`. Verify that save and
+  resume use one agreed source. Stop on conflicting owners. Reconcile the
+  [current selector decision](docs/decisions/ADR-0013-002-verify-the-live-lite-continuation.md)
+  and the twelve-path check before changing the default.
+- **Account for the previous handoff.** Compare the live note with its prior
+  Git revision. Explain what finished, changed, stayed open or disappeared.
+  Omit two open items deliberately and show that a fresh agent finds both
+  against current records. Flag missing history and keep deferred work deferred.
+- **Recover the limits of approval.** Distinguish maintainer decisions,
+  tentative preferences, agent recommendations and unresolved questions.
+  Verify each claim at its source. Give a fresh agent approval to draft a
+  design only. It must explain why that comes first and stop before coding.
+
+Repeat with prose and structured records. Preserve target and revision
+checks, stale-write rejection, interrupted-save recovery and local-only
+handoff. Exercise authorized Git sync separately.
 
 ### Lite management records and follow-through
 

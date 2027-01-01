@@ -10,7 +10,7 @@ from typing import Any
 
 from gzlite.records import continuation, history, plans, transactions
 from gzlite.records.project import SIDECARS, VIEWS, RecordsProject, open_project
-from gzlite.records.schema import parse_sidecars, require
+from gzlite.records.schema import Snapshot, parse_sidecars, require
 from gzlite.records.views import render_views, sha
 
 
@@ -119,7 +119,7 @@ def _init(project: RecordsProject, args: argparse.Namespace) -> int:
 
 def _complete(
     project: RecordsProject, governing_ref: str | None
-) -> tuple[dict[Path, bytes], dict[Path, bytes]]:
+) -> tuple[dict[Path, bytes], dict[Path, bytes], Snapshot, dict[str, bytes]]:
     """Resolve the validated live snapshot and its regenerated Markdown candidate."""
     contents = project.read_files()
     missing = [path.as_posix() for path, raw in contents.items() if raw is None]
@@ -127,24 +127,33 @@ def _complete(
     live = {path: raw for path, raw in contents.items() if raw is not None}
     snapshot = parse_sidecars({path: live[path] for path in SIDECARS.values()})
     history.verify_cutover(project, snapshot, governing_ref)
-    history.verify_sources(project, snapshot)
+    observed = history.verify_sources(project, snapshot)
     for name in VIEWS.values():
         require(b"<!-- gzlite:records:" in live[name], f"PENDING missing generated region {name}")
-    return live, {**live, **render_views(snapshot, live)}
+    return live, {**live, **render_views(snapshot, live)}, snapshot, observed
+
+
+def checked_files(
+    project: RecordsProject, governing_ref: str | None, *, tracked: bool
+) -> tuple[dict[Path, bytes], Snapshot, dict[str, bytes]]:
+    """Return current files only after checking views and requested Git evidence."""
+    current, candidate, snapshot, observed = _complete(project, governing_ref)
+    stale = [path for path in VIEWS.values() if current[path] != candidate[path]]
+    require(not stale, "\n".join(f"STALE VIEW {path.as_posix()}" for path in stale))
+    if tracked:
+        history.verify_tracked(project)
+    return current, snapshot, observed
 
 
 def _check_or_render(project: RecordsProject, args: argparse.Namespace) -> int:
     profile_sha256 = sha(project.profile())
-    current, candidate = _complete(project, args.governing_ref)
-    stale = [path for path in VIEWS.values() if current[path] != candidate[path]]
     if args.records_action == "check":
-        require(not stale, "\n".join(f"STALE VIEW {path.as_posix()}" for path in stale))
-        if args.require_tracked:
-            history.verify_tracked(project)
+        checked_files(project, args.governing_ref, tracked=args.require_tracked)
         tracked = ", 12 tracked paths" if args.require_tracked else ""
         print(f"VALID records and current views{tracked}")
         return 0
-    if not stale:
+    current, candidate, _, _ = _complete(project, args.governing_ref)
+    if current == candidate:
         print("NO CHANGES")
     elif args.apply:
         change = transactions.from_render(current, candidate, profile_sha256)
@@ -152,8 +161,9 @@ def _check_or_render(project: RecordsProject, args: argparse.Namespace) -> int:
         unit = "path" if len(applied) == 1 else "paths"
         print(f"APPLIED {len(applied)} {unit}")
     else:
-        for path in stale:
-            print(f"UPDATE  {path.as_posix()} generated region")
+        for path in VIEWS.values():
+            if current[path] != candidate[path]:
+                print(f"UPDATE  {path.as_posix()} generated region")
     return 0
 
 
@@ -178,7 +188,7 @@ def _recover(project: RecordsProject, args: argparse.Namespace) -> int:
 def _continuation(project: RecordsProject, args: argparse.Namespace) -> int:
     """Inspect or save the selected continuation under the records guard."""
     profile_sha256 = sha(project.profile())
-    current, rendered = _complete(project, args.governing_ref)
+    current, rendered, _, _ = _complete(project, args.governing_ref)
     require(current[continuation.WORK] == rendered[continuation.WORK], "STALE VIEW WORK.md")
     selected = continuation.resolve(current)
     git = continuation.git_state(project)
@@ -196,7 +206,7 @@ def _continuation(project: RecordsProject, args: argparse.Namespace) -> int:
                 "continuation", updated.revision, dict(current), candidate, profile_sha256
             ),
         )
-        current, rendered = _complete(project, args.governing_ref)
+        current, rendered, _, _ = _complete(project, args.governing_ref)
         require(current[continuation.WORK] == rendered[continuation.WORK], "STALE VIEW WORK.md")
         selected = continuation.resolve(current)
         require(selected == updated, "continuation changed during save readback")

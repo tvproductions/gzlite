@@ -5,6 +5,10 @@ adopters. Start with the [adoption workflow](adoption-workflow.md) for path
 selection and the command reference. The helper's `configured` result describes
 managed files. The project records acceptance after product and native checks.
 
+On first adoption and upgrade, [verify the workflow](adoption-workflow.md#verify-workflow-adoption)
+from a fresh checkout. Keep the existing owners in charge until the maintainer
+accepts the inventory and delivery evidence. Record any missing qualification.
+
 For recurring updates, see [the canonical update method](updating.md). The
 0.6 release extends the managed set with
 `.agents/skills/update-gz-template/SKILL.md`. Include that candidate in three-way

@@ -1507,8 +1507,10 @@ def main(argv: list[str] | None = None) -> int:
         "--published", action="store_true", help="also verify GitHub releases"
     )
 
+    from gzlite import adoption_review
     from gzlite.records import commands as records_commands
 
+    adoption_review.add_parser(sub)
     records_commands.add_parser(sub)
     _add_vendor_parser(sub)
     sub.add_parser("validate", help="validate the three bundle pins and both native catalogs")
@@ -1528,6 +1530,8 @@ def main(argv: list[str] | None = None) -> int:
                 from gzlite.verification_settings import verify_settings_project
 
                 return verify_settings_project(args.project)
+            if args.command == "adoption":
+                return adoption_review.run(args)
             if args.command == "records":
                 return records_commands.run(args)
             return _dispatch(args, parser)

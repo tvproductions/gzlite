@@ -176,6 +176,15 @@ See `docs/adoption-workflow.md#select-the-live-lite-continuation`.
 
 ## Adoption, decisions and native scope
 
+On first adoption and upgrade, inventory existing records and owners. Keep
+their authority until a maintainer verifies the transfer and recovery. Run
+`gzlite adoption check --project . --review <project-relative-record>` for Lite
+and require an accepted decision for the reviewed revision. Keep incomplete
+or pending results visible. Heavy requires qualified, explicitly activated
+Backplane with equivalent evidence. Preserve the selected lane and existing
+owners while qualification is pending. Follow
+`docs/adoption-workflow.md#verify-workflow-adoption`.
+
 This starter supports Python only, in both lite and heavy lanes. At adoption,
 select an explicit lane through the pinned gz-skills setup workflow. Missing
 or null selection leaves adoption incomplete. Both lanes require the same
