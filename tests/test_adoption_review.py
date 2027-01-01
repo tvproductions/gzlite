@@ -327,6 +327,26 @@ class AdoptionReviewTests(unittest.TestCase):
             transactions.recover(project, recovery.digest)
             self.assertEqual(project.read_files(), start)
 
+    def test_table_criterion_requires_the_exact_adjacent_statement(self):
+        from gzlite.records.views import sha
+
+        self.example()
+        authority = self.root / "prd-1.0.0.md"
+        row = self.groups["requirements"][0]
+        heading = "| ID | Requirement | Evidence |\n| --- | --- | --- |\n"
+        for cells, status in (
+            ("| C-READ | Read a draft | Open the draft |", 2),
+            ("| C-READ | Publish a draft | Read a draft |", 1),
+            ("| C-READ | Read a draft without permission | Test |", 1),
+            ("| C-READ |\n| Read a draft | Test |", 1),
+        ):
+            with self.subTest(cells=cells):
+                authority.write_text(heading + cells + "\n", encoding="utf-8")
+                row["authority"]["revision"] = f"sha256:{sha(authority.read_bytes())}"
+                self.render()
+                self.save()
+                self.assertIn("C-READ", self.check(status))
+
     def test_unrelated_prd_cannot_supply_the_same_criterion(self):
         from gzlite.records.views import sha
 

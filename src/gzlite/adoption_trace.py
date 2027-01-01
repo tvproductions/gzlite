@@ -26,6 +26,19 @@ def pinned(sources: list[Row], context: str) -> list[str]:
     return [f"{row['locator']} @ {row['revision']}" for row in sources]
 
 
+def _criterion_in_table(text: str, criterion: str, statement: str) -> bool:
+    """Match the ID and full wording in the first two cells of one Markdown row."""
+    for line in text.splitlines():
+        cells = line.strip().removeprefix("|").split("|", 2)
+        if (
+            len(cells) == 3
+            and cells[0].strip() == criterion
+            and " ".join(cells[1].split()) == statement
+        ):
+            return True
+    return False
+
+
 def selection(snapshot: Snapshot, review: Row, observed: dict[str, bytes]) -> str:
     """Connect the separate governing text to an actual outcome and milestone."""
     key, criterion, outcome = review["requirement"], review["criterion"], review["outcome"]
@@ -55,15 +68,14 @@ def selection(snapshot: Snapshot, review: Row, observed: dict[str, bytes]) -> st
     text = observed[source_key(authority)].decode("utf-8")
     statement = next(row["statement"] for row in requirement["criteria"] if row["id"] == criterion)
     words = " ".join(text.split())
-    expected = re.escape(" ".join(statement.split()))
+    normalized = " ".join(statement.split())
+    expected = re.escape(normalized)
     pattern = rf"(?<![\w-]){re.escape(criterion)}(?![\w-])[ .:—*]*{expected}(?![\w-])"
     require(
-        re.search(pattern, words) is not None,
-        f"{key}: reconcile criterion {criterion} and its wording with the pinned PRD",
+        re.search(pattern, words) is not None or _criterion_in_table(text, criterion, normalized),
+        f"{key}: reconcile criterion {criterion} and its wording with the pinned source",
     )
-    return (
-        f"{key}/{criterion} {statement} → {outcome} → {milestones}. Review PRD and approval {proof}"
-    )
+    return f"{key}/{criterion} {statement} → {outcome} → {milestones}. Review source and approval {proof}"
 
 
 def execution(snapshot: Snapshot, current: dict[Path, bytes], outcome: str) -> str:

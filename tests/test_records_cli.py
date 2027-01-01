@@ -284,6 +284,76 @@ class RecordsCliTests(unittest.TestCase):
                 f"bytes:{note_start}-{note_start + note.index(b'\n') + 1}"
             )
             transfer.write_bytes(json_bytes(mapping))
+            # The same draft exists in the tagged file. Widening the declared
+            # section must not turn it into a published change.
+            changes = seed / SIDECARS["changelog"].name
+            releases = seed / SIDECARS["releases"].name
+            published = read_json(releases.read_bytes())
+            entries = read_json(changes.read_bytes())
+            history = published["records"][0]["history"]
+            history["source"]["record_id"] = f"bytes:{bound}-{len(original)}"
+            entries["records"][1].update(release=release, position=2)
+            mapping["changelog"]["entries"][1]["release"] = release
+            transfer.write_bytes(json_bytes(mapping))
+            releases.write_bytes(json_bytes(published))
+            changes.write_bytes(json_bytes(entries))
+            disputed = command(*preview_args)
+            self.assertEqual(disputed.returncode, 1, disputed.stdout)
+            self.assertIn("published section", disputed.stderr)
+            self.assertFalse(plan.exists())
+            self.assertEqual((root / "CHANGELOG.md").read_bytes(), original)
+            mapping["changelog"]["entries"][1]["release"] = None
+            transfer.write_bytes(json_bytes(mapping))
+            releases.write_bytes(files[SIDECARS["releases"]])
+            changes.write_bytes(files[SIDECARS["changelog"]])
+            project.git("tag", "-d", "v0.1.0")
+            missing_tag = command(*preview_args)
+            self.assertEqual(missing_tag.returncode, 1, missing_tag.stdout)
+            self.assertIn("v0.1.0", missing_tag.stderr)
+            project.git("tag", "v0.1.0")
+            # A relabelled post-release snapshot can have plausible boundaries.
+            # Its digest does not override the changelog at the release tag.
+            altered = original.replace(b"plain-text export", b"draft JSON import")
+            self.assertEqual(len(altered), len(original))
+            published = read_json(releases.read_bytes())
+            published["records"][0]["history"]["publication"].update(
+                locator="claim.md", revision="sha256:" + sha(altered)
+            )
+            (root / "claim.md").write_bytes(altered)
+            releases.write_bytes(json_bytes(published))
+            mismatch = command(*preview_args)
+            self.assertEqual(mismatch.returncode, 1, mismatch.stdout)
+            self.assertIn("publication", mismatch.stderr)
+            # Both files can agree on a post-tag edit. The real tag still governs.
+            project.git("add", "claim.md")
+            blob = project.git("rev-parse", ":claim.md").stdout.decode().strip()
+            edited = dict(archive, revision=f"git-blob:{blob}")
+            published["records"][0]["history"]["source"]["revision"] = edited["revision"]
+            releases.write_bytes(json_bytes(published))
+            entries = read_json(files[SIDECARS["changelog"]])
+            for row in entries["records"]:
+                row["origin"]["revision"] = edited["revision"]
+            entries["records"][0]["summary"] = "- Add draft JSON import"
+            changes.write_bytes(json_bytes(entries))
+            mapping["changelog"]["archive"] = edited
+            mapping["changelog"]["source"]["revision"] = "sha256:" + sha(altered)
+            for link in mapping["changelog"]["entries"]:
+                link["entry"]["revision"] = edited["revision"]
+            transfer.write_bytes(json_bytes(mapping))
+            (root / "CHANGELOG.md").write_bytes(altered)
+            relabelled = command(*preview_args)
+            self.assertEqual(relabelled.returncode, 1, relabelled.stdout)
+            self.assertIn("publication", relabelled.stderr)
+            project.git("restore", "--staged", "claim.md")
+            (root / "claim.md").unlink()
+            (root / "CHANGELOG.md").write_bytes(original)
+            mapping["changelog"]["archive"] = archive
+            mapping["changelog"]["source"] = source
+            for link in mapping["changelog"]["entries"]:
+                link["entry"]["revision"] = revision
+            transfer.write_bytes(json_bytes(mapping))
+            changes.write_bytes(files[SIDECARS["changelog"]])
+            releases.write_bytes(files[SIDECARS["releases"]])
             preview = command(*preview_args)
             self.assertEqual(preview.returncode, 0, preview.stderr)
             self.assertEqual((root / "CHANGELOG.md").read_bytes(), original)

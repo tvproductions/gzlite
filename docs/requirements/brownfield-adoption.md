@@ -157,13 +157,70 @@ inventory and unrelated PRD wording under the same ID block acceptance.
 A stale preview and an intervening owner edit during recovery both blocked
 writes. Recovery restored the original state after reconciliation.
 
-**Outstanding.** The pilot needs an owner-reviewed transfer map, reconciliation
-and an independent clean-checkout review. Repeat the two-outcome exercise with
-a fresh reviewer. Confirm dates, order, wording, approvals, deferrals, archives
-and owner text before accepting the transfer. The automated controls and local
-inspection supply partial evidence. Heavy still needs qualification. The
-proposed minor remains open.
+### After the first publication
+
+On January 1, 2027, the pilot had published its first release. At GZ Lite
+`badd2b1`, a fresh reviewer compared the tag with a disposable snapshot
+that included the local proposal and its draft release notes. The reviewer
+recovered the shipped work, the proposal and the limits on the next action
+from the original records, then repeated the comparison in two clean clones.
+
+Consider an invented example. A shipped an export. B proposes a new guide
+and appears under Unreleased. With the published section correctly bounded,
+`records init` rejected an attempt to assign B to A's release. Expanding
+the declared archive section to include Unreleased let the false claim pass
+`records check --require-tracked`. The reviewer rejected it against the tag.
+The [selected-release control](../../tests/test_adoption_review.py) still
+passed. Imported history needs a separate comparison with the publication.
+
+After reconciliation the published text matched the tagged section byte
+for byte in order. B remained unassigned and retrievable in the archive.
+The generated view omitted the draft. Mapping the dated heading as a heading
+lost the date. Importing it as an entry produced a second version heading.
+The reviewer needed the original scope, backlog and handoff to recover
+approval limits and deferrals. The original handoff stayed in place.
+`records resume` blocked with no selector and succeeded after a disposable
+prose selector pointed to that handoff.
+
+### Recheck against the publication
+
+For the proposed 0.34.0 minor, the [historical check](../../src/gzlite/records/history.py)
+now finds the version in the archive and the pinned publication independently.
+It compares the section boundaries with the supplied range and compares the
+wording with the publication. The [import control](../../tests/test_records_cli.py)
+includes a draft already present in the tagged file, a missing tag and a
+later edit supported by two matching copies. The [rendering control](../../tests/test_records_views.py)
+keeps an imported dated release heading once.
+
+In a new disposable checkout the old checker accepted the expanded range.
+The revised checker rejected that same tracked checkout and blocked a new
+preview. In the corrected clean clone all twelve tracked paths verified.
+The dated section matched the tag byte for byte. The proposal stayed outside
+the release with its original wording in the sidecar and archive. The owner
+text linked to its open checks. The existing continuation supplied the next
+observation and retained the approval gates. An independent reviewer checked
+the scope and deferrals. The follow-up pinned the original backlog revision
+and verified an open issue against the hosted tracker.
+
+### Governing evidence for the historical review
+
+The maintainer selected the approved command requirements at the release
+tag for the historical example. The draft next-major PRD remains a proposal.
+The [criterion check](../../src/gzlite/adoption_trace.py) now also recognizes
+an ID and its exact statement in the first two cells of one Markdown row.
+The [focused control](../../tests/test_adoption_review.py) rejects changed
+wording, a match in the evidence column and a match spanning separate rows.
+The original prose check still applies.
+
+**Outstanding.** In a fresh checkout the source, coverage, milestone and
+continuation checks passed. The adoption review stopped at release selection.
+Imported history documents past shipment. For transfer acceptance, trace a
+selected increment with its own governing approval and gate evidence.
+Confirm the transfer map and trusted approval evidence. Heavy still needs
+qualification. The proposed minor remains open.
 
 The [Go R2 draft](../../ROADMAP.md#brownfield-workflow) at `54ffed7` proposes
-opt-in Lite records. Share preservation, stale preview, history, resume and
+opt-in Lite records. Include the widened-range and post-tag controls in the
+Go comparison when its historical import is implemented. Share preservation,
+stale preview, history, resume and
 recovery controls for review. Go owns its formats and adoption decision.

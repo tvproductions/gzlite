@@ -52,7 +52,7 @@ using another approval process keeps its current owner during qualification.
 - [x] Reproduced preview drift and interrupted recovery with an owner edit. Reused the existing archived changelog control.
 - [x] Run the case. Reuse the existing transfer and recovery commands. Resolve observed gaps and repeat the case after correction.
 - [x] Recheck the pilot checkout. Preserve its local edits in an isolated disposable copy. Compare owner inventory, approvals, release dates, order, wording, archive references and open work before and after rehearsal.
-- [ ] Have a fresh reviewer recover A and B from the copy, reject B's false shipment and repeat after reconciliation. Record the revision, failed controls and remaining gaps in the existing review. Use invented examples for public evidence.
+- [x] Have a fresh reviewer recover A and B from the copy, reject B's false shipment and repeat after reconciliation. Record the revision, failed controls and remaining gaps in the existing review. Use invented examples for public evidence.
 
 ## Evidence and limitations
 
@@ -62,8 +62,8 @@ verification and bundle validation passed. The signed clone used an invented
 maintainer and an ephemeral test key. The pilot remains incomplete.
 
 The [owning review](../../requirements/brownfield-adoption.md#rehearsal-results)
-records the checkout results. The installed skill asks for a fresh reviewer
-at the end. This host exposed no independent reviewer dispatch. I checked the
+records the checkout results. The [independent rehearsal](../../requirements/brownfield-adoption.md#after-the-first-publication)
+covered shipment and resumption. The initial session checked the
 decision, criterion, publication, recovery and Heavy controls locally. A
 duplicate criterion ID with changed wording reached review during inspection.
 The focused regression now requires the pinned statement alongside its ID.

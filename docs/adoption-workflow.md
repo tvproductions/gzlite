@@ -397,6 +397,18 @@ the candidate is under review. Use the project's normal review to retire
 other transferred authorities and record their dispositions.
 [Transfer file and schema](superpowers/specs/2026-11-22-lite-records-adoption-design.md#preview-and-apply-contract)
 
+For each imported publication, pin the changelog as it appeared at release
+in `history.publication`. Pin the full archived section in `history.source`,
+from the unique level-two version heading to the next level-one or level-two
+heading or end of file. Keep Unreleased outside that section. The reader
+recognizes `## 0.1.0`, `## v0.1.0` and bracketed versions with an optional
+space-separated date. It compares the section with the pinned publication.
+For Git commit evidence, fetch the full `v<version>` tag and pin its peeled
+commit. A local tag also triggers comparison with its own `CHANGELOG.md`.
+If the date is part of the heading, include the heading in the first archived
+entry and omit that range from replaced headings. Inspect the draft's open
+work link and its unassigned source record before applying the transfer.
+
 Commit the twelve files together and run `gzlite records check --project .
 --require-tracked` in a clean checkout using the locked environment. For
 historical releases the check uses the repository's declared `origin/HEAD`

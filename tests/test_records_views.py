@@ -8,6 +8,22 @@ from gzlite.records.views import changelog_body, render_views
 
 
 class RecordsViewsTests(unittest.TestCase):
+    def test_imported_dated_heading_appears_once(self):
+        snapshot = parse_sidecars(empty_sidecars("finch"))
+        snapshot.groups["releases"].append(
+            dict(id="V-FIRST", state="published", version="0.1.0", history={"position": 1})
+        )
+        section = "## 0.1.0 — 2027-01-01\n\n- Add export"
+        snapshot.groups["changelog"].append(
+            dict(
+                summary=section,
+                origin={"record_id": "bytes:0-39"},
+                release={"namespace": "finch", "id": "V-FIRST"},
+                position=1,
+            )
+        )
+        self.assertEqual(changelog_body(snapshot), (section + "\n").encode())
+
     def test_render_preserves_narrative_and_current_crlf(self):
         snapshot = parse_sidecars(empty_sidecars("finch"))
         path = VIEWS["work"]

@@ -156,10 +156,15 @@ def changelog_body(snapshot: Snapshot) -> bytes:
         if entries:
             version = release["version"]
             label = version if re.fullmatch(SEMVER, version) else escape(version)
-            sections.append(f"## {label}")
-            sections.extend(
-                _grouped(entries) if release["history"] is None else [_entries(entries)]
-            )
+            if release["history"] is None:
+                sections.append(f"## {label}")
+                sections.extend(_grouped(entries))
+                continue
+            imported = _entries(entries)
+            # An archived first entry can include the original dated release heading.
+            if not re.match(r"^ {0,3}##[ \t]+", imported):
+                sections.append(f"## {label}")
+            sections.append(imported)
     return ("\n\n".join(sections) + "\n").encode() if sections else b""
 
 

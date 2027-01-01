@@ -1,5 +1,6 @@
 """Git-backed tracked-file, cutover and source evidence."""
 
+import re
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -146,6 +147,76 @@ def verify_cutover(project: RecordsProject, snapshot: Snapshot, governing_ref: s
     )
 
 
+def _published_section(raw: bytes, version: str) -> tuple[int, int]:
+    """Resolve a unique release heading independently of the supplied byte bounds."""
+    label = re.escape(version.encode())
+    heading = re.compile(rb"(?:\[v?" + label + rb"\]|v?" + label + rb")(?=[ \t\r\n]|$)")
+    start = None
+    end = len(raw)
+    for marker in re.finditer(rb"(?m)^ {0,3}#{1,2}[ \t]+", raw):
+        if start is not None and end == len(raw):
+            end = marker.start()
+        if marker.group().strip() == b"##" and heading.match(raw, marker.end()):
+            require(start is None, f"{version}: ambiguous published section")
+            start = marker.start()
+    require(start is not None, f"{version}: restore the published section heading")
+    assert start is not None
+    return start, end
+
+
+def _verify_publication_tag(
+    project: RecordsProject, version: str, revision: str, section: bytes
+) -> None:
+    """A pinned copy cannot supersede the release tag's own changelog."""
+    tag = f"v{version}"
+    result = project.git(
+        "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}^{{commit}}", check=False
+    )
+    if result.returncode and not revision.startswith("git-commit:"):
+        # Some historical releases have only a separately archived publication.
+        return
+    commit = result.stdout.decode().strip()
+    require(
+        result.returncode == 0
+        and (not revision.startswith("git-commit:") or revision == f"git-commit:{commit}"),
+        f"PENDING {version}: restore {tag} and pin the published section to its exact commit",
+    )
+    tagged = project.git("cat-file", "blob", f"{commit}:CHANGELOG.md", check=False)
+    require(tagged.returncode == 0, f"PENDING {tag}: restore the publication changelog")
+    first, last = _published_section(tagged.stdout, version)
+    require(
+        tagged.stdout[first:last].rstrip(b"\r\n") == section,
+        f"{version}: archived published section differs from publication at {tag}",
+    )
+
+
+def _verify_release_sections(
+    project: RecordsProject, snapshot: Snapshot, cached: dict[str, bytes]
+) -> None:
+    """Compare each historical claim with the publication before trusting its entries."""
+    for release in snapshot.groups["releases"]:
+        history = release["history"]
+        if history is None:
+            continue
+        version = release["version"]
+        source, publication = history["source"], history["publication"]
+        raw = cached[source_key(source)]
+        section = byte_range(source["record_id"], raw)
+        start, end = _published_section(raw, version)
+        require(
+            section[0] == start and section[1] <= end and not raw[section[1] : end].strip(),
+            f"{version}: reconcile the archived published section with its heading and boundaries",
+        )
+        claimed = raw[start:end].rstrip(b"\r\n")
+        _verify_publication_tag(project, version, publication["revision"], claimed)
+        published = cached[source_key(publication)]
+        first, last = _published_section(published, version)
+        require(
+            claimed == published[first:last].rstrip(b"\r\n"),
+            f"{version}: archived published section differs from publication",
+        )
+
+
 def _verify_imported_changelog(snapshot: Snapshot, cached: dict[str, bytes]) -> None:
     for row in snapshot.groups["changelog"]:
         release, origin = row["release"], row["origin"]
@@ -188,5 +259,6 @@ def verify_sources(
         record_id = source["record_id"]
         if isinstance(record_id, str) and record_id.startswith("bytes:"):
             byte_range(record_id, cached[identity])
+    _verify_release_sections(project, snapshot, cached)
     _verify_imported_changelog(snapshot, cached)
     return cached
