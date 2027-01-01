@@ -21,8 +21,10 @@ Markdown PRD link in that version's selected release scope:
 
 Start the linked document with `# GZ Lite 1.0.0 PRD` and use the matching
 version for future majors. The guard blocks a missing, ambiguous or
-version-mismatched reference. The maintainer reviews and accepts the newly
-written PRD's outcomes, requirements, exclusions and measurable acceptance
+version-mismatched reference. It compares the body below the title with
+each earlier tagged major's PRD, ignoring whitespace changes. Moving or
+retitling the same body fails even when the checkout contains a newer edit.
+The maintainer reviews the new PRD's outcomes, requirements, exclusions and acceptance
 criteria under the [versioning policy](../versioning.md#plan-releases-from-their-governing-work).
 After publication, remove the shipped milestone from the active roadmap. The
 tagged roadmap retains the scope and PRD link for later checks.

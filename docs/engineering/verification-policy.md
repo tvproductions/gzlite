@@ -276,7 +276,9 @@ If the native host omits them from implicit discovery, read their selected
 - `handoff only` ends after the fresh local save and readback.
 - `resume` or `resume <path>` requests continuation. Read the active or named
   handoff and its governing sources. Compare the saved state with the current
-  branch, worktree, release and relevant backlog. Follow the next authorized
+  branch, worktree, release and relevant backlog. Recheck the proposed action
+  against the [current PRD and roadmap](../versioning.md#select-work-from-the-next-major-prd).
+  Preserve deferred work even if the handoff recommended it. Follow the next authorized
   action, applying the owning skills and evidence, until completion or a
   concrete blocker requires input. Treat the handoff's observations as dated
   evidence and verify any standing authorization at its source.

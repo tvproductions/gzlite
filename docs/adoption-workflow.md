@@ -233,6 +233,13 @@ not prove a published release or cross-harness readiness.
 The configuration and update commands deliver the managed instructions.
 Project owners write or reconcile the roadmap and release records.
 
+Find the product's [accepted next-major PRD](versioning.md#select-work-from-the-next-major-prd)
+before choosing work in either lane. Check the requirement and the behavior
+it protects on first adoption, upgrade and resume. Keep the project's own
+priorities when replacing sample content. At publication,
+[trace selected outcomes](versioning.md#trace-a-selected-outcome-to-publication)
+to landed changes and results at the tag.
+
 For a new product copied from the GitHub template, start a product-owned
 changelog for its first publication. Keep the starter's release history
 accessible through the recorded starter tag or provenance link. For an

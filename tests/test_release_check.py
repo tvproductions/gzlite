@@ -127,13 +127,39 @@ class ReleaseIntegrityTests(unittest.TestCase):
             [finding["check"] for finding in json.loads(out.getvalue())], ["major-prd"]
         )
 
-    def test_major_accepts_a_version_specific_prd_at_the_release_commit(self):
+    def first_major(self):
         self.put(
             "ROADMAP.md",
             "## Selected 1.0.0 scope\n- PRD: [Product requirements](docs/first-major.md)\n",
         )
         self.put("docs/first-major.md", "# GZ Lite 1.0.0 PRD\n\nVerify clean adoption.\n")
         self.major_candidate()
+
+    def test_major_accepts_a_version_specific_prd_at_the_release_commit(self):
+        self.first_major()
+        self.assertEqual(self.check(), [])
+
+    def second_major(self, outcome: str):
+        self.first_major()
+        self.versions("2.0.0")
+        self.changelog("2.0.0", "1.0.0", "0.13.0")
+        self.put(
+            "ROADMAP.md",
+            "## Selected 2.0.0 scope\n- PRD: [New requirements](docs/second-major.md)\n",
+        )
+        self.put("docs/second-major.md", f"# GZ Lite 2.0.0 PRD\n\n{outcome}\n")
+        self.commit()
+        self.git("tag", "-a", "v2.0.0", "-m", "second major")
+
+    def test_major_rejects_a_retitle_even_at_a_new_path(self):
+        self.second_major("Verify  clean\nadoption.")
+        self.put("docs/second-major.md", "# GZ Lite 2.0.0 PRD\n\nRestore local edits.\n")
+        (finding,) = self.check()
+        self.assertEqual(finding["check"], "major-prd")
+        self.assertIn("v1.0.0", finding["message"])
+
+    def test_major_accepts_new_outcomes_in_the_second_tag(self):
+        self.second_major("Restore local edits.")
         self.assertEqual(self.check(), [])
 
     def test_major_rejects_another_versions_prd(self):

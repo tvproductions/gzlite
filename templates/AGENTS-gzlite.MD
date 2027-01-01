@@ -115,6 +115,20 @@ manpage is unfinished: report it before claiming the change complete.
 
 ## Roadmap, release scope and changelog
 
+Before selecting work or planning implementation, find the maintainer-accepted
+revision of this product's next-major PRD. Without one, inventory the work,
+draft the missing requirements with the maintainer and stop before selection.
+Use 1.0.0 throughout 0.x. After each major ships, retain its history and write
+a fresh PRD for the next major. Renaming the previous document fails review.
+
+At intake and on resume, recheck the current PRD and roadmap against the
+backlog and handoff. For every feature, fix, maintenance change or check,
+follow the link to the criterion and explain the observable result it advances
+or protects. A copied ID cannot justify unrelated behavior. Preserve broken,
+unrelated and deferred items with the reason they remain unselected. If the
+PRD or priorities change, reassess affected items before continuing. A stale
+handoff cannot override a deferral.
+
 Use `ROADMAP.md` for future outcomes and deliberate deferrals. Use Now, Next
 and Later or the project's equivalent horizons. Link selected outcomes to
 their scope and acceptance, and name prerequisites that constrain their order.
@@ -122,6 +136,11 @@ Use the existing backlog for tasks, release scope for version commitments,
 and work or evidence records for implementation and verification. At release
 selection and publication, review priorities and remove or archive shipped
 outcomes using release evidence. Keep unfinished outcomes visible.
+
+Trace each selected criterion to the landed commit and its observed result.
+For merges and squashes compare the integrated diff with the reviewed work.
+Follow any revert to the tagged tree and verify what remains. A copied ID
+or commit message alone cannot prove delivery. Leave unrelated work open.
 
 Add verified, committed changes to `CHANGELOG.md` as part of publication.
 Use the applicable headings Added, Changed, Deprecated, Removed, Fixed and

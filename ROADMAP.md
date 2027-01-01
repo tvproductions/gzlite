@@ -6,21 +6,49 @@ and check the forward view at release selection and publication.
 [Issue tracker](https://github.com/tvproductions/gzlite/issues) ·
 [Published changes](CHANGELOG.md)
 
+[GZ Go Lite](https://github.com/tvproductions/gzglite) owns its
+[Go qualification](https://github.com/tvproductions/gzlite/issues/21) and
+release schedule. [Compare shared behavior](docs/prd-1.0.0.md#how-python-and-go-relate)
+when it changes. Python releases proceed independently.
+
 <a id="next-work-in-recommended-order"></a>
 
 ## Next
 
+Continue the [Python 1.0 requirements](docs/prd-1.0.0.md) from the
+[R1–R4 acceptance results](docs/requirements/python-r1-r4.md). On resume,
+check current deferrals even if an older handoff lists the work as next.
+The maintainer selects release scope separately. The
+[additional product proposals](docs/prd-1.0.0.md#proposed-requirements-for-review)
+are open for review. The table below covers work already under evaluation.
+
+| Requirement | What to verify |
+| --- | --- |
+| [R1](docs/prd-1.0.0.md#r1-plan-from-product-requirements) | Follow a proposed change to its actual outcome. Reject copied IDs and keep deferred work out of a resumed selection. |
+| [R2](docs/prd-1.0.0.md#r2-establish-the-same-python-baseline-in-new-and-existing-projects) | Compare new and migrated Python projects in both lanes. Flag any passing substitute that bypasses unittest. |
+| [R3](docs/prd-1.0.0.md#r3-keep-project-tooling-scoped-and-updatable) | Identify the hosts with evidence for the selected revision before and after an upgrade and rollback. |
+| [R4](docs/prd-1.0.0.md#r4-ship-a-bounded-increment-and-preserve-its-history) | Trace what actually shipped and verify the upgrade from 0.32.0. |
+
 ### Close remaining native/platform proof gaps
 
-Adopters can verify repository-scoped discovery and invocation on supported
-CLI hosts and run the required checks in embedded XPPython3. Windows discovery
-needs a Windows runner and XPPython3 validation needs a simulator host. Accept
-the native claims with exact host and source versions, independent root,
-nested and outside checks, and evidence that user settings are preserved.
+**R3.1–R3.2.** The [Windows Codex check](docs/requirements/2026-12-28-adopter-documentation-and-verification.md#host-evidence-and-limits)
+covered discovery with the 0.31.1 catalog. Verify invocation on the selected
+revision at the root and in a nested directory, check an outside project and
+compare user settings after recovery. Record each host separately, including
+Claude project discovery and OpenCode nested invocation. Embedded XPPython3
+still needs a consuming plugin and a simulator run beyond startup.
 [Native discovery](docs/structure.md#native-development-skills) ·
 [Platform evidence](docs/evidence/2026-12-17-native-platform-discovery.md) ·
 [Claude Code](docs/evidence/2026-12-17-claude-code-project-discovery.md) ·
 [OpenCode nested server](docs/evidence/2026-12-17-opencode-nested-discovery.md)
+
+### Lite management records and follow-through
+
+**R4.1 and R4.3.** Trace the selected work through a merge, a squash and a
+revert to the tagged product. Confirm that a copied work ID cannot establish
+delivery. Keep the project's existing records authoritative.
+
+## After 1.0
 
 ### Make adoption acceptance independently inspectable
 
@@ -29,7 +57,7 @@ conformance, native discovery, and release eligibility in one read-only
 report backed by their existing records and profile schema. Accept the design
 when a fixture distinguishes missing, failed, stale and inapplicable evidence,
 an absent lane, and open departures with an owner and a revisit condition.
-Selecting 1.0.0 requires a new PRD and bounded release scope.
+Review the report and its case against the next governing PRD after 1.0 ships.
 [Strict-adoption design](docs/engineering/strict-adoption-design.md)
 
 #### Design-stage adopter acceptance case
@@ -46,21 +74,11 @@ show how to distinguish a verified adoption from a release with missing scope.
 Replay the combined gaps and trace each finding to its owning record before
 planning the report.
 
-### Lite management records and follow-through
-
-- Maintainers can trace recorded work to resulting commits through merges,
-  squashes and reverts. Include copied metadata as a negative control.
-- Maintainers can transfer lite records to a qualified heavy workflow while
-  preserving identities, relationships, criteria, history and open work.
-  Switch authority after verifying arrival. This depends on Backplane readiness.
-
-Apply the [design-stage acceptance case](#design-stage-adopter-acceptance-case)
-where it applies to each independently scoped deliverable.
-
 ## Later
 
-- Qualify [a separate Go tier](https://github.com/tvproductions/gzlite/issues/21)
-  under its own runtime and verification baseline.
+- After Backplane qualification and explicit adoption, verify transfer of
+  Lite records to Heavy before switching authority. Preserve identities,
+  relationships, criteria, history and open work.
 - Define language, environment and product-specific support beyond the current
   Python baseline.
 - Consider adopter-selected product templates and registration for

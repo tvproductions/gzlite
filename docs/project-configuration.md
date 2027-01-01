@@ -42,10 +42,9 @@ may take all their inputs as function arguments and per-invocation flags.
 runtime_settings = "none"
 ```
 
-First update the verifier in the development lock, hooks and CI together.
-The declaration is planned for 0.32.0. The published 0.31.1 verifier still
-requires the file even after a template update. Once the verifier supports
-the declaration, check the result at the checkout root.
+Update the verifier in the development lock, hooks and CI together to
+[0.32.0](../CHANGELOG.md) or later. Updating only the template leaves the
+0.31.1 verifier requiring the file. Check the result at the checkout root.
 
 ```console
 $ gzl runtime-settings verify --project .

@@ -358,6 +358,60 @@ Once the release includes the outcome, record the benefit under that release
 in the changelog and retire the roadmap entry. If only part of the outcome
 ships, keep the remaining capability visible and link to the outstanding work.
 
+### Select work from the next-major PRD
+
+Start with the product's publication history. Before 1.0 use its own 1.0.0
+PRD. After a major ships, keep that PRD with the release and use a newly
+written PRD for the following major. The starter's version cannot tell you
+which PRD governs an adopter. Locate the maintainer's acceptance of the
+reviewed revision in the project's existing records. If it is missing,
+inventory work and draft outcomes with the maintainer. Stop before selecting
+work or planning implementation.
+
+Read the current roadmap and follow each candidate to its criterion. Name the
+proposed change, the result a maintainer can observe and how the change
+advances or protects that result. Check the referenced text even when the ID
+resolves. Preserve missing links, mismatches and deferrals with their reasons
+in the existing backlog. Recheck after a scope edit or resume, including items
+previously selected. A handoff supplies context. Current priorities govern.
+
+For example, suppose U1 promises to preserve local edits during upgrades.
+
+| Proposal | Selection and evidence |
+| --- | --- |
+| Preview an overlapping edit | Select if current. Name the path and show the original bytes survive. |
+| Change the theme and label it U1 | Keep open. The changed colors do not protect local edits. |
+| Fix a loader linked to a missing U9 | Keep open pending a real criterion. |
+| Correct a write that occurs before review | Link the reproducer and the unchanged file to U1. |
+| Maintain the merge dependency | Show which supported U1 case the update protects, or leave the update unselected. |
+| Check rollback | Compare the recovered file with the original, including local lines. |
+
+Defer the preview and resume from a note recommending it. None of the first
+three items qualifies and all three stay on file. When a priority changes,
+record which selections changed and why. Keep planning authority separate
+from the [release decision](#required-version-decision-procedure).
+
+### Trace a selected outcome to publication
+
+Use the existing work and release records in either lane. For each selected
+item, link the accepted criterion, reviewed change, landed revision, observed
+result and any reversal. Follow the release tag back to the actual tree.
+
+1. Compare a merge with its first parent. For a squash, compare the approved
+   diff with what landed on the target branch. Record differences such as
+   conflict resolutions. The original topic SHA may be absent from history.
+2. Check ancestry from the landed commit to the peeled tag, then inspect the
+   product behavior at that tag. A copied reference, a merged branch or a
+   passing test on an older tree cannot establish what shipped.
+3. Keep a revert linked to the original change. If the outcome disappeared,
+   exclude it from shipped claims and keep the unmet criterion visible. If
+   reapplied, verify the replacement revision. Follow the remaining selection
+   to its observed results and keep the rest of the milestone open.
+
+Lite projects use their existing coverage, execution evidence and release
+references. Heavy projects retain their own authorities. Preserve generated
+views and record the result once in the owning source.
+
 ### Plan releases from their governing work
 
 Use this hierarchy for this starter, adopting projects and the bound companion

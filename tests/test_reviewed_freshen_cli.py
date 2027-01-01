@@ -50,6 +50,7 @@ class ReviewedCLI(FreshenCase):
         self.enterContext(
             mock.patch.object(cli, "render_fragment", lambda *args: "amber\n" + stock(*args))
         )
+        original = self.tree()
         before = self.local.read_bytes()
         for args in [
             (*self.export, "--apply"),
@@ -58,13 +59,18 @@ class ReviewedCLI(FreshenCase):
             ("rollback", "--pending", "--update", "x"),
         ]:
             self.command(*args, code=2)
-        self.assertTrue(self.command(*self.export)["conflicts"])
+        preview = self.command(*self.export)
+        self.assertTrue(preview["conflicts"])
+        self.assertIn(FRAGMENT, preview["operations"])
         self.assertIsNone(self.command(*self.review)["fingerprint"])
+        self.command(*self.review, "--apply", "--fingerprint", "0" * 64, code=2)
+        self.assertEqual(self.tree(), original)
         proposal = self.directory / "proposed" / FRAGMENT
         proposal.write_bytes(
             b"private green\n" + (self.directory / "target" / FRAGMENT).read_bytes()
         )
         digest = self.command(*self.review)["fingerprint"]
+        approved = proposal.read_bytes()
         apply = (*self.review, "--apply", "--fingerprint", digest)
         self.command(*apply[:-1], "", code=2)
         proposal.rename(self.base / "saved")
@@ -76,6 +82,7 @@ class ReviewedCLI(FreshenCase):
         self.command(*apply, code=2)
         self.local.write_bytes(before)
         result = self.command(*apply)
+        self.assertEqual(self.local.read_bytes(), approved)
         self.assertTrue(result["retained_fragment"])
         undo = ("rollback", "--update", result["update_id"])
         reverse = self.command(*undo)["fingerprint"]
@@ -83,6 +90,12 @@ class ReviewedCLI(FreshenCase):
         self.command(*undo, "--apply", "--fingerprint", digest, code=2)
         self.command(*undo, "--apply", "--fingerprint", reverse)
         self.assertEqual(self.local.read_bytes(), before)
+        restored = self.tree()
+        self.assertEqual({path: restored[path] for path in original}, original)
+        retry = self.command(*self.export[:-1], str(self.base / "retry"))
+        self.assertEqual(retry["conflicts"], preview["conflicts"])
+        self.assertEqual(retry["operations"], preview["operations"])
+        self.assertEqual(self.tree(), restored)
 
     def test_current(self):
         self.current("claude")

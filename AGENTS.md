@@ -112,6 +112,11 @@ skill, handoff or tool in this repository asks for more, this table wins.
 
 ## Decisions and release scope
 
+Before selecting work and on resume, follow the
+[next-major PRD review](docs/versioning.md#select-work-from-the-next-major-prd).
+Recheck the accepted revision and live roadmap against any earlier handoff.
+Preserve deferred work and require evidence of the outcome behind each ID.
+
 Follow the [ADR policy](docs/engineering/architectural-decisions.md) and reuse
 approved `docs/decisions/` entries. Write an ADR only for an architecture
 decision that meets the gz-skills rule. Record everything else in its own home.

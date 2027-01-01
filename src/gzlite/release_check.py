@@ -105,7 +105,9 @@ def _finding(check: str, artifact: str, message: str) -> dict[str, str]:
     return {"check": check, "artifact": artifact, "message": message}
 
 
-def _major_prd_findings(root: Path, version: str, revision: str) -> list[dict[str, str]]:
+def _major_prd_findings(
+    root: Path, version: str, revision: str, prior_bodies: dict[str, str]
+) -> list[dict[str, str]]:
     """Require one release-specific PRD from the tagged roadmap and tree."""
     major, minor, patch = version_key(version)
     if major == 0 or (minor, patch) != (0, 0):
@@ -148,6 +150,12 @@ def _major_prd_findings(root: Path, version: str, revision: str) -> list[dict[st
                 f"v{version} requires a committed PRD titled 'GZ Lite {version} PRD' with a body",
             )
         ]
+    # Compare the tagged text across majors even if the document moved.
+    content = " ".join(body.split())
+    if content in prior_bodies:
+        previous = prior_bodies[content]
+        return [_finding("major-prd", path, f"v{version} repeats the PRD body from v{previous}")]
+    prior_bodies[content] = version
     return []
 
 
@@ -184,6 +192,7 @@ def _tag_findings(
     version: str,
     revision: str | None,
     *,
+    prior_bodies: dict[str, str],
     published: bool,
     releases: Mapping[str, str] | None,
 ) -> list[dict[str, str]]:
@@ -201,7 +210,7 @@ def _tag_findings(
     findings = []
     if version_key(version) >= _RELEASE_COMMIT_FLOOR:
         findings.extend(_release_commit_findings(root, version, revision))
-    findings.extend(_major_prd_findings(root, version, revision))
+    findings.extend(_major_prd_findings(root, version, revision, prior_bodies))
     if published and (releases is None or releases.get(tag) != revision):
         findings.append(_finding("published-target", tag, f"expected a release at {revision}"))
     return findings
@@ -223,10 +232,18 @@ def check_release_integrity(
         findings.append(_finding("version-ahead", "bundle.json", f"{current} is ahead of {latest}"))
     elif current != latest:
         findings.append(_finding("version-behind", "bundle.json", f"{current} is behind {latest}"))
+    prior_bodies: dict[str, str] = {}
     for version in sorted(versions, key=version_key):
         tag = f"v{version}"
         findings.extend(
-            _tag_findings(root, version, tags.get(tag), published=published, releases=releases)
+            _tag_findings(
+                root,
+                version,
+                tags.get(tag),
+                prior_bodies=prior_bodies,
+                published=published,
+                releases=releases,
+            )
         )
     return findings
 

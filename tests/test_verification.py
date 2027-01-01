@@ -348,6 +348,23 @@ class VerificationCliTests(VerificationProject):
         self.assert_blocked("FAIL: test_sum")
         self.assertEqual(hook.read_text(encoding="utf-8"), DIRECT_HOOK)
 
+    def test_successful_substitute_cannot_replace_unittest(self):
+        self.write(
+            "tests/test_totals.py",
+            "import unittest\n\nclass TotalsTest(unittest.TestCase):\n"
+            "    def test_sum(self):\n        self.assertEqual(2 + 3, 5)\n",
+        )
+        substitute = DIRECT_HOOK.replace(
+            "python -m unittest discover -s tests -v", "python -c pass"
+        )
+        self.assertNotEqual(substitute, DIRECT_HOOK)
+        self.write(".pre-commit-config.yaml", substitute)
+        self.assert_blocked(".pre-commit-config.yaml")
+        self.write(".pre-commit-config.yaml", DIRECT_HOOK)
+        result = self.verify()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Ran 1 test", result.stdout + result.stderr)
+
     def test_direct_hook_cannot_substitute_for_bootstrap_or_canonical_ci(self):
         self.write(".pre-commit-config.yaml", DIRECT_HOOK)
         self.assert_blocked(".pre-commit-config.yaml")

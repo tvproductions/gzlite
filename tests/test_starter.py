@@ -51,6 +51,11 @@ class AdoptionTests(unittest.TestCase):
             "Keep draft notes in the release record",
             "docs/versioning.md#roadmap-and-changelog",
             "templates/ROADMAP.md",
+            "maintainer-accepted revision",
+            "A copied ID",
+            "recheck the current PRD and roadmap",
+            "landed commit",
+            "revert",
         ):
             with self.subTest(binding=binding):
                 self.assertIn(binding, " ".join(boundaries.split()))
