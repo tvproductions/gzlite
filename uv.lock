@@ -105,11 +105,11 @@ wheels = [
 
 [[package]]
 name = "attrs"
-version = "26.1.0"
+version = "26.2.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/9a/8e/82a0fe20a541c03148528be8cac2408564a6c9a0cc7e9171802bc1d26985/attrs-26.1.0.tar.gz", hash = "sha256:d03ceb89cb322a8fd706d4fb91940737b6642aa36998fe130a9bc96c985eff32", size = 952055, upload-time = "2026-03-19T14:22:25.026Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/66/87/815d4a9039fe91f01dfdc85910dd6abf5ff54b2c31b81b90f7f68c8a0566/attrs-26.2.0.tar.gz", hash = "sha256:6e19876ece1d8bd5020d0b66478b4142e1e24ba33a98e56124f3fec104b5fcb2", size = 1028795, upload-time = "2026-12-31T16:03:05.922Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/64/b4/17d4b0b2a2dc85a6df63d1157e028ed19f90d4cd97c36717afef2bc2f395/attrs-26.1.0-py3-none-any.whl", hash = "sha256:c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309", size = 67548, upload-time = "2026-03-19T14:22:23.645Z" },
+    { url = "https://files.pythonhosted.org/packages/92/bc/6d77147126e7a81d55e070bd81afc89fdfaf515864afa20c1c63c4b9188b/attrs-26.2.0-py3-none-any.whl", hash = "sha256:8ce5fc34601b12750c76ec11f80e940ae90a292b2f881d7f20a2a5a7a6a5f410", size = 70706, upload-time = "2026-12-31T16:03:04.67Z" },
 ]
 
 [[package]]
@@ -439,7 +439,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "pydantic", specifier = "==2.14.4" },
-    { name = "pydantic-settings", specifier = "==2.16.4" },
+    { name = "pydantic-settings", specifier = "==2.17.0" },
 ]
 
 [[package]]
@@ -565,14 +565,14 @@ wheels = [
 
 [[package]]
 name = "gz-mindload"
-version = "0.1.1"
+version = "0.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d8/ac/4c5a709eb6143db407645650d5c1047aa2229dab6e2091cf6031e83073f6/gz_mindload-0.1.1.tar.gz", hash = "sha256:5d3717721fae6a6f8196ad820abc04b86de08bd103c11fca3a701a1d3e87e6d7", size = 6578, upload-time = "2026-12-07T00:03:34.789Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/eb/6a/efd6e00497024297a993971e21a8f664696095e64f3c0032fbfed9dd4eeb/gz_mindload-0.2.0.tar.gz", hash = "sha256:c8fcb801a4b50cec5aaeac7cca77bc02915c3876b9a10eefa063d29871729ea4", size = 6937, upload-time = "2026-12-28T22:39:35.228Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c7/ee/2090da64dbdeb9ff771543eb9a6f9d91afd43dcc0bb8044ac586e1329db0/gz_mindload-0.1.1-py3-none-any.whl", hash = "sha256:76bda614ed262341cd47b36d7d946c02fac328fee4b0eb5cb53e599400f66123", size = 7069, upload-time = "2026-12-07T00:03:33.804Z" },
+    { url = "https://files.pythonhosted.org/packages/7a/55/7e52c1db374188c4ef74ac49aa042bc2c7177122ee9e99418b9848981861/gz_mindload-0.2.0-py3-none-any.whl", hash = "sha256:545020d9bea7dfdd027aeb0364b9c98b37b16102177611e2ff42f6dcf43511a7", size = 7541, upload-time = "2026-12-28T22:39:34.215Z" },
 ]
 
 [[package]]
@@ -616,9 +616,9 @@ hygiene = [
 [package.metadata]
 requires-dist = [
     { name = "pydantic", specifier = "==2.14.4" },
-    { name = "pydantic-settings", specifier = "==2.16.4" },
+    { name = "pydantic-settings", specifier = "==2.17.0" },
     { name = "pyyaml", marker = "extra == 'verification'", specifier = "==6.0.5" },
-    { name = "unittest-parallel", marker = "extra == 'verification'", specifier = "==1.9.0" },
+    { name = "unittest-parallel", marker = "extra == 'verification'", specifier = "==1.9.2" },
 ]
 provides-extras = ["verification"]
 
@@ -628,7 +628,7 @@ dev = [
     { name = "pre-commit", specifier = "==4.7.0" },
     { name = "ruff", specifier = "==0.17.8" },
     { name = "ty", specifier = "==1.5.0" },
-    { name = "unittest-parallel", specifier = "==1.9.0" },
+    { name = "unittest-parallel", specifier = "==1.9.2" },
 ]
 hygiene = [
     { name = "bandit", specifier = "==1.9.4" },
@@ -637,12 +637,12 @@ hygiene = [
     { name = "coverage", specifier = "==7.18.1" },
     { name = "deptry", specifier = "==0.25.1" },
     { name = "detect-secrets", specifier = "==1.5.0" },
-    { name = "gz-mindload", specifier = "==0.1.1" },
+    { name = "gz-mindload", specifier = "==0.2.0" },
     { name = "import-linter", specifier = "==2.18" },
     { name = "interrogate", specifier = "==1.7.0" },
-    { name = "lizard", specifier = "==1.26.2" },
+    { name = "lizard", specifier = "==1.26.3" },
     { name = "pip-audit", specifier = "==2.10.1" },
-    { name = "vulture", specifier = "==2.16" },
+    { name = "vulture", specifier = "==2.17" },
 ]
 
 [[package]]
@@ -707,15 +707,14 @@ wheels = [
 
 [[package]]
 name = "lizard"
-version = "1.26.2"
+version = "1.26.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "pathspec" },
     { name = "pygments" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/eb/b8/6ec0dedb2db677b7457d6503b57883da1056f79714e4c36822053c147f5c/lizard-1.26.2.tar.gz", hash = "sha256:1ad9ea298b72957748e9bd866acabbe96a39341f16b60f3bcba71d8269777cc7", size = 280027, upload-time = "2026-12-18T00:07:28.017Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/92/89/902514b4c0b1f214ae8c52eaadca345d980ae3c524af0fb5e9cdaca438fb/lizard-1.26.3.tar.gz", hash = "sha256:c7f0e18273806235c49d5646512267c1e0c5ecc8b96c9057d345badfec143bc0", size = 359033, upload-time = "2026-12-31T02:20:50.122Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/2c/d7/964eefbc48f7656596f7498d5ab83ece97a402a86967fb65b7c1da5b13b6/lizard-1.26.2-py2.py3-none-any.whl", hash = "sha256:0c479896a9042a016dbc6696532ccb14a4c9331be2378eb8bea5f1d2f0cef182", size = 286420, upload-time = "2026-12-18T00:07:26.577Z" },
+    { url = "https://files.pythonhosted.org/packages/be/76/b91e65f240fce168bf6bdcaeaa1fd79443d8624dee661600d25f708576ee/lizard-1.26.3-py2.py3-none-any.whl", hash = "sha256:70aaf5ea26969ca4c293686977c34049fa08661331792c77f69c30276b14d1bb", size = 369000, upload-time = "2026-12-31T02:20:47.288Z" },
 ]
 
 [[package]]
@@ -856,15 +855,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/ff/1d/073adceefd3968825e8523143076c24a21046414d0079b830ae5474eb7cb/parso-0.8.8.tar.gz", hash = "sha256:8cc31cc3fce25a75343bfa1bbb4037700fb9f695a6c4c3032b3cc4a53d1b996c", size = 402136, upload-time = "2026-12-08T21:38:25.844Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/3f/fc/0a927d03596f10033d4c46170e06428475e2c805dcd374c1ddb605c561cf/parso-0.8.8-py2.py3-none-any.whl", hash = "sha256:240c5454e1bd2bcde472260640c1bd2ca64ca208f9e774296275fe9ee231b98c", size = 107240, upload-time = "2026-12-08T21:38:22.913Z" },
-]
-
-[[package]]
-name = "pathspec"
-version = "1.1.1"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/5a/82/42f767fc1c1143d6fd36efb827202a2d997a375e160a71eb2888a925aac1/pathspec-1.1.1.tar.gz", hash = "sha256:17db5ecd524104a120e173814c90367a96a98d07c45b2e10c2f3919fff91bf5a", size = 135180, upload-time = "2026-04-27T01:46:08.907Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/f1/d9/7fb5aa316bc299258e68c73ba3bddbc499654a07f151cba08f6153988714/pathspec-1.1.1-py3-none-any.whl", hash = "sha256:a00ce642f577bf7f473932318056212bc4f8bfdf53128c78bbd5af0b9b20b189", size = 57328, upload-time = "2026-04-27T01:46:07.06Z" },
 ]
 
 [[package]]
@@ -1070,7 +1060,7 @@ wheels = [
 
 [[package]]
 name = "pydantic-settings"
-version = "2.16.4"
+version = "2.17.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pydantic" },
@@ -1078,9 +1068,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "typing-inspection" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/5b/4f/bc9ffaa137ad0f0b0391632531e089cb0a6cfc879d7ef3185cfc00af60ab/pydantic_settings-2.16.4.tar.gz", hash = "sha256:673acf91cd87e608bdebb9fe45796ba643714357299f9484642d5601b145b508", size = 318325, upload-time = "2026-12-03T10:49:00.357Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/fc/c8/fa4e2265932ffd0d303b662052583d22ef09c27cddb17bbd522e189700e1/pydantic_settings-2.17.0.tar.gz", hash = "sha256:dacbf915aaeb94155d9956269ccb9fce3b755905a67101f90aa4f56904d167c9", size = 345896, upload-time = "2027-01-01T17:09:39.167Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d3/35/b4540541f66c9bd9508e44e1147af2032a43bed1f279a696c22dfa4e0e4e/pydantic_settings-2.16.4-py3-none-any.whl", hash = "sha256:4847e7bee4579e8cc3c74beb22e462807270811e6aaadb4d07271a481e9daa75", size = 85055, upload-time = "2026-12-03T10:48:59.138Z" },
+    { url = "https://files.pythonhosted.org/packages/6a/0b/68db489df72df2c69d5b47aa295578b5892b1aa23384d1266b30ff96498c/pydantic_settings-2.17.0-py3-none-any.whl", hash = "sha256:442b2ec7795f85901d70c3fcea47a9a0abb3627995723af9372010cbc2fa4499", size = 92872, upload-time = "2027-01-01T17:09:37.597Z" },
 ]
 
 [[package]]
@@ -1374,12 +1364,12 @@ wheels = [
 
 [[package]]
 name = "unittest-parallel"
-version = "1.9.0"
+version = "1.9.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "coverage" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/75/b9/25615a31c6b621d02358ec540a115bac7f87d4d72afe6bef83f243d2ad3d/unittest_parallel-1.9.0.tar.gz", hash = "sha256:78ed034813a6a0aeb21f048d4b1334820076555e9762ef31f2c2106a47666581", size = 13051, upload-time = "2026-12-23T18:51:32.538Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ab/55/c0ed59ec25b16d0768f47c38d75c7b0f998b7e1aa6f5d5190b34988fd347/unittest_parallel-1.9.2.tar.gz", hash = "sha256:8cf947f6c09a805bd2dec290c9ecbe462a8c588502beabf388ed8866e4fc6f63", size = 13365, upload-time = "2026-12-30T18:37:25.129Z" }
 
 [[package]]
 name = "urllib3"
@@ -1408,11 +1398,11 @@ wheels = [
 
 [[package]]
 name = "vulture"
-version = "2.16"
+version = "2.17"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/66/3e/4d08c5903b2c0c70cad583c170cc4a663fc6a61e2ad00b711fcda61358cd/vulture-2.16.tar.gz", hash = "sha256:f8d9f6e2af03011664a3c6c240c9765b3f392917d3135fddca6d6a68d359f717", size = 52680, upload-time = "2026-03-25T14:41:27.141Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/60/5a/4bdb4bfa3d7d0199668cf425b08fa8d8924049e00ab41a60650f15ac03e7/vulture-2.17.tar.gz", hash = "sha256:b4356e4971ee408a90dfb201cdc7d37b2147d44df81812bf87bd09f68d626864", size = 52733, upload-time = "2026-12-31T02:27:04.002Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f5/be/f935130312330614811dae2ea9df3f395f6d63889eb6c2e68c14507152ee/vulture-2.16-py3-none-any.whl", hash = "sha256:6e0f1c312cef1c87856957e5c2ca9608834a7c794c2180477f30bf0e4cc58eee", size = 26993, upload-time = "2026-03-25T14:41:26.21Z" },
+    { url = "https://files.pythonhosted.org/packages/8f/86/f98f9669a0efccc47befbb7c7f554a849cbe55d2daa1034e232e402bf06c/vulture-2.17-py3-none-any.whl", hash = "sha256:46e17380ff394ab343fe052a8740a8996725860aae8a48ec0619c8bcf00e3395", size = 26589, upload-time = "2026-12-31T02:27:02.987Z" },
 ]
 
 [[package]]

@@ -42,6 +42,43 @@ still needs a consuming plugin and a simulator run beyond startup.
 [Claude Code](docs/evidence/2026-12-17-claude-code-project-discovery.md) ·
 [OpenCode nested server](docs/evidence/2026-12-17-opencode-nested-discovery.md)
 
+<a id="brownfield-workflow"></a>
+
+### Verify the workflow when an existing project adopts GZ Lite
+
+The proposed 0.34.0 minor makes adoption records mandatory. Apply the same
+minimum to first adoption and upgrades. A maintainer
+must be able to find the accepted next-major PRD, select work against a
+criterion, resume it and determine what shipped. Review the existing
+[R10 proposal](docs/prd-1.0.0.md#r10-keep-one-authoritative-history-of-project-work)
+against this narrower commitment before implementation.
+
+- Require one verified workflow. Lite uses `REQUIREMENTS.md`, `BACKLOG.md`,
+  `ROADMAP.md`, `WORK.md`, `RELEASES.md` and `CHANGELOG.md`, with their
+  [JSON sidecars](docs/adoption-workflow.md#adopt-the-lite-management-records).
+  Verify tracked sources and current views, then follow a criterion through
+  the records. Reject empty placeholders, broken links and conflicting owners.
+  Heavy requires a qualified, explicitly activated Backplane workflow with
+  equivalent evidence. While it is unavailable, report the gap and preserve
+  the current owners. Never infer a switch to Lite.
+- Keep the project's accepted PRD separate. Link its criteria to the backlog,
+  roadmap, active work and evidence, SemVer decision and release scope, and
+  published changelog. For an unpublished project, show the finite first
+  scope and keep drafts out of published history.
+- Inventory existing sources and owners. Show missing, conflicting or stale
+  facts and the action needed for each. Preview the transfer, preserve local
+  decisions and historical entries, and verify recovery. Report adoption as
+  incomplete until the selected workflow passes. Keep the old sources in
+  control until a reviewed transfer succeeds.
+- Rehearse with a disposable copy of the designated pilot project.
+  Follow one approved increment with additional merged work awaiting a
+  release decision. Preserve approvals and open work, reject a false shipment
+  claim and repeat the check after reconciliation. Use invented public fixtures.
+
+The [Go R2 draft](https://github.com/tvproductions/gzglite/blob/54ffed7ee064be96f56c094e6f18b816df60f0f6/docs/prd-1.0.0.md)
+also traces requirements through handoff and delivery. Share the preservation
+and recovery checks for review. Go owns its formats, implementation and release.
+
 ### Lite management records and follow-through
 
 **R4.1 and R4.3.** Trace the selected work through a merge, a squash and a

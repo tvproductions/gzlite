@@ -1,6 +1,6 @@
 # Cognitive engine consumer boundary
 
-The publisher uses `gz-mindload` 0.1.1 in its standard Python hygiene group.
+The publisher uses `gz-mindload` 0.2.0 in its standard Python hygiene group.
 The engine passed independent qualification on managed CPython 3.14.11.
 The publisher corpus exceeded ceiling 15, so strict cognitive acceptance
 remains conditional. [Integration evidence](../evidence/2026-12-14-gz-mindload-qualification.md)
@@ -43,7 +43,7 @@ The maintainer selected a separately maintained extraction from gzkit with a
 **Python API plus CLI**. `gz-mindload` provides both and is independently
 released on PyPI. GZ Lite owns its source scope, acceptance evidence and ceiling.
 MCP and plugin integration remain deferred.
-[Engine release](https://github.com/tvproductions/gz-mindload/releases/tag/v0.1.1)
+[Engine release](https://github.com/tvproductions/gz-mindload/releases/tag/v0.2.0)
 
 ## Historical source observation
 

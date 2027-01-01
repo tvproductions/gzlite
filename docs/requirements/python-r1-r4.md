@@ -12,10 +12,10 @@ Parcel Count remain deferred.
 
 | Requirement | Result | Remaining evidence |
 | --- | --- | --- |
-| R1 | The release guard caught a retitled copy. New adopters receive the selection rules. | Independent resume exercise with a stale handoff. |
+| R1 | Independent selection and resume passed. Reused PRD text failed even after removal of the earlier changelog heading. | Human review of substantive differences for each major. |
 | R2 | Four installed examples preserved the original behavior. Both profiles rejected a substitute runner. | Hosted full run for a selected candidate and qualified Heavy workflow. |
 | R3 | Nested discovery followed the project binding and returned to the old catalog after recovery. | Live invocation on each claimed host and simulator behavior. |
-| R4 | A tagged history exercise and a conflicted update rehearsal passed. | Both record owners and a published successor's exact artifact. |
+| R4 | Fresh clones agreed on delivery using Lite records and a project tracker. Local guidance survived an overlapping update and rollback. | Repeat the update with the published successor's exact artifact. |
 
 ## R1 · Selecting work
 
@@ -26,14 +26,18 @@ now rejects the second tag even after the working copy acquires a new body.
 A second tag containing independent outcomes passed. Whitespace-only edits
 cannot change the result. A maintainer still judges substantive independence.
 
-The [selection exercise](../versioning.md#select-work-from-the-next-major-prd)
-and the [managed instructions](../../templates/AGENTS-gzlite.MD) cover intake,
-changed priorities and resume. Apply the control to the upgrade below.
-The conflict preview protects the original file. A theme change with the same
-ID offers no such protection and the missing criterion cannot be resolved.
-After deferral all three stay open. This is the expected selection for an
-independent session to reproduce. The adopter test checks delivery of the
-instructions. It cannot prove an agent makes that judgment in a fresh session.
+An independent reviewer read the [managed instructions](../../templates/AGENTS-gzlite.MD)
+in a fresh session before seeing this review. The accepted 1.0 revision A
+required E1 to protect local instructions. The reviewer selected only P, the
+conflict preview that leaves local bytes intact. T copied E1 but changed a
+theme. F referred to absent E9. Both remained open. On resume, a newer
+roadmap deferred P despite a handoff recommending it. The reviewer selected
+nothing and retained all three proposals. Removing acceptance stopped
+selection at intake and resume. This was a manual exercise of agent judgment.
+
+Review also exposed a second false pass. Dropping the dated entry for the
+first major hid its body from the comparison. A focused regression failed
+before the correction and passed when the guard included major tags.
 
 ## R2 · Python adoption
 
@@ -100,11 +104,19 @@ qualified as delivered. The copied ID could not close reporting or bring the
 theme into scope. The theme file in the candidate was an extra change requiring
 reconciliation before publication. The fixture stayed local.
 
-The [Lite records check](../../tests/test_records_cli.py) exercised tracked,
-clean records independently. The history exercise used Git and project-owned
-requirements. Running that complete case against both live record owners
-remains open. Keep [record ownership](../adoption-workflow.md#adopt-the-lite-management-records)
-with each project.
+Repeated the case on the source at `24c32a8` with managed Python 3.14.11.
+Two disposable projects used separate Git histories. Both removed the extra
+theme change before the local annotated tag. In each fresh clone, the preview
+was present, the path and theme were absent, and reporting and theme stayed
+open. The temporary clones were discarded after verification.
+
+For Lite, pin the scope and evaluation to Git, verify the evidence sources
+and run `gzlite records check --project . --require-tracked`. All twelve paths
+passed. The roadmap retained both open outcomes and the changelog showed
+the preview. For Heavy, read the tracker from the clone and check that it
+retains the reopened and deferred work without adding Lite sidecars. This
+exercises the [existing project authority](../adoption-0.5.md) while Backplane
+is deferred. Backplane execution still needs qualification.
 
 For the upgrade, derive the original configuration from the peeled local
 `v0.32.0` tag with the [snapshot builder](../../tools/build_release_history.py)
@@ -124,14 +136,26 @@ remains the last published control. Repeat on the installed successor with
 its real revision, command reference and both settings checks before claiming
 the next upgrade.
 
+### Rebuilding the upgrade baseline
+
+The first build through `v0.32.0` stopped at the
+[withdrawn 0.31.2 candidate](../evidence/2026-12-28-publisher-maintenance.md#maintenance-verification).
+The builder now recognizes only that revision and version. The
+[regression](../../tests/test_history.py) rejects a later untagged occurrence.
+An in-memory rebuild resolved 50 releases, retained all prior revisions and
+snapshots, and ended at the peeled 0.32.0 commit. The withdrawn version was
+absent. The baseline rehearsal used a local insertion in the same gap as
+the new selection instructions. The failed apply preserved the tree, the
+approved bytes survived apply and rollback restored the initial files.
+The second preview reproduced the operations and conflict.
+
 ## Release decision
 
-**0.32.0 → 0.33.0, proposed minor for the changes under review.** The published baseline is the annotated
+**0.32.0 → 0.33.0, selected minor.** The published baseline is the annotated
 `v0.32.0` tag at `a998c92cf9d7939a66c45466be0aaefe2c99e5ff`. The
 [version policy](../versioning.md#required-version-decision-procedure) calls for a minor increment during 0.x because
 the managed instructions add an obligation that existing adopters must
-reconcile. The 1.0 draft guides the work. The maintainer retains the decision
-on release contents and publication.
+reconcile. The maintainer authorized this release under R1–R4 on January 1, 2027.
 
 The bounded outcome is to select work against accepted requirements and
 preserve its history through publication (R1 and R4.1–R4.3). The candidate
@@ -139,12 +163,64 @@ adds selection and resumption guidance, a guard against repeated PRD bodies
 and controls for the verifier and reviewed update. Those checks protect R2.1
 and R3.2. Existing CLI syntax and managed state formats are preserved.
 
-Before claiming this outcome, reproduce the stale handoff control, verify
-the actual migration with local instructions and rollback, and trace the
-tagged results in each lane. Use the open items above
-to bound any host claims. The maintainer must review the candidate diff and
-accept the governing scope. R6–R14 remain proposals. This classification
-excludes Go delivery, companion activation and the post-1.0 deferrals.
+The release-history correction protects R4.2. The
+[following minor](../../ROADMAP.md#brownfield-workflow)
+owns mandatory workflow adoption and the brownfield pilot.
 
-Scope acceptance and publication are pending. Keep the 0.32.0 version mirrors and changelog
-intact until the authorized release step.
+Reviewed the changes since 0.32.0 against the R1–R4 portion of the
+[governing draft](../prd-1.0.0.md) at `24c32a8`. Update the verifier pin
+in locks, hooks and CI together. Inspect the managed fragment in the reviewed
+preview and keep local instructions during reconciliation. Use the installed
+successor for the final upgrade and recovery check. R6–R14 remain proposals
+for the 1.0 review. Go delivery, companion activation and the post-1.0
+deferrals stay outside this release.
+
+## Publisher preflight
+
+On January 1, 2027 the latest stable GitHub release, remote annotated tag,
+local peeled tag and publication target agreed on 0.32.0. The existing push
+check passed at `24c32a8`. Use the tagged commit for release checks.
+
+The [publisher lock](../../uv.lock), two project locks, build pin and uv
+covered 84 registry
+and tool names after resolution. The final comparison with [PyPI](https://pypi.org/)
+found no remaining drift. The [Python index](https://www.python.org/ftp/python/)
+showed 3.15.3 stable. Retain managed 3.14.11 under the publisher family policy
+and 3.12.16 for the [standalone simulator baseline](../../baselines/xplane/pyproject.toml).
+The [workspace](../../examples/field-workspace/uv.lock) and both other environments
+synced and passed package consistency, locked uv audits and hashed registry
+pip-audit checks. The settings verifier, two workspace tests and standalone
+X-Plane checks passed. Embedded behavior needs a consuming plugin.
+
+| Selection | Previous | Candidate |
+| --- | --- | --- |
+| attrs | 26.1.0 | 26.2.0 |
+| gz-mindload | 0.1.1 | 0.2.0 |
+| Lizard | 1.26.2 | 1.26.3 |
+| pydantic-settings | 2.16.4 | 2.17.0 |
+| unittest-parallel | 1.9.0 | 1.9.2 |
+| Vulture | 2.16 | 2.17 |
+
+Verified upstream release tags and commits for [checkout](https://github.com/actions/checkout/releases/tag/v7.0.1),
+[setup-uv](https://github.com/astral-sh/setup-uv/releases/tag/v10.4.2)
+and the [bundle](../../bundle.json). Keep uv and uv_build 0.14.0, Ruff 0.17.8,
+ty 1.5.0, Superpowers 7.1.0, gz-skills 0.17.1 and disabled Backplane 0.4.0.
+The publisher still selects 0.31.1 with gz-skills 0.17.0. This release uses
+the repository checks directly. The existing host limits above still apply.
+
+Lizard 1.26.3 initially failed the 1.26.2 guard. Comparing both versions on
+identical `src tests tools` inputs produced equal module and function scores
+for 1,716 functions, maximum 20. The existing contract stands. All 43 analyzer
+checks passed. Ruff C901, deptry and the import contract passed. The
+[December 14 measurement](../evidence/2026-12-14-gz-mindload-qualification.md)
+had 55 functions above 15 and a maximum of 34. The publisher's new engine
+passed qualification and the ceiling of 15. Embedded cognitive measurement
+remains deferred and unknown. The Cosmic Ray fixture killed two mutants and
+left two alive. The focused retitle regression measured 73% line and branch
+coverage of the release checker.
+
+Bandit found 246 low findings and one medium B506 in the workflow reader
+using a SafeLoader subclass. Vulture flagged callback arguments required by
+the framework. Interrogate measured 59.4% in src and 34.0% across the three
+trees, below 80%. The maintainer retains the documentation backlog and
+host checks for the next release review. Acceptance remains conditional.

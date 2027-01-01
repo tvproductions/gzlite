@@ -42,6 +42,9 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = Path("src/gzlite/resources/release_history.json")
 SCHEMA_VERSION = 1
 LAST_STARTER_TAG = "v0.13.0"
+# Withdrawn before publication in 4e557f1. See docs/evidence/2026-12-28-publisher-maintenance.md.
+# A later occurrence of the same version still needs its own tag.
+WITHDRAWN_CANDIDATES = {("67161b44335ef684f1690c3654bd0e4e1bbc3c66", "0.31.2")}
 TAG = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\Z")
 PACKAGE = "src/skills_first_starter"
 FRAGMENT_SOURCE = "templates/AGENTS.skills-first.md"
@@ -566,7 +569,9 @@ def refuse_release_gaps(repo: Path, through: str) -> None:
     for commit in commits.stdout.splitlines():
         changelog = git(repo, "show", f"{commit}:CHANGELOG.md", check=False).stdout
         missing = sorted(
-            version for version in released_versions(changelog) if f"v{version}" not in tags
+            version
+            for version in released_versions(changelog)
+            if f"v{version}" not in tags and (commit, version) not in WITHDRAWN_CANDIDATES
         )
         if missing:
             raise BuildError(f"dated release {missing[0]} at {commit} has no tag")

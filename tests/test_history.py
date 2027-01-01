@@ -17,6 +17,7 @@ import unittest
 from importlib.resources import files
 from pathlib import Path
 from typing import Any, cast
+from unittest.mock import patch
 
 from gzlite.gitenv import clean_git_env
 from gzlite.history import (
@@ -437,6 +438,22 @@ class RevisionMapTests(unittest.TestCase):
         git(self.repo, "tag", "-a", "v0.14.1", "-m", "later baseline")
         with self.assertRaisesRegex(self.builder.BuildError, f"0.14.0.*{revision}"):
             self.builder.build(self.repo, "v0.14.1")
+
+    def test_withdrawal_only_covers_the_recorded_candidate(self):
+        changelog = self.repo / "CHANGELOG.md"
+        entry = "## 0.14.0 — 2026-11-28\n"
+        changelog.write_text(entry, encoding="utf-8")
+        candidate = self.commit("candidate")
+        changelog.write_text("", encoding="utf-8")
+        self.commit("withdraw")
+        git(self.repo, "tag", "-a", "v0.14.1", "-m", "baseline")
+        with patch.object(self.builder, "WITHDRAWN_CANDIDATES", {(candidate, "0.14.0")}):
+            self.builder.refuse_release_gaps(self.repo, "v0.14.1")
+            changelog.write_text(entry, encoding="utf-8")
+            later = self.commit("repeat")
+            git(self.repo, "tag", "-a", "v0.14.2", "-m", "later")
+            with self.assertRaisesRegex(self.builder.BuildError, f"0.14.0.*{later}"):
+                self.builder.refuse_release_gaps(self.repo, "v0.14.2")
 
     def test_history_uses_the_selected_tags_changelog(self):
         changelog = self.repo / "CHANGELOG.md"

@@ -158,6 +158,13 @@ class ReleaseIntegrityTests(unittest.TestCase):
         self.assertEqual(finding["check"], "major-prd")
         self.assertIn("v1.0.0", finding["message"])
 
+    def test_major_compares_tagged_prds_even_when_the_changelog_drops_a_major(self):
+        self.second_major("Verify clean adoption.")
+        self.changelog("2.0.0", "0.13.0")
+        (finding,) = self.check()
+        self.assertEqual(finding["check"], "major-prd")
+        self.assertIn("v1.0.0", finding["message"])
+
     def test_major_accepts_new_outcomes_in_the_second_tag(self):
         self.second_major("Restore local edits.")
         self.assertEqual(self.check(), [])

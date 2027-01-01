@@ -232,8 +232,10 @@ def check_release_integrity(
         findings.append(_finding("version-ahead", "bundle.json", f"{current} is ahead of {latest}"))
     elif current != latest:
         findings.append(_finding("version-behind", "bundle.json", f"{current} is behind {latest}"))
+    # Editing the current changelog cannot retire an earlier major's PRD.
+    tagged_majors = {tag[1:] for tag in tags if re.fullmatch(r"v[1-9][0-9]*\.0\.0", tag)}
     prior_bodies: dict[str, str] = {}
-    for version in sorted(versions, key=version_key):
+    for version in sorted(versions | tagged_majors, key=version_key):
         tag = f"v{version}"
         findings.extend(
             _tag_findings(
