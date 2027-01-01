@@ -4,6 +4,37 @@ This file records shipped changes. See the [roadmap](ROADMAP.md) for future
 milestones and the [release policy](docs/versioning.md#roadmap-and-changelog)
 for entry requirements.
 
+## 0.33.0 — January 1, 2027
+
+### Changed
+
+- Before selecting work, find the maintainer-approved revision of the product's
+  next-major PRD. During 0.x, use the 1.0.0 PRD. If approval is missing, inventory
+  the work and draft requirements with the maintainer. On resume, recheck the
+  current roadmap and keep deferred or unrelated proposals open.
+  [Selection example](docs/versioning.md#select-work-from-the-next-major-prd)
+- Check what survived merges, squashes and reverts at the release tag before
+  marking an outcome delivered. Keep outstanding work visible in the project's
+  own records. [Publication procedure](docs/versioning.md#trace-a-selected-outcome-to-publication)
+- Reviewed upgrades now include the 0.32.0 baseline. Preview the managed
+  instructions and reconcile local guidance before applying. Update locks,
+  hooks and CI together. CLI syntax, managed state formats, Python families
+  and component pins stay compatible. [Upgrade guide](docs/updating.md#canonical-sequence)
+- Pushes and pull requests run lint and affected tests. The full publisher
+  gate runs nightly, on manual dispatch and before release. The publisher
+  refreshed its runtime settings and analysis dependencies across the
+  [affected environments](docs/requirements/python-r1-r4.md#publisher-preflight).
+
+### Fixed
+
+- The release check rejects a major PRD copied under another title or path,
+  including when an earlier major disappears from the current changelog.
+  Maintainers review whether the new outcomes are substantively distinct.
+- The history builder recognizes the withdrawn 0.31.2 candidate without
+  excusing a missing tag on any later occurrence.
+
+[Release scope, upgrade evidence and host limits](docs/requirements/python-r1-r4.md)
+
 ## 0.32.0 — December 28, 2026
 
 ### Added
